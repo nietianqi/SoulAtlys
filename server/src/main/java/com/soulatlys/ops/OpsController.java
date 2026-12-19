@@ -1,0 +1,153 @@
+package com.soulatlys.ops;
+
+import com.soulatlys.auth.AppUserRepository;
+import com.soulatlys.auth.Viewer;
+import com.soulatlys.common.ApiException;
+import com.soulatlys.common.Features;
+import com.soulatlys.community.Boards;
+import com.soulatlys.community.ContentCheck;
+import com.soulatlys.community.ModerationService;
+import com.soulatlys.talk.NoShowService;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 运营后台的最小版本（PRD F12）：版主处理社区待审与举报，客服处理缺席待核。按角色授权，独立入口。
+ * 首版未做：工单中心、内容编辑、服务者管理、经营设置和第二人复核。
+ */
+@RestController
+@RequestMapping("/api/ops")
+public class OpsController {
+
+    public record Decision(String action, String reason) {}
+
+    /** 处理原因只用固定的代码（自动检查的标记和举报原因），作者收到的通知按代码显示对应语言的文字 */
+    static final Set<String> REASONS = Stream.concat(Arrays.stream(ContentCheck.Flag.values()).map(Enum::name), Boards.REPORT_REASONS.stream())
+            .collect(Collectors.toUnmodifiableSet());
+
+    public record Finding(NoShowService.Finding finding) {}
+
+    public record Roles(boolean moderator, boolean support) {}
+
+    private final AppUserRepository users;
+    private final ModerationService moderation;
+    private final NoShowService noShows;
+    private final Features features;
+
+    public OpsController(AppUserRepository users, ModerationService moderation, NoShowService noShows, Features features) {
+        this.users = users;
+        this.moderation = moderation;
+        this.noShows = noShows;
+        this.features = features;
+    }
+
+    @GetMapping("/me")
+    public Roles me(Viewer viewer) {
+        long userId = viewer.requireUser();
+        var u = users.findById(userId).orElseThrow(ApiException::unauthorized);
+        if (!u.hasRole("MODERATOR") && !u.hasRole("SUPPORT")) throw forbidden();
+        return new Roles(u.hasRole("MODERATOR"), u.hasRole("SUPPORT"));
+    }
+
+    @GetMapping("/community")
+    public ModerationService.Queue queue(Viewer viewer, @RequestParam(required = false) String lang) {
+        features.requireCommunity();
+        require(viewer, "MODERATOR");
+        return moderation.queue(lang);
+    }
+
+    @PostMapping("/posts/{id}")
+    public ResponseEntity<Void> post(Viewer viewer, @PathVariable long id, @RequestBody Decision d) {
+        long actor = require(viewer, "MODERATOR");
+        ModerationService.PostAction action;
+        try {
+            action = ModerationService.PostAction.valueOf(String.valueOf(d.action()));
+        } catch (IllegalArgumentException e) {
+            throw invalidAction();
+        }
+        boolean negative = action != ModerationService.PostAction.APPROVE && action != ModerationService.PostAction.RESTORE;
+        moderation.decidePost(actor, id, action, reason(d, negative));
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/revisions/{id}")
+    public ResponseEntity<Void> revision(Viewer viewer, @PathVariable long id, @RequestBody Decision d) {
+        long actor = require(viewer, "MODERATOR");
+        boolean approve = choose(d, "APPROVE", "REJECT");
+        moderation.decideRevision(actor, id, approve, reason(d, !approve));
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/comments/{id}")
+    public ResponseEntity<Void> comment(Viewer viewer, @PathVariable long id, @RequestBody Decision d) {
+        long actor = require(viewer, "MODERATOR");
+        boolean approve = choose(d, "APPROVE", "REMOVE");
+        moderation.decideComment(actor, id, approve, reason(d, !approve));
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/reports/{id}")
+    public ResponseEntity<Void> report(Viewer viewer, @PathVariable long id, @RequestBody Decision d) {
+        long actor = require(viewer, "MODERATOR");
+        boolean uphold = choose(d, "UPHOLD", "DISMISS");
+        moderation.decideReport(actor, id, uphold, reason(d, uphold));
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/no-shows")
+    public List<NoShowService.Pending> noShows(Viewer viewer) {
+        features.requireServices();
+        require(viewer, "SUPPORT");
+        return noShows.pending();
+    }
+
+    @PostMapping("/no-shows/{code}")
+    public ResponseEntity<Void> resolve(Viewer viewer, @PathVariable String code, @RequestBody Finding f) {
+        require(viewer, "SUPPORT");
+        noShows.resolve(code, f.finding());
+        return ResponseEntity.noContent().build();
+    }
+
+    private long require(Viewer viewer, String role) {
+        long userId = viewer.requireUser();
+        if (!users.findById(userId).map(u -> u.hasRole(role)).orElse(false)) throw forbidden();
+        return userId;
+    }
+
+    private static ApiException forbidden() {
+        return new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "没有权限");
+    }
+
+    /** 只接受两个动作之一，拼错的动作不会被当成驳回 */
+    private static boolean choose(Decision d, String yes, String no) {
+        if (yes.equals(d.action())) return true;
+        if (no.equals(d.action())) return false;
+        throw invalidAction();
+    }
+
+    /** 驳回、下架和支持举报必须选原因，原因会写进给作者的通知 */
+    private static String reason(Decision d, boolean required) {
+        if (d.reason() == null || d.reason().isBlank()) {
+            if (required) throw ApiException.badRequest("REASON_REQUIRED", "请选择处理原因");
+            return null;
+        }
+        if (!REASONS.contains(d.reason())) throw ApiException.badRequest("REASON_INVALID", "处理原因不在列表里");
+        return d.reason();
+    }
+
+    private static ApiException invalidAction() {
+        return ApiException.badRequest("ACTION_INVALID", "不支持的操作");
+    }
+}

@@ -1,0 +1,479 @@
+[
+  {
+    "slug": "intimacy",
+    "title": "亲密关系中的我",
+    "direction": "情感关系",
+    "area": "LOVE",
+    "topic": "亲密关系",
+    "minutes": 3,
+    "version": "v1",
+    "glyph": "亲",
+    "open": true,
+    "intro": "六个关于联系和等待的日常场景。看看在关系里感到不确定时，你更常怎么做。",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "PURSUE",
+        "label": "先追问"
+      },
+      {
+        "key": "NEGOTIATE",
+        "label": "商量联系时间"
+      },
+      {
+        "key": "WAIT",
+        "label": "先等待"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "对方一下午没回消息，你通常会：",
+        "options": [
+          {
+            "label": "再发一条，问问怎么了",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "想着晚上约个时间聊聊",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "先忙自己的，等对方回",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "约好的周末见面，对方临时说要加班：",
+        "options": [
+          {
+            "label": "马上问清楚是什么情况、几点结束",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "提议改到下周，并当场定下时间",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "说没关系，等对方方便时再说",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "你发现对方最近话变少了：",
+        "options": [
+          {
+            "label": "直接问对方是不是有什么事",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "找个两个人都有空的晚上，约好好聊一次",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "先观察几天，看看是不是自己想多了",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "吵架后，对方说“让我冷静一下”：",
+        "options": [
+          {
+            "label": "过一会儿就发消息，想尽快说开",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "问对方大概需要多久，约个时间再谈",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "不打扰，等对方主动来找你",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "对方要和朋友出去旅行三天，期间联系会变少：",
+        "options": [
+          {
+            "label": "希望对方每天报平安，没消息就会问",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "出发前商量好每天什么时候通话",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "让对方玩得开心，有空再联系",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "你们对联系频率的期待不一样时：",
+        "options": [
+          {
+            "label": "告诉对方你需要更多回应，并追问对方的想法",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "一起定一个两个人都能接受的联系节奏",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "先调整自己，尽量不提要求",
+            "behavior": "WAIT"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "PURSUE": {
+        "observation": "在关系里感到不确定时，你倾向于马上问清楚。",
+        "condition": "对方也愿意即时沟通时，这样最顺；对方需要独处时，追问可能让两个人都更紧张。",
+        "tip": "下次想追问前，先写下你最想确认的一件事，只问这一件。"
+      },
+      "NEGOTIATE": {
+        "observation": "你习惯把不确定变成一个约定：什么时候联系、什么时候谈。",
+        "condition": "约定能让两个人都安心；但对方情绪还没平复时，太快定时间也可能显得着急。",
+        "tip": "约时间时试着加一句：“你准备好了再告诉我也可以。”"
+      },
+      "WAIT": {
+        "observation": "你更常先把空间留给对方，自己消化不安。",
+        "condition": "这让对方感到被尊重；但如果你一直不说自己的需要，对方可能不知道你在意。",
+        "tip": "这周找一件小事，说出一个具体的需要，比如“晚上回我一句就好”。"
+      }
+    },
+    "tie": {
+      "observation": "你在{labels}上选的次数一样多，做法会看情况变化。",
+      "condition": "并列说明在不同场景里，你会用不同的方式应对。",
+      "tip": "回看每一题的依据，想想什么情况下你会追问、商量或等待。"
+    }
+  },
+  {
+    "slug": "boundaries",
+    "title": "我的边界感",
+    "direction": "人际关系",
+    "area": "PEOPLE",
+    "topic": "边界感",
+    "minutes": 3,
+    "version": "v1",
+    "glyph": "界",
+    "open": true,
+    "intro": "六个关于请求和拒绝的场景，大多发生在职场、朋友和家人之间。看看遇到为难的事，你更常怎么回应。",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "DIRECT",
+        "label": "直接说明"
+      },
+      {
+        "key": "EXPLORE",
+        "label": "先了解再决定"
+      },
+      {
+        "key": "ACCEPT",
+        "label": "先答应下来"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "下班前，同事请你帮忙做一份不属于你的资料：",
+        "options": [
+          {
+            "label": "说明今晚有安排，告诉对方你能帮的部分",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先问清楚要花多久、什么时候要",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "先答应下来，晚点再想办法",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "朋友向你借一笔不小的钱：",
+        "options": [
+          {
+            "label": "直接说这个金额你借不了",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先问用途和打算什么时候还",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "虽然为难，还是先借给对方",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "聚餐时，前辈一直劝你喝酒：",
+        "options": [
+          {
+            "label": "说明今天不喝，换成乌龙茶",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先看看场合，想想之后还有没有安排",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "不好拒绝，先喝一点",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "邻居常常把快递寄放在你家：",
+        "options": [
+          {
+            "label": "告诉对方以后可能不太方便",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "问问对方的情况，看能不能换个办法",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "继续帮着收，不想让关系变尴尬",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "群聊里大家定了一个你不太想参加的活动：",
+        "options": [
+          {
+            "label": "直接说这次你不参加",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先问问具体安排，再决定去不去",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "先说好，到时候再说",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "家人常常不打招呼就来你住的地方：",
+        "options": [
+          {
+            "label": "说清楚希望来之前先联系",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先了解他们为什么总是突然来",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "觉得说了会伤感情，就先这样",
+            "behavior": "ACCEPT"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "DIRECT": {
+        "observation": "遇到不想做或做不到的事，你倾向于直接说明。",
+        "condition": "清楚的说明能减少误会；在比较讲究场合的关系里，配上一句理由或替代方案会更容易被接受。",
+        "tip": "下次拒绝时试试“不行 + 能做的部分”，比如“今天不行，明天上午可以帮你看一下”。"
+      },
+      "EXPLORE": {
+        "observation": "你习惯先把情况问清楚，再决定答不答应。",
+        "condition": "这能避免冲动答应；但如果问完仍然不想做，记得把决定说出来，不要一直拖着。",
+        "tip": "给自己定一个回复时间，比如“我今晚八点前回复你”。"
+      },
+      "ACCEPT": {
+        "observation": "为了不让关系变尴尬，你常常先答应下来。",
+        "condition": "这在短期内很省事；但答应得多了，累积的疲惫可能会在别处冒出来。",
+        "tip": "这周挑一件小事，先说“我想一下再回复你”，给自己留一点余地。"
+      }
+    },
+    "tie": {
+      "observation": "你在{labels}上选的次数一样多，回应方式会看对象和场合变化。",
+      "condition": "并列说明你会根据关系远近和事情大小，选择不同的回应。",
+      "tip": "回看每一题的依据，想想面对谁时你更容易说出“不”。"
+    }
+  },
+  {
+    "slug": "japan-rhythm",
+    "title": "在日本的生活节奏",
+    "direction": "在日生活",
+    "area": "JAPAN_LIFE",
+    "topic": "生活节奏",
+    "minutes": 3,
+    "version": "v1",
+    "glyph": "律",
+    "open": true,
+    "intro": "六个在日本生活的日常场景，从休息日到长假。看看你更常用什么方式安顿自己。",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "EXPLORE",
+        "label": "主动探索"
+      },
+      {
+        "key": "ROUTINE",
+        "label": "按部就班"
+      },
+      {
+        "key": "FAMILIAR",
+        "label": "先待在熟悉的地方"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "休息日没有安排时，你通常会：",
+        "options": [
+          {
+            "label": "去一个没去过的街区走走",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "按平时的节奏打扫、买菜、休息",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "待在家里或常去的店",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "搬到新的地方后，第一个月你会：",
+        "options": [
+          {
+            "label": "到处看看，找附近有意思的店",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "先把区役所手续、银行和通勤路线办好",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "主要在家和车站之间活动",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "公司或学校有新的交流活动：",
+        "options": [
+          {
+            "label": "报名试试，认识新的人",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "看看时间安排，合适就参加",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "和熟悉的人待在一起比较安心",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "遇到听不太懂的日语或规则时：",
+        "options": [
+          {
+            "label": "直接问身边的人",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "自己查资料，一步步弄清楚",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "先按习惯做，等有熟人时再问",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "累的时候，你更想：",
+        "options": [
+          {
+            "label": "换个环境，出门走走",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "早点睡，第二天照常",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "吃熟悉的家乡菜，和家人朋友聊聊",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "长假时你更可能：",
+        "options": [
+          {
+            "label": "安排一次去新地方的旅行",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "把平时没时间做的事一件件做完",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "回国，或者待在熟悉的环境里",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "EXPLORE": {
+        "observation": "在日本的生活里，你常用“去试试”来找到节奏。",
+        "condition": "新鲜感能带来能量；但连续探索也会累，记得给自己留休整的时间。",
+        "tip": "这周留一个完全不安排的半天，看看身体想做什么。"
+      },
+      "ROUTINE": {
+        "observation": "你靠稳定的步骤来安顿生活。",
+        "condition": "规律能让人安心；当计划被打乱时，可能会比平时更容易焦躁。",
+        "tip": "在每周计划里放一个“可以不做”的项目，练习一点弹性。"
+      },
+      "FAMILIAR": {
+        "observation": "熟悉的人、地方和食物，是你充电的方式。",
+        "condition": "这能带来安全感；如果长时间只待在熟悉的圈子里，也可能感到孤单，或和周围有距离。",
+        "tip": "这个月试一次“熟悉里带一点新”，比如和老朋友去一家新店。"
+      }
+    },
+    "tie": {
+      "observation": "你在{labels}上选的次数一样多，生活节奏会随状态变化。",
+      "condition": "并列说明你会根据精力和环境，换着用不同的方式安顿自己。",
+      "tip": "回看每一题的依据，想想精力好和累的时候，你分别会怎么选。"
+    }
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "tarotThemes": {
+    "LOVE": "在感情里，哪件事需要一点「{kw}」？",
+    "PEOPLE": "和身边的人相处时，哪里需要一点「{kw}」？",
+    "WORK": "工作或学习中，哪件事需要一点「{kw}」？",
+    "SELF": "今天的你，在哪件事上需要一点「{kw}」？"
+  },
+  "lenormandReading": "主题牌「{topicName}」说的是{topic}；提示牌「{hintName}」提醒你：{hint}。",
+  "quizPreparing": "学业职业、自我认知方向的测评还在准备，先试试这一套。",
+  "quizLabel": "「{label}」",
+  "listSeparator": "、",
+  "listLastSeparator": "和"
+}

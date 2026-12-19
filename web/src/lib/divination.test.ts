@@ -1,0 +1,78 @@
+// 运行：pnpm test（node --test，Node 22.18+ 可以直接运行 TypeScript）
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { charCount, hitsCrisis, isValidBirthday, isValidMonthDay, lifePathNumber, lifePathSteps, randomIndex, signFor, displayWidth, fitFontSize, isSameName } from "./divination.ts";
+
+test("生命灵数按 PRD T04-8 计算，中途得到 11、22、33 时保留", () => {
+  assert.equal(lifePathNumber(1992, 8, 14), 7);
+  assert.equal(lifePathNumber(1978, 1, 3), 11);
+  assert.equal(lifePathNumber(1999, 9, 9), 1); // 46 → 10 → 1
+  assert.equal(lifePathNumber(2000, 1, 1), 4);
+  assert.equal(lifePathNumber(1960, 1, 5), 22); // 第一次相加就是 22，保留
+  assert.equal(lifePathNumber(1960, 6, 29), 33); // 第一次相加就是 33，保留
+  assert.deepEqual(lifePathSteps(1992, 8, 14), [
+    { digits: "19920814", sum: 34 },
+    { digits: "34", sum: 7 },
+  ]);
+});
+
+test("生日日期检查：不存在的日期和未来的日期都不行", () => {
+  const today = new Date(Date.UTC(2026, 11, 18, 3));
+  assert.equal(isValidBirthday(1992, 8, 14, today), true);
+  assert.equal(isValidBirthday(2023, 2, 29, today), false);
+  assert.equal(isValidBirthday(2024, 2, 29, today), true);
+  assert.equal(isValidBirthday(1992, 13, 1, today), false);
+  assert.equal(isValidBirthday(1992, 4, 31, today), false);
+  assert.equal(isValidBirthday(1899, 12, 31, today), false);
+  assert.equal(isValidBirthday(2026, 12, 18, today), true);
+  assert.equal(isValidBirthday(2026, 12, 19, today), false);
+  assert.equal(isValidMonthDay(2, 29), true);
+  assert.equal(isValidMonthDay(2, 30), false);
+});
+
+const signs = [
+  { code: "ARIES", from: "03-21", to: "04-19" },
+  { code: "CAPRICORN", from: "12-22", to: "01-19" },
+  { code: "AQUARIUS", from: "01-20", to: "02-18" },
+  { code: "PISCES", from: "02-19", to: "03-20" },
+];
+
+test("星座按固定日期表对应，摩羯座跨年", () => {
+  assert.equal(signFor(3, 21, signs), "ARIES");
+  assert.equal(signFor(4, 19, signs), "ARIES");
+  assert.equal(signFor(12, 22, signs), "CAPRICORN");
+  assert.equal(signFor(1, 19, signs), "CAPRICORN");
+  assert.equal(signFor(1, 20, signs), "AQUARIUS");
+  assert.equal(signFor(2, 29, signs), "PISCES");
+});
+
+test("危机词不区分大小写，包含即命中", () => {
+  const terms = ["不想活", "kill myself", "死にたい"];
+  assert.equal(hitsCrisis("去吃火锅", terms), false);
+  assert.equal(hitsCrisis("I want to KILL MYSELF", terms), true);
+  assert.equal(hitsCrisis("もう死にたい", terms), true);
+  assert.equal(hitsCrisis("真的不想活了", terms), true);
+});
+
+test("按字计算长度，随机数在范围内", () => {
+  assert.equal(charCount("火锅"), 2);
+  assert.equal(charCount("🍜ラーメン"), 5);
+  for (let i = 0; i < 1000; i++) {
+    const n = randomIndex(6);
+    assert.ok(n >= 0 && n < 6);
+  }
+});
+
+test("长牌名缩小字号，英文名相同时不重复", () => {
+  assert.equal(displayWidth("愚者"), 2);
+  assert.equal(displayWidth("운명의 수레바퀴"), 7.55);
+  assert.equal(fitFontSize("愚者", 330, 40, 24, 0.12), 40);
+  // 英文长牌名要缩到一行放得下
+  const size = fitFontSize("The High Priestess", 330, 40, 24, 0.12);
+  assert.ok(size < 40 && size >= 24);
+  assert.ok(size * (displayWidth("The High Priestess") + 0.12 * 18) <= 330);
+  assert.equal(fitFontSize("Crossroads", 124, 22, 11, 0.15), 17);
+  assert.equal(fitFontSize("", 124, 22, 11), 22);
+  assert.equal(isSameName("Rider", "rider "), true);
+  assert.equal(isSameName("騎士", "Rider"), false);
+});

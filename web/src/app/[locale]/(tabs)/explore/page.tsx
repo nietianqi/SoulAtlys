@@ -1,0 +1,211 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ThemedArt } from "@/components/art/ThemedArt";
+import { Icon, type IconName } from "@/components/icons";
+import { fmt, useI18n } from "@/i18n/provider";
+import { scratch, useApi } from "@/lib/hooks";
+import { features } from "@/lib/stage";
+import type { QuizSummary } from "@/lib/types";
+
+type Tab = "rec" | "tarot" | "assess";
+const tabs: Tab[] = ["rec", "tarot", "assess"];
+
+export default function ExplorePage() {
+  const { t, href, locale } = useI18n();
+  const [tab, setTab] = useState<Tab>("rec");
+  const quizzes = useApi<QuizSummary[]>("/quizzes", locale);
+
+  // 首页快捷入口用 #tarot、#assess 直接打开对应分栏
+  useEffect(() => {
+    const read = () => {
+      const h = window.location.hash.slice(1);
+      if (tabs.includes(h as Tab)) setTab(h as Tab);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+
+  const select = (next: Tab) => {
+    setTab(next);
+    history.replaceState(null, "", `#${next}`);
+  };
+
+  const open = (quizzes.data ?? []).filter((q) => q.open);
+
+  // 占卜按一级分类列出已开放的玩法（PRD F04“占卜分类与开放顺序”）；三张牌阵属于 M4 会员，开放前不显示
+  type Game = { path: string; title: string; desc: string; freq: string; art?: "icon-tarot"; icon?: IconName };
+  const allCategories: { key: keyof typeof t.explore.categories; batch2?: boolean; games: Game[] }[] = [
+    {
+      key: "cards",
+      games: [
+        { path: "/tarot/daily", title: t.draw.title, desc: t.explore.dailyDesc, freq: t.explore.oncePerDay, art: "icon-tarot" },
+        { path: "/lenormand", title: t.lenormand.title, desc: t.lenormand.desc, freq: t.explore.oncePerDay, icon: "cards" },
+      ],
+    },
+    // 第二批（M2 起）：今日一签（抽签类）和星座配对（缘分类）
+    { key: "lots", batch2: true, games: [{ path: "/lot", title: t.lot.title, desc: t.lot.desc, freq: t.explore.oncePerDay, icon: "lot" }] },
+    { key: "astro", games: [{ path: "/zodiac", title: t.zodiac.title, desc: t.zodiac.desc, freq: t.explore.unlimited, icon: "orbit" }] },
+    { key: "match", batch2: true, games: [{ path: "/match", title: t.match.title, desc: t.match.desc, freq: t.explore.unlimited, icon: "pair" }] },
+    { key: "numbers", games: [{ path: "/numerology", title: t.numerology.title, desc: t.numerology.desc, freq: t.explore.unlimited, icon: "hash" }] },
+    {
+      key: "fun",
+      games: [
+        { path: "/answer-book", title: t.answerBook.title, desc: t.explore.answerDesc, freq: t.explore.thricePerDay, icon: "book" },
+        { path: "/wheel", title: t.wheel.title, desc: t.wheel.desc, freq: t.explore.unlimited, icon: "wheel" },
+      ],
+    },
+  ];
+  const categories = allCategories.filter((c) => !c.batch2 || features.divinationBatch2);
+
+  const gameLink = (g: Game) => (
+    <Link key={g.path} href={href(g.path)} className="glass flex items-center gap-3 rounded-[24px] p-3 pr-4">
+      {g.art ? (
+        <ThemedArt name={g.art} width={56} height={56} className="size-14 shrink-0" />
+      ) : (
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--chip-on)] text-accent">
+          <Icon name={g.icon ?? "sparkle"} size={28} />
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-[16px] font-semibold">{g.title}</span>
+        <span className="text-[13px] leading-5 text-muted">{g.desc}</span>
+      </span>
+      <span className="shrink-0 text-[12px] text-soft">{g.freq}</span>
+    </Link>
+  );
+
+  const tarotItems = (
+    <>
+      {categories.map((c) => (
+        <section key={c.key} aria-labelledby={`cat-${c.key}`} className="flex flex-col gap-2.5">
+          <h2 id={`cat-${c.key}`} className="flex items-baseline gap-2 px-1 pt-1">
+            <span className="serif text-[18px] font-bold">{t.explore.categories[c.key]}</span>
+            <span className="text-[12px] text-soft">{t.explore.categoryDesc[c.key]}</span>
+          </h2>
+          {c.games.map(gameLink)}
+        </section>
+      ))}
+      <p className="px-1 text-[12px] leading-5 text-soft">{t.explore.tarotNote}</p>
+    </>
+  );
+
+  const quizItems = (
+    <>
+      {quizzes.loading && <p className="px-1 text-sm text-muted">{t.common.loading}</p>}
+      {quizzes.error && (
+        <button type="button" onClick={quizzes.reload} className="glass min-h-12 rounded-2xl text-sm">
+          {t.common.error} {t.common.retry}
+        </button>
+      )}
+      {open.map((q) => (
+        <Link key={q.slug} href={href(`/quiz/${q.slug}`)} className="glass flex items-center gap-3 rounded-[24px] p-3 pr-4">
+          <span className="serif flex size-16 shrink-0 items-center justify-center rounded-2xl bg-[var(--chip-on)] text-[26px] font-bold text-accent">
+            {q.glyph}
+          </span>
+          <span className="flex flex-1 flex-col gap-0.5">
+            <span className="text-[16px] font-semibold">{q.title}</span>
+            <span className="text-[13px] text-muted">
+              {q.direction} · {q.topic}
+            </span>
+            <span className="text-[12px] text-soft">
+              {fmt(t.common.questions, { n: q.questionCount })} · {fmt(t.common.minutes, { n: q.minutes })} · {t.common.free}
+            </span>
+          </span>
+          <Icon name="chevronRight" size={18} className="text-soft" />
+        </Link>
+      ))}
+      <p className="px-1 text-[12px] leading-5 text-soft">{t.explore.assessNote}</p>
+    </>
+  );
+
+  return (
+    <main className="flex flex-col gap-4 px-4 pt-[max(20px,env(safe-area-inset-top))]">
+      <h1 className="serif px-1 text-[30px] font-bold">{t.explore.title}</h1>
+      <div role="tablist" aria-label={t.explore.title} className="glass grid grid-cols-3 rounded-full p-1">
+        {tabs.map((key) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            onClick={() => select(key)}
+            className={`min-h-10 rounded-full text-[15px] transition ${tab === key ? "glass-strong font-semibold text-tab" : "text-muted"}`}
+          >
+            {t.explore[key]}
+          </button>
+        ))}
+      </div>
+
+      <section role="tabpanel" className="flex flex-col gap-3">
+        {tab === "rec" && (
+          <>
+            <Link href={href("/tarot/daily")} className="glass relative flex min-h-[140px] overflow-hidden rounded-[28px]">
+              <span className="relative z-10 flex flex-col justify-center gap-2 pl-6">
+                <span className="serif text-[24px] font-bold">{t.draw.title}</span>
+                <span className="max-w-[150px] text-[13px] text-muted">{t.explore.dailyDesc}</span>
+              </span>
+              <span className="absolute -right-1 bottom-0 top-0 flex w-[210px] items-center">
+                <ThemedArt name="banner-cards" width={210} height={138} className="feather-left h-auto w-full" />
+              </span>
+            </Link>
+            {/* 恋爱是日本占卜里最常见的主题：感情主题的每日一牌和星座配对放在一起，随第二批在 M2 起显示 */}
+            {features.divinationBatch2 && (
+              <section aria-labelledby="love" className="glass flex flex-col gap-3 rounded-[24px] px-4 py-3.5">
+                <h2 id="love" className="flex items-center gap-2">
+                  <span className="flex size-9 items-center justify-center rounded-xl bg-[var(--chip-on)] text-accent">
+                    <Icon name="heart" size={20} />
+                  </span>
+                  <span className="flex flex-col">
+                    <span className="text-[16px] font-semibold">{t.explore.love.title}</span>
+                    <span className="text-[12px] leading-5 text-muted">{t.explore.love.desc}</span>
+                  </span>
+                </h2>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href={href("/tarot/daily")}
+                    onClick={() => scratch.set("dailyTheme", "LOVE")}
+                    className="glass-strong flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-center text-[14px] font-semibold"
+                  >
+                    <Icon name="cards" size={16} className="shrink-0 text-accent" />
+                    <span className="leading-tight">{t.explore.love.daily}</span>
+                  </Link>
+                  <Link
+                    href={href("/match")}
+                    className="glass-strong flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-center text-[14px] font-semibold"
+                  >
+                    <Icon name="pair" size={16} className="shrink-0 text-accent" />
+                    <span className="leading-tight">{t.explore.love.match}</span>
+                  </Link>
+                </div>
+              </section>
+            )}
+            <ul className="grid grid-cols-2 gap-2.5">
+              {categories
+                .flatMap((c) => c.games)
+                .filter((g) => !g.art && g.path !== "/answer-book")
+                .map((g) => (
+                  <li key={g.path}>
+                    <Link href={href(g.path)} className="glass flex min-h-[64px] items-center gap-2.5 rounded-[20px] px-3 py-2.5">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[var(--chip-on)] text-accent">
+                        <Icon name={g.icon ?? "sparkle"} size={22} />
+                      </span>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="line-clamp-2 text-[14px] font-semibold leading-5">{g.title}</span>
+                        <span className="text-[11px] text-soft">{g.freq}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+            </ul>
+            {quizItems}
+          </>
+        )}
+        {tab === "tarot" && tarotItems}
+        {tab === "assess" && quizItems}
+      </section>
+    </main>
+  );
+}

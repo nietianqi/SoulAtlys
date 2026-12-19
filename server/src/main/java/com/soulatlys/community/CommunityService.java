@@ -1,0 +1,898 @@
+package com.soulatlys.community;
+
+import com.soulatlys.auth.AppUserRepository;
+import com.soulatlys.auth.Viewer;
+import com.soulatlys.common.ApiException;
+import com.soulatlys.common.Codes;
+import com.soulatlys.common.Features;
+import com.soulatlys.common.Json;
+import com.soulatlys.common.Times;
+import com.soulatlys.content.Lang;
+import com.soulatlys.notify.NotificationService;
+import com.soulatlys.quiz.QuizService;
+import com.soulatlys.safety.SafetyService;
+import com.soulatlys.talk.ServiceRules;
+import com.soulatlys.talk.TalkStore;
+import com.soulatlys.tarot.TarotService;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Pattern;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * 社区（PRD F07）。首版只有文字帖、评论、共鸣和结果卡，不上传图片，不开放陌生人私信。
+ * 帖子分问答求助、经验分享和树洞；结果卡是求助或分享帖附带的卡片。
+ * 共鸣公开显示数字，但不按共鸣或回应数排序，不设热门榜；共鸣不计入有效回应。
+ * “等你回应”只列还没有有效回复的求助帖。有效回复 = 帖子作者以外的人、当前公开的回复；系统提醒、作者自答、被下架的回复都不算。
+ * 公开页面只显示社区昵称和头像（匿名树洞只显示匿名名），不暴露账号、支付、预约或登录编号。
+ */
+@Service
+public class CommunityService {
+
+    public record Profile(String nickname, String avatar, boolean notifyReplies) {}
+
+    public record Meta(List<Boards.Board> boards, List<String> avatars, List<String> reportReasons, List<String> moods,
+                       List<String> reactions) {}
+
+    public record CardView(String kind, TarotService.SharedCard tarot, String theme, QuizService.SharedQuiz quiz) {}
+
+    /** 列表卡片。匿名树洞的 nickname 为空，只给匿名名；reactions 为共鸣总数，作者隐藏数字时为空 */
+    public record PostCard(long id, String board, String kind, String want, String mood, String lang, String title, String excerpt,
+                           List<String> tags, String nickname, String anonName, String avatar, boolean lateNight, int replies,
+                           Integer reactions, String cardKind, String publishedAt) {}
+
+    public record ReplyTo(long id, String nickname, String anonName, String excerpt) {}
+
+    public record CommentView(long id, String nickname, String anonName, String avatar, String role, Long providerId, String body,
+                              String status, boolean mine, boolean byAuthor, boolean helpful, ReplyTo replyTo, boolean replyToRemoved,
+                              String createdAt) {}
+
+    public record PostView(long id, String board, String kind, String want, String mood, String replyMode, String visibility,
+                           boolean lateNight, boolean expired, String lang, String title, String body, List<String> tags,
+                           String nickname, String anonName, String avatar, String status, String reviewReason, String publishedAt,
+                           int version, CardView card, boolean mine, boolean bookmarked, boolean followingAuthor,
+                           boolean canCertifiedReply, boolean canReply, String pendingRevision, int replies, boolean hideCounts,
+                           Map<String, Integer> reactions, String myReaction, List<CommentView> comments) {}
+
+    public record NewCard(String kind, String theme, Long attemptId) {}
+
+    /**
+     * 发帖。树洞另带心情、回应方式、是否匿名显示（anonName 是发帖页预览时用的匿名名，不合格式时服务端另生成）和可见范围。
+     * “仅自己可见”的树洞不经过这里，由前端存为私密心事。
+     */
+    public record NewPost(String requestId, String board, String kind, String want, String lang, String title, String body,
+                          List<String> tags, NewCard card, String mood, String replyMode, boolean anonymous, String anonName,
+                          String visibility) {}
+
+    public record Edit(String title, String body, List<String> tags) {}
+
+    public record NewComment(String body, Long replyTo, boolean certified) {}
+
+    /** crisis：正文命中风险词，前端立即给作者看求助资源 */
+    public record Created(long id, String status, String reviewReason, boolean crisis) {}
+
+    public record MyPost(long id, String kind, String title, String excerpt, String board, String status, String reviewReason,
+                         String revisionStatus, boolean expired, String createdAt, int replies) {}
+
+    public record ReportResult(String caseNo) {}
+
+    /** 作者的帖子设置：隐藏共鸣数字；树洞改回应方式 */
+    public record Settings(Boolean hideCounts, String replyMode) {}
+
+    /** 共鸣：counts 按四种共鸣列出，作者隐藏数字时对他人为空；mine 是读者自己的选择 */
+    public record Reactions(Map<String, Integer> counts, String mine) {}
+
+    /** 数据库里的结果卡：只有编号和次数，渲染时按读者语言生成文字 */
+    record StoredCard(String kind, String code, String theme, String slug, Map<String, Integer> counts) {}
+
+    record PostRow(long id, long authorId, String requestId, String board, String kind, String want, String lang, String title,
+                   String body, String tags, String card, String status, String reviewReason, int version,
+                   LocalDateTime publishedAt, LocalDateTime createdAt, String mood, String replyMode, String anonName,
+                   String visibility, boolean lateNight, boolean hideCounts) {
+
+        List<String> tagList() {
+            return splitTags(tags);
+        }
+
+        boolean hole() {
+            return "HOLE".equals(kind);
+        }
+    }
+
+    record CommentRow(long id, long postId, long authorId, Long replyTo, String body, String role, Long providerId, String status,
+                      boolean helpful, LocalDateTime createdAt, String nickname, String avatar) {}
+
+    /** 作者在公开页面上显示成什么：昵称，或匿名名（头像取匿名名里的编号） */
+    record Shown(String nickname, String anonName, String avatar) {
+
+        static Shown of(String anonName, String nickname, String avatar) {
+            return anonName == null ? new Shown(nickname, null, avatar) : new Shown(null, anonName, anonAvatar(anonName));
+        }
+    }
+
+    static final int CERTIFIED_PER_DAY = 10;
+
+    /** “24 小时后不再公开”的树洞，公开满这么多小时后只有作者可见 */
+    static final int DAY_HOURS = 24;
+
+    private static final Pattern ANON = Pattern.compile("([a-z]+)-([1-9]\\d?)");
+
+    private static final String COMMENT_COLUMNS =
+            "c.id, c.post_id, c.author_id, c.reply_to, c.body, c.role, c.provider_id, c.status, c.helpful, c.created_at, cp.nickname, cp.avatar";
+
+    private final JdbcClient db;
+    private final Times times;
+    private final Features features;
+    private final NotificationService notifications;
+    private final TarotService tarot;
+    private final QuizService quizzes;
+    private final TalkStore talk;
+    private final AppUserRepository users;
+    private final SafetyService safety;
+
+    public CommunityService(JdbcClient db, Times times, Features features, NotificationService notifications, TarotService tarot,
+                            QuizService quizzes, TalkStore talk, AppUserRepository users, SafetyService safety) {
+        this.db = db;
+        this.times = times;
+        this.features = features;
+        this.notifications = notifications;
+        this.tarot = tarot;
+        this.quizzes = quizzes;
+        this.talk = talk;
+        this.users = users;
+        this.safety = safety;
+    }
+
+    public Meta meta() {
+        features.requireCommunity();
+        return new Meta(Boards.open(), Boards.AVATARS, Boards.REPORT_REASONS, Boards.MOODS, Boards.REACTIONS);
+    }
+
+    // ---------- 社区昵称 ----------
+
+    @Transactional(readOnly = true)
+    public Profile profile(Viewer viewer) {
+        features.requireCommunity();
+        return profileOf(viewer.requireUser()).orElse(null);
+    }
+
+    Optional<Profile> profileOf(long userId) {
+        return db.sql("select nickname, avatar, notify_replies from community_profile where user_id = :u").param("u", userId)
+                .query(Profile.class).optional();
+    }
+
+    /** 社区单独设置稳定昵称和头像，默认不复用私人资料 */
+    @Transactional
+    public Profile saveProfile(Viewer viewer, Profile req) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        String nickname = req.nickname() == null ? "" : req.nickname().strip();
+        if (nickname.length() < 2 || nickname.length() > 20) throw ApiException.badRequest("NICKNAME_INVALID", "昵称为 2 到 20 个字");
+        if (!ContentCheck.check(nickname).isEmpty()) throw ApiException.badRequest("NICKNAME_INVALID", "昵称里不能有联系方式或链接");
+        if (!in(Boards.AVATARS, req.avatar())) throw ApiException.badRequest("AVATAR_INVALID", "头像不正确");
+        long taken = db.sql("select count(*) from community_profile where nickname = :n and user_id <> :u")
+                .param("n", nickname).param("u", userId).query(Long.class).single();
+        if (taken > 0) throw ApiException.conflict("NICKNAME_TAKEN", "这个昵称已经有人用了");
+        int n = db.sql("update community_profile set nickname = :n, avatar = :a, notify_replies = :r where user_id = :u")
+                .param("n", nickname).param("a", req.avatar()).param("r", req.notifyReplies()).param("u", userId).update();
+        if (n == 0) {
+            db.sql("insert into community_profile (user_id, nickname, avatar, notify_replies, created_at) values (:u, :n, :a, :r, :t)")
+                    .param("u", userId).param("n", nickname).param("a", req.avatar()).param("r", req.notifyReplies())
+                    .param("t", times.nowUtc()).update();
+        }
+        return profileOf(userId).orElseThrow();
+    }
+
+    // ---------- 列表 ----------
+
+    /**
+     * 列表按发布时间倒序，不按共鸣或回应数排序。tab：recommended 推荐（不含深夜树洞）、waiting 等你回应、
+     * following 关注（不含匿名树洞，免得把匿名帖和作者关联起来）、holes 树洞。
+     * 到期的树洞对他人不再出现。
+     */
+    @Transactional(readOnly = true)
+    public List<PostCard> list(Viewer viewer, String tab, String board, String lang, String tag, int page) {
+        features.requireCommunity();
+        long me = viewer.loggedIn() ? viewer.userId() : -1;
+        if ("following".equals(tab) && me < 0) throw ApiException.unauthorized();
+        if (board != null && Boards.openBoard(board).isEmpty()) throw ApiException.notFound("BOARD_CLOSED", "这个板块暂未开放");
+        var sql = new StringBuilder("""
+                select p.id, p.board, p.kind, p.want, p.mood, p.lang, p.title, p.body, p.tags, p.card, p.published_at, p.anon_name,
+                p.late_night, p.hide_counts, cp.nickname, cp.avatar,
+                (select count(*) from post_comment c where c.post_id = p.id and c.status = 'VISIBLE' and c.author_id <> p.author_id) as replies,
+                (select count(*) from post_reaction r where r.post_id = p.id) as reactions
+                from post p join community_profile cp on cp.user_id = p.author_id
+                where p.status = 'PUBLISHED' and p.board in (:boards)
+                and (p.visibility <> 'DAY' or p.published_at > :cutoff)
+                and p.author_id not in (select blocked_id from community_block where user_id = :me)
+                and p.author_id not in (select user_id from community_block where blocked_id = :me)""");
+        Map<String, Object> params = new HashMap<>();
+        params.put("boards", Boards.open().stream().map(Boards.Board::code).toList());
+        params.put("me", me);
+        params.put("cutoff", cutoff());
+        if (board != null) {
+            sql.append(" and p.board = :board");
+            params.put("board", board);
+        }
+        if (lang != null && Lang.fromTag(lang).isPresent()) {
+            sql.append(" and p.lang = :lang");
+            params.put("lang", lang);
+        }
+        if (tag != null && tag.matches("[A-Z_]{2,20}")) {
+            sql.append(" and concat(',', p.tags, ',') like :tag");
+            params.put("tag", "%," + tag + ",%");
+        }
+        switch (tab == null ? "recommended" : tab) {
+            // 等你回应：别人发的、还没有他人有效回应的求助帖（自己的帖子不列）
+            case "waiting" -> sql.append(" and p.author_id <> :me and p.kind = 'HELP' and not exists (select 1 from post_comment c where c.post_id = p.id and c.status = 'VISIBLE' and c.author_id <> p.author_id)");
+            case "following" -> sql.append(" and p.anon_name is null and p.author_id in (select followee_id from community_follow where follower_id = :me)");
+            case "holes" -> sql.append(" and p.kind = 'HOLE'");
+            // 深夜树洞只在树洞分栏出现，那里顶部固定显示求助资源
+            default -> sql.append(" and not (p.kind = 'HOLE' and p.late_night = true)");
+        }
+        sql.append(" order by p.published_at desc, p.id desc limit 20 offset :offset");
+        params.put("offset", Math.max(0, page) * 20);
+        return db.sql(sql.toString()).params(params).query(CommunityService::cardOf).list();
+    }
+
+    private static PostCard cardOf(ResultSet rs, int i) throws SQLException {
+        String card = rs.getString("card");
+        var shown = Shown.of(rs.getString("anon_name"), rs.getString("nickname"), rs.getString("avatar"));
+        return new PostCard(rs.getLong("id"), rs.getString("board"), rs.getString("kind"), rs.getString("want"), rs.getString("mood"),
+                rs.getString("lang"), rs.getString("title"), excerpt(rs.getString("body"), 60), splitTags(rs.getString("tags")),
+                shown.nickname(), shown.anonName(), shown.avatar(), rs.getBoolean("late_night"), rs.getInt("replies"),
+                rs.getBoolean("hide_counts") ? null : rs.getInt("reactions"),
+                card == null ? null : Json.read(card, StoredCard.class).kind(),
+                Times.iso(rs.getObject("published_at", LocalDateTime.class)));
+    }
+
+    // ---------- 详情 ----------
+
+    @Transactional(readOnly = true)
+    public PostView detail(Viewer viewer, long id, Lang lang) {
+        features.requireCommunity();
+        long me = viewer.loggedIn() ? viewer.userId() : -1;
+        var p = post(id).orElseThrow(CommunityService::gone);
+        boolean mine = p.authorId() == me;
+        if (!"PUBLISHED".equals(p.status()) && !(mine && List.of("PENDING", "REJECTED", "SUSPENDED").contains(p.status()))) throw gone();
+        boolean expired = expired(p, cutoff());
+        // 到期的树洞只有作者本人能看
+        if (expired && !mine) throw gone();
+        if (blockedEither(me, p.authorId())) throw gone();
+        var author = profileOf(p.authorId()).orElseThrow(CommunityService::gone);
+        var shown = Shown.of(p.anonName(), author.nickname(), author.avatar());
+
+        var comments = db.sql("select " + COMMENT_COLUMNS + """
+                         from post_comment c join community_profile cp on cp.user_id = c.author_id
+                        where c.post_id = :p order by c.created_at, c.id""")
+                .param("p", id).query(CommentRow.class).list();
+        Map<Long, CommentRow> byId = new LinkedHashMap<>();
+        comments.forEach(c -> byId.put(c.id(), c));
+        List<CommentView> views = new ArrayList<>();
+        for (var c : comments) {
+            boolean own = c.authorId() == me;
+            if (!("VISIBLE".equals(c.status()) || (own && "PENDING".equals(c.status())))) continue;
+            if (blockedEither(me, c.authorId())) continue;
+            ReplyTo replyTo = null;
+            boolean removed = false;
+            if (c.replyTo() != null) {
+                var target = byId.get(c.replyTo());
+                if (target != null && "VISIBLE".equals(target.status()) && !blockedEither(me, target.authorId())) {
+                    var who = commenter(p, target);
+                    replyTo = new ReplyTo(target.id(), who.nickname(), who.anonName(), excerpt(target.body(), 40));
+                } else {
+                    // 原评论删除后保留回复结构，去掉对原评论的引用
+                    removed = true;
+                }
+            }
+            views.add(view(p, c, own, replyTo, removed));
+        }
+        int replies = (int) comments.stream().filter(c -> "VISIBLE".equals(c.status()) && c.authorId() != p.authorId()).count();
+        boolean bookmarked = me > 0 && exists("select count(*) from post_bookmark where user_id = :a and post_id = :b", me, id);
+        // 匿名树洞不能从帖子关注作者
+        boolean following = me > 0 && p.anonName() == null
+                && exists("select count(*) from community_follow where follower_id = :a and followee_id = :b", me, p.authorId());
+        String revision = mine ? db.sql("select status from post_revision where post_id = :p order by id desc limit 1")
+                .param("p", id).query(String.class).optional().orElse(null) : null;
+        boolean open = "PUBLISHED".equals(p.status()) && !expired;
+        boolean canReply = open && (mine || !p.hole() || "REPLIES".equals(p.replyMode()));
+        var reactions = reactions(p, me);
+        return new PostView(p.id(), p.board(), p.kind(), p.want(), p.mood(), p.replyMode(), p.visibility(), p.lateNight(),
+                mine && expired, p.lang(), p.title(), p.body(), p.tagList(), shown.nickname(), shown.anonName(), shown.avatar(),
+                p.status(), mine ? p.reviewReason() : null, Times.iso(p.publishedAt()), p.version(), renderCard(p.card(), lang), mine,
+                bookmarked, following, open && me > 0 && canCertify(me, p), canReply, revision, replies, p.hideCounts(),
+                reactions.counts(), reactions.mine(), views);
+    }
+
+    /** 评论者显示成什么：匿名树洞里作者本人的评论也用匿名名 */
+    private static Shown commenter(PostRow p, CommentRow c) {
+        return c.authorId() == p.authorId() ? Shown.of(p.anonName(), c.nickname(), c.avatar()) : new Shown(c.nickname(), null, c.avatar());
+    }
+
+    private static CommentView view(PostRow p, CommentRow c, boolean own, ReplyTo replyTo, boolean removed) {
+        var who = commenter(p, c);
+        return new CommentView(c.id(), who.nickname(), who.anonName(), who.avatar(), c.role(),
+                "COUNSELOR".equals(c.role()) ? c.providerId() : null, c.body(), c.status(), own, c.authorId() == p.authorId(),
+                c.helpful(), replyTo, removed, Times.iso(c.createdAt()));
+    }
+
+    private CardView renderCard(String json, Lang lang) {
+        if (json == null) return null;
+        var c = Json.read(json, StoredCard.class);
+        if ("TAROT".equals(c.kind())) {
+            var theme = c.theme() == null ? null : TarotService.Theme.valueOf(c.theme());
+            return tarot.sharedCard(c.code(), theme, lang).map(t -> new CardView("TAROT", t, c.theme(), null)).orElse(null);
+        }
+        return quizzes.sharedCard(c.slug(), c.counts(), lang).map(q -> new CardView("QUIZ", null, null, q)).orElse(null);
+    }
+
+    // ---------- 发帖与修改 ----------
+
+    /**
+     * 发帖。同一个 requestId 重试只创建一帖。自动检查命中时进入待审，交对应语种版主。
+     * 命中风险词时告诉前端给作者看求助资源；东京时间 22 点至 5 点（首版按无人值班处理）命中的帖子先不公开，等版主确认。
+     */
+    @Transactional
+    public Created create(Viewer viewer, NewPost req, Lang uiLang) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        if (profileOf(userId).isEmpty()) throw ApiException.conflict("NICKNAME_REQUIRED", "请先设置社区昵称");
+        if (req.requestId() == null || !req.requestId().matches("[\\w-]{8,40}")) throw ApiException.badRequest("REQUEST_ID_INVALID", "缺少请求编号");
+        var existing = db.sql("select * from post where author_id = :u and request_id = :r").param("u", userId).param("r", req.requestId())
+                .query(PostRow.class).optional();
+        if (existing.isPresent()) {
+            var e = existing.get();
+            return new Created(e.id(), e.status(), e.reviewReason(), safety.crisis(e.title() + "\n" + e.body()));
+        }
+
+        var board = Boards.openBoard(req.board()).orElseThrow(() -> ApiException.notFound("BOARD_CLOSED", "这个板块暂未开放"));
+        if (!in(Boards.KINDS, req.kind())) throw ApiException.badRequest("KIND_INVALID", "请选择帖子类型");
+        boolean hole = "HOLE".equals(req.kind());
+        String want = "HELP".equals(req.kind()) ? req.want() : null;
+        if ("HELP".equals(req.kind()) && !in(List.of("LISTEN", "ADVICE", "SIMILAR"), want)) {
+            throw ApiException.badRequest("WANT_REQUIRED", "求助帖请选择想要倾听、建议还是相似经历");
+        }
+        String mood = null;
+        String replyMode = null;
+        String anonName = null;
+        String visibility = "PUBLIC";
+        if (hole) {
+            mood = req.mood();
+            if (!in(Boards.MOODS, mood)) throw ApiException.badRequest("MOOD_REQUIRED", "请选择此刻的心情");
+            replyMode = req.replyMode() == null ? "REACTIONS" : req.replyMode();
+            if (!in(Boards.REPLY_MODES, replyMode)) throw ApiException.badRequest("REPLY_MODE_INVALID", "请选择想收到什么");
+            visibility = req.visibility() == null ? "PUBLIC" : req.visibility();
+            if (!in(List.of("PUBLIC", "DAY"), visibility)) throw ApiException.badRequest("VISIBILITY_INVALID", "请选择谁能看到");
+            if (req.anonymous()) anonName = anonName(req.anonName());
+        }
+        if (req.lang() == null || Lang.fromTag(req.lang()).isEmpty()) throw ApiException.badRequest("LANG_INVALID", "请确认原文语言");
+        String title = title(req.kind(), req.title());
+        String body = body(req.kind(), req.body());
+        String tags = tags(board, req.tags(), hole);
+        // 树洞不附结果卡
+        String card = hole ? null : storeCard(viewer, req.card(), uiLang);
+
+        var now = times.nowUtc();
+        boolean night = lateNight(now);
+        boolean crisis = safety.crisis(title + "\n" + body);
+        String reason = reviewReason(title, body, crisis, night);
+        String status = reason == null ? "PUBLISHED" : "PENDING";
+        var key = new GeneratedKeyHolder();
+        db.sql("""
+                        insert into post (author_id, request_id, board, kind, want, lang, title, body, tags, card, status, review_reason,
+                        version, published_at, created_at, updated_at, mood, reply_mode, anon_name, visibility, late_night, hide_counts)
+                        values (:u, :r, :b, :k, :w, :l, :title, :body, :tags, :card, :s, :reason, 1, :pub, :t, :t, :mood, :mode, :anon, :vis, :night, false)""")
+                .param("u", userId).param("r", req.requestId()).param("b", board.code()).param("k", req.kind()).param("w", want)
+                .param("l", req.lang()).param("title", title).param("body", body).param("tags", tags).param("card", card)
+                .param("s", status).param("reason", reason).param("pub", reason == null ? now : null).param("t", now)
+                .param("mood", mood).param("mode", replyMode).param("anon", anonName).param("vis", visibility)
+                .param("night", hole && night)
+                .update(key, "id");
+        return new Created(key.getKey().longValue(), status, reason, crisis);
+    }
+
+    /** 深夜命中风险词排在最前，其次是联系方式等自动检查结果；都没有则直接公开 */
+    private static String reviewReason(String title, String body, boolean crisis, boolean night) {
+        if (crisis && night) return "CRISIS";
+        var flags = ContentCheck.check(title, body);
+        return flags.isEmpty() ? null : flags.getFirst().name();
+    }
+
+    /** 结果卡在服务端生成：每日一牌只有牌面和提问，测评只有各做法的次数，不含答题记录和心事 */
+    private String storeCard(Viewer viewer, NewCard card, Lang lang) {
+        if (card == null) return null;
+        if ("TAROT".equals(card.kind())) {
+            var theme = card.theme() == null ? null : TarotService.Theme.valueOf(card.theme());
+            var today = tarot.today(viewer, theme, lang);
+            return Json.write(new StoredCard("TAROT", today.card().code(), card.theme(), null, null));
+        }
+        if ("QUIZ".equals(card.kind()) && card.attemptId() != null) {
+            var result = quizzes.attempt(card.attemptId(), viewer, lang);
+            Map<String, Integer> counts = new LinkedHashMap<>();
+            result.counts().forEach(c -> counts.put(c.key(), c.count()));
+            return Json.write(new StoredCard("QUIZ", null, null, result.slug(), counts));
+        }
+        throw ApiException.badRequest("CARD_INVALID", "结果卡不正确");
+    }
+
+    /**
+     * 修改。公开帖创建新版本重新审核，通过前只展示旧合规版；待审或被驳回的帖子直接改后重提。
+     */
+    @Transactional
+    public Created edit(Viewer viewer, long id, Edit req) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        var p = post(id).filter(x -> x.authorId() == userId).orElseThrow(CommunityService::gone);
+        var board = Boards.openBoard(p.board()).orElseThrow(() -> ApiException.notFound("BOARD_CLOSED", "这个板块暂未开放"));
+        String title = title(p.kind(), req.title());
+        String body = body(p.kind(), req.body());
+        String tags = tags(board, req.tags(), p.hole());
+        var now = times.nowUtc();
+        boolean crisis = safety.crisis(title + "\n" + body);
+        String reason = reviewReason(title, body, crisis, lateNight(now));
+        switch (p.status()) {
+            case "PUBLISHED" -> {
+                db.sql("update post_revision set status = 'REJECTED', reason = 'SUPERSEDED', decided_at = :t where post_id = :p and status = 'PENDING'")
+                        .param("t", now).param("p", id).update();
+                db.sql("insert into post_revision (post_id, title, body, tags, status, reason, created_at, decided_at) values (:p, :ti, :b, :tg, :s, :r, :t, :d)")
+                        .param("p", id).param("ti", title).param("b", body).param("tg", tags)
+                        .param("s", reason == null ? "APPROVED" : "PENDING").param("r", reason).param("t", now)
+                        .param("d", reason == null ? now : null).update();
+                if (reason == null) applyRevision(id, title, body, tags, now);
+                return new Created(id, reason == null ? "PUBLISHED" : "REVISION_PENDING", reason, crisis);
+            }
+            case "PENDING", "REJECTED", "SUSPENDED" -> {
+                // 只有自动检查拦下、还没人看过的帖子，改到检查通过后可以直接发布；
+                // 版主驳回或暂停过的帖子，改完一律回到人工审核，避免绕过版主的决定
+                boolean humanDecided = !"PENDING".equals(p.status()) || "RESUBMITTED".equals(p.reviewReason());
+                String status = reason == null && !humanDecided ? "PUBLISHED" : "PENDING";
+                String why = humanDecided ? "RESUBMITTED" : reason;
+                db.sql("""
+                                update post set title = :ti, body = :b, tags = :tg, status = :s, review_reason = :r, version = version + 1,
+                                published_at = coalesce(published_at, :pub), updated_at = :t where id = :id""")
+                        .param("ti", title).param("b", body).param("tg", tags).param("s", status).param("r", why)
+                        .param("pub", "PUBLISHED".equals(status) ? now : null).param("t", now).param("id", id).update();
+                return new Created(id, status, why, crisis);
+            }
+            default -> throw gone();
+        }
+    }
+
+    void applyRevision(long postId, String title, String body, String tags, LocalDateTime now) {
+        db.sql("update post set title = :ti, body = :b, tags = :tg, version = version + 1, updated_at = :t where id = :id")
+                .param("ti", title).param("b", body).param("tg", tags).param("t", now).param("id", postId).update();
+    }
+
+    /** 作者设置：隐藏或显示共鸣数字；树洞在“只收共鸣”和“也收回应”之间切换 */
+    @Transactional
+    public void settings(Viewer viewer, long id, Settings req) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        var p = post(id).filter(x -> x.authorId() == userId && !List.of("DELETED", "REMOVED").contains(x.status()))
+                .orElseThrow(CommunityService::gone);
+        if (req.replyMode() != null && (!p.hole() || !in(Boards.REPLY_MODES, req.replyMode()))) {
+            throw ApiException.badRequest("REPLY_MODE_INVALID", "只有树洞可以设置回应方式");
+        }
+        if (req.hideCounts() != null) {
+            db.sql("update post set hide_counts = :h where id = :id").param("h", req.hideCounts()).param("id", id).update();
+        }
+        if (req.replyMode() != null) {
+            db.sql("update post set reply_mode = :m where id = :id").param("m", req.replyMode()).param("id", id).update();
+        }
+    }
+
+    /** 删帖同时隐藏详情、评论和搜索结果，旧链接提示不可用。到期的树洞作者仍可删除 */
+    @Transactional
+    public void delete(Viewer viewer, long id) {
+        long userId = viewer.requireUser();
+        int n = db.sql("update post set status = 'DELETED', updated_at = :t where id = :id and author_id = :u and status <> 'DELETED'")
+                .param("t", times.nowUtc()).param("id", id).param("u", userId).update();
+        if (n == 0) throw gone();
+    }
+
+    /** 我的帖子。不列累计共鸣（T07-11），只列回应数 */
+    @Transactional(readOnly = true)
+    public List<MyPost> mine(Viewer viewer) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        return db.sql("""
+                        select p.id, p.kind, p.title, p.body, p.board, p.status, p.review_reason, p.created_at,
+                        (p.visibility = 'DAY' and p.published_at is not null and p.published_at <= :cutoff) as expired,
+                        (select r.status from post_revision r where r.post_id = p.id order by r.id desc limit 1) as revision_status,
+                        (select count(*) from post_comment c where c.post_id = p.id and c.status = 'VISIBLE' and c.author_id <> p.author_id) as replies
+                        from post p where p.author_id = :u and p.status <> 'DELETED' order by p.created_at desc limit 100""")
+                .param("u", userId).param("cutoff", cutoff())
+                .query((rs, i) -> new MyPost(rs.getLong("id"), rs.getString("kind"), rs.getString("title"), excerpt(rs.getString("body"), 40),
+                        rs.getString("board"), rs.getString("status"), rs.getString("review_reason"), rs.getString("revision_status"),
+                        rs.getBoolean("expired"), Times.iso(rs.getObject("created_at", LocalDateTime.class)), rs.getInt("replies")))
+                .list();
+    }
+
+    // ---------- 共鸣 ----------
+
+    /**
+     * 共鸣：每人每帖一种，可改选（kind 换一种）或撤回（kind 为空）。不能给自己的帖子共鸣。
+     * 共鸣不计入有效回应，不影响排序。作者当天第一次收到共鸣时发一条站内提醒，不写数字。
+     */
+    @Transactional
+    public Reactions react(Viewer viewer, long postId, String kind) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        var p = open(postId);
+        if (p.authorId() == userId) throw ApiException.badRequest("SELF", "不能给自己的帖子共鸣");
+        if (blockedEither(userId, p.authorId())) throw ApiException.conflict("BLOCKED", "你们之间不能互动");
+        if (kind == null) {
+            db.sql("delete from post_reaction where post_id = :p and user_id = :u").param("p", postId).param("u", userId).update();
+        } else {
+            if (!in(Boards.REACTIONS, kind)) throw ApiException.badRequest("REACTION_INVALID", "共鸣类型不正确");
+            if (!setReaction(postId, userId, kind)) {
+                try {
+                    db.sql("insert into post_reaction (post_id, user_id, kind, created_at) values (:p, :u, :k, :t)")
+                            .param("p", postId).param("u", userId).param("k", kind).param("t", times.nowUtc()).update();
+                    notifyReaction(p);
+                } catch (DuplicateKeyException e) {
+                    // 同一人几乎同时点了两次：按后一次改选处理
+                    setReaction(postId, userId, kind);
+                }
+            }
+        }
+        return reactions(p, userId);
+    }
+
+    private boolean setReaction(long postId, long userId, String kind) {
+        return db.sql("update post_reaction set kind = :k where post_id = :p and user_id = :u")
+                .param("k", kind).param("p", postId).param("u", userId).update() > 0;
+    }
+
+    /** 四种共鸣的数字（作者隐藏时对他人为空）和读者自己的选择 */
+    Reactions reactions(PostRow p, long viewerId) {
+        String mine = viewerId < 0 ? null : db.sql("select kind from post_reaction where post_id = :p and user_id = :u")
+                .param("p", p.id()).param("u", viewerId).query(String.class).optional().orElse(null);
+        if (p.hideCounts() && p.authorId() != viewerId) return new Reactions(null, mine);
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        Boards.REACTIONS.forEach(k -> counts.put(k, 0));
+        db.sql("select kind, count(*) as n from post_reaction where post_id = :p group by kind").param("p", p.id())
+                .query((rs, i) -> Map.entry(rs.getString("kind"), rs.getInt("n"))).list()
+                .forEach(e -> counts.computeIfPresent(e.getKey(), (k, v) -> e.getValue()));
+        return new Reactions(counts, mine);
+    }
+
+    /** 共鸣提醒按天合并：东京日期里只发第一条，只写“有人回应了你” */
+    private void notifyReaction(PostRow p) {
+        if (!profileOf(p.authorId()).map(Profile::notifyReplies).orElse(false)) return;
+        long sent = db.sql("select count(*) from notification where user_id = :u and kind = 'COMMUNITY_REACTION' and created_at >= :d")
+                .param("u", p.authorId()).param("d", Times.tokyoStartUtc(times.today())).query(Long.class).single();
+        if (sent == 0) notifications.send(p.authorId(), "COMMUNITY_REACTION", Map.of(), "/community/me", false);
+    }
+
+    // ---------- 评论 ----------
+
+    /**
+     * 评论。认证咨询师可以用认证身份回应求助帖：不诊断、不报价、不留联系方式或站外链接，提交时拦截；每天最多 10 条（拟定）。
+     * 版主的回复标记为运营回应。普通评论命中自动检查时先进入待审。“只收共鸣”的树洞只有作者本人可以补充。
+     */
+    @Transactional
+    public CommentView comment(Viewer viewer, long postId, NewComment req) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        profileOf(userId).orElseThrow(() -> ApiException.conflict("NICKNAME_REQUIRED", "请先设置社区昵称"));
+        var p = open(postId);
+        if (blockedEither(userId, p.authorId())) throw ApiException.conflict("BLOCKED", "你们之间不能互动");
+        if (p.hole() && !"REPLIES".equals(p.replyMode()) && p.authorId() != userId) {
+            throw ApiException.conflict("REPLIES_CLOSED", "这条树洞只收共鸣");
+        }
+        CommentRow target = null;
+        if (req.replyTo() != null) {
+            target = commentRow(req.replyTo()).filter(c -> c.postId() == postId && "VISIBLE".equals(c.status()))
+                    .orElseThrow(() -> ApiException.notFound("COMMENT_NOT_FOUND", "原评论已不可用"));
+            if (blockedEither(userId, target.authorId())) throw ApiException.conflict("BLOCKED", "你们之间不能互动");
+        }
+        String body = clean(req.body(), 1, 1000, "COMMENT_INVALID", "评论为 1 到 1000 个字");
+        var flags = ContentCheck.check(body);
+        var now = times.nowUtc();
+        String role = "USER";
+        Long providerId = null;
+        String status = flags.isEmpty() ? "VISIBLE" : "PENDING";
+        if (req.certified()) {
+            if (!canCertify(userId, p)) throw ApiException.conflict("CERTIFIED_NOT_ALLOWED", "只有认证咨询师可以用认证身份回应求助帖");
+            if (flags.contains(ContentCheck.Flag.CONTACT) || flags.contains(ContentCheck.Flag.LINK)) {
+                throw ApiException.badRequest("CONTACT_NOT_ALLOWED", "认证回应里不能留联系方式或站外链接");
+            }
+            long today = db.sql("select count(*) from post_comment where author_id = :u and role = 'COUNSELOR' and created_at >= :d")
+                    .param("u", userId).param("d", Times.tokyoStartUtc(times.today())).query(Long.class).single();
+            if (today >= CERTIFIED_PER_DAY) throw ApiException.conflict("CERTIFIED_LIMIT", "今天的认证回应已达上限");
+            role = "COUNSELOR";
+            providerId = talk.providerOfUser(userId).orElseThrow().id();
+        } else if (users.findById(userId).map(u -> u.hasRole("MODERATOR")).orElse(false)) {
+            role = "MODERATOR";
+            status = "VISIBLE";
+        }
+        var key = new GeneratedKeyHolder();
+        db.sql("""
+                        insert into post_comment (post_id, author_id, reply_to, body, role, provider_id, status, helpful, created_at)
+                        values (:p, :u, :r, :b, :role, :pid, :s, false, :t)""")
+                .param("p", postId).param("u", userId).param("r", req.replyTo()).param("b", body).param("role", role)
+                .param("pid", providerId).param("s", status).param("t", now).update(key, "id");
+        if ("VISIBLE".equals(status)) notifyReply(p, target, userId);
+        var saved = commentRow(key.getKey().longValue()).orElseThrow();
+        ReplyTo replyTo = null;
+        if (target != null) {
+            var who = commenter(p, target);
+            replyTo = new ReplyTo(target.id(), who.nickname(), who.anonName(), excerpt(target.body(), 40));
+        }
+        return view(p, saved, true, replyTo, false);
+    }
+
+    private Optional<CommentRow> commentRow(long id) {
+        return db.sql("select " + COMMENT_COLUMNS + " from post_comment c join community_profile cp on cp.user_id = c.author_id where c.id = :id")
+                .param("id", id).query(CommentRow.class).optional();
+    }
+
+    /** 回复提醒：站内，可关闭；预览不显示回复正文 */
+    void notifyReply(PostRow p, CommentRow target, long from) {
+        if (p.authorId() != from) {
+            if (profileOf(p.authorId()).map(Profile::notifyReplies).orElse(false)) {
+                notifications.send(p.authorId(), "COMMUNITY_REPLY", Map.of("postId", String.valueOf(p.id())), "/community/p/" + p.id(), false);
+            }
+        }
+        if (target != null && target.authorId() != from && target.authorId() != p.authorId()) {
+            if (profileOf(target.authorId()).map(Profile::notifyReplies).orElse(false)) {
+                notifications.send(target.authorId(), "COMMUNITY_REPLY", Map.of("postId", String.valueOf(p.id())), "/community/p/" + p.id(), false);
+            }
+        }
+    }
+
+    /** 作者把别人的回应标记为“有帮助”，可以取消 */
+    @Transactional
+    public void helpful(Viewer viewer, long commentId, boolean on) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        var c = commentRow(commentId).filter(x -> "VISIBLE".equals(x.status()))
+                .orElseThrow(() -> ApiException.notFound("COMMENT_NOT_FOUND", "找不到这条评论"));
+        var p = post(c.postId()).filter(x -> "PUBLISHED".equals(x.status())).orElseThrow(CommunityService::gone);
+        if (p.authorId() != userId) throw ApiException.conflict("NOT_AUTHOR", "只有帖子作者可以标记有帮助");
+        if (c.authorId() == userId) throw ApiException.badRequest("SELF", "不能标记自己的回应");
+        db.sql("update post_comment set helpful = :h where id = :id").param("h", on).param("id", commentId).update();
+    }
+
+    /** 评论只支持删除重发 */
+    @Transactional
+    public void deleteComment(Viewer viewer, long id) {
+        long userId = viewer.requireUser();
+        int n = db.sql("update post_comment set status = 'DELETED' where id = :id and author_id = :u and status in ('VISIBLE', 'PENDING')")
+                .param("id", id).param("u", userId).update();
+        if (n == 0) throw ApiException.notFound("COMMENT_NOT_FOUND", "找不到这条评论");
+    }
+
+    private boolean canCertify(long userId, PostRow p) {
+        if (!"HELP".equals(p.kind()) || p.authorId() == userId) return false;
+        return talk.providerOfUser(userId)
+                .filter(x -> x.kindEnum() == ServiceRules.Kind.COUNSELOR && x.certifiedReply() && x.sellable(times.today()))
+                .isPresent();
+    }
+
+    // ---------- 收藏、关注、拉黑、举报 ----------
+
+    @Transactional
+    public void bookmark(Viewer viewer, long postId, boolean on) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        if (on) open(postId);
+        else post(postId).orElseThrow(CommunityService::gone);
+        db.sql("delete from post_bookmark where user_id = :u and post_id = :p").param("u", userId).param("p", postId).update();
+        if (on) {
+            db.sql("insert into post_bookmark (user_id, post_id, created_at) values (:u, :p, :t)")
+                    .param("u", userId).param("p", postId).param("t", times.nowUtc()).update();
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<PostCard> bookmarks(Viewer viewer) {
+        long userId = viewer.requireUser();
+        var cutoff = cutoff();
+        var ids = db.sql("select post_id from post_bookmark where user_id = :u order by created_at desc limit 100")
+                .param("u", userId).query(Long.class).list();
+        return ids.stream().map(id -> post(id).filter(p -> "PUBLISHED".equals(p.status()))
+                        .filter(p -> p.authorId() == userId || !expired(p, cutoff))
+                        .filter(p -> !blockedEither(userId, p.authorId())).map(this::card).orElse(null))
+                .filter(java.util.Objects::nonNull).toList();
+    }
+
+    private PostCard card(PostRow p) {
+        var a = profileOf(p.authorId()).orElseThrow();
+        var shown = Shown.of(p.anonName(), a.nickname(), a.avatar());
+        int replies = db.sql("select count(*) from post_comment where post_id = :p and status = 'VISIBLE' and author_id <> :a")
+                .param("p", p.id()).param("a", p.authorId()).query(Integer.class).single();
+        int reactions = db.sql("select count(*) from post_reaction where post_id = :p").param("p", p.id()).query(Integer.class).single();
+        return new PostCard(p.id(), p.board(), p.kind(), p.want(), p.mood(), p.lang(), p.title(), excerpt(p.body(), 60), p.tagList(),
+                shown.nickname(), shown.anonName(), shown.avatar(), p.lateNight(), replies, p.hideCounts() ? null : reactions,
+                p.card() == null ? null : Json.read(p.card(), StoredCard.class).kind(), Times.iso(p.publishedAt()));
+    }
+
+    /** 关注、拉黑都以社区昵称指代对方，不暴露账号编号 */
+    @Transactional
+    public void follow(Viewer viewer, String nickname, boolean on) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        long other = userOfNickname(nickname);
+        if (other == userId) throw ApiException.badRequest("SELF", "不能关注自己");
+        db.sql("delete from community_follow where follower_id = :a and followee_id = :b").param("a", userId).param("b", other).update();
+        if (on) {
+            if (blockedEither(userId, other)) throw ApiException.conflict("BLOCKED", "你们之间不能互动");
+            db.sql("insert into community_follow (follower_id, followee_id, created_at) values (:a, :b, :t)")
+                    .param("a", userId).param("b", other).param("t", times.nowUtc()).update();
+        }
+    }
+
+    /** 拉黑后双方不能新增互动，列表隐藏对方内容，取消相互关注，双方给对方帖子的共鸣也不再计数 */
+    @Transactional
+    public void block(Viewer viewer, String nickname, boolean on) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        long other = userOfNickname(nickname);
+        if (other == userId) throw ApiException.badRequest("SELF", "不能拉黑自己");
+        db.sql("delete from community_block where user_id = :a and blocked_id = :b").param("a", userId).param("b", other).update();
+        if (on) {
+            db.sql("insert into community_block (user_id, blocked_id, created_at) values (:a, :b, :t)")
+                    .param("a", userId).param("b", other).param("t", times.nowUtc()).update();
+            db.sql("delete from community_follow where (follower_id = :a and followee_id = :b) or (follower_id = :b and followee_id = :a)")
+                    .param("a", userId).param("b", other).update();
+            db.sql("""
+                            delete from post_reaction where (user_id = :a and post_id in (select id from post where author_id = :b))
+                            or (user_id = :b and post_id in (select id from post where author_id = :a))""")
+                    .param("a", userId).param("b", other).update();
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> blocked(Viewer viewer) {
+        long userId = viewer.requireUser();
+        return db.sql("select cp.nickname from community_block b join community_profile cp on cp.user_id = b.blocked_id where b.user_id = :u")
+                .param("u", userId).query(String.class).list();
+    }
+
+    /** 举报：返回案件编号。同一人对同一内容的未结案件不重复创建。不公开举报者 */
+    @Transactional
+    public ReportResult report(Viewer viewer, String targetType, long targetId, String reason, String note) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        if (!in(List.of("POST", "COMMENT"), targetType)) throw ApiException.badRequest("TARGET_INVALID", "举报对象不正确");
+        if (!in(Boards.REPORT_REASONS, reason)) throw ApiException.badRequest("REASON_INVALID", "请选择举报理由");
+        var cutoff = cutoff();
+        boolean exists = "POST".equals(targetType)
+                ? post(targetId).filter(p -> "PUBLISHED".equals(p.status()) && !expired(p, cutoff)).isPresent()
+                : db.sql("select count(*) from post_comment where id = :id and status = 'VISIBLE'").param("id", targetId).query(Long.class).single() > 0;
+        if (!exists) throw gone();
+        var open = db.sql("select case_no from community_report where reporter_id = :u and target_type = :t and target_id = :id and status = 'OPEN'")
+                .param("u", userId).param("t", targetType).param("id", targetId).query(String.class).optional();
+        if (open.isPresent()) return new ReportResult(open.get());
+        var now = times.nowUtc();
+        String caseNo = Codes.next('R', now);
+        db.sql("""
+                        insert into community_report (case_no, reporter_id, target_type, target_id, reason, note, status, created_at)
+                        values (:c, :u, :t, :id, :r, :n, 'OPEN', :now)""")
+                .param("c", caseNo).param("u", userId).param("t", targetType).param("id", targetId).param("r", reason)
+                .param("n", note == null || note.isBlank() ? null : note.strip().substring(0, Math.min(500, note.strip().length())))
+                .param("now", now).update();
+        return new ReportResult(caseNo);
+    }
+
+    // ---------- 内部 ----------
+
+    Optional<PostRow> post(long id) {
+        return db.sql("select * from post where id = :id").param("id", id).query(PostRow.class).optional();
+    }
+
+    /** 可以互动的帖子：已公开且没有到期 */
+    private PostRow open(long id) {
+        var cutoff = cutoff();
+        return post(id).filter(x -> "PUBLISHED".equals(x.status()) && !expired(x, cutoff)).orElseThrow(CommunityService::gone);
+    }
+
+    private LocalDateTime cutoff() {
+        return times.nowUtc().minusHours(DAY_HOURS);
+    }
+
+    /** 选了“24 小时后不再公开”、公开已满 24 小时的树洞 */
+    static boolean expired(PostRow p, LocalDateTime cutoff) {
+        return "DAY".equals(p.visibility()) && p.publishedAt() != null && !p.publishedAt().isAfter(cutoff);
+    }
+
+    /** 东京时间 22 点至次日 5 点 */
+    static boolean lateNight(LocalDateTime utc) {
+        int hour = utc.atOffset(ZoneOffset.UTC).atZoneSameInstant(Times.TOKYO).getHour();
+        return hour >= 22 || hour < 5;
+    }
+
+    /** 匿名名是“头像编号-数字”，前端按语言显示成“月亮旅人 · 37”这样的名字。发帖页预览时选好的沿用，格式不对就另生成 */
+    static String anonName(String candidate) {
+        if (candidate != null) {
+            var m = ANON.matcher(candidate);
+            if (m.matches() && Boards.AVATARS.contains(m.group(1))) return candidate;
+        }
+        var r = ThreadLocalRandom.current();
+        return Boards.AVATARS.get(r.nextInt(Boards.AVATARS.size())) + "-" + (1 + r.nextInt(99));
+    }
+
+    static String anonAvatar(String anonName) {
+        return anonName.substring(0, anonName.indexOf('-'));
+    }
+
+    private long userOfNickname(String nickname) {
+        return db.sql("select user_id from community_profile where nickname = :n").param("n", nickname).query(Long.class).optional()
+                .orElseThrow(() -> ApiException.notFound("NICKNAME_NOT_FOUND", "找不到这个昵称"));
+    }
+
+    boolean blockedEither(long a, long b) {
+        if (a < 0 || b < 0 || a == b) return false;
+        return db.sql("select count(*) from community_block where (user_id = :a and blocked_id = :b) or (user_id = :b and blocked_id = :a)")
+                .param("a", a).param("b", b).query(Long.class).single() > 0;
+    }
+
+    /** List.of 的 contains(null) 会抛异常，这里先判空 */
+    private static boolean in(List<String> allowed, String value) {
+        return value != null && allowed.contains(value);
+    }
+
+    private boolean exists(String sql, long a, long b) {
+        return db.sql(sql).param("a", a).param("b", b).query(Long.class).single() > 0;
+    }
+
+    /** 求助和分享要 1 到 3 个本板块的话题标签；树洞可以不选 */
+    private static String tags(Boards.Board board, List<String> tags, boolean optional) {
+        List<String> list = tags == null ? List.of() : tags;
+        if ((list.isEmpty() && !optional) || list.size() > 3 || list.stream().distinct().count() != list.size()
+                || !board.tags().containsAll(list)) {
+            throw ApiException.badRequest("TAGS_INVALID", "请选 1 到 3 个本板块的话题标签");
+        }
+        return String.join(",", list);
+    }
+
+    /** 求助和分享的标题 4 到 60 个字；树洞可以不写标题 */
+    private static String title(String kind, String title) {
+        if ("HOLE".equals(kind)) {
+            String t = title == null ? "" : title.strip();
+            return t.isEmpty() ? "" : clean(t, 1, 60, "TITLE_INVALID", "标题最多 60 个字");
+        }
+        return clean(title, 4, 60, "TITLE_INVALID", "标题为 4 到 60 个字");
+    }
+
+    private static String body(String kind, String body) {
+        return "HOLE".equals(kind)
+                ? clean(body, 2, 2000, "BODY_INVALID", "树洞为 2 到 2000 个字")
+                : clean(body, 10, 4000, "BODY_INVALID", "正文为 10 到 4000 个字");
+    }
+
+    private static String clean(String text, int min, int max, String code, String message) {
+        String t = text == null ? "" : text.strip();
+        if (t.codePointCount(0, t.length()) < min || t.codePointCount(0, t.length()) > max) throw ApiException.badRequest(code, message);
+        return t;
+    }
+
+    static String excerpt(String text, int max) {
+        String t = text.replaceAll("\\s+", " ").strip();
+        return t.length() <= max ? t : t.substring(0, max) + "…";
+    }
+
+    private static List<String> splitTags(String tags) {
+        return tags == null || tags.isBlank() ? List.of() : Arrays.asList(tags.split(","));
+    }
+
+    static ApiException gone() {
+        return ApiException.notFound("POST_GONE", "这条内容已不可用");
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "tarotThemes": {
+    "LOVE": "恋愛のなかで、少し「{kw}」が必要なことは何でしょう？",
+    "PEOPLE": "まわりの人との関わりで、少し「{kw}」が必要なところはどこでしょう？",
+    "WORK": "仕事や勉強で、少し「{kw}」が必要なことは何でしょう？",
+    "SELF": "今日のあなたにとって、少し「{kw}」が必要なことは何でしょう？"
+  },
+  "lenormandReading": "テーマカード「{topicName}」が表すのは、{topic}。ヒントカード「{hintName}」からのひとこと：{hint}。",
+  "quizPreparing": "仕事・学び、自己理解のセルフチェックは準備中です。まずはこちらを試してみてください。",
+  "quizLabel": "「{label}」",
+  "listSeparator": "、",
+  "listLastSeparator": "と"
+}

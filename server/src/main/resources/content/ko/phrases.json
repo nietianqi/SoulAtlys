@@ -1,0 +1,13 @@
+{
+  "tarotThemes": {
+    "LOVE": "연애에서 ‘{kw}’ 한 스푼이 필요한 일은 무엇일까요?",
+    "PEOPLE": "주변 사람들과 지낼 때, ‘{kw}’ 한 스푼이 필요한 곳은 어디일까요?",
+    "WORK": "일이나 공부에서 ‘{kw}’ 한 스푼이 필요한 일은 무엇일까요?",
+    "SELF": "오늘의 나에게 ‘{kw}’ 한 스푼이 필요한 일은 무엇일까요?"
+  },
+  "lenormandReading": "주제 카드 ‘{topicName}’의 이야기는 {topic}에 관한 거예요. 힌트 카드 ‘{hintName}’의 메시지: {hint}.",
+  "quizPreparing": "일·공부, 자기 이해 분야의 셀프 체크는 아직 준비 중이에요. 먼저 이것부터 해 보세요.",
+  "quizLabel": "‘{label}’",
+  "listSeparator": ", ",
+  "listLastSeparator": ", "
+}

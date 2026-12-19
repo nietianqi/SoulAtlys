@@ -1,0 +1,111 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { NicknameForm } from "@/components/community/NicknameForm";
+import { Waterfall } from "@/components/community/PostTile";
+import { TopBar } from "@/components/shell/TopBar";
+import { Notice, Segmented } from "@/components/ui";
+import { fmt, useI18n } from "@/i18n/provider";
+import { api } from "@/lib/api";
+import { formatDate, scratch, useApi } from "@/lib/hooks";
+import { useSession } from "@/lib/session";
+import { reasonText, type CommunityProfile, type MyPost, type PostCard } from "@/lib/talk";
+
+type Tab = "posts" | "bookmarks" | "blocked" | "profile";
+
+/** 我的社区：已发布、待审及驳回的帖子，收藏，拉黑名单，昵称与通知 */
+export default function CommunityMePage() {
+  const { t, href, locale } = useI18n();
+  const { user, ready } = useSession();
+  const [tab, setTab] = useState<Tab>("posts");
+  const profile = useApi<CommunityProfile | undefined>(user ? "/community/profile" : null, locale);
+  const posts = useApi<MyPost[]>(user && tab === "posts" ? "/community/mine" : null, locale);
+  const saved = useApi<PostCard[]>(user && tab === "bookmarks" ? "/community/bookmarks" : null, locale);
+  const blocked = useApi<string[]>(user && tab === "blocked" ? "/community/blocks" : null, locale);
+
+  return (
+    <main className="flex min-h-dvh flex-col">
+      <TopBar title={t.community.me.title} backHref={href("/community")} />
+      <div className="flex flex-col gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
+        {ready && !user && (
+          <Link href={href("/login")} onClick={() => scratch.set("returnTo", "/community/me")} className="btn-primary mt-8 self-center">
+            {t.login.submit}
+          </Link>
+        )}
+        {user && (
+          <Segmented
+            label={t.community.me.title}
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: "posts", label: t.community.me.posts },
+              { value: "bookmarks", label: t.community.me.bookmarks },
+              { value: "blocked", label: t.community.me.blocked },
+              { value: "profile", label: t.community.nickname.label },
+            ]}
+          />
+        )}
+
+        {tab === "posts" && (
+          <ul className="flex flex-col gap-2">
+            {posts.data?.length === 0 && <p className="py-8 text-center text-[14px] text-muted">{t.community.empty}</p>}
+            {posts.data?.map((p) => (
+              <li key={p.id}>
+                <Link href={href(`/community/p/${p.id}`)} className="glass flex flex-col gap-1 rounded-[18px] px-4 py-3">
+                  <span className="flex items-center gap-2">
+                    <span className="line-clamp-1 flex-1 font-semibold">{p.title || p.excerpt}</span>
+                    <span className={`shrink-0 text-[12px] ${p.expired ? "text-soft" : p.status === "PUBLISHED" ? "text-tab" : p.status === "PENDING" ? "text-accent" : "text-danger"}`}>
+                      {p.expired ? t.community.me.expired : t.community.detail.status[p.status]}
+                    </span>
+                  </span>
+                  <span className="text-[12px] text-soft">
+                    {formatDate(p.createdAt, locale)} · {t.community.kinds[p.kind]} · {t.directions[p.board]} · {fmt(t.community.replies, { n: p.replies })}
+                    {p.revisionStatus === "PENDING" && ` · ${t.community.detail.revision.PENDING}`}
+                  </span>
+                  {p.reviewReason && p.status !== "PUBLISHED" && (
+                    <span className="text-[12px] text-muted">
+                      {fmt(t.community.detail.reason, { reason: reasonText(t, p.reviewReason) })}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {tab === "bookmarks" && (
+          <>
+            {saved.data?.length === 0 && <p className="py-8 text-center text-[14px] text-muted">{t.community.empty}</p>}
+            <Waterfall posts={saved.data ?? []} />
+          </>
+        )}
+
+        {tab === "blocked" && (
+          <ul className="flex flex-col gap-2">
+            {blocked.data?.length === 0 && <p className="py-8 text-center text-[14px] text-muted">{t.work.empty}</p>}
+            {blocked.data?.map((n) => (
+              <li key={n} className="glass flex items-center rounded-[16px] px-4 py-2 text-[14px]">
+                <span className="flex-1">{n}</span>
+                <button
+                  type="button"
+                  onClick={() => api(`/community/blocks/${encodeURIComponent(n)}`, { method: "DELETE" }).then(blocked.reload)}
+                  className="min-h-9 text-[13px] text-tab"
+                >
+                  {t.community.me.unblock}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {tab === "profile" && user && !profile.loading && (
+          <>
+            {profile.data === undefined && <Notice>{t.community.nickname.lead}</Notice>}
+            <NicknameForm current={profile.data ?? null} onSaved={() => profile.reload()} />
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,290 @@
+[
+  {
+    "number": 1,
+    "name": "骑士",
+    "nameEn": "Rider",
+    "topic": "消息和新的动静",
+    "hint": "有想说的话，可以先说出口",
+    "question": "最近在等的消息里，哪一条其实可以由你先问一句？"
+  },
+  {
+    "number": 2,
+    "name": "幸运草",
+    "nameEn": "Clover",
+    "topic": "小小的好运和轻松",
+    "hint": "别把小机会想得太重，试试再说",
+    "question": "今天有什么小事，可以轻松地试一下？"
+  },
+  {
+    "number": 3,
+    "name": "船",
+    "nameEn": "Ship",
+    "topic": "出发、距离和远方",
+    "hint": "往前走一小段，再决定方向也来得及",
+    "question": "如果给自己一次小小的出发，你想去哪里？"
+  },
+  {
+    "number": 4,
+    "name": "房子",
+    "nameEn": "House",
+    "topic": "家、安稳和自己的地方",
+    "hint": "先把身边的小空间整理好",
+    "question": "让你觉得安心的地方，最近有好好待在那里吗？"
+  },
+  {
+    "number": 5,
+    "name": "树",
+    "nameEn": "Tree",
+    "topic": "慢慢长大的东西",
+    "hint": "给自己一点时间，不用今天就看到结果",
+    "question": "有哪件事，你愿意再给它一些时间？"
+  },
+  {
+    "number": 6,
+    "name": "云",
+    "nameEn": "Clouds",
+    "topic": "还看不太清的地方",
+    "hint": "还没想明白时，先不急着下结论",
+    "question": "现在让你犹豫的，是信息不够，还是心里没准备好？"
+  },
+  {
+    "number": 7,
+    "name": "蛇",
+    "nameEn": "Snake",
+    "topic": "绕弯的路和复杂的关系",
+    "hint": "直接问清楚，比反复猜更省力",
+    "question": "有哪件事你一直在猜，其实可以直接问？"
+  },
+  {
+    "number": 8,
+    "name": "棺材",
+    "nameEn": "Coffin",
+    "topic": "结束和休息",
+    "hint": "允许一件事告一段落",
+    "question": "有什么可以放下，让自己轻一点？"
+  },
+  {
+    "number": 9,
+    "name": "花束",
+    "nameEn": "Bouquet",
+    "topic": "礼物、欣赏和好意",
+    "hint": "大方收下别人的好意，也记得夸夸自己",
+    "question": "最近谁的好意让你记住了？你想怎么回应？"
+  },
+  {
+    "number": 10,
+    "name": "镰刀",
+    "nameEn": "Scythe",
+    "topic": "突然的决定和收获",
+    "hint": "该做决定时，干脆一点也没关系",
+    "question": "有什么决定，你已经想得够久了？"
+  },
+  {
+    "number": 11,
+    "name": "鞭子",
+    "nameEn": "Whip",
+    "topic": "反复出现的念头和争论",
+    "hint": "同样的话说第三遍之前，先停一下",
+    "question": "哪个念头在你脑子里转了很多遍？把它写下来会怎样？"
+  },
+  {
+    "number": 12,
+    "name": "鸟",
+    "nameEn": "Birds",
+    "topic": "交谈和小小的紧张",
+    "hint": "说话慢一点，听的人会更容易懂",
+    "question": "最近有哪次对话，你想重新说一遍？"
+  },
+  {
+    "number": 13,
+    "name": "孩子",
+    "nameEn": "Child",
+    "topic": "新的开始和好奇心",
+    "hint": "像第一次做一样，允许自己不熟练",
+    "question": "有什么新的事，你想用初学者的心情试试？"
+  },
+  {
+    "number": 14,
+    "name": "狐狸",
+    "nameEn": "Fox",
+    "topic": "聪明和自我保护",
+    "hint": "照顾好自己的利益，也是一种认真",
+    "question": "在哪件事上，你需要多为自己想一点？"
+  },
+  {
+    "number": 15,
+    "name": "熊",
+    "nameEn": "Bear",
+    "topic": "力量、资源和照顾",
+    "hint": "你比自己以为的更有力量",
+    "question": "你手里已经有的资源里，哪一个还没用上？"
+  },
+  {
+    "number": 16,
+    "name": "星星",
+    "nameEn": "Stars",
+    "topic": "方向和希望",
+    "hint": "抬头看看远一点的目标",
+    "question": "如果一年后回头看，今天的哪一步最重要？"
+  },
+  {
+    "number": 17,
+    "name": "鹳",
+    "nameEn": "Stork",
+    "topic": "变化和换个位置",
+    "hint": "小小的改变，也算是在往前走",
+    "question": "你想在生活里改变的一件小事是什么？"
+  },
+  {
+    "number": 18,
+    "name": "狗",
+    "nameEn": "Dog",
+    "topic": "朋友和信任",
+    "hint": "联系一个让你放心的人",
+    "question": "最近有谁，是你想好好说声谢谢的？"
+  },
+  {
+    "number": 19,
+    "name": "塔",
+    "nameEn": "Tower",
+    "topic": "边界、独处和规则",
+    "hint": "给自己留一段不被打扰的时间",
+    "question": "你需要在哪里多划一条清楚的线？"
+  },
+  {
+    "number": 20,
+    "name": "花园",
+    "nameEn": "Garden",
+    "topic": "人群、聚会和公开的场合",
+    "hint": "走出去一点，看看别人在做什么",
+    "question": "最近有什么场合，你想去又有点犹豫？"
+  },
+  {
+    "number": 21,
+    "name": "山",
+    "nameEn": "Mountain",
+    "topic": "阻碍和需要耐心的事",
+    "hint": "绕一下路，也是一种前进",
+    "question": "眼前这座“山”，可以拆成哪几小步？"
+  },
+  {
+    "number": 22,
+    "name": "岔路",
+    "nameEn": "Crossroads",
+    "topic": "选择和不止一条路",
+    "hint": "把每条路都写下来，再慢慢比较",
+    "question": "如果没有“必须选对”的压力，你会怎么选？"
+  },
+  {
+    "number": 23,
+    "name": "老鼠",
+    "nameEn": "Mice",
+    "topic": "一点点流失的精力",
+    "hint": "留意那些悄悄消耗你的小事",
+    "question": "最近是什么在一点点消耗你的力气？"
+  },
+  {
+    "number": 24,
+    "name": "心",
+    "nameEn": "Heart",
+    "topic": "爱和在意",
+    "hint": "把在意说出来，比藏在心里轻松",
+    "question": "你在意的人或事，最近有好好表达吗？"
+  },
+  {
+    "number": 25,
+    "name": "戒指",
+    "nameEn": "Ring",
+    "topic": "约定和承诺",
+    "hint": "回头看看你答应过自己的事",
+    "question": "有哪个约定，你想重新确认一下？"
+  },
+  {
+    "number": 26,
+    "name": "书",
+    "nameEn": "Book",
+    "topic": "还不知道的事和学习",
+    "hint": "多了解一点，再做判断",
+    "question": "有什么是你想弄明白、但还没开始查的？"
+  },
+  {
+    "number": 27,
+    "name": "信",
+    "nameEn": "Letter",
+    "topic": "文字、消息和沟通",
+    "hint": "写下来，往往比说出口更清楚",
+    "question": "如果给自己写一封短信，你想说什么？"
+  },
+  {
+    "number": 28,
+    "name": "绅士",
+    "nameEn": "Gentleman",
+    "topic": "你自己的态度",
+    "hint": "这一次，可以由你先迈出一步",
+    "question": "在哪件事上，你愿意主动一点？"
+  },
+  {
+    "number": 29,
+    "name": "淑女",
+    "nameEn": "Lady",
+    "topic": "身边重要的人",
+    "hint": "关心别人的时候，也问问自己的感受",
+    "question": "此刻你心里最真实的感受是什么？"
+  },
+  {
+    "number": 30,
+    "name": "百合",
+    "nameEn": "Lily",
+    "topic": "平静和成熟",
+    "hint": "慢下来，用平和的方式处理",
+    "question": "什么能让你今天平静一点？"
+  },
+  {
+    "number": 31,
+    "name": "太阳",
+    "nameEn": "Sun",
+    "topic": "活力和进展",
+    "hint": "给自己的进步一点肯定",
+    "question": "最近哪件事，你做得比自己想的好？"
+  },
+  {
+    "number": 32,
+    "name": "月亮",
+    "nameEn": "Moon",
+    "topic": "情绪和被看见",
+    "hint": "你的情绪值得被认真对待",
+    "question": "今天你的心情，最想被谁听见？"
+  },
+  {
+    "number": 33,
+    "name": "钥匙",
+    "nameEn": "Key",
+    "topic": "答案和打开的门",
+    "hint": "答案可能比你想的更简单",
+    "question": "如果答案很简单，它会是什么？"
+  },
+  {
+    "number": 34,
+    "name": "鱼",
+    "nameEn": "Fish",
+    "topic": "流动和交换",
+    "hint": "留意你付出的和得到的是否平衡",
+    "question": "最近你在哪里付出了很多？又得到了什么？"
+  },
+  {
+    "number": 35,
+    "name": "锚",
+    "nameEn": "Anchor",
+    "topic": "稳定和坚持",
+    "hint": "守住一件你已经在坚持的事",
+    "question": "什么是你想一直保持下去的？"
+  },
+  {
+    "number": 36,
+    "name": "十字",
+    "nameEn": "Cross",
+    "topic": "责任和放不下的事",
+    "hint": "把肩上的事分一些出去，也没关系",
+    "question": "你背着的事情里，哪一件其实可以请人帮忙？"
+  }
+]

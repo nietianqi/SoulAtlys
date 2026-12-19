@@ -1,0 +1,163 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
+import { Icon, type IconName } from "@/components/icons";
+import { locales, localeNames, type Locale } from "@/i18n/config";
+import { useI18n } from "@/i18n/provider";
+import { api } from "@/lib/api";
+import { useApi } from "@/lib/hooks";
+import { useSession } from "@/lib/session";
+import { features, stage } from "@/lib/stage";
+import { applyTheme, currentTheme, subscribeTheme, type AppTheme } from "@/lib/theme";
+
+export default function MePage() {
+  const { t, href, locale } = useI18n();
+  const { user, ready, signOut } = useSession();
+  const pathname = usePathname();
+  const theme = useSyncExternalStore<AppTheme | null>(subscribeTheme, currentTheme, () => null);
+  const pickTheme = (next: AppTheme) => applyTheme(next);
+  // 生命灵数勾选“记住生日”时保存的生日，本人可在这里删除（PRD F13）
+  const birthday = useApi<{ birthday: string | null }>(user ? "/me/birthday" : null);
+  // 服务者和运营人员才显示工作台、运营后台入口（接口对其他人返回 403）
+  const work = useApi<unknown>(user && features.services ? "/work/me" : null);
+  const ops = useApi<unknown>(user && features.services ? "/ops/me" : null);
+  const savedBirthday = user ? birthday.data?.birthday : null;
+
+  const deleteBirthday = async () => {
+    if (!window.confirm(t.me.deleteBirthdayConfirm)) return;
+    await api("/me/birthday", { method: "DELETE" });
+    birthday.setData({ birthday: null });
+  };
+
+  // 换语言时整页重新加载：根布局（html lang、标题、主题脚本）按新语言重新输出
+  const pickLocale = (next: Locale) => {
+    window.location.assign(pathname.replace(`/${locale}`, `/${next}`) + window.location.hash);
+  };
+
+  const rows: { icon: IconName; label: string; path: string }[] = [
+    { icon: "book", label: t.me.journal, path: "/journal" },
+    { icon: "calendar", label: t.mood.title, path: "/journal/calendar" },
+    { icon: "bookmark", label: t.me.quizzes, path: "/explore#assess" },
+    ...(features.services ? [{ icon: "calendar" as const, label: t.me.bookings, path: "/bookings" }] : []),
+    ...(user ? [{ icon: "bell" as const, label: t.me.notifications, path: "/notifications" }] : []),
+    ...(features.community ? [{ icon: "people" as const, label: t.me.community, path: "/community/me" }] : []),
+    ...(work.data ? [{ icon: "briefcase" as const, label: t.me.work, path: "/work" }] : []),
+    ...(ops.data ? [{ icon: "check" as const, label: t.me.ops, path: "/ops" }] : []),
+    { icon: "lock", label: user ? t.privacy.title : t.privacy.ticket, path: user ? "/privacy" : "/privacy/ticket" },
+    { icon: "lifebuoy", label: t.common.help, path: "/help" },
+  ];
+
+  return (
+    <main className="flex flex-col gap-5 px-4 pt-[max(20px,env(safe-area-inset-top))]">
+      <h1 className="serif px-1 text-[30px] font-bold">{t.me.title}</h1>
+
+      <section className="glass-strong flex items-center gap-4 rounded-[26px] px-5 py-4">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--primary-from),var(--primary-to))] text-[var(--on-primary)]">
+          <Icon name="moon" size={26} />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[18px] font-semibold">{user ? user.displayName : t.me.guest}</span>
+          <span className="truncate text-[13px] text-muted">{user ? user.email : t.me.loginHint}</span>
+        </div>
+        {ready && !user && (
+          <Link href={href("/login")} className="btn-primary !min-h-10 !px-5 !text-[15px]">
+            {t.me.login}
+          </Link>
+        )}
+      </section>
+
+      <section aria-labelledby="theme" className="flex flex-col gap-2">
+        <h2 id="theme" className="px-1 text-[14px] text-muted">
+          {t.me.theme}
+        </h2>
+        <div role="radiogroup" aria-labelledby="theme" className="grid grid-cols-2 gap-3">
+          {(["moon", "night"] as const).map((key) => (
+            <button
+              key={key}
+              type="button"
+              role="radio"
+              aria-checked={theme === key}
+              onClick={() => pickTheme(key)}
+              className={`glass flex min-h-[92px] flex-col items-start justify-end gap-1 overflow-hidden rounded-[22px] p-4 text-left ${
+                theme === key ? "ring-2 ring-[var(--tab-active)]" : ""
+              }`}
+              style={{
+                backgroundImage:
+                  key === "moon"
+                    ? "linear-gradient(160deg,#dfe4fb 0%,#b9c3f2 55%,#7486df 100%)"
+                    : "linear-gradient(160deg,#17171d 0%,#09090c 60%,#3b2f1c 100%)",
+              }}
+            >
+              <span className={`serif text-[18px] font-bold ${key === "moon" ? "text-[#1b2150]" : "text-[#f4e3bd]"}`}>{t.me[key]}</span>
+              {theme === key && <Icon name="check" size={18} className={key === "moon" ? "text-[#1b2150]" : "text-[#f4e3bd]"} />}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="lang" className="flex flex-col gap-2">
+        <h2 id="lang" className="flex items-center gap-1.5 px-1 text-[14px] text-muted">
+          <Icon name="globe" size={15} />
+          {t.me.language}
+        </h2>
+        <div className="glass grid grid-cols-4 rounded-full p-1">
+          {locales.map((l) => (
+            <button
+              key={l}
+              type="button"
+              lang={l}
+              aria-pressed={l === locale}
+              onClick={() => pickLocale(l)}
+              className={`min-h-10 rounded-full text-[14px] ${l === locale ? "glass-strong font-semibold text-tab" : "text-muted"}`}
+            >
+              {localeNames[l]}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {savedBirthday && (
+        <section aria-labelledby="privacy" className="flex flex-col gap-2">
+          <h2 id="privacy" className="flex items-center gap-1.5 px-1 text-[14px] text-muted">
+            <Icon name="lock" size={14} />
+            {t.me.privacy}
+          </h2>
+          <div className="glass flex items-center gap-3 rounded-[22px] py-3 pl-5 pr-3">
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-[15px]">
+                {t.me.birthday} · {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${savedBirthday}T00:00:00Z`))}
+              </span>
+              <span className="text-[12px] leading-5 text-soft">{t.me.birthdayHint}</span>
+            </span>
+            <button type="button" onClick={deleteBirthday} className="min-h-11 shrink-0 rounded-full px-3 text-[14px] text-danger">
+              {t.me.deleteBirthday}
+            </button>
+          </div>
+        </section>
+      )}
+
+      <nav className="glass flex flex-col rounded-[22px] px-2">
+        {rows.map((r, i) => (
+          <Link
+            key={r.label}
+            href={href(r.path)}
+            className={`flex min-h-14 items-center gap-3 px-3 ${i < rows.length - 1 ? "border-b border-[var(--line)]" : ""}`}
+          >
+            <Icon name={r.icon} size={20} className={r.icon === "lifebuoy" ? "text-danger" : ""} />
+            <span className="flex-1 text-[16px]">{r.label}</span>
+            <Icon name="chevronRight" size={18} className="text-soft" />
+          </Link>
+        ))}
+      </nav>
+
+      {user && (
+        <button type="button" onClick={signOut} className="btn-ghost glass">
+          {t.me.logout}
+        </button>
+      )}
+      <p className="pb-2 text-center text-[12px] text-soft">SoulAtlys · M{stage}</p>
+    </main>
+  );
+}

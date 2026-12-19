@@ -1,0 +1,105 @@
+package com.soulatlys.quiz;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.LocalDateTime;
+
+/**
+ * 一次测评。登录用户保存每题的选择（用于记录与对比）；
+ * 游客只保存各做法的次数和设备编号（用于完成率、有帮助率等质量指标），不保存逐题答案。
+ */
+@Entity
+@Table(name = "quiz_attempt")
+public class QuizAttempt {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "user_id")
+    private Long userId;
+
+    @Column(name = "client_id")
+    private String clientId;
+
+    @Column(name = "quiz_slug", nullable = false)
+    private String quizSlug;
+
+    @Column(name = "quiz_version", nullable = false)
+    private String quizVersion;
+
+    /** 逐题选择，如 "0,2,1,1,0,2"；游客为 null */
+    private String answers;
+
+    /** 各做法次数，如 "PURSUE:2,NEGOTIATE:3,WAIT:1" */
+    @Column(nullable = false)
+    private String counts;
+
+    private String feedback;
+    private String feedbackReason;
+    private long feedbackVersion;
+
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
+
+    protected QuizAttempt() {}
+
+    public QuizAttempt(Long userId, String clientId, String quizSlug, String quizVersion, String answers, String counts, LocalDateTime now) {
+        this.userId = userId;
+        this.clientId = clientId;
+        this.quizSlug = quizSlug;
+        this.quizVersion = quizVersion;
+        this.answers = answers;
+        this.counts = counts;
+        this.createdAt = now;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public String getClientId() {
+        return clientId;
+    }
+
+    public String getQuizSlug() {
+        return quizSlug;
+    }
+
+    public String getQuizVersion() {
+        return quizVersion;
+    }
+
+    public String getAnswers() {
+        return answers;
+    }
+
+    public String getCounts() {
+        return counts;
+    }
+
+    public String getFeedback() {
+        return feedback;
+    }
+
+    public long getFeedbackVersion() { return feedbackVersion; }
+    public String getFeedbackReason() { return feedbackReason; }
+
+    public void setFeedback(String feedback, String reason) {
+        this.feedback = feedback;
+        this.feedbackReason = reason;
+        this.feedbackVersion++;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+}

@@ -1,0 +1,15 @@
+# 只提交代码：根目录下的需求文档、原型、截图和压缩包不进仓库
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/docker-compose.yml
+!/server/
+!/web/
+
+# 通用
+*.log
+.DS_Store
+Thumbs.db
+.claude/
+.playwright-mcp/

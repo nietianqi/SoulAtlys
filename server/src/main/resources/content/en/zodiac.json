@@ -1,0 +1,62 @@
+[
+  {"code": "ARIES", "name": "Aries", "nameEn": "Aries", "glyph": "♈", "from": "03-21", "to": "04-19", "profile": {
+    "traits": "Quick to act: when an idea comes, you want to go for it. You enjoy a challenge and are happy to step up first.",
+    "communication": "You speak directly and don't beat around the bush, and you'd like others to say what they mean, too.",
+    "stress": "Under stress you can get impatient and want to fix things right away, sometimes missing the details.",
+    "tip": "Pause for three seconds before you speak, and your enthusiasm will land more easily."}},
+  {"code": "TAURUS", "name": "Taurus", "nameEn": "Taurus", "glyph": "♉", "from": "04-20", "to": "05-20", "profile": {
+    "traits": "Grounded and patient, you value stability and comfort. Once you commit to something, you stick with it for a long time.",
+    "communication": "You speak at an unhurried pace and like to think things through first. You don't enjoy being rushed.",
+    "stress": "Under stress you may dig in your heels, or lean on food and sleep to help you recover.",
+    "tip": "When things change, give yourself time to adjust, and let the people around you know you need it."}},
+  {"code": "GEMINI", "name": "Gemini", "nameEn": "Gemini", "glyph": "♊", "from": "05-21", "to": "06-21", "profile": {
+    "traits": "Curious, with wide interests and quick reactions. You love new people and new things.",
+    "communication": "You always have plenty to talk about, and conversations often jump from one topic to another.",
+    "stress": "Under stress you tend to overthink and start several things at once, then finish none of them.",
+    "tip": "For important topics, try talking about one thing at a time. It'll be easier for others to follow."}},
+  {"code": "CANCER", "name": "Cancer", "nameEn": "Cancer", "glyph": "♋", "from": "06-22", "to": "07-22", "profile": {
+    "traits": "Warm-hearted and nostalgic, you take good care of the people close to you and feel most at home in familiar surroundings.",
+    "communication": "You speak gently, often think of others' feelings first, and find it hard to say no directly.",
+    "stress": "Under stress you tend to retreat into your shell and keep hurt feelings to yourself.",
+    "tip": "Before taking care of others, ask yourself what you need today."}},
+  {"code": "LEO", "name": "Leo", "nameEn": "Leo", "glyph": "♌", "from": "07-23", "to": "08-22", "profile": {
+    "traits": "Generous and warm, you enjoy being seen and like to light up the people around you.",
+    "communication": "You express yourself in a way that draws people in, and you appreciate sincere praise and response.",
+    "stress": "Under stress you may push through without a word, worried about not looking good enough.",
+    "tip": "When you need help, just say so. It doesn't make you look weak."}},
+  {"code": "VIRGO", "name": "Virgo", "nameEn": "Virgo", "glyph": "♍", "from": "08-23", "to": "09-22", "profile": {
+    "traits": "Attentive and conscientious, you work in an orderly way and care about doing things well.",
+    "communication": "You speak in specifics, value facts and details, and give thoughtful advice.",
+    "stress": "Under stress you can be too hard on yourself, feeling that nothing is quite good enough yet.",
+    "tip": "Before giving advice, ask whether the other person wants to hear it."}},
+  {"code": "LIBRA", "name": "Libra", "nameEn": "Libra", "glyph": "♎", "from": "09-23", "to": "10-23", "profile": {
+    "traits": "You value harmony and fairness, have a good eye for beauty, and enjoy working with others.",
+    "communication": "You speak tactfully, considering everyone involved and wanting everyone to feel comfortable.",
+    "stress": "Under stress you may struggle to decide, worried that choosing one side will upset the other.",
+    "tip": "Try stating your own preference first, then talk it through together."}},
+  {"code": "SCORPIO", "name": "Scorpio", "nameEn": "Scorpio", "glyph": "♏", "from": "10-24", "to": "11-22", "profile": {
+    "traits": "Focused and deeply feeling, you give yourself fully to the people and things you commit to.",
+    "communication": "You don't open up easily, but once you trust someone, you can talk on a deep level.",
+    "stress": "Under stress you may hide your feelings and work through them alone.",
+    "tip": "Share a small part of what's on your mind, and give the people you trust a chance to get closer."}},
+  {"code": "SAGITTARIUS", "name": "Sagittarius", "nameEn": "Sagittarius", "glyph": "♐", "from": "11-23", "to": "12-21", "profile": {
+    "traits": "Optimistic and freedom-loving, you enjoy exploring new places and ideas.",
+    "communication": "You're candid and funny, though sometimes so direct that you catch people off guard.",
+    "stress": "Under stress you want to get away, going somewhere else or doing something different to reset.",
+    "tip": "Add a caring word when you speak your mind, and your honesty will be easier to take in."}},
+  {"code": "CAPRICORN", "name": "Capricorn", "nameEn": "Capricorn", "glyph": "♑", "from": "12-22", "to": "01-19", "profile": {
+    "traits": "Responsible and clear about your goals, you can patiently climb step by step.",
+    "communication": "You speak practically and focus on results, and you aren't used to talking about feelings.",
+    "stress": "Under stress you work even harder and forget to stop and rest.",
+    "tip": "Now and then, talk about feelings and not just plans. The people around you will understand you better."}},
+  {"code": "AQUARIUS", "name": "Aquarius", "nameEn": "Aquarius", "glyph": "♒", "from": "01-20", "to": "02-18", "profile": {
+    "traits": "Independent and full of ideas, you like unusual angles and value your friends.",
+    "communication": "You enjoy discussing ideas and opinions, though you can sometimes seem a little distant.",
+    "stress": "Under stress you may pull away and want time alone to sort out your thoughts.",
+    "tip": "When you need time alone, let people know first. It'll put them at ease."}},
+  {"code": "PISCES", "name": "Pisces", "nameEn": "Pisces", "glyph": "♓", "from": "02-19", "to": "03-20", "profile": {
+    "traits": "Sensitive and empathetic, with a rich imagination, you're easily moved by other people's emotions.",
+    "communication": "You speak gently and listen well, but sometimes feel shy about saying what you need.",
+    "stress": "Under stress you can get swept away by emotions and want to escape into your own world.",
+    "tip": "Before tuning in to other people's feelings, sort out which feelings are your own."}}
+]

@@ -1,0 +1,13 @@
+{
+  "tarotThemes": {
+    "LOVE": "In your love life, where could “{kw}” help a little?",
+    "PEOPLE": "With the people around you, where could “{kw}” help a little?",
+    "WORK": "At work or in your studies, where could “{kw}” help a little?",
+    "SELF": "Today, where in your life could “{kw}” help a little?"
+  },
+  "lenormandReading": "Your theme card, {topicName}, is about {topic}. Your hint card, {hintName}, says: {hint}.",
+  "quizPreparing": "Self-checks on work, study and self-understanding are still in progress. Try this one for now.",
+  "quizLabel": "“{label}”",
+  "listSeparator": ", ",
+  "listLastSeparator": " and "
+}

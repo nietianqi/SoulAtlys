@@ -1,0 +1,479 @@
+[
+  {
+    "slug": "intimacy",
+    "title": "Me in Close Relationships",
+    "direction": "Love & partners",
+    "area": "LOVE",
+    "topic": "Closeness",
+    "minutes": 3,
+    "version": "v1",
+    "glyph": "C",
+    "open": true,
+    "intro": "Six everyday moments about keeping in touch and waiting. See what you tend to do when you feel unsure in a relationship.",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "PURSUE",
+        "label": "Ask right away"
+      },
+      {
+        "key": "NEGOTIATE",
+        "label": "Agree on a time"
+      },
+      {
+        "key": "WAIT",
+        "label": "Wait first"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "Your partner hasn't replied all afternoon. You usually:",
+        "options": [
+          {
+            "label": "Send another message to ask what's up",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Think about setting a time to talk tonight",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Get on with your own things and wait for a reply",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "You planned to meet this weekend, but your partner suddenly has to work:",
+        "options": [
+          {
+            "label": "Ask right away what happened and when they'll finish",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Suggest next week instead and set a time then and there",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Say it's fine and talk again when it suits them",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "You notice your partner has been talking less lately:",
+        "options": [
+          {
+            "label": "Ask them directly if something's going on",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Find an evening when you're both free and plan a proper talk",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Watch for a few days to see if you're overthinking it",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "After an argument, your partner says, \"Let me cool down\":",
+        "options": [
+          {
+            "label": "Message them soon after, wanting to talk it out quickly",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Ask roughly how long they need and set a time to talk again",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Leave them be and wait for them to come to you",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "Your partner is going on a three-day trip with friends, and you'll be in touch less:",
+        "options": [
+          {
+            "label": "Hope they check in every day, and ask if you don't hear from them",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Agree before they leave on a time to call each day",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Tell them to have fun and get in touch when they're free",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "When you have different expectations about how often to keep in touch:",
+        "options": [
+          {
+            "label": "Tell them you need more responses and ask what they think",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Agree together on a rhythm you can both live with",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Adjust yourself first and try not to ask for much",
+            "behavior": "WAIT"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "PURSUE": {
+        "observation": "When you feel unsure in a relationship, you tend to ask right away.",
+        "condition": "This works best when the other person also likes to talk things through quickly. When they need time alone, asking can make you both more tense.",
+        "tip": "Next time you want to ask, first write down the one thing you most want to know, and ask only that."
+      },
+      "NEGOTIATE": {
+        "observation": "You tend to turn uncertainty into an agreement: when to get in touch, when to talk.",
+        "condition": "Agreements help you both feel secure. But if the other person hasn't calmed down yet, setting a time too quickly can feel rushed.",
+        "tip": "When you set a time, try adding: \"Or just let me know when you're ready.\""
+      },
+      "WAIT": {
+        "observation": "You often give the other person space first and work through your worries on your own.",
+        "condition": "This helps them feel respected. But if you never say what you need, they may not know you care.",
+        "tip": "This week, pick something small and name one specific need, like \"Just a quick reply in the evening would be enough.\""
+      }
+    },
+    "tie": {
+      "observation": "You chose {labels} the same number of times. What you do depends on the situation.",
+      "condition": "A tie means you respond in different ways in different situations.",
+      "tip": "Look back at the basis for each question, and think about when you would ask, agree on a time or wait."
+    }
+  },
+  {
+    "slug": "boundaries",
+    "title": "My Boundaries",
+    "direction": "Social life",
+    "area": "PEOPLE",
+    "topic": "Boundaries",
+    "minutes": 3,
+    "version": "v1",
+    "glyph": "B",
+    "open": true,
+    "intro": "Six moments about requests and saying no, mostly at work, with friends and with family. See how you tend to respond when you're asked for something difficult.",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "DIRECT",
+        "label": "Say it clearly"
+      },
+      {
+        "key": "EXPLORE",
+        "label": "Ask before deciding"
+      },
+      {
+        "key": "ACCEPT",
+        "label": "Say yes for now"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "Just before you leave work, a coworker asks for help with a document that isn't your job:",
+        "options": [
+          {
+            "label": "Explain you have plans tonight and say which part you can help with",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "First ask how long it will take and when they need it",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Say yes for now and figure it out later",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "A friend asks to borrow a fairly large sum of money:",
+        "options": [
+          {
+            "label": "Say directly that you can't lend that much",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "First ask what it's for and when they plan to pay it back",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Lend it anyway, even though it's hard for you",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "At a work dinner, a senior colleague keeps urging you to drink:",
+        "options": [
+          {
+            "label": "Say you're not drinking today and switch to oolong tea",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "Read the room and think about whether you have plans afterward",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "It's hard to refuse, so you drink a little",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "A neighbor often has their deliveries left at your place:",
+        "options": [
+          {
+            "label": "Tell them it may not work for you from now on",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "Ask about their situation and see if there's another way",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Keep accepting them so things don't get awkward",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "Your group chat settles on an event you don't really want to join:",
+        "options": [
+          {
+            "label": "Say directly that you'll skip this one",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "Ask about the details first, then decide whether to go",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Say yes for now and deal with it later",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "Family members often drop by your place without warning:",
+        "options": [
+          {
+            "label": "Say clearly that you'd like them to get in touch first",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "First find out why they keep showing up unannounced",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Leave it for now, since saying something might hurt feelings",
+            "behavior": "ACCEPT"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "DIRECT": {
+        "observation": "When something is unwanted or not possible for you, you tend to say so directly.",
+        "condition": "Being clear reduces misunderstandings. In relationships where seniority or setting matters, adding a reason or an alternative makes it easier to accept.",
+        "tip": "Next time you say no, try \"no + what I can do\", like \"Not today, but I can take a look tomorrow morning.\""
+      },
+      "EXPLORE": {
+        "observation": "You tend to get the full picture first, then decide whether to say yes.",
+        "condition": "This keeps you from agreeing on impulse. But if you still don't want to after asking, remember to share your decision instead of putting it off.",
+        "tip": "Set yourself a time to reply, like \"I'll get back to you by 8 tonight.\""
+      },
+      "ACCEPT": {
+        "observation": "To keep things from getting awkward, you often say yes first.",
+        "condition": "It's easy in the short term, but when you say yes a lot, the tiredness can build up and show up elsewhere.",
+        "tip": "This week, pick one small thing and say \"Let me think and get back to you\" to give yourself some room."
+      }
+    },
+    "tie": {
+      "observation": "You chose {labels} the same number of times. How you respond depends on the person and the situation.",
+      "condition": "A tie means you choose different responses depending on how close you are and how big the request is.",
+      "tip": "Look back at the basis for each question, and think about who you find it easier to say \"no\" to."
+    }
+  },
+  {
+    "slug": "japan-rhythm",
+    "title": "My Rhythm of Life in Japan",
+    "direction": "Life in Japan",
+    "area": "JAPAN_LIFE",
+    "topic": "Daily rhythm",
+    "minutes": 3,
+    "version": "v1",
+    "glyph": "R",
+    "open": true,
+    "intro": "Six everyday moments of life in Japan, from days off to long holidays. See how you tend to settle yourself.",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "EXPLORE",
+        "label": "Go exploring"
+      },
+      {
+        "key": "ROUTINE",
+        "label": "Stick to a routine"
+      },
+      {
+        "key": "FAMILIAR",
+        "label": "Stay with the familiar"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "On a day off with nothing planned, you usually:",
+        "options": [
+          {
+            "label": "Walk around a neighborhood you've never been to",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Clean, shop and rest at your usual pace",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Stay home or go to your usual places",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "In your first month after moving somewhere new, you:",
+        "options": [
+          {
+            "label": "Look around and find interesting shops nearby",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "First sort out ward office paperwork, the bank and your commute",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Mostly go back and forth between home and the station",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "Your company or school is holding a new social event:",
+        "options": [
+          {
+            "label": "Sign up and meet new people",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Check the schedule and join if it fits",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Feel more at ease staying with people you know",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "When you run into Japanese or rules you don't quite understand:",
+        "options": [
+          {
+            "label": "Ask someone nearby",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Look it up yourself and work it out step by step",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Do what you usually do, and ask when someone you know is around",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "When you're tired, you'd rather:",
+        "options": [
+          {
+            "label": "Change the scenery and go out",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Go to bed early and carry on as usual the next day",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Eat familiar food from home and talk with family or friends",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "On a long holiday, you're more likely to:",
+        "options": [
+          {
+            "label": "Plan a trip somewhere new",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Work through the things you never have time for",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Go back home, or stay somewhere familiar",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "EXPLORE": {
+        "observation": "In your life in Japan, you often find your rhythm by trying things out.",
+        "condition": "Newness can give you energy, but exploring nonstop can be tiring too. Remember to leave time to recharge.",
+        "tip": "This week, keep half a day completely unplanned and see what your body wants to do."
+      },
+      "ROUTINE": {
+        "observation": "You settle into life through steady routines.",
+        "condition": "Regularity is reassuring, but when plans get disrupted you may get more frustrated than usual.",
+        "tip": "Add one \"optional\" item to your weekly plan to practice a little flexibility."
+      },
+      "FAMILIAR": {
+        "observation": "Familiar people, places and food are how you recharge.",
+        "condition": "This brings a sense of security, but staying only in familiar circles for a long time can also feel lonely or distant from the people around you.",
+        "tip": "This month, try \"familiar with a little new\" once, like going to a new place with an old friend."
+      }
+    },
+    "tie": {
+      "observation": "You chose {labels} the same number of times. Your rhythm changes with how you're doing.",
+      "condition": "A tie means you switch between different ways of settling yourself depending on your energy and surroundings.",
+      "tip": "Look back at the basis for each question, and think about how you choose when you have energy and when you're tired."
+    }
+  }
+]

@@ -1,0 +1,6 @@
+# 仓库里统一用 LF，检出时按各平台习惯转换
+* text=auto
+*.png binary
+*.jpg binary
+*.webp binary
+*.svg text

@@ -1,0 +1,62 @@
+[
+  {"number": 1, "title": "The Pioneer", "profile": {
+    "traits": "Independent and decisive, you like making your own choices and are willing to lead.",
+    "communication": "You speak directly and with clear goals, though you sometimes forget to hear others out first.",
+    "stress": "Under stress you try to carry everything yourself and are reluctant to ask for help.",
+    "tip": "Try swapping \"I'll do it\" for \"let's do it together.\" Things will feel lighter."}},
+  {"number": 2, "title": "The Harmonizer", "profile": {
+    "traits": "Gentle and perceptive, you're good at sensing how others feel, and you value cooperation.",
+    "communication": "You speak tactfully, pay close attention to the mood, and find it hard to say no.",
+    "stress": "Under stress you may put yourself last to keep the peace.",
+    "tip": "Saying what you need won't damage your relationships."}},
+  {"number": 3, "title": "The Communicator", "profile": {
+    "traits": "Cheerful and creative, you love to express yourself and know how to lift the mood.",
+    "communication": "You speak vividly and with humor, and you're good with stories and comparisons.",
+    "stress": "Under stress you may cover your true feelings with jokes.",
+    "tip": "Every so often, say what's really on your heart. The people around you will understand you better."}},
+  {"number": 4, "title": "The Builder", "profile": {
+    "traits": "Steady and reliable, you plan ahead and value rules and order.",
+    "communication": "You speak plainly and like to lay out steps and details clearly.",
+    "stress": "Under stress you can become rigid and feel anxious when plans are disrupted.",
+    "tip": "Leave a little room in your plans, so you can handle change when it comes."}},
+  {"number": 5, "title": "The Explorer", "profile": {
+    "traits": "Free-spirited and curious, you love change and new experiences.",
+    "communication": "You speak lightly, jump between topics, and are quick to pick up new ideas.",
+    "stress": "Under stress you want to escape the everyday, and your enthusiasm may fade quickly.",
+    "tip": "Pick one small thing and stick with it. It'll bring a different kind of steadiness."}},
+  {"number": 6, "title": "The Guardian", "profile": {
+    "traits": "Responsible and devoted to family and friends, you enjoy looking after others.",
+    "communication": "You speak with care and often ask how others are doing first.",
+    "stress": "Under stress you tend to take on everyone else's problems as your own.",
+    "tip": "Before taking care of others, take care of yourself."}},
+  {"number": 7, "title": "The Thinker", "profile": {
+    "traits": "You love to think and ask why, and you need time alone.",
+    "communication": "You speak carefully, only once you've thought things through, and you don't enjoy small talk.",
+    "stress": "Under stress you tend to overthink and shut yourself away.",
+    "tip": "When you can't work something out, talk it through with someone you trust."}},
+  {"number": 8, "title": "The Achiever", "profile": {
+    "traits": "Goal-driven and action-oriented, you value results and efficiency.",
+    "communication": "You speak decisively and like to get straight to the point.",
+    "stress": "Under stress you may focus only on results and overlook how you feel.",
+    "tip": "On the way to your goals, save a place for rest."}},
+  {"number": 9, "title": "The Humanitarian", "profile": {
+    "traits": "Open-hearted and idealistic, you often care about the wider world.",
+    "communication": "You speak warmly and can understand different points of view.",
+    "stress": "Under stress you may feel powerless, as if you had to be responsible for everyone.",
+    "tip": "Doing one thing you can do right now is already plenty."}},
+  {"number": 11, "title": "The Intuitive", "profile": {
+    "traits": "Highly intuitive and sensitive, you're easily moved by small things.",
+    "communication": "You speak sincerely and can put into words feelings others haven't said out loud.",
+    "stress": "Under stress your emotions may swing more, and you can feel tense.",
+    "tip": "Schedule some quiet time and let your mind slow down."}},
+  {"number": 22, "title": "The Dream Builder", "profile": {
+    "traits": "You have vision, and the ability to turn big ideas into reality step by step.",
+    "communication": "You speak in an organized way and can explain complex things clearly.",
+    "stress": "Under stress you expect too much of yourself and feel you have to be perfect.",
+    "tip": "Break big goals into small ones, and give yourself credit for each step."}},
+  {"number": 33, "title": "The Nurturer", "profile": {
+    "traits": "Empathetic and giving, you're often the person others lean on.",
+    "communication": "You speak gently and are good at comforting people.",
+    "stress": "Under stress you can forget about yourself and give all your energy to others.",
+    "tip": "You deserve care, too. Try accepting help from others."}}
+]

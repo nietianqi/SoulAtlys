@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+/* 两套主题：月白（moon）参考 SoulAtlys_MoonWhite.png，夜空（night）参考 SoulAtlys_SkyBlack.png */
+@custom-variant night (&:where([data-theme="night"], [data-theme="night"] *));
+
+:root,
+[data-theme="moon"] {
+  color-scheme: light;
+  --bg: #eceffa;
+  --bg-deep: #dfe3f6;
+  --ink: #1b2150;
+  --muted: #565d8c;
+  --soft: #8389b3;
+  --line: rgba(76, 90, 170, 0.14);
+  --glass: rgba(255, 255, 255, 0.56);
+  --glass-strong: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 12px 32px rgba(58, 72, 160, 0.12), 0 2px 6px rgba(58, 72, 160, 0.06);
+  --primary-from: #7186f2;
+  --primary-to: #3d4ec4;
+  --on-primary: #ffffff;
+  --primary-glow: 0 10px 28px rgba(61, 78, 196, 0.35);
+  --accent: #a8843f;
+  --hero-from: #0f1645;
+  --hero-to: #4d5fb0;
+  --hero-ink: #ffffff;
+  --hero-muted: rgba(255, 255, 255, 0.82);
+  --chip-on: rgba(255, 255, 255, 0.92);
+  --tab-active: #3d4ec4;
+  --danger: #a8452e;
+  --art-blend: multiply;
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #050507;
+  --bg-deep: #000000;
+  --ink: #f4efe4;
+  --muted: #b7b0a3;
+  --soft: #8a8479;
+  --line: rgba(232, 204, 150, 0.16);
+  --glass: rgba(255, 255, 255, 0.05);
+  --glass-strong: rgba(255, 255, 255, 0.09);
+  --glass-border: rgba(232, 204, 150, 0.24);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --primary-from: #f7e8c8;
+  --primary-to: #c69f63;
+  --on-primary: #1c150a;
+  --primary-glow: 0 10px 28px rgba(214, 176, 110, 0.28);
+  --accent: #dcb675;
+  --hero-from: #000000;
+  --hero-to: #0b0b10;
+  --hero-ink: #f8f3e8;
+  --hero-muted: rgba(248, 243, 232, 0.78);
+  --chip-on: rgba(232, 204, 150, 0.2);
+  --tab-active: #e7c78d;
+  --danger: #ec9a7f;
+  --art-blend: screen;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-tab: var(--tab-active);
+  --font-sans: "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", "Microsoft YaHei", system-ui, sans-serif;
+  --font-serif: var(--font-noto-serif), "Songti SC", "Hiragino Mincho ProN", "Yu Mincho", "Nanum Myeongjo", Georgia, serif;
+}
+
+html {
+  background: var(--bg-deep);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(120% 60% at 50% 0%, var(--bg) 0%, transparent 70%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+  min-height: 100dvh;
+}
+
+[data-theme="night"] body {
+  background:
+    radial-gradient(90% 50% at 50% 10%, #15151b 0%, transparent 70%),
+    #030304;
+}
+
+/* 放在 base 层，组件类（如 .btn-primary 的文字颜色）才能覆盖它 */
+@layer base {
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--tab-active);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .glass-strong {
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding: 0 1.75rem;
+    border-radius: 999px;
+    color: var(--on-primary);
+    background: linear-gradient(180deg, var(--primary-from), var(--primary-to));
+    box-shadow: var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    transition: transform 0.15s, filter 0.15s;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding: 0 1.5rem;
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
+    transition: transform 0.15s, filter 0.15s;
+  }
+
+  .btn-primary:active,
+  .btn-ghost:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary:disabled,
+  .btn-ghost:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    border-radius: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--glass-strong);
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .field::placeholder {
+    color: var(--soft);
+  }
+
+  .serif {
+    font-family: var(--font-serif);
+  }
+
+  /* 插画素材带底色：月白用正片叠底去掉浅底，夜空用滤色去掉黑底，再用遮罩羽化边缘 */
+  .art {
+    mix-blend-mode: var(--art-blend);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .feather-radial {
+    -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+  }
+
+  .feather-y {
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 70%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 70%, transparent 100%);
+  }
+
+  .feather-left {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 28%);
+  }
+
+  .theme-moon-only {
+    display: block;
+  }
+
+  .theme-night-only {
+    display: none;
+  }
+
+  [data-theme="night"] .theme-moon-only {
+    display: none;
+  }
+
+  [data-theme="night"] .theme-night-only {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
