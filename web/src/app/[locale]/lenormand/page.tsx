@@ -1,7 +1,8 @@
 "use client";
 import { useDayApi } from "@/lib/dayApi";
 
-import { motion, useAnimate } from "motion/react";
+import { reading } from "@/i18n/reading";
+import { motion, useAnimate, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { StarField } from "@/components/art/StarField";
 import { LenormandCardFace } from "@/components/divination/LenormandCardFace";
@@ -17,6 +18,9 @@ import type { LenormandCard, LenormandPair } from "@/lib/types";
 export default function LenormandPage() {
   const { t, href, locale } = useI18n();
   const today = useDayApi<LenormandPair>("/lenormand/daily", locale);
+  const copy = reading[locale];
+  const reduce = useReducedMotion();
+  const [sealed,seal] = useState<string|null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [scope, animate] = useAnimate();
@@ -28,7 +32,8 @@ export default function LenormandPage() {
     setFailed(false);
     try {
       const request = api<LenormandPair>("/lenormand/daily", { method: "POST", locale });
-      const [pair] = await Promise.all([request, animate(scope.current, { y: [0, -10, 0], scale: [1, 1.04, 1] }, { duration: 0.7, ease: "easeInOut" })]);
+      const [pair] = await Promise.all([request, animate(scope.current, { y: [0, -10, 0], scale: [1, 1.04, 1] }, { duration: reduce?0:0.7, ease: "easeInOut" })]);
+      seal(pair.date);
       today.setData(pair);
     } catch {
       setFailed(true);
@@ -63,7 +68,7 @@ export default function LenormandPage() {
             {[0, 1].map((i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, y: 24, rotate: i ? 6 : -6 }}
+                initial={reduce?false:{ opacity: 0, y: 24, rotate: i ? 6 : -6 }}
                 animate={{ opacity: 1, y: 0, rotate: i ? 6 : -6 }}
                 transition={{ duration: 0.6, delay: i * 0.12, ease: "easeOut" }}
               >
@@ -96,9 +101,17 @@ export default function LenormandPage() {
 
           <div className="flex items-start justify-center gap-4" style={{ perspective: 900 }}>
             <DrawnCard card={pair.topicCard} label={t.lenormand.topicCard} delay={0} />
-            <DrawnCard card={pair.hintCard} label={t.lenormand.hintCard} delay={0.25} />
+            {sealed===pair.date?<button onClick={()=>seal(null)} className="flex flex-col items-center gap-2">
+              <LenormandCardFace faceDown width={128}/>
+              <span className="glass-strong rounded-full px-3 py-1 text-xs font-semibold">{copy.hintCard}</span>
+            </button>:<DrawnCard card={pair.hintCard} label={t.lenormand.hintCard} delay={0} />}
           </div>
 
+          {sealed===pair.date?<section className="glass-strong w-full rounded-3xl p-5 text-center">
+            <h2 className="serif text-xl">{pair.topicCard.name} · {pair.topicCard.topic}</h2>
+            <p className="my-3 leading-6 text-muted">{copy.first}</p>
+            <button className="btn-primary w-full" onClick={()=>seal(null)}>{copy.hintCard}</button>
+          </section>:<>
           <section aria-labelledby="reading" className="glass-strong mt-2 w-full rounded-[24px] px-5 py-4">
             <h2 id="reading" className="text-[13px] text-muted">
               {t.lenormand.reading}
@@ -124,6 +137,7 @@ export default function LenormandPage() {
               prompt: pair.question,
             }}
           />
+          </>}
         </div>
       )}
     </main>
@@ -131,14 +145,15 @@ export default function LenormandPage() {
 }
 
 function DrawnCard({ card, label, delay }: { card: LenormandCard; label: string; delay: number }) {
+  const reduce = useReducedMotion();
   return (
     <motion.figure
-      initial={{ rotateY: 90, opacity: 0, y: 12 }}
+      initial={reduce?false:{ rotateY: 90, opacity: 0, y: 12 }}
       animate={{ rotateY: 0, opacity: 1, y: 0 }}
       transition={{ duration: 0.7, delay, ease: [0.2, 0.8, 0.2, 1] }}
       className="flex flex-col items-center gap-2"
     >
-      <LenormandCardFace card={card} width={136} />
+      <LenormandCardFace card={card} width={128} />
       <figcaption className="glass-strong rounded-full px-3 py-1 text-[12px] font-semibold tracking-[0.15em]">{label}</figcaption>
     </motion.figure>
   );

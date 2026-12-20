@@ -243,7 +243,7 @@ const en: Messages = {
     get2: "One concrete observation and when it applies",
     get3: "One small thing to try",
     reviewer: "Reviewed by",
-    reviewPending: "Reviewer details are missing. They must be filled in before launch.",
+    reviewPending: "Preview only. Reviewer details are pending. Use this for self-reflection.",
     privacy: "Your answers only generate your result. They are never used to match you with listeners or counselors, and they can't see them.",
     notDiagnosis: "This describes what you tend to do. It is not a diagnosis or a personality verdict.",
     lastDone: "Last done: {date}",

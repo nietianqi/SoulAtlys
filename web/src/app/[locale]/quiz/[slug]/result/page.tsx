@@ -1,4 +1,6 @@
 "use client";
+import { QuizSteps } from "@/components/QuizReview";
+import { quizFlow } from "@/i18n/quizFlow";
 import { pause } from "@/i18n/pause";
 
 import { care } from "@/i18n/care";
@@ -23,6 +25,7 @@ export default function QuizResultPage() {
   const { t, href, locale } = useI18n();
   const { user, ready } = useSession();
   const c = care[locale];
+  const flow = quizFlow[locale];
   const raw = useBrowserValue(() => scratch.raw(`quizResult.${slug}`));
   const stored = useMemo(() => raw === undefined ? undefined : parse<QuizResult>(raw), [raw]);
   // 登录结果必须重新鉴权。旧缓存、删除、换号或请求失败都不能回退显示历史答案。
@@ -79,6 +82,7 @@ export default function QuizResultPage() {
     <main className="flex min-h-dvh flex-col">
       <TopBar title={t.quiz.resultTitle} backHref={href("/explore#assess")} />
       <div className="flex flex-col gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
+        <QuizSteps step={2}/>
         <div>
           <h2 className="serif text-[26px] font-bold">{result.title}</h2>
           <p className="text-[13px] text-muted">{result.version}</p>
@@ -104,6 +108,7 @@ export default function QuizResultPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-[13px] leading-6 text-muted">{flow.explain}</p>
           <details className="mt-3 text-[14px]">
             <summary className="min-h-11 cursor-pointer content-center text-tab">{t.quiz.basis}</summary>
             <ol className="mt-1 flex flex-col gap-2 text-[13px] leading-6 text-muted">
@@ -126,6 +131,7 @@ export default function QuizResultPage() {
           <p className="mt-1 text-[14px] leading-6">{result.condition}</p>
         </section>
         <p className="text-[13px] leading-6 text-soft">{t.quiz.notDiagnosis}</p>
+        <p className="text-sm leading-6 text-muted">{flow.suggestion}</p>
         <SmallStep key={result.attemptId} tip={result.tip} />
 
         {(features.services || (features.community && result.saved)) && (
@@ -205,6 +211,7 @@ export default function QuizResultPage() {
             : feedback && !busy && <p role="status" className="text-[12px] text-soft">{t.quiz.feedbackThanks}</p>}
         </section>
 
+        <Link className="btn-primary px-2 text-base tracking-normal" href={href("/explore#assess")}>{flow.end}</Link>
         <div className="flex items-center justify-center gap-6 text-[14px]">
           <Link href={href(`/quiz/${slug}/take`)} className="min-h-11 content-center text-muted">
             {t.quiz.redo}

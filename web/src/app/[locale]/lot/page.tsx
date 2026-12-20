@@ -3,7 +3,8 @@ import { useDayApi } from "@/lib/dayApi";
 import { discovery } from "@/i18n/discovery";
 
 import { useQuery } from "@/lib/talk";
-import { motion, useAnimate } from "motion/react";
+import { reading } from "@/i18n/reading";
+import { motion, useAnimate, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { StarField } from "@/components/art/StarField";
 import { ResultExits } from "@/components/divination/ResultExits";
@@ -22,6 +23,11 @@ export default function LotPage() {
   const { t, href, locale } = useI18n();
   const d = discovery[locale];
   const query = useQuery();
+  const copy = reading[locale];
+  const reduce = useReducedMotion();
+  const [focus,focusOn] = useState(0);
+  const [chosen,choose] = useState<number>();
+  const [sealed,seal] = useState<string|null>(null);
   const [mode,change] = useState<boolean>();
   const love = mode ?? (query?.get("love")==="1");
   const today = useDayApi<DailyLot>("/lots/daily", locale);
@@ -36,7 +42,8 @@ export default function LotPage() {
     setFailed(false);
     try {
       const request = api<DailyLot>("/lots/daily", { method: "POST", locale });
-      const [drawn] = await Promise.all([request, animate(scope.current, { rotate: [0, -12, 10, -8, 6, 0], y: [0, -6, 0, -4, 0, 0] }, { duration: 0.9, ease: "easeInOut" })]);
+      const [drawn] = await Promise.all([request, animate(scope.current, { rotate: [0, -12, 10, -8, 6, 0], y: [0, -6, 0, -4, 0, 0] }, { duration: reduce?0:0.9, ease: "easeInOut" })]);
+      seal(drawn.date);
       today.setData(drawn);
     } catch {
       setFailed(true);
@@ -47,9 +54,9 @@ export default function LotPage() {
 
   const data = today.data;
   const requested = query?.get("scene");
-  const scene = requested && /^[0-3]$/.test(requested)
-    ? Number(requested)
-    : data ? (data.lot.number - 1) % d.steps.length : 0;
+  const scene = chosen ?? (requested && /^[0-3]$/.test(requested) ? Number(requested) : 0);
+  const rows = data ? [[t.lot.wish,data.lot.wish],[t.lot.people,data.lot.people],[t.lot.work,data.lot.work]] : [];
+  const topic = love ? d.scenes[scene] : copy.topics[focus];
   const title = love ? d.koi : d.lot;
 
   return (
@@ -58,9 +65,16 @@ export default function LotPage() {
       <StarField count={140} className="h-[440px]" />
       <TopBar title={title} backHref={href("/explore#tarot")} onDark />
       <div className="relative mx-5 flex rounded-full bg-white/10 p-1 text-white">
-        {[d.lot,d.koi].map((name,i)=><button key={name} aria-pressed={love===!!i} className="min-h-11 flex-1 rounded-full aria-pressed:bg-white/25" onClick={()=>change(!!i)}>{name}</button>)}
+        {[d.lot,d.koi].map((name,i)=><button key={name} disabled={busy} aria-pressed={love===!!i} className="min-h-11 flex-1 rounded-full aria-pressed:bg-white/25" onClick={()=>change(!!i)}>{name}</button>)}
       </div>
       <p className="relative mt-2 text-center text-xs text-[var(--hero-muted)]">{d.same}</p>
+
+      <fieldset disabled={busy} className="relative z-10 mx-5 mt-4 text-white">
+        <legend className="mx-auto mb-2 text-sm">{copy.lotFocus}</legend>
+        <div className="flex gap-1.5">{(love?d.scenes:copy.topics).map((name,i)=>
+          <button key={name} aria-pressed={i===(love?scene:focus)} onClick={()=>love?choose(i):focusOn(i)}
+            className="min-h-11 min-w-0 flex-1 rounded-2xl border border-white/25 px-1 text-sm aria-pressed:bg-amber-100 aria-pressed:text-indigo-950 [overflow-wrap:anywhere]">{name}</button>)}</div>
+      </fieldset>
 
       {today.loading && !data && <p className="relative mt-24 text-center text-[var(--hero-muted)]">{t.common.loading}</p>}
 
@@ -76,8 +90,8 @@ export default function LotPage() {
       {notDrawn && !data && (
         <div className="relative z-10 flex flex-1 flex-col px-5">
           <p className="mt-8 whitespace-pre-line text-center text-[15px] leading-7 text-[var(--hero-muted)]">{t.lot.lead}</p>
-          <div className="mx-auto mt-12 flex justify-center">
-            <motion.div ref={scope} style={{ originY: 1 }} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+          <div className="mx-auto mt-4 flex justify-center">
+            <motion.div ref={scope} style={{ originY: 1 }} initial={reduce?false:{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
               <LotBox />
             </motion.div>
           </div>
@@ -98,14 +112,22 @@ export default function LotPage() {
         </div>
       )}
 
-      {data && (
+      {data && sealed===data.date && <section className="relative mx-6 mt-8 flex flex-col items-center gap-5 text-center">
+        <p className="text-white">{copy.ready} · {topic}</p>
+        <button onClick={()=>seal(null)} className="flex w-40 flex-col items-center gap-6 rounded-lg border-4 border-double border-[#bf8359] bg-[#fff6df] px-3 py-8 text-[#84382b] shadow-xl">
+          <Icon name="sparkle" size={28}/>
+          <span className="serif text-xl">{fmt(t.lot.number,{n:data.lot.number})}</span>
+          <span className="rounded-full bg-[#933e35] px-4 py-3 text-sm text-white">{copy.unfold}</span>
+        </button>
+      </section>}
+      {data && sealed!==data.date && (
         <div className="relative z-10 flex flex-1 flex-col items-center gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
           <span className="mt-2 rounded-full bg-white/15 px-3 py-1 text-[12px] text-[var(--hero-muted)] ring-1 ring-white/25">
             {t.common.entertainment}
           </span>
 
           <motion.article
-            initial={{ opacity: 0, y: 28, scaleY: 0.92 }}
+            initial={reduce?false:{ opacity: 0, y: 28, scaleY: 0.92 }}
             animate={{ opacity: 1, y: 0, scaleY: 1 }}
             transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
             className="glass-strong relative w-full overflow-hidden rounded-[28px] px-6 pb-6 pt-5 text-center"
@@ -117,9 +139,9 @@ export default function LotPage() {
           </motion.article>
 
           <dl className="glass flex w-full flex-col divide-y divide-[var(--glass-border)] rounded-[24px] px-5">
-            <Row label={love ? d.scenes[scene] : t.lot.wish} body={love ? d.questions[scene] : data.lot.wish} />
-            <Row label={t.lot.people} body={data.lot.people} />
-            {!love && <Row label={t.lot.work} body={data.lot.work} />}
+            <Row label={copy.focus+" · "+topic} body={love?d.questions[scene]:rows[focus][1]} accent/>
+            {love ? <Row label={t.lot.people} body={data.lot.people}/> :
+              rows.map(([label,body],i)=>i!==focus&&<Row key={label} label={label} body={body}/>)}
             <Row label={t.lot.step} body={love ? d.steps[scene] : data.lot.step} accent />
           </dl>
 
@@ -131,7 +153,7 @@ export default function LotPage() {
 
           <ResultExits
             recommendation={data.recommendation}
-            journal={{ kind: "LOT", label: `${title} · ${data.lot.term}`, prompt: love ? d.questions[scene] : data.lot.step }}
+            journal={{ kind: "LOT", label: `${title} · ${topic} · ${data.lot.term}`, prompt: love ? d.questions[scene] : rows[focus][1]+"\n"+data.lot.step }}
           />
         </div>
       )}

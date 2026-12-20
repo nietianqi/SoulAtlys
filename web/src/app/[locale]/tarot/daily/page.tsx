@@ -1,97 +1,108 @@
 "use client";
-import { useDayApi } from "@/lib/dayApi";
 
-import { motion, useAnimate } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { StarField } from "@/components/art/StarField";
 import { ThemedArt } from "@/components/art/ThemedArt";
-import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { ThemeChips } from "@/components/tarot/ThemeChips";
+import { ReadingSteps } from "@/components/tarot/ReadingSteps";
 import { useI18n } from "@/i18n/provider";
+import { reading } from "@/i18n/reading";
 import { api } from "@/lib/api";
+import { useDayApi } from "@/lib/dayApi";
 import { parse, scratch, useBrowserValue } from "@/lib/hooks";
+import { readingTheme } from "@/lib/reading";
 import type { DailyCard, ThemeKey } from "@/lib/types";
 
 export default function DailyDrawPage() {
-  const { t, href, locale } = useI18n();
-  const router = useRouter();
-  const today = useDayApi<DailyCard>("/tarot/daily", locale);
-  // 上次选的主题（换个主题回来时保留），用户点选后以点选为准
-  const stored = parse<ThemeKey>(useBrowserValue(() => scratch.raw("dailyTheme")));
-  const [picked, setPicked] = useState<ThemeKey | null | undefined>(undefined);
-  const theme = picked === undefined ? stored : picked;
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
-  const [scope, animate] = useAnimate();
+  const {t,href,locale}=useI18n();
+  const router=useRouter();
+  const copy=reading[locale];
+  const reduce=useReducedMotion();
+  const today=useDayApi<DailyCard>("/tarot/daily", locale);
+  const stored=readingTheme(parse(useBrowserValue(()=>scratch.raw("dailyTheme"))));
+  const [picked,setPicked]=useState<ThemeKey|null>();
+  const theme=picked===undefined?stored:picked;
+  const [guided,guide]=useState(false);
+  const [angle,select]=useState(0);
+  const [busy,wait]=useState(false);
+  const [error,fail]=useState(false);
+  const locked=useRef(false);
+  const retry=today.error && today.error.code!=="NOT_DRAWN";
+  const drawn=!!today.data;
+  const prompts=copy.prompts[theme??"ANY"];
+  function stage(next:boolean){
+    guide(next);
+    fail(false);
+    window.scrollTo(0,0);
+  }
 
-  const drawn = Boolean(today.data);
-
-  const start = async () => {
-    setBusy(true);
-    setError(false);
-    scratch.set("dailyTheme", theme);
+  async function reveal(focus:number|null){
+    if(locked.current||today.loading||retry)return;
+    locked.current=true;
+    wait(true);
+    fail(false);
     try {
-      if (!drawn) {
-        // 抽牌动画和请求同时进行；牌由服务端按日期决定，同一天重开不变
-        const request = api<DailyCard>("/tarot/daily", { method: "POST", body: { theme }, locale });
-        await Promise.all([request, animate(scope.current, { scale: [1, 1.06, 0.9], y: [0, -14, 40], opacity: [1, 1, 0] }, { duration: 0.9, ease: "easeInOut" })]);
-      }
+      // Browsing questions never spends a draw. The server owns the daily card.
+      const data=today.data??await api<DailyCard>("/tarot/daily",{method:"POST",body:{theme},locale});
+      if(!drawn)today.setData(data);
+      scratch.set("dailyTheme",theme);
+      scratch.set("readingFocus",{date:data.date,code:data.card.code,theme,angle:focus});
       router.push(href("/tarot/daily/result"));
     } catch {
-      setError(true);
-      setBusy(false);
-      animate(scope.current, { scale: 1, y: 0, opacity: 1 }, { duration: 0.3 });
+      fail(true);
+      today.reload();
+    } finally {
+      locked.current=false;
+      wait(false);
     }
-  };
+  }
 
-  return (
-    <main className="relative flex min-h-dvh flex-col overflow-hidden">
-      {/* 上半部是夜空，下半部过渡到页面底色 */}
-      <div className="absolute inset-x-0 top-0 h-[460px] bg-[linear-gradient(180deg,var(--hero-from)_0%,var(--hero-to)_70%,transparent_100%)]" />
-      <StarField count={200} className="h-[460px]" />
-      <svg aria-hidden="true" viewBox="0 0 390 120" className="pointer-events-none absolute inset-x-0 top-[72px] w-full text-[#f3dfaa]">
-        <path d="M-10 118C70 30 320 30 400 118" fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.2" />
-        <path d="M195 8c1 10 5 14 14 15-9 1-13 5-14 15-1-10-5-14-14-15 9-1 13-5 14-15Z" fill="currentColor" />
-      </svg>
-
-      <TopBar title={t.draw.title} backHref={href("/")} onDark />
-
-      <div className="relative z-10 flex flex-1 flex-col px-5">
-        <h2 id="ask" className="serif mt-12 text-center text-[30px] font-bold tracking-wide text-[var(--hero-ink)]">
-          {t.draw.ask}
-        </h2>
-        <p className="mb-5 mt-2 text-center text-[13px] text-[var(--hero-muted)]">{t.draw.hint}</p>
-        <ThemeChips value={theme} onChange={setPicked} labelId="ask" />
-
-        <motion.div
-          ref={scope}
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="relative mx-auto mt-4 w-full max-w-[380px]"
-        >
-          <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}>
-            <ThemedArt name="draw-stage" width={380} height={320} className="feather-radial h-auto w-full" priority />
-          </motion.div>
-        </motion.div>
-
-        <div className="mt-auto flex flex-col items-center gap-3 pb-[max(24px,env(safe-area-inset-bottom))] pt-4">
-          {error && (
-            <p role="alert" className="text-sm text-danger">
-              {t.common.error}
-            </p>
-          )}
-          <button type="button" onClick={today.error && today.error.code !== "NOT_DRAWN" ? today.reload : start} disabled={busy || today.loading || (!today.data && !today.error)} className="btn-primary w-full max-w-[340px]">
-            {today.error && today.error.code !== "NOT_DRAWN" ? t.common.retry : drawn ? t.draw.view : t.draw.start}
-          </button>
-          <p className="flex items-center gap-1.5 text-[12px] text-muted">
-            <Icon name="sparkle" size={12} className="text-accent" />
-            {t.draw.footer} · {t.draw.onePerDay}
-          </p>
-        </div>
+  return <main className="relative flex min-h-dvh flex-col overflow-hidden">
+    <div className="absolute inset-x-0 top-0 h-[480px] bg-[linear-gradient(180deg,var(--hero-from),var(--hero-to)_72%,transparent)]"/>
+    <StarField count={145} className="h-[420px]"/>
+    <TopBar title={t.draw.title} backHref={href("/explore#tarot")} onDark onBack={guided?()=>{if(!busy)stage(false)}:undefined}/>
+    <div className="relative z-10 flex flex-1 flex-col px-5 pt-3 pb-[max(22px,env(safe-area-inset-bottom))]">
+      <div className="text-white"><ReadingSteps step={guided?1:0}/></div>
+      <motion.section key={String(guided)} initial={guided&&!reduce?{opacity:0,y:10}:false} animate={{opacity:1,y:0}} className="text-center">
+        <h2 id="ask" className="serif mt-7 text-balance text-2xl font-semibold text-white">{guided?copy.title:t.draw.ask}</h2>
+        <p className="mx-auto mt-2 mb-5 max-w-sm text-sm leading-6 text-white/85">{guided?copy.hint:t.draw.hint}</p>
+        {!guided?<div inert={busy}>
+          <ThemeChips value={theme} onChange={setPicked} labelId="ask"/>
+          <ThemedArt name="draw-stage" width={380} height={320} className="feather-radial mx-auto mt-3 w-full max-w-[340px]" priority/>
+        </div>:<>
+          <div role="group" aria-labelledby="ask" className="mx-auto grid max-w-sm grid-cols-3 items-start gap-2 py-4">
+            {copy.angles.map((label,i)=><motion.button key={label} disabled={busy} aria-pressed={angle===i}
+              onClick={()=>select(i)} initial={reduce?false:{x:(1-i)*85,rotate:0}}
+              animate={{x:0,y:angle===i?-10:5,rotate:angle===i?0:(i-1)*5}}
+              transition={{duration:reduce?0:.32}} className="group flex min-w-0 flex-col items-center gap-3">
+              <span aria-hidden className="relative grid aspect-[.625] w-full max-w-[103px] place-items-center rounded-xl border border-[#dabb7b] bg-[radial-gradient(ellipse,#505b9a,#131936)] text-amber-100 shadow-lg ring-amber-100 group-aria-pressed:ring-2 group-aria-pressed:shadow-[0_0_25px_#f3d19970]">
+                <span className="absolute inset-1.5 grid place-items-center rounded-lg border border-amber-200/60">
+                  <span className="grid aspect-square w-[83%] place-items-center rounded-full border border-amber-100/60 text-3xl">{["☉","☾","✧"][i]}</span>
+                </span>
+                <span className="absolute top-3 text-xs">✦</span><span className="absolute bottom-3 font-serif text-xs">{["I","II","III"][i]}</span>
+              </span>
+              <span className="rounded-full bg-[#252e59] px-2 py-1 text-sm text-white group-aria-pressed:bg-amber-100 group-aria-pressed:font-bold group-aria-pressed:text-indigo-950">{label}</span>
+            </motion.button>)}
+          </div>
+          <div className="glass-strong my-6 rounded-3xl p-5" aria-live="polite">
+            <span className="text-sm text-tab">{theme?t.themes[theme]:t.draw.title} · {copy.angles[angle]}</span>
+            <p className="serif mt-2 text-balance text-xl leading-8">{prompts[angle].ask}</p>
+          </div>
+        </>}
+      </motion.section>
+      <div className="mt-auto flex flex-col items-center gap-2 pt-4">
+        {(error||retry)&&<p role="alert" className="text-sm text-danger">{t.common.error}</p>}
+        <button disabled={busy||today.loading} className="btn-primary w-full max-w-sm" onClick={()=>retry?today.reload():guided?reveal(angle):stage(true)}>
+          {busy||today.loading?t.common.loading:retry?t.common.retry:!guided?copy.steps[1]:drawn?t.draw.view:copy.reveal}
+        </button>
+        {!retry&&<button className="min-h-11 text-sm font-semibold text-tab" disabled={busy||today.loading} onClick={()=>guided?stage(false):reveal(null)}>
+          {guided?t.result.changeTheme:drawn?t.draw.view:copy.quick}
+        </button>}
+        <p className="text-center text-xs leading-5 text-muted">{t.draw.footer} · {t.draw.onePerDay}</p>
       </div>
-    </main>
-  );
+    </div>
+  </main>;
 }

@@ -283,6 +283,26 @@ class RulesTest {
     }
 
     @Test
+    void retryUsesOneAttemptAcrossLanguagesWithoutSavingGuestAnswers() {
+        var owner = user();
+        var key = UUID.randomUUID();
+        var choices = List.of(0, 1, 2, 0, 1, 2);
+        var first = quizzes.submit("intimacy", owner, choices, "v1", ZH, key);
+        var retry = quizzes.submit("intimacy", owner, choices, "v1", Lang.KO, key);
+        assertThat(retry.attemptId()).isEqualTo(first.attemptId());
+        assertThat(quizzes.history("intimacy", owner, ZH).attempts()).hasSize(1);
+        assertThatThrownBy(() -> quizzes.submit("intimacy", owner, List.of(1, 0, 2, 0, 1, 2), "v1", ZH, key))
+                .isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> quizzes.submit("intimacy", guest(), choices, "v1", ZH, key))
+                .isInstanceOf(ApiException.class);
+        var guest = guest();
+        var other = UUID.randomUUID();
+        var result = quizzes.submit("intimacy", guest, choices, "v1", ZH, other);
+        assertThat(quizzes.submit("intimacy", guest, choices, "v1", ZH, other).attemptId()).isEqualTo(result.attemptId());
+        assertThat(quizAttempts.findById(result.attemptId()).orElseThrow().getAnswers()).isNull();
+    }
+
+    @Test
     void historyComparesTheLastTwoAttemptsOfTheSameVersion() {
         Viewer v = user();
         quizzes.submit("japan-rhythm", v, List.of(0, 0, 0, 1, 1, 2), "v1", ZH);

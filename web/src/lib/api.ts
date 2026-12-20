@@ -21,12 +21,14 @@ export function getToken(): string | null {
 
 export function setToken(token: string | null) {
   if (getToken() !== token) {
+    sessionStorage.removeItem("sa.readingFocus");
+    sessionStorage.removeItem("sa.dailyTheme");
     if (getToken()) {
       sessionStorage.removeItem("sa.journalSource");
       sessionStorage.removeItem("sa.journalDraft");
     }
     for (const key of Object.keys(sessionStorage)) {
-      if (key.startsWith("sa.quizResult.") || key === "sa.talkPick" || key === "sa.communityCard") sessionStorage.removeItem(key);
+      if (key.startsWith("sa.quizDraft.") || key.startsWith("sa.quizResult.") || key === "sa.talkPick" || key === "sa.communityCard") sessionStorage.removeItem(key);
     }
   }
   if (token) localStorage.setItem(TOKEN_KEY, token);

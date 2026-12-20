@@ -35,6 +35,9 @@ public class QuizAttempt {
     /** 逐题选择，如 "0,2,1,1,0,2"；游客为 null */
     private String answers;
 
+    @Column(name = "attempt_key", length = 36)
+    private String attemptKey;
+
     /** 各做法次数，如 "PURSUE:2,NEGOTIATE:3,WAIT:1" */
     @Column(nullable = false)
     private String counts;
@@ -48,13 +51,14 @@ public class QuizAttempt {
 
     protected QuizAttempt() {}
 
-    public QuizAttempt(Long userId, String clientId, String quizSlug, String quizVersion, String answers, String counts, LocalDateTime now) {
+    public QuizAttempt(Long userId, String clientId, String quizSlug, String quizVersion, String answers, String counts, LocalDateTime now, String attemptKey) {
         this.userId = userId;
         this.clientId = clientId;
         this.quizSlug = quizSlug;
         this.quizVersion = quizVersion;
         this.answers = answers;
         this.counts = counts;
+        this.attemptKey = attemptKey;
         this.createdAt = now;
     }
 

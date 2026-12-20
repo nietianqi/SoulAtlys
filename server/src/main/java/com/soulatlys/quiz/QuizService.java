@@ -122,8 +122,13 @@ public class QuizService {
                 q.intro(), r == null ? null : new ReviewerDto(r.name(), r.qualification(), r.reviewedOn()), questions, last);
     }
 
-    @Transactional
     public Result submit(String slug, Viewer viewer, List<Integer> answers, String version, Lang lang) {
+        return submit(slug, viewer, answers, version, lang, null);
+    }
+
+    // Only the insert writes. Use the repository transaction so a concurrent duplicate
+    // can be read in a fresh transaction after the unique constraint rejects the insert.
+    public Result submit(String slug, Viewer viewer, List<Integer> answers, String version, Lang lang, java.util.UUID attemptKey) {
         QuizDef q = openQuiz(slug, lang);
         if (version != null && !version.equals(q.version())) {
             throw ApiException.conflict("QUIZ_VERSION_CHANGED", "题目已经更新，请重新作答");
@@ -139,15 +144,26 @@ public class QuizService {
         }
         if (!viewer.loggedIn()) viewer.subjectKey(); // 游客必须带设备编号
 
-        Map<String, Integer> counts = count(q, answers);
-        var attempt = attempts.save(new QuizAttempt(
-                viewer.userId(),
-                viewer.loggedIn() ? null : viewer.clientId(),
-                q.slug(),
-                q.version(),
-                viewer.loggedIn() ? answers.stream().map(String::valueOf).collect(Collectors.joining(",")) : null,
-                encode(counts),
-                times.nowUtc()));
+        String key = attemptKey == null ? null : attemptKey.toString();
+        String counts = encode(count(q, answers));
+        String choices = viewer.loggedIn() ? answers.stream().map(String::valueOf).collect(Collectors.joining(",")) : null;
+        String client = viewer.loggedIn() ? null : viewer.clientId();
+        QuizAttempt attempt = key == null ? null : attempts.findByAttemptKey(key).orElse(null);
+        if (attempt == null) {
+            try {
+                attempt = attempts.saveAndFlush(new QuizAttempt(viewer.userId(), client, q.slug(), q.version(),
+                        choices, counts, times.nowUtc(), key));
+            } catch (org.springframework.dao.DataIntegrityViolationException conflict) {
+                if (key == null) throw conflict;
+                attempt = attempts.findByAttemptKey(key).orElseThrow(() -> conflict);
+            }
+        }
+        // Guest retries use the supplied answers for the breakdown. Never persist individual choices.
+        if (!Objects.equals(attempt.getUserId(), viewer.userId()) || !Objects.equals(attempt.getClientId(), client)
+                || !attempt.getQuizSlug().equals(slug) || !attempt.getQuizVersion().equals(q.version())
+                || !attempt.getCounts().equals(counts) || !Objects.equals(attempt.getAnswers(), choices)) {
+            throw ApiException.conflict("QUIZ_ATTEMPT_CHANGED", "本次提交已处理，请重新开始测评");
+        }
         return result(q, attempt, answers, viewer.loggedIn(), lang);
     }
 

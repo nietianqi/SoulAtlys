@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 public class QuizController {
 
-    public record SubmitRequest(@NotNull List<Integer> answers, String version) {}
+    public record SubmitRequest(@NotNull List<Integer> answers, String version, java.util.UUID attemptKey) {}
 
     public record FeedbackRequest(@NotBlank String value, String reason, @NotNull Long version) {}
 
@@ -56,7 +56,7 @@ public class QuizController {
 
     @PostMapping("/quizzes/{slug}/attempts")
     public Result submit(@PathVariable String slug, Viewer viewer, Lang lang, @Valid @RequestBody SubmitRequest req) {
-        return quizzes.submit(slug, viewer, req.answers(), req.version(), lang);
+        return quizzes.submit(slug, viewer, req.answers(), req.version(), lang, req.attemptKey());
     }
 
     @GetMapping("/quizzes/{slug}/attempts")

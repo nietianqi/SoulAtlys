@@ -1,5 +1,9 @@
 "use client";
 
+import { quizFlow } from "@/i18n/quizFlow";
+import { useSession } from "@/lib/session";
+import { draftKey, restoreQuiz } from "@/lib/quizDraft";
+import { scratch, useBrowserValue } from "@/lib/hooks";
 import { care } from "@/i18n/care";
 import { SmallStep } from "@/components/SmallStep";
 import Link from "next/link";
@@ -13,7 +17,11 @@ import type { QuizDetail } from "@/lib/types";
 export default function QuizIntroPage() {
   const { slug } = useParams<{ slug: string }>();
   const { t, href, locale } = useI18n();
-  const { data: quiz, error, loading, reload } = useApi<QuizDetail>(`/quizzes/${slug}`, locale);
+  const {ready,user} = useSession();
+  const c = quizFlow[locale];
+  const raw = useBrowserValue(()=>scratch.raw(draftKey(slug)));
+  const { data: quiz, error, loading, reload } = useApi<QuizDetail>(ready ? `/quizzes/${slug}` : null, locale, String(user?.id));
+  const draft = quiz && restoreQuiz(raw,quiz,user?.id??null);
 
   return (
     <main className="flex min-h-dvh flex-col">
@@ -25,7 +33,7 @@ export default function QuizIntroPage() {
         </button>
       )}
       {quiz && (
-        <div className="flex flex-1 flex-col gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
+        <div className="flex flex-1 flex-col gap-4 px-5">
           <div className="flex items-center gap-4">
             <span className="serif glass-strong flex size-16 shrink-0 items-center justify-center rounded-[20px] text-[28px] font-bold text-accent">
               {quiz.glyph}
@@ -48,6 +56,14 @@ export default function QuizIntroPage() {
 
           <p className="text-[15px] leading-7">{quiz.intro}</p>
 
+          {draft && <Link href={href(`/quiz/${slug}/take`)} className="glass-strong flex min-h-14 items-center justify-between rounded-2xl px-4 text-sm text-tab">
+            <span>{fmt(c.done,{n:draft.answers.length,total:quiz.questionCount})}</span>
+            <strong>{c.resume} ›</strong>
+          </Link>}
+          <section className="rounded-[20px] bg-[var(--chip-on)] px-4 py-3 text-sm leading-6">
+            <h3 className="font-semibold">{c.how}</h3>
+            <p>{c.scenario}</p><p className="mt-1 text-xs leading-5 text-muted">{c.draft}</p>
+          </section>
           <section aria-labelledby="get" className="flex flex-col gap-1.5">
             <h3 id="get" className="text-[15px] font-semibold">
               {t.quiz.youGet}
@@ -90,9 +106,11 @@ export default function QuizIntroPage() {
           )}
 
           <SmallStep area={quiz.area} quick />
-          <Link href={href(`/quiz/${slug}/take`)} className="btn-primary mt-auto">
-            {fmt(t.quiz.start, { n: quiz.questionCount })}
-          </Link>
+          <div className="sticky bottom-0 z-10 mt-auto bg-gradient-to-t from-bg via-bg/90 to-transparent pt-5 pb-[max(12px,env(safe-area-inset-bottom))]">
+            <Link href={href(`/quiz/${slug}/take`)} className="btn-primary w-full">
+              {draft?c.resume:fmt(t.quiz.start, { n: quiz.questionCount })}
+            </Link>
+          </div>
         </div>
       )}
     </main>

@@ -6,6 +6,9 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { ThemedArt } from "@/components/art/ThemedArt";
+import { scratch, useBrowserValue } from "@/lib/hooks";
+import { draftKey } from "@/lib/quizDraft";
+import { quizFlow } from "@/i18n/quizFlow";
 import { assess } from "@/i18n/assess";
 import { fmt, useI18n } from "@/i18n/provider";
 import type { QuizSummary } from "@/lib/types";
@@ -62,6 +65,7 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
         </button>
       </div>
     </div>
+    {quizzes.map(q=><ResumeLink key={q.slug} quiz={q}/>)}
     <input type="search" aria-label={c.search} value={query} onChange={e=>setQuery(e.target.value)} placeholder={c.search} className="glass min-h-12 w-full rounded-2xl px-4 text-base placeholder:text-muted"/>
     <section>
       <div className="flex items-center justify-between px-1">
@@ -80,6 +84,7 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
       {[c.all,c.quiz,c.check,multi.mode].map((v,i)=><button key={v} aria-pressed={mode===i} onClick={()=>setMode(i)}
         className="min-h-11 flex-1 rounded-[19px] px-1 text-sm aria-pressed:bg-[var(--chip-on)] aria-pressed:font-semibold aria-pressed:text-tab">{v}</button>)}
     </div>
+    <p className="px-1 text-sm leading-6 text-muted">{quizFlow[locale].guide[mode]}</p>
     <h2 aria-live="polite" className="px-1 text-lg font-semibold">{c.groups[group]??c.all} · {full.length+quick.length+sets.length}</h2>
     {mode<2&&loading&&<p>{t.common.loading}</p>}
     {mode<2&&error&&<button className="glass min-h-12 rounded-xl" onClick={retry}>{t.common.error} · {t.common.retry}</button>}
@@ -115,7 +120,7 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
         </div>
         <h2 id="check-title" ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">{item.prompt}</h2>
         <div aria-live="polite" className="flex flex-col gap-3">
-          {answer<0?<><p>{frequency<0?'1/2 · '+c.frequency:'2/2 · '+(frequency===0?c.willing:c.useful)}</p>
+          {answer<0?<><progress aria-label={c.check} value={frequency<0?0:1} max={2} className="h-1.5 w-full accent-[var(--tab-active)]"/><p>{frequency<0?'1/2 · '+c.frequency:'2/2 · '+(frequency===0?c.willing:c.useful)}</p>
             {(frequency<0?first:second).map((v,i)=><button key={v} className="glass min-h-12 rounded-2xl px-3" onClick={()=>{if(frequency<0)setFrequency(i);else setAnswer(i);focus()}}>{v}</button>)}
             {frequency>=0&&<button className="min-h-11 text-tab" onClick={()=>setFrequency(-1)}>{t.common.back}</button>}
           </>:<>
@@ -125,7 +130,11 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
               {answer!==2&&<p>{item.tip}</p>}
               <p className="text-sm text-muted">{frequency===0?c.try:[c.keep,c.try,c.change][answer]}</p>
             </>}
+            {quizzes.filter(q=>areas[q.area]===item.group && q.area!=="JAPAN_LIFE").map(q=>
+              <Link key={q.slug} className="glass rounded-2xl p-3 text-center text-sm text-tab" href={href("/quiz/"+q.slug)}
+                onClick={()=>dialog.current?.close()}>{c.quiz} · {q.title} ›</Link>)}
             {setsForItem(item.group)&&<button className="btn-primary" onClick={()=>{dialog.current?.close();activate(item.group)}}>{multi.mode} · {setsForItem(item.group)?.title}</button>}
+            <button className="btn-primary px-2 text-sm" onClick={()=>dialog.current?.close()}>{quizFlow[locale].end}</button>
             <button className="min-h-11 text-tab" onClick={()=>{setAnswer(-1);focus()}}>{t.common.back}</button>
             <button className="glass min-h-12 rounded-2xl" onClick={()=>start(item)}>{c.again}</button>
           </>}
@@ -134,4 +143,16 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
       </div>}
     </dialog>
   </div>;
+}
+
+function ResumeLink({quiz}:{quiz:QuizSummary}) {
+  const {locale,href}=useI18n();
+  const present=useBrowserValue(()=>!!scratch.raw(draftKey(quiz.slug)));
+  if(!present) return null;
+  return <Link className="glass-strong flex min-h-14 items-center gap-3 rounded-2xl px-4 text-sm"
+    href={href("/quiz/"+quiz.slug)}>
+    <Icon name="bookmark" className="shrink-0 text-tab" size={18}/>
+    <span className="flex-1">{quiz.title}</span>
+    <strong className="text-tab">{quizFlow[locale].resume} ›</strong>
+  </Link>;
 }

@@ -61,7 +61,7 @@ export function Divination({games}: {games:Game[]}) {
     features.divinationBatch2?{path:"/lot",title:lot}:{path:"/zodiac",title:zodiac},
   ];
   return <div className={styles.root}>
-    <Link className={styles.hero} onClick={()=>{if(today) scratch.set("dailyTheme",today.theme)}} href={href(today?"/tarot/daily/result":"/tarot/daily")}>
+    <Link className={styles.hero} href={href(today?"/tarot/daily/result":"/tarot/daily")}>
       <ThemedArt name="hero-lake" width={680} height={144} blend={false} className={styles.lake} priority/>
       <ThemedArt name="hero-moon" width={300} height={280} blend={false} className={styles.moon} priority/>
       <div className={styles.intro}>

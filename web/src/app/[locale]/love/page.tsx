@@ -72,7 +72,7 @@ export default function Page() {
         {today.loading || busy ? <p>{t.common.loading}</p> : today.error?.code==="NOT_DRAWN" ?
           <button className="btn-primary w-full" onClick={draw}>{t.draw.start} · {d.scenes[scene]}</button> :
           today.error ? <button className="btn-ghost glass" onClick={today.reload}>{t.common.retry}</button> :
-          card && <Link className="btn-primary" href={href("/tarot/daily/result")} onClick={()=>scratch.set("dailyTheme","LOVE")}>{t.draw.view}</Link>}
+          card && <Link className="btn-primary" href={href("/tarot/daily/result")} onClick={()=>{scratch.set("dailyTheme","LOVE");scratch.remove("readingFocus")}}>{t.draw.view}</Link>}
         {failed&&!card&&<p role="alert">{t.common.error}</p>}
         <button className="mt-3 min-h-11 text-sm text-tab" onClick={copy}>{d.copy}</button> <span role="status">{status}</span>
       </section>
