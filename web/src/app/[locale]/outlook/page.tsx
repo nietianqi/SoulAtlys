@@ -1,11 +1,14 @@
 "use client";
+import { useDayApi } from "@/lib/dayApi";
 
+import { useQuery } from "@/lib/talk";
 import { useState } from "react";
 import { discovery } from "@/i18n/discovery";
 import { useI18n } from "@/i18n/provider";
 import { TopBar } from "@/components/shell/TopBar";
 import { ResultExits } from "@/components/divination/ResultExits";
-import { useApi } from "@/lib/hooks";
+import { forecastChoice } from "@/lib/divination";
+import { parse, scratch, useApi, useBrowserValue } from "@/lib/hooks";
 import type { ZodiacSign } from "@/lib/types";
 
 type Outlook = {start:string; end:string; sign:string; focus:string; love:string; work:string; step:string};
@@ -15,9 +18,19 @@ export default function Page() {
   const d = discovery[locale];
   const list = useApi<ZodiacSign[]>("/zodiac",locale);
   const [sign, select] = useState("");
+  const last = useBrowserValue(() => scratch.raw("outlookSign"));
+  function pick(code: string) {
+    scratch.set("outlookSign", code);
+    select(code);
+    const url = new URL(location.href);
+    url.searchParams.set("sign", code);
+    history.replaceState(history.state, "", url);
+  }
   const [period, change] = useState(0);
-  const code = sign || list.data?.[0]?.code;
-  const result = useApi<Outlook>(code ? `/zodiac/${code}/outlook?period=${period ? "month":"week"}` : null,locale);
+  const query = useQuery();
+  const requested = query?.get("sign");
+  const code = forecastChoice(list.data ?? [], sign || requested, parse<string>(last));
+  const result = useDayApi<Outlook>(code ? `/zodiac/${code}/outlook?period=${period ? "month":"week"}` : null,locale);
   const o = result.data;
   return <main className="min-h-dvh pb-10">
     <TopBar title={d.forecast} backHref={href("/explore#tarot")}/>
@@ -25,7 +38,7 @@ export default function Page() {
       <div className="glass flex rounded-full p-1">{d.periods.map((p,i)=>
         <button key={p} aria-pressed={period===i} className="min-h-11 flex-1 rounded-full aria-pressed:bg-[var(--chip-on)] aria-pressed:text-accent" onClick={()=>change(i)}>{p}</button>)}</div>
       <div className="grid grid-cols-3 gap-2">{list.data?.map(s=>
-        <button className="glass min-h-11 rounded-2xl text-sm aria-pressed:text-accent aria-pressed:ring-1" key={s.code} aria-pressed={code===s.code} onClick={()=>select(s.code)}>{s.glyph} {s.name}</button>)}</div>
+        <button className="glass min-h-11 rounded-2xl text-sm aria-pressed:text-accent aria-pressed:ring-1" key={s.code} aria-pressed={code===s.code} onClick={()=>pick(s.code)}>{s.glyph} {s.name}</button>)}</div>
       {list.error || result.error ? <button className="btn-ghost glass" onClick={list.error ? list.reload : result.reload}>{t.common.retry}</button> :
       !o || list.loading || result.loading ? <p>{t.common.loading}</p> : <>
         <section className="glass rounded-[26px] p-5">

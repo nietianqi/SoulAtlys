@@ -12,6 +12,7 @@ const lanAddresses = Object.values(networkInterfaces())
   .map((net) => net!.address);
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   allowedDevOrigins: lanAddresses,
   cacheComponents: true,
   partialPrefetching: true,

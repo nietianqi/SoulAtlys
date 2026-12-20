@@ -1,4 +1,5 @@
 "use client";
+import { useDayApi } from "@/lib/dayApi";
 import { Growth } from "@/components/divination/Growth";
 import { CardReflection } from "@/components/divination/CardReflection";
 
@@ -11,7 +12,7 @@ import { SaveCard } from "@/components/tarot/SaveCard";
 import { TarotCardFace } from "@/components/tarot/TarotCardFace";
 import { useI18n } from "@/i18n/provider";
 import { fitFontSize, isSameName } from "@/lib/divination";
-import { parse, scratch, useApi, useBrowserValue } from "@/lib/hooks";
+import { parse, scratch, useBrowserValue } from "@/lib/hooks";
 import { features } from "@/lib/stage";
 import type { ShareDraft } from "@/lib/talk";
 import type { DailyCard, ThemeKey } from "@/lib/types";
@@ -23,7 +24,7 @@ export default function DailyResultPage() {
 
   // 主题只改变提问和推荐的测评，同一天牌面不变（PRD T04-6）
   const path = theme === undefined ? null : `/tarot/daily${theme ? `?theme=${theme}` : ""}`;
-  const { data, error, loading } = useApi<DailyCard>(path, locale);
+  const { data, error, loading } = useDayApi<DailyCard>(path, locale);
 
   const writeDown = () => {
     if (!data) return;

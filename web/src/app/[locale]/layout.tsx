@@ -33,7 +33,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eceffa" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f6ff" },
     { media: "(prefers-color-scheme: dark)", color: "#050507" },
   ],
 };
@@ -51,7 +51,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <ThemeSync />
         <I18nProvider locale={locale} messages={getMessages(locale)}>
           <SessionProvider>
-            <div className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col overflow-x-clip">{children}</div>
+            <div className="app-shell relative mx-auto flex min-h-dvh w-full flex-col overflow-x-clip">{children}</div>
           </SessionProvider>
         </I18nProvider>
       </body>

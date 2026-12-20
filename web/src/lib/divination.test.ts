@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { monthCells, shiftMonth } from "./records.ts";
 import { test } from "node:test";
-import { aspect, lesson, rollAstro, selectedShare, charCount, hitsCrisis, isValidBirthday, isValidMonthDay, lifePathNumber, lifePathSteps, randomIndex, signFor, displayWidth, fitFontSize, isSameName } from "./divination.ts";
+import { forecastChoice, aspect, lesson, rollAstro, selectedShare, charCount, hitsCrisis, isValidBirthday, isValidMonthDay, lifePathNumber, lifePathSteps, randomIndex, signFor, displayWidth, fitFontSize, isSameName } from "./divination.ts";
 
 test("生命灵数按 PRD T04-8 计算，中途得到 11、22、33 时保留", () => {
   assert.equal(lifePathNumber(1992, 8, 14), 7);
@@ -116,4 +116,13 @@ test("黄经跨零、容许度边界与无效输入",()=>{
   assert.equal(aspect(0,66.1),null);
   assert.equal(aspect(20,200)?.index,4);
   for(const n of [-1,NaN,360]) assert.equal(aspect(n,0),null);
+});
+
+test("星座运势优先使用详情页选择，其次是本标签页最近选择，只接受已开放的星座", () => {
+  const signs = [{code:"aries"}, {code:"taurus"}, {code:"leo"}];
+  assert.equal(forecastChoice(signs,"taurus","leo"),"taurus");
+  assert.equal(forecastChoice(signs,null,"leo"),"leo");
+  assert.equal(forecastChoice(signs,"invalid","leo"),"leo");
+  assert.equal(forecastChoice(signs,"invalid","bad"),"aries");
+  assert.equal(forecastChoice([],null,"leo"),undefined);
 });

@@ -1,4 +1,5 @@
 "use client";
+import { AssessmentShelf } from "@/components/AssessmentShelf";
 import { growth } from "@/i18n/growth";
 import { discovery } from "@/i18n/discovery";
 
@@ -6,7 +7,8 @@ import { stars } from "@/i18n/stars";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ThemedArt } from "@/components/art/ThemedArt";
-import { Icon, type IconName } from "@/components/icons";
+import { Divination, type Game } from "@/components/tarot/Divination";
+import { Icon } from "@/components/icons";
 import { fmt, useI18n } from "@/i18n/provider";
 import { scratch, useApi } from "@/lib/hooks";
 import { features } from "@/lib/stage";
@@ -35,13 +37,13 @@ export default function ExplorePage() {
 
   const select = (next: Tab) => {
     setTab(next);
-    history.replaceState(null, "", `#${next}`);
+    history.replaceState(history.state, "", `#${next}`);
+    window.scrollTo(0,0);
   };
 
   const open = (quizzes.data ?? []).filter((q) => q.open);
 
   // 占卜按一级分类列出已开放的玩法（PRD F04“占卜分类与开放顺序”）；三张牌阵属于 M4 会员，开放前不显示，实际抽取由服务端校验
-  type Game = { path: string; title: string; desc: string; freq: string; art?: "icon-tarot"; icon?: IconName };
   const allCategories: { key: keyof typeof t.explore.categories; batch2?: boolean; games: Game[] }[] = [
     {
       key: "cards",
@@ -73,37 +75,7 @@ export default function ExplorePage() {
   ];
   const categories = allCategories.filter((c) => !c.batch2 || features.divinationBatch2);
 
-  const gameLink = (g: Game) => (
-    <Link key={g.path} href={href(g.path)} className="glass flex items-center gap-3 rounded-[24px] p-3 pr-4">
-      {g.art ? (
-        <ThemedArt name={g.art} width={56} height={56} className="size-14 shrink-0" />
-      ) : (
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[var(--chip-on)] text-accent">
-          <Icon name={g.icon ?? "sparkle"} size={28} />
-        </span>
-      )}
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-[16px] font-semibold">{g.title}</span>
-        <span className="text-[13px] leading-5 text-muted">{g.desc}</span>
-      </span>
-      <span className="shrink-0 text-[12px] text-soft">{g.freq}</span>
-    </Link>
-  );
-
-  const tarotItems = (
-    <>
-      {categories.map((c) => (
-        <section key={c.key} aria-labelledby={`cat-${c.key}`} className="flex flex-col gap-2.5">
-          <h2 id={`cat-${c.key}`} className="flex items-baseline gap-2 px-1 pt-1">
-            <span className="serif text-[18px] font-bold">{t.explore.categories[c.key]}</span>
-            <span className="text-[12px] text-soft">{t.explore.categoryDesc[c.key]}</span>
-          </h2>
-          {c.games.map(gameLink)}
-        </section>
-      ))}
-      <p className="px-1 text-[12px] leading-5 text-soft">{t.explore.tarotNote}</p>
-    </>
-  );
+  const tarotItems = <Divination games={categories.flatMap(c => c.games)} />;
 
   const quizItems = (
     <>
@@ -135,7 +107,7 @@ export default function ExplorePage() {
   );
 
   return (
-    <main className="flex flex-col gap-4 px-4 pt-[max(20px,env(safe-area-inset-top))]">
+    <main className="explore-view flex flex-col gap-4 px-4 pt-[max(20px,env(safe-area-inset-top))]">
       <h1 className="serif px-1 text-[30px] font-bold">{t.explore.title}</h1>
       <div role="tablist" aria-label={t.explore.title} className="glass grid grid-cols-3 rounded-full p-1">
         {tabs.map((key) => (
@@ -152,7 +124,7 @@ export default function ExplorePage() {
         ))}
       </div>
 
-      <section role="tabpanel" className="flex flex-col gap-3">
+      <section data-panel={tab} role="tabpanel" className="flex flex-col gap-3">
         {tab === "rec" && (
           <>
             <Link href={href("/tarot/daily")} className="glass relative flex min-h-[140px] overflow-hidden rounded-[28px]">
@@ -201,10 +173,14 @@ export default function ExplorePage() {
                 </div>
               </section>
             )}
-            <ul className="grid grid-cols-2 gap-2.5">
+            <div className="rec-heading">
+              <h2>{t.explore.tarot}</h2>
+              <button onClick={()=>select("tarot")}>{d.themes[0]} <Icon name="chevronRight" size={16}/></button>
+            </div>
+            <ul className="rec-tools grid grid-cols-2 gap-2.5">
               {categories
                 .flatMap((c) => c.games)
-                .filter((g) => !g.art && g.path !== "/answer-book")
+                .filter((g) => ["/outlook","/lot","/chart","/lenormand","/numerology","/answer-book"].includes(g.path))
                 .map((g) => (
                   <li key={g.path}>
                     <Link href={href(g.path)} className="glass flex min-h-[64px] items-center gap-2.5 rounded-[20px] px-3 py-2.5">
@@ -219,11 +195,15 @@ export default function ExplorePage() {
                   </li>
                 ))}
             </ul>
+            <div className="rec-heading">
+              <h2>{t.explore.assess}</h2>
+              <button onClick={()=>select("assess")}>{d.themes[0]} <Icon name="chevronRight" size={16}/></button>
+            </div>
             {quizItems}
           </>
         )}
         {tab === "tarot" && tarotItems}
-        {tab === "assess" && quizItems}
+        {tab === "assess" && <AssessmentShelf quizzes={open} loading={quizzes.loading} error={!!quizzes.error} retry={quizzes.reload} />}
       </section>
     </main>
   );

@@ -109,6 +109,11 @@ function tokyoDateParts(now: Date): [number, number, number] {
   return [y, m, d];
 }
 
+// Only use sign codes present in the current catalog.
+export function forecastChoice(signs: readonly {code:string}[], requested?: string | null, recent?: string | null) {
+  return [requested, recent].find(code => code && signs.some(s => s.code === code)) ?? signs[0]?.code;
+}
+
 /** Three independent twelve-sided dice, always rolled on the device. */
 export function rollAstro(pick = randomIndex): [number, number, number] {
   return [pick(12), pick(12), pick(12)];

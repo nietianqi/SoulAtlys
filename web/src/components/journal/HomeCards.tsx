@@ -106,11 +106,11 @@ export function TodayMood() {
 
   return (
     <section aria-labelledby="home-mood" className="flex flex-col gap-2">
-      <div className="flex items-center justify-between px-1">
+      <div className="flex items-center justify-between gap-3 px-1">
         <h2 id="home-mood" className="serif text-[18px] font-semibold">
           {t.mood.today}
         </h2>
-        <Link href={href("/journal/calendar")} className="flex min-h-10 items-center gap-0.5 text-[13px] text-muted">
+        <Link href={href("/journal/calendar")} className="flex shrink-0 min-h-10 items-center gap-0.5 text-[13px] text-muted">
           {t.mood.title}
           <Icon name="chevronRight" size={16} />
         </Link>

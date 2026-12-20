@@ -1,5 +1,7 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+import { currentTheme, applyTheme, subscribeTheme } from "@/lib/theme";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
@@ -19,15 +21,18 @@ const all: Tab[] = [
 /** 底部导航。M1 只有首页、探索、我的；倾诉咨询 M2 显示，社区 M3 显示。 */
 export function TabBar() {
   const { t, href, locale } = useI18n();
+  const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => "moon" as const);
+  const next = theme === "moon" ? "night" : "moon";
   const pathname = usePathname();
   const rest = pathname.replace(`/${locale}`, "") || "/";
   const tabs = all.filter((tab) => (tab.key === "talk" ? features.services : tab.key === "community" ? features.community : true));
 
   return (
     <nav
-      aria-label="主导航"
-      className="glass-strong fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-[min(406px,calc(100%-24px))] -translate-x-1/2 items-stretch justify-around rounded-[28px] px-2 py-1.5"
+      aria-label="SoulAtlys"
+      className="app-nav"
     >
+      <Link href={href("/")} className="rail-brand serif"><Icon name="sparkle" size={21}/>SoulAtlys</Link>
       {tabs.map((tab) => {
         const active = tab.path === "/" ? rest === "/" : rest.startsWith(tab.path);
         return (
@@ -35,7 +40,7 @@ export function TabBar() {
             key={tab.key}
             href={href(tab.path)}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-12 min-w-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] ${
+            className={`app-destination ${
               active ? "font-semibold text-tab" : "text-muted"
             }`}
           >
@@ -44,6 +49,10 @@ export function TabBar() {
           </Link>
         );
       })}
+      <div className="rail-actions">
+        <button onClick={()=>applyTheme(next)}><Icon name={next==="night"?"moon":"sparkle"} size={19}/>{t.me[next]}</button>
+        <Link href={href("/help")}><Icon name="lifebuoy" size={19}/>{t.common.help}</Link>
+      </div>
     </nav>
   );
 }

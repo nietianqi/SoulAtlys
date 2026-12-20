@@ -466,7 +466,7 @@ function BottomBar({
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[430px] border-t border-line bg-[var(--bg)]/95 px-3 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md">
+    <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[540px] border-t border-line bg-[var(--bg)]/95 px-3 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md">
       {composing ? (
         <div className="flex flex-col gap-2">
           {replyTo && <span className="text-[12px] text-muted">{fmt(t.community.detail.replyTo, { name: shownName(t, replyTo) })}</span>}

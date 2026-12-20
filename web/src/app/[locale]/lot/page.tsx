@@ -1,4 +1,5 @@
 "use client";
+import { useDayApi } from "@/lib/dayApi";
 import { discovery } from "@/i18n/discovery";
 
 import { useQuery } from "@/lib/talk";
@@ -10,7 +11,7 @@ import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
-import { useApi } from "@/lib/hooks";
+
 import type { DailyLot } from "@/lib/types";
 
 /**
@@ -23,7 +24,7 @@ export default function LotPage() {
   const query = useQuery();
   const [mode,change] = useState<boolean>();
   const love = mode ?? (query?.get("love")==="1");
-  const today = useApi<DailyLot>("/lots/daily", locale);
+  const today = useDayApi<DailyLot>("/lots/daily", locale);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [scope, animate] = useAnimate();
@@ -45,7 +46,10 @@ export default function LotPage() {
   };
 
   const data = today.data;
-  const scene = data ? (data.lot.number - 1) % d.steps.length : 0;
+  const requested = query?.get("scene");
+  const scene = requested && /^[0-3]$/.test(requested)
+    ? Number(requested)
+    : data ? (data.lot.number - 1) % d.steps.length : 0;
   const title = love ? d.koi : d.lot;
 
   return (

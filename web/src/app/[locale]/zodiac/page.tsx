@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
+import { discovery } from "@/i18n/discovery";
 import { useState } from "react";
 import { ProfileSections } from "@/components/divination/ProfileSections";
 import { ResultExits } from "@/components/divination/ResultExits";
 import { TopBar } from "@/components/shell/TopBar";
 import { fmt, useI18n } from "@/i18n/provider";
 import { fitFontSize, isSameName, isValidMonthDay, signFor } from "@/lib/divination";
-import { useApi } from "@/lib/hooks";
+import { scratch, useApi } from "@/lib/hooks";
 import type { SignProfile, ZodiacSign } from "@/lib/types";
 
 /** 十二星座（PRD F04）：选择星座，或填生日的月和日按固定日期表对应。不限次，不保存。 */
@@ -164,6 +166,9 @@ export default function ZodiacPage() {
                 )}
                 <p className="text-[12px] text-soft">{range(profile.data.sign)}</p>
               </div>
+              <Link className="btn-primary" onClick={()=>scratch.set("outlookSign", code)} href={href("/outlook?sign=" + encodeURIComponent(profile.data.sign.code))}>
+                {profile.data.sign.name} · {discovery[locale].forecast}
+              </Link>
               <ProfileSections profile={profile.data.profile} />
               <ResultExits
                 recommendation={profile.data.recommendation}

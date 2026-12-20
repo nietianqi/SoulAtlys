@@ -1,6 +1,7 @@
 "use client";
 
 import { care } from "@/i18n/care";
+import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Icon } from "@/components/icons";
@@ -17,11 +18,17 @@ export default function QuizHistoryPage() {
   const { user, ready } = useSession();
   const history = useApi<QuizHistory>(user ? `/quizzes/${slug}/attempts` : null, locale);
 
+  const [removing,setRemoving]=useState(false);
+  const [failed,setFailed]=useState(false);
   const remove = async (id: number) => {
     if (!window.confirm(t.quiz.deleteConfirm)) return;
-    await api(`/quiz-attempts/${id}`, { method: "DELETE" });
-    if (scratch.get<{ attemptId: number }>(`quizResult.${slug}`)?.attemptId === id) scratch.remove(`quizResult.${slug}`);
-    history.reload();
+    setRemoving(true);
+    setFailed(false);
+    try {
+      await api(`/quiz-attempts/${id}`, { method: "DELETE" });
+      if (scratch.get<{ attemptId: number }>(`quizResult.${slug}`)?.attemptId === id) scratch.remove(`quizResult.${slug}`);
+      history.reload();
+    } catch { setFailed(true); } finally { setRemoving(false); }
   };
 
   const change = (diff: number) => (diff > 0 ? fmt(t.quiz.more, { n: diff }) : diff < 0 ? fmt(t.quiz.less, { n: -diff }) : t.quiz.same);
@@ -38,6 +45,8 @@ export default function QuizHistoryPage() {
             </Link>
           </div>
         )}
+        {failed && <p role="alert" className="text-danger">{t.common.error}</p>}
+        {history.error && <button className="btn-ghost glass" onClick={history.reload}>{t.common.error} · {t.common.retry}</button>}
         {history.loading && <p className="mt-16 text-center text-muted">{t.common.loading}</p>}
 
         {history.data?.comparison && (
@@ -100,7 +109,7 @@ export default function QuizHistoryPage() {
                   )}
                   {!a.comparable && <span className="text-[12px] text-danger">{t.quiz.versionDiff}</span>}
                 </span>
-                <button type="button" onClick={() => remove(a.id)} aria-label={t.common.delete} className="flex size-11 shrink-0 items-center justify-center text-danger">
+                <button type="button" disabled={removing||history.loading} onClick={() => remove(a.id)} aria-label={t.common.delete} className="flex size-11 shrink-0 items-center justify-center text-danger">
                   <Icon name="trash" size={18} />
                 </button>
               </div>

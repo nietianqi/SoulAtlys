@@ -1,4 +1,5 @@
 "use client";
+import { useDayApi } from "@/lib/dayApi";
 
 import { motion, useAnimate } from "motion/react";
 import { useRouter } from "next/navigation";
@@ -10,13 +11,13 @@ import { TopBar } from "@/components/shell/TopBar";
 import { ThemeChips } from "@/components/tarot/ThemeChips";
 import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
-import { parse, scratch, useApi, useBrowserValue } from "@/lib/hooks";
+import { parse, scratch, useBrowserValue } from "@/lib/hooks";
 import type { DailyCard, ThemeKey } from "@/lib/types";
 
 export default function DailyDrawPage() {
   const { t, href, locale } = useI18n();
   const router = useRouter();
-  const today = useApi<DailyCard>("/tarot/daily", locale);
+  const today = useDayApi<DailyCard>("/tarot/daily", locale);
   // 上次选的主题（换个主题回来时保留），用户点选后以点选为准
   const stored = parse<ThemeKey>(useBrowserValue(() => scratch.raw("dailyTheme")));
   const [picked, setPicked] = useState<ThemeKey | null | undefined>(undefined);
@@ -35,8 +36,7 @@ export default function DailyDrawPage() {
       if (!drawn) {
         // 抽牌动画和请求同时进行；牌由服务端按日期决定，同一天重开不变
         const request = api<DailyCard>("/tarot/daily", { method: "POST", body: { theme }, locale });
-        await animate(scope.current, { scale: [1, 1.06, 0.9], y: [0, -14, 40], opacity: [1, 1, 0] }, { duration: 0.9, ease: "easeInOut" });
-        await request;
+        await Promise.all([request, animate(scope.current, { scale: [1, 1.06, 0.9], y: [0, -14, 40], opacity: [1, 1, 0] }, { duration: 0.9, ease: "easeInOut" })]);
       }
       router.push(href("/tarot/daily/result"));
     } catch {
@@ -83,8 +83,8 @@ export default function DailyDrawPage() {
               {t.common.error}
             </p>
           )}
-          <button type="button" onClick={start} disabled={busy || today.loading} className="btn-primary w-full max-w-[340px]">
-            {drawn ? t.draw.view : t.draw.start}
+          <button type="button" onClick={today.error && today.error.code !== "NOT_DRAWN" ? today.reload : start} disabled={busy || today.loading || (!today.data && !today.error)} className="btn-primary w-full max-w-[340px]">
+            {today.error && today.error.code !== "NOT_DRAWN" ? t.common.retry : drawn ? t.draw.view : t.draw.start}
           </button>
           <p className="flex items-center gap-1.5 text-[12px] text-muted">
             <Icon name="sparkle" size={12} className="text-accent" />

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>心屿 · 连接检查</title>
+<style>
+body{max-width:26rem;margin:12vh auto;padding:24px;background:#eef2ff;color:#182447;font:16px/1.7 system-ui}
+main{padding:24px;background:white;border-radius:24px}h1{font-size:22px}a{display:block;text-align:center;background:#4055c5;color:white;padding:12px;border-radius:30px;text-decoration:none}small{overflow-wrap:anywhere}
+</style>
+<main>
+<small id="origin"></small>
+<h1>已连上心屿网页服务</h1>
+<p id="status" role="status">正在检查首页和数据接口…</p>
+<a href="/zh-Hans">进入心屿</a>
+</main>
+<script>
+document.querySelector('#origin').textContent=location.origin;
+async function check(path,api){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),10000);
+  try {
+    const r=await fetch(path,{cache:'no-store',credentials:'omit',signal:controller.signal});
+    if(!r.ok)return '请求失败 '+r.status;
+    return (api?Array.isArray(await r.json()):r.headers.get('content-type')?.includes('text/html'))?'正常':'响应异常';
+  }catch{return '未能获取响应'}finally{clearTimeout(timeout)}
+}
+Promise.all([check('/zh-Hans',false),check('/api/quizzes',true)]).then(([page,api])=>{
+  document.querySelector('#status').textContent='首页'+page+'，测评接口'+api+'。';
+});
+</script>
+</html>

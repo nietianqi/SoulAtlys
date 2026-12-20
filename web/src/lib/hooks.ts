@@ -6,9 +6,10 @@ import { api, ApiError } from "./api";
 type ApiState<T> = { key: string | null; data: T | null; error: ApiError | null };
 
 /** 请求一次接口；path 为 null 时不请求。reload() 重新请求，期间保留上一次的数据。 */
-export function useApi<T>(path: string | null, locale?: string) {
+export function useApi<T>(path: string | null, locale?: string, scope = "") {
   const [tick, setTick] = useState(0);
-  const key = path === null ? null : `${path}|${locale ?? ""}|${tick}`;
+  const source = path === null ? null : JSON.stringify([path, locale, scope]);
+  const key = source === null ? null : source + "|" + tick;
   const [state, setState] = useState<ApiState<T>>({ key: null, data: null, error: null });
 
   useEffect(() => {
@@ -24,11 +25,14 @@ export function useApi<T>(path: string | null, locale?: string) {
     };
   }, [key, path, locale]);
 
-  const setData = useCallback((data: T) => setState((s) => ({ ...s, data })), []);
+  const setData = useCallback((data: T) => setState((s) =>
+    s.key === key ? { key, data, error: null } : s), [key]);
+  // Keep data for an explicit refresh, never for another query or viewer.
+  const sameSource = source !== null && state.key?.startsWith(source + "|");
   const reload = useCallback(() => setTick((n) => n + 1), []);
   return {
-    data: key === null ? null : state.data,
-    error: key === null ? null : state.error,
+    data: sameSource ? state.data : null,
+    error: state.key === key ? state.error : null,
     loading: key !== null && state.key !== key,
     setData,
     reload,

@@ -54,7 +54,7 @@ export default function MePage() {
   ];
 
   return (
-    <main className="flex flex-col gap-5 px-4 pt-[max(20px,env(safe-area-inset-top))]">
+    <main className="me-view flex flex-col gap-5 px-4 pt-[max(20px,env(safe-area-inset-top))]">
       <h1 className="serif px-1 text-[30px] font-bold">{t.me.title}</h1>
 
       <section className="glass-strong flex items-center gap-4 rounded-[26px] px-5 py-4">
@@ -63,7 +63,7 @@ export default function MePage() {
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[18px] font-semibold">{user ? user.displayName : t.me.guest}</span>
-          <span className="truncate text-[13px] text-muted">{user ? user.email : t.me.loginHint}</span>
+          <span className="text-[13px] leading-5 text-muted [overflow-wrap:anywhere]">{user ? user.email : t.me.loginHint}</span>
         </div>
         {ready && !user && (
           <Link href={href("/login")} className="btn-primary !min-h-10 !px-5 !text-[15px]">
@@ -84,14 +84,14 @@ export default function MePage() {
               role="radio"
               aria-checked={theme === key}
               onClick={() => pickTheme(key)}
-              className={`glass flex min-h-[92px] flex-col items-start justify-end gap-1 overflow-hidden rounded-[22px] p-4 text-left ${
+              className={`glass flex min-h-[100px] flex-row items-end justify-between gap-1 overflow-hidden rounded-[22px] p-4 text-left ${
                 theme === key ? "ring-2 ring-[var(--tab-active)]" : ""
               }`}
               style={{
-                backgroundImage:
+                backgroundSize:"cover",backgroundPosition:"center",backgroundImage:
                   key === "moon"
-                    ? "linear-gradient(160deg,#dfe4fb 0%,#b9c3f2 55%,#7486df 100%)"
-                    : "linear-gradient(160deg,#17171d 0%,#09090c 60%,#3b2f1c 100%)",
+                    ? "linear-gradient(25deg,#e8eeff 4%,#cedaff55 70%),url(/art/moon/hero-lake.webp)"
+                    : "linear-gradient(25deg,#070b1b 4%,#080e2730 70%),url(/art/night/hero-lake.webp)",
               }}
             >
               <span className={`serif text-[18px] font-bold ${key === "moon" ? "text-[#1b2150]" : "text-[#f4e3bd]"}`}>{t.me[key]}</span>

@@ -1,4 +1,5 @@
 "use client";
+import { useDayApi } from "@/lib/dayApi";
 
 import { motion, useAnimate } from "motion/react";
 import { useState } from "react";
@@ -9,13 +10,13 @@ import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
-import { useApi } from "@/lib/hooks";
+
 import type { LenormandCard, LenormandPair } from "@/lib/types";
 
 /** 雷诺曼：每天一组两张，主题牌和提示牌（PRD F04）。组合由服务端按东京日期决定，同一天重开不变。 */
 export default function LenormandPage() {
   const { t, href, locale } = useI18n();
-  const today = useApi<LenormandPair>("/lenormand/daily", locale);
+  const today = useDayApi<LenormandPair>("/lenormand/daily", locale);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [scope, animate] = useAnimate();
@@ -27,8 +28,8 @@ export default function LenormandPage() {
     setFailed(false);
     try {
       const request = api<LenormandPair>("/lenormand/daily", { method: "POST", locale });
-      await animate(scope.current, { y: [0, -10, 0], scale: [1, 1.04, 1] }, { duration: 0.7, ease: "easeInOut" });
-      today.setData(await request);
+      const [pair] = await Promise.all([request, animate(scope.current, { y: [0, -10, 0], scale: [1, 1.04, 1] }, { duration: 0.7, ease: "easeInOut" })]);
+      today.setData(pair);
     } catch {
       setFailed(true);
     } finally {

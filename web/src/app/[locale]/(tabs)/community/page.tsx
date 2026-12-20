@@ -47,7 +47,7 @@ export default function CommunityPage() {
   const tags = meta.data?.boards.find((b) => b.code === board)?.tags ?? [];
 
   return (
-    <main className="flex flex-col">
+    <main className="community-view flex flex-col">
       <header className="sticky top-0 z-10 flex flex-col bg-[var(--bg)]/90 pt-[max(6px,env(safe-area-inset-top))] backdrop-blur-md">
         <div className="flex items-center px-1">
           <Link href={href("/community/me")} aria-label={t.community.me.title} className="flex size-10 shrink-0 items-center justify-center rounded-full">
@@ -115,7 +115,7 @@ export default function CommunityPage() {
         )}
       </header>
 
-      <div className="flex flex-col gap-3 px-2 pb-3 pt-1">
+      <div className="flex flex-col gap-3 px-3 pb-3 pt-3">
         {tab === "holes" && (
           <section className="flex flex-col gap-3 rounded-[18px] bg-[linear-gradient(150deg,var(--hero-from),var(--hero-to))] px-4 py-3.5 text-[var(--hero-ink)]">
             <p className="flex items-start gap-2 text-[13px] leading-6 text-[var(--hero-muted)]">
@@ -150,7 +150,7 @@ export default function CommunityPage() {
       <Link
         href={href(tab === "holes" ? "/community/new?kind=HOLE" : "/community/new")}
         aria-label={t.community.new}
-        className="btn-primary fixed bottom-[calc(max(12px,env(safe-area-inset-bottom))+84px)] right-[max(16px,calc(50%-199px))] z-20 !size-14 !rounded-full !p-0"
+        className="compose-action btn-primary fixed bottom-[calc(max(12px,env(safe-area-inset-bottom))+84px)] right-[max(16px,calc(50%-199px))] z-20 !size-14 !rounded-full !p-0"
       >
         <Icon name="plus" size={26} />
       </Link>

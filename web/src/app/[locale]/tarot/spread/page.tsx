@@ -1,4 +1,5 @@
 "use client";
+import { useDayApi } from "@/lib/dayApi";
 
 import { growth } from "@/i18n/growth";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { discovery } from "@/i18n/discovery";
 import { useI18n } from "@/i18n/provider";
 import { TopBar } from "@/components/shell/TopBar";
 import { ResultExits } from "@/components/divination/ResultExits";
-import { useApi } from "@/lib/hooks";
+
 import { api } from "@/lib/api";
 import { TarotCardFace } from "@/components/tarot/TarotCardFace";
 import { features } from "@/lib/stage";
@@ -18,13 +19,20 @@ type Spread = {day:string; sample:boolean; eligible:boolean; cards:TarotCard[]};
 export default function Page() {
   const {locale,href,t} = useI18n();
   const d = discovery[locale];
-  const result = useApi<Spread>("/tarot/spread",locale);
+  const result = useDayApi<Spread>("/tarot/spread",locale);
   const [open,reveal] = useState(0);
   const [index,select] = useState(0);
   const [busy,wait] = useState(false);
   const [failed,fail] = useState(false);
   const s = result.data;
   const card = s?.cards[index];
+  const summary = s?.cards.map((c,i) => d.positions[i]+" · "+c.name+" — "+c.keyword).join("\n");
+  const combined = {
+    "zh-Hans": "把「@」当作眼前的线索，留意「#」带来的感受。今天能用哪个小行动试试「%」？",
+    en: "Notice @ in your situation. What feeling does # bring up? What small step could express % today?",
+    ja: "今の状況を「@」から見て、「#」からどんな気持ちが生まれますか。「%」を小さな行動にするなら？",
+    ko: "현재 상황에서 ‘@’에 주목해 보세요. ‘#’에서 어떤 감정이 떠오르나요? ‘%’을 작은 행동으로 옮긴다면?"
+  }[locale].replace("@",s?.cards[0]?.keyword??"").replace("#",s?.cards[1]?.keyword??"").replace("%",s?.cards[2]?.keyword??"");
   async function draw(){
     wait(true); fail(false);
     try {
@@ -51,10 +59,15 @@ export default function Page() {
             <div><p className="text-sm text-accent">{d.positions[index]}</p><h2 className="serif text-xl">{card.name}</h2>{card.keyword}</div></div>
           <p className="mt-4 leading-7">{card.meaning}</p><p className="mt-2 text-accent">{d.reflect[[3,0,1][index]]}</p>
         </section>}
+        {open===3 && <section className="glass rounded-[24px] p-5" aria-live="polite">
+          <h2 className="font-semibold">{d.spread} · {s.sample ? d.sample : s.day}</h2>
+          <p className="my-3 whitespace-pre-line text-sm leading-7 text-muted">{summary}</p>
+          <p className="leading-7">{combined}</p>
+        </section>}
         {s.sample && <p className="text-center text-sm text-muted">{d.member}</p>}
         {s.sample && !s.eligible && features.membership && <Link className="btn-ghost glass" href={href("/growth")}>{growth[locale].title}</Link>}
         {s.sample && s.eligible && <button disabled={busy} className="btn-primary" onClick={draw}>{d.draw}</button>}
-        {!s.sample && open===3 && <ResultExits recommendation={null} journal={{kind:"SPREAD",label:d.spread+" · "+s.day,prompt:d.reflect[1]}}/>}
+        {!s.sample && open===3 && <ResultExits recommendation={null} journal={{kind:"SPREAD",label:d.spread+" · "+s.day,prompt:summary+"\n"+combined}}/>}
       </>}
       <p className="text-center text-xs text-muted">{t.common.entertainment}</p>
     </div>

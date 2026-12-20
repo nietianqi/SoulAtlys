@@ -42,7 +42,7 @@ export function PostTile({ post: p }: { post: PostCard }) {
   return (
     <Link
       href={href(`/community/p/${p.id}`)}
-      className="flex flex-col overflow-hidden rounded-[14px] bg-[var(--glass-strong)] shadow-[0_2px_10px_rgba(40,50,120,0.07)] ring-1 ring-[var(--line)]"
+      className="post-tile flex flex-col overflow-hidden rounded-[19px] bg-[var(--glass-strong)] shadow-[0_2px_10px_rgba(40,50,120,0.07)] ring-1 ring-[var(--line)]"
     >
       {hole ? <HoleCover post={p} /> : <TextCover post={p} />}
       <div className="flex flex-col gap-1.5 px-2.5 pb-2.5 pt-2">
@@ -71,7 +71,7 @@ export function PostTile({ post: p }: { post: PostCard }) {
 function TextCover({ post: p }: { post: PostCard }) {
   const { t } = useI18n();
   return (
-    <div className={`flex min-h-28 flex-col gap-2 bg-gradient-to-br ${cover[p.board]} px-3 pb-2.5 pt-2.5 text-white`}>
+    <div className={`post-gradient flex min-h-28 flex-col gap-2 bg-gradient-to-br ${cover[p.board]} px-3 pb-2.5 pt-2.5 text-white`}>
       {/* 窄卡片上两个标签放不下时换行，不叠在一起 */}
       <div className="flex flex-wrap gap-1 text-[11px] leading-4">
         <span className="rounded-full bg-black/20 px-2 py-0.5 backdrop-blur">
@@ -82,7 +82,7 @@ function TextCover({ post: p }: { post: PostCard }) {
           <span className="rounded-full bg-white/25 px-2 py-0.5">{p.cardKind === "TAROT" ? t.community.card.tarot : t.community.card.quiz}</span>
         )}
       </div>
-      <p className="serif mt-auto line-clamp-4 text-[13px] leading-[1.6] opacity-95">{p.excerpt}</p>
+      <p className="mt-auto line-clamp-4 text-[14px] leading-[1.6] opacity-95">{p.excerpt}</p>
       <span className="self-end rounded bg-black/15 px-1 text-[10px]">{t.langs[p.lang]}</span>
     </div>
   );
@@ -126,9 +126,9 @@ export function Waterfall({ posts }: { posts: PostCard[] }) {
     height[i] += estimate(p);
   }
   return (
-    <div className="grid grid-cols-2 items-start gap-2">
+    <div className="post-grid grid grid-cols-2 items-start gap-3">
       {cols.map((col, i) => (
-        <div key={i} className="flex flex-col gap-2">
+        <div key={i} className="flex min-w-0 flex-col gap-3">
           {col.map((p) => (
             <PostTile key={p.id} post={p} />
           ))}

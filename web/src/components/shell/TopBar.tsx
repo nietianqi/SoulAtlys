@@ -28,7 +28,7 @@ export function TopBar({
   const { t, href } = useI18n();
   const color = onDark ? "text-[var(--hero-ink)]" : "text-ink";
   return (
-    <header className={`relative z-10 flex min-h-14 items-center px-2 pt-[env(safe-area-inset-top)] ${color}`}>
+    <header className={`detail-bar relative z-10 grid items-center px-2 pt-[env(safe-area-inset-top)] ${color}`}>
       <button
         type="button"
         aria-label={t.common.back}
@@ -43,7 +43,7 @@ export function TopBar({
       >
         <Icon name="chevronLeft" size={24} />
       </button>
-      <h1 className="serif absolute left-1/2 -translate-x-1/2 text-lg font-semibold tracking-wide">{title}</h1>
+      <h1 className="min-w-0 text-center text-[17px] font-semibold leading-snug [overflow-wrap:anywhere]">{title}</h1>
       <div className="ml-auto flex min-w-11 justify-end pr-1">
         {right ?? (
           <Link href={href("/help")} aria-label={t.common.help} className="flex size-11 items-center justify-center rounded-full">

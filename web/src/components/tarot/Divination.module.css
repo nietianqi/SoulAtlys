@@ -1,0 +1,54 @@
+.root {display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding:3px 0 24px;overflow-wrap:anywhere}
+.root a {transition:transform .2s}
+.root a:active {transform:scale(.97)}
+.root h2 {font-size:19px;font-weight:650;margin:0 3px 11px;letter-spacing:.02em}
+.root section h2::before {content:"✦";font-size:15px;color:var(--accent);margin-right:8px}
+.hero {position:relative;isolation:isolate;overflow:hidden;border-radius:27px;background:linear-gradient(150deg,#172554,#374d93 55%,#a9b9ee);color:white;box-shadow:0 10px 23px #182c742e}
+:global([data-theme=night]) .hero {background:linear-gradient(150deg,#040615,#15182b 60%,#665e58);outline:1px solid var(--glass-border)}
+.hero::before {content:"";position:absolute;inset:0;background:radial-gradient(#fff9 .6px,transparent 1px) 0 0/49px 61px,radial-gradient(#fff7 .7px,transparent 1px) 12px 7px/71px 39px;z-index:-1}
+.lake,.moon {position:absolute;z-index:-1}
+.lake {bottom:0;width:100%;height:42%;mask-image:linear-gradient(transparent,#000 55%);object-fit:cover}
+.moon {width:49%;right:0;top:-3%;mix-blend-mode:screen;mask-image:radial-gradient(ellipse,#000 51%,transparent 72%)}
+.intro {padding:22px 0 29px 6%;width:61%;text-shadow:0 1px 5px #111838}
+.intro span {font-size:12px;letter-spacing:.12em;color:#ffe4aa}
+.intro h2 {font:600 27px/1.25 Georgia,"Songti SC",serif;margin:9px 0 5px}
+.intro p,.love p {font-size:13px;line-height:1.55}
+.intro strong {display:inline-flex;align-items:center;gap:9px;border-radius:40px;background:linear-gradient(120deg,#fff,#fce1bd);color:#3d3453;padding:11px 18px;font-size:14px;margin-top:17px;text-shadow:none}
+.trio,.themes,.pair,.tools,.chart {display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.root section a {display:flex;align-items:center;justify-content:center;text-align:center;background:var(--glass);box-shadow:0 5px 16px #2425580c;border:1px solid var(--glass-border);border-radius:20px;font-size:14px;gap:7px;padding:10px 6px}
+.trio a,.tools a,.chart a:first-child {flex-direction:column}
+.root .trio a {gap:3px;justify-content:flex-start;background:linear-gradient(160deg,#8e96ff25,transparent),var(--glass);padding-bottom:14px}
+.root .trio a:nth-child(2){background:linear-gradient(160deg,#64b8ff26,transparent),var(--glass)}
+.root .trio a:last-child{background:linear-gradient(160deg,#ffac922e,transparent),var(--glass)}
+.art {height:clamp(60px,19vw,85px);width:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #34346e28)}
+.root small {font-size:11px;color:var(--muted);line-height:1.45}
+.themes,.tools {grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.root .themes a,.root .tools a {flex-direction:column;font-size:13px;border-radius:17px;padding:12px 3px}
+.themes svg,.tile svg,.chart svg {color:var(--tab-active);flex-shrink:0}
+.pair,.chart {grid-template-columns:repeat(2,minmax(0,1fr))}
+.root .tile {min-height:58px}
+.root .love {position:relative;overflow:hidden;isolation:isolate;text-align:left;justify-content:space-between;background:linear-gradient(120deg,#503961,#936aa7 61%,#efb7bf);color:white;padding:22px 6%;margin-bottom:9px}
+.love div {width:69%}
+.love b {font-size:18px}
+.love p {margin-top:5px}
+.love span {position:absolute;right:3%;width:31%;height:52%;border:1px solid #ffefc49c;border-radius:100%;transform:rotate(-28deg);color:#ffefd1;text-align:center;font-size:22px}
+.love span::before,.love span::after {content:"";position:absolute;aspect-ratio:1;border-radius:50%;box-shadow:0 0 18px #ffe6cd88,inset -7px -6px 12px #58154866}
+.love span::before {width:45%;left:7%;top:-17%;background:radial-gradient(circle at 30% 24%,white,#ffbcbd 40%,#bc6293)}
+.love span::after {width:31%;right:9%;bottom:-8%;background:radial-gradient(circle at 30% 24%,white,#c2b9ff 50%,#8769b8)}
+.root .chart a:first-child {grid-row:span 2;background:linear-gradient(140deg,#6c84ff30,#b397ff12),var(--glass)}
+.root .chart a:first-child svg {color:var(--accent)}
+@media(prefers-reduced-motion:reduce){.root a {transition:none}}
+.pair a:only-child {grid-column:1/-1}
+.trio img.art {mask-image:radial-gradient(ellipse closest-side,#000 76%,transparent 110%)}
+.root .trio a:first-child {isolation:isolate}
+:global([data-theme=night]) .root .love {background:linear-gradient(115deg,#34253c,#563b64 60%,#85536d)}
+@media(min-width:720px){
+  .root {grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px}
+  .root>* {grid-column:1/-1}
+  .root>section:has(.love),.root:has(.love)>section:has(.chart) {grid-column:span 1}
+  .chart {min-height:164px}
+  .moon {width:26%;right:11%;top:-2%}
+  .intro {padding:30px 0 36px 5%}
+  .intro h2 {font-size:32px}
+  .lake {height:45%}
+}

@@ -125,7 +125,7 @@ function TalkSearch({ query }: { query: URLSearchParams }) {
   ];
 
   return (
-    <main className="flex flex-col gap-4 px-4 pt-[max(16px,env(safe-area-inset-top))]">
+    <main className="talk-view flex flex-col gap-3 px-4 pt-[max(16px,env(safe-area-inset-top))]">
       <header className="flex items-center justify-between px-1">
         <h1 className="serif text-[26px] font-bold tracking-wide">{t.talk.title}</h1>
         <div className="flex items-center gap-1">
@@ -148,7 +148,19 @@ function TalkSearch({ query }: { query: URLSearchParams }) {
         ]}
       />
 
-      <section className="glass overflow-hidden rounded-[22px] text-[13px]">
+      <details className="service-summary glass overflow-hidden rounded-[22px] text-[13px]">
+        <summary className="flex cursor-pointer items-center gap-3 p-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--chip-on)] text-tab">
+            <Icon name={kind==="LISTENER"?"heart":"chat"}/>
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <strong className="text-[15px]">{fmt(t.talk.price, { price: yen(kind==="LISTENER"?2000:5500, locale), minutes: kind==="LISTENER"?25:50 })}</strong>
+            <span className="text-muted">{kind==="LISTENER"?t.talk.listenFit:t.talk.counselFit}</span>
+          </span>
+          <span className="flex items-center gap-1 text-tab">
+            {{ "zh-Hans":"对比",ja:"比較",ko:"비교",en:"Compare" }[locale]}<Icon name="chevronRight" size={15}/>
+          </span>
+        </summary>
         <div className="grid grid-cols-[4.5rem_1fr_1fr] border-b border-line px-3 py-2 font-semibold">
           <span />
           <span className={`flex flex-col ${kind === "LISTENER" ? "text-tab" : "text-muted"}`}>
@@ -167,12 +179,12 @@ function TalkSearch({ query }: { query: URLSearchParams }) {
             <span className={kind === "COUNSELOR" ? "" : "text-muted"}>{b}</span>
           </div>
         ))}
-      </section>
+      </details>
 
       {kind === "LISTENER" && <Notice>{t.talk.notTherapy}</Notice>}
       {source === "QUIZ" && <Notice tone="accent">{t.talk.fromQuiz}</Notice>}
 
-      <section className="flex flex-col gap-3">
+      <section className="service-filters glass flex flex-col gap-2 rounded-[22px] px-3 py-3">
         <div className="flex items-center gap-3 px-1 text-[14px]">
           <span className="w-16 shrink-0 text-muted">{t.talk.region}</span>
           <span className="font-medium">{t.talk.japan}</span>

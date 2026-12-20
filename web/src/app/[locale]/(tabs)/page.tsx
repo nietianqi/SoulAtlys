@@ -49,20 +49,20 @@ export default function HomePage() {
   ];
 
   return (
-    <main className="flex flex-col">
+    <main className="home-view flex flex-col">
       {/* 顶部夜空：星空层 + 水晶月亮 + 湖面 */}
-      <section className="relative h-[372px] overflow-hidden bg-[linear-gradient(180deg,var(--hero-from)_0%,var(--hero-to)_100%)] text-[var(--hero-ink)]">
+      <section className="home-sky relative h-[310px] overflow-hidden bg-[linear-gradient(180deg,var(--hero-from)_0%,var(--hero-to)_100%)] text-[var(--hero-ink)]">
         <StarField count={180} />
-        <div className="absolute right-2 top-14 w-[190px]">
+        <div className="home-moon absolute right-2 top-14 w-[45%]">
           <ThemedArt name="hero-moon" width={190} height={176} blend={false} className="feather-radial h-auto w-full" priority />
         </div>
         <div className="absolute inset-x-0 bottom-0">
-          <ThemedArt name="hero-lake" width={430} height={92} blend={false} className="feather-y h-auto w-full" priority />
-          <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-[var(--bg)] night:to-[#030304]" />
+          <ThemedArt name="hero-lake" width={430} height={92} blend={false} className="home-lake h-auto w-full" priority />
+          <div className="absolute inset-x-0 bottom-0 h-5 bg-gradient-to-b from-transparent to-[var(--bg)]" />
         </div>
 
         <header className="relative flex items-center justify-between px-5 pt-[max(16px,env(safe-area-inset-top))]">
-          <span className="serif flex items-center gap-1.5 text-[22px] font-semibold tracking-tight">
+          <span className="home-brand serif flex items-center gap-1.5 text-[22px] font-semibold tracking-tight">
             <Icon name="sparkle" size={20} className="text-[#f3dfaa]" />
             SoulAtlys
           </span>
@@ -91,7 +91,7 @@ export default function HomePage() {
           </span>
         </header>
 
-        <div className="relative mt-10 px-6">
+        <div className="home-greeting relative mt-8 px-6">
           <h1 className="serif min-h-10 text-[34px] font-bold leading-tight tracking-wide drop-shadow-[0_2px_10px_rgba(0,0,0,0.25)]">
             {greet && (user ? fmt(t.home.greetName, { greet, name: user.displayName }) : greet)}
           </h1>
@@ -99,7 +99,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="relative z-10 -mt-5 flex flex-col gap-5 px-4">
+      <div className="home-feed relative z-10 -mt-8 flex flex-col gap-4 px-4">
         {upcoming.data && (
           <Link
             href={href(upcoming.data.canEnter ? `/talk/room/${upcoming.data.code}` : `/talk/bookings/${upcoming.data.code}`)}
@@ -123,10 +123,10 @@ export default function HomePage() {
         <PendingCard />
 
         {features.services ? (
-          <nav aria-label={t.tabs.explore} className="grid grid-cols-4 gap-1">
+          <nav aria-label={t.tabs.explore} className="home-shortcuts grid grid-cols-4 gap-2">
             {shortcuts.map((s) => (
               <Link key={s.label} href={href(s.path)} className="flex flex-col items-center gap-1.5 rounded-2xl py-1 text-[13px] font-medium">
-                <ThemedArt name={s.art} width={76} height={76} className="size-[76px]" />
+                <ThemedArt name={s.art} width={76} height={76} className="feather-radial size-[62px]" />
                 {s.label}
               </Link>
             ))}

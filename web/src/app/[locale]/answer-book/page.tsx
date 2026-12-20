@@ -1,4 +1,5 @@
 "use client";
+import { useDayApi } from "@/lib/dayApi";
 
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
@@ -8,19 +9,19 @@ import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api, ApiError } from "@/lib/api";
-import { scratch, useApi } from "@/lib/hooks";
+import { scratch } from "@/lib/hooks";
 import type { AnswerBookState, AnswerPage } from "@/lib/types";
 
 type OpenResult = AnswerPage & { used: number; remaining: number; limit: number };
 
 export default function AnswerBookPage() {
   const { t, href, locale } = useI18n();
-  const state = useApi<AnswerBookState>("/answer-book/today", locale);
-  const [page, setPage] = useState<AnswerPage | null>(null);
+  const state = useDayApi<AnswerBookState>("/answer-book/today", locale);
+
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const shown = page ?? state.data?.last ?? null;
+  const shown = state.data?.last ?? null;
   const remaining = state.data?.remaining ?? 0;
   const limitReached = state.data !== null && remaining === 0;
 
@@ -29,7 +30,7 @@ export default function AnswerBookPage() {
     setFailed(false);
     try {
       const r = await api<OpenResult>("/answer-book/open", { method: "POST", locale });
-      setPage(r);
+
       state.setData({ used: r.used, remaining: r.remaining, limit: r.limit, last: r });
     } catch (e) {
       if (e instanceof ApiError && e.code === "DAILY_LIMIT") state.reload();
@@ -57,7 +58,9 @@ export default function AnswerBookPage() {
 
         <p className="whitespace-pre-line text-center text-[15px] leading-7 text-[var(--hero-ink)]">{t.answerBook.hint}</p>
 
-        {state.data && !limitReached && (
+        {state.loading && <p role="status" className="text-white">{t.common.loading}</p>}
+        {state.error && <button className="btn-ghost glass" onClick={state.reload}>{t.common.error} · {t.common.retry}</button>}
+        {!state.loading && state.data && !limitReached && (
           <>
             <span className="text-[13px] text-[var(--hero-muted)]">{fmt(t.answerBook.left, { n: remaining })}</span>
             <button type="button" onClick={open} disabled={busy} className="btn-primary w-full max-w-[320px]">
