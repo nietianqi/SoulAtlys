@@ -121,7 +121,11 @@ class ServicesFlowTest {
         assertThat(bookings.reschedule(a, code, next).shareText()).isNull();
         assertThat(err(() -> bookings.share(a, code, "过时的授权", 1))).isEqualTo("SHARE_CHANGED");
         bookings.share(a, code, "重新确认", 2);
-        assertThat(bookings.revokeShare(a, code).shareText()).isNull();
+        assertThat(bookings.revokeShare(a, code, 3).shareText()).isNull();
+        assertThat(bookings.revokeShare(a, code, 3).shareVersion()).isEqualTo(4);
+        bookings.share(a, code, "最新授权", 4);
+        assertThat(err(() -> bookings.revokeShare(a, code, 3))).isEqualTo("SHARE_CHANGED");
+        assertThat(bookings.get(a, code).shareText()).isEqualTo("最新授权");
         assertThat(err(() -> bookings.share(a, code, "旧请求", 2))).isEqualTo("SHARE_CHANGED");
     }
 
@@ -373,7 +377,7 @@ class ServicesFlowTest {
         // T03-3：分享一句话，倾听师只看到这句话；撤回后立即不可见
         bookings.share(a, code, "最近和伴侣总是吵架", 0);
         assertThat(rooms.view(p.viewer(), code).share()).isEqualTo("最近和伴侣总是吵架");
-        bookings.revokeShare(a, code);
+        bookings.revokeShare(a, code, 1);
         assertThat(rooms.view(p.viewer(), code).share()).isNull();
 
         // T10-9：倾听师第 6 分钟才首次回复，有效 19 分钟，退 480 日元
@@ -427,6 +431,28 @@ class ServicesFlowTest {
         assertThat(store.paidOrder(b.id()).orElseThrow().refunded()).isZero();
         assertThat(b.providerAmount()).isEqualTo(4400);
         assertThat(b.platformAmount()).isEqualTo(1100);
+    }
+
+    @Test
+    void unresolvedRefundDoesNotBecomeReadyRevenue() {
+        var p = provider(Kind.LISTENER);
+        var start = base();
+        var buyer = user();
+        var code = book(buyer, slot(p, start), "TEXT");
+        moveTo(start.plusMinutes(10));
+        jobs.tick();
+        var order = store.paidOrder(store.requireBooking(code).id()).orElseThrow();
+        db.sql("""
+                insert into refund (refund_no, order_id, amount, reason, status, created_at)
+                values (:n, :id, 2000, 'PROVIDER_ABSENT', 'FAILED', :now)
+                """).param("id", order.id()).param("n", "F" + order.id()).param("now", times.nowUtc()).update();
+        noShows.resolve(code, NoShowService.Finding.PROVIDER_ABSENT);
+        var b = store.requireBooking(code);
+        assertThat(b.settlement()).isEqualTo("FROZEN");
+        assertThat(b.providerAmount()).isZero();
+        assertThat(b.platformAmount()).isZero();
+        assertThat(store.order(order.orderNo()).orElseThrow().escalated()).isTrue();
+        assertThat(count("select count(*) from refund where order_id = " + order.id())).isEqualTo(1);
     }
 
     @Test

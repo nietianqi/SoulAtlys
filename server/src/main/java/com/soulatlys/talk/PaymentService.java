@@ -43,7 +43,7 @@ public class PaymentService {
         this.bookings = bookings;
     }
 
-    @Transactional
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public void onNotice(Notice n) {
         var now = times.nowUtc();
         long seen = store.db.sql("select count(*) from payment_event where event_id = :e").param("e", n.eventId()).query(Long.class).single();
@@ -58,14 +58,18 @@ public class PaymentService {
             return;
         }
 
+        // 与取消、结算使用相同锁顺序。另一笔付款可能在等待预约锁时已提交。
+        var ref = store.order(n.orderNo()).orElseThrow(() ->
+                com.soulatlys.common.ApiException.notFound("ORDER_NOT_FOUND", "找不到这个订单"));
+        var b = store.lockBooking(ref.bookingId());
         var order = store.lockOrder(n.orderNo());
+        now = times.nowUtc();
         if (order.amount() != n.amount() || !"JPY".equals(n.currency())) {
             // 金额不符：暂停发放并告警，转财务查单
             store.db.sql("update payment_order set escalated = true, updated_at = :t where id = :id").param("t", now).param("id", order.id()).update();
             log.warn("支付通知金额或币种不符，暂停发放：订单 {}，通知 {} {}", order.orderNo(), n.amount(), n.currency());
             return;
         }
-        var b = store.lockBooking(order.bookingId());
         // 只有本单最近一次付款能改变预约；更早的付款已被取代（它失败后用户才能再付）
         boolean current = store.latestOrder(b.id()).map(o -> o.id() == order.id()).orElse(false);
 

@@ -50,6 +50,35 @@ public class MoodController {
         this.safety = safety;
     }
 
+    public record Day(String date, Integer mood, int reflections) {}
+    public record Week(List<Day> days, int recorded, int reflections) {}
+
+    /** 本人最近七个东京自然日。只读取日期、等级与次数，不取备注、正文或测评结果。 */
+    @GetMapping("/week")
+    @Transactional(readOnly = true)
+    public Week week(Viewer viewer) {
+        long u = viewer.requireUser();
+        LocalDate end = times.today();
+        LocalDate start = end.minusDays(6);
+        var levels = new java.util.HashMap<LocalDate,Integer>();
+        db.sql("select mood_date,mood from mood_day where user_id=:u and mood_date between :s and :e")
+            .param("u",u).param("s",start).param("e",end)
+            .query((rs,i)->java.util.Map.entry(rs.getObject(1,LocalDate.class),rs.getInt(2))).list()
+            .forEach(row->levels.put(row.getKey(),row.getValue()));
+        var counts = new int[7];
+        var instants = db.sql("""
+            select created_at from journal_entry where user_id=:u and source_kind='REFLECTION'
+            and created_at>=:s and created_at<:e
+            """).param("u",u).param("s",Times.tokyoStartUtc(start)).param("e",Times.tokyoStartUtc(end.plusDays(1)))
+            .query(java.time.LocalDateTime.class).list();
+        for (var time : instants) counts[(int)(Times.tokyoDate(time).toEpochDay()-start.toEpochDay())]++;
+        var days = java.util.stream.IntStream.range(0,7).mapToObj(i->{
+            var date=start.plusDays(i);
+            return new Day(date.toString(),levels.get(date),counts[i]);
+        }).toList();
+        return new Week(days,levels.size(),instants.size());
+    }
+
     @GetMapping
     @Transactional(readOnly = true)
     public List<MoodDay> list(Viewer viewer, @RequestParam String from, @RequestParam String to) {

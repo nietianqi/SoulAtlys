@@ -1,4 +1,7 @@
 "use client";
+import { appendGoal } from "@/lib/records";
+import { useSession } from "@/lib/session";
+import { pause } from "@/i18n/pause";
 
 import { care } from "@/i18n/care";
 import { SmallStep } from "@/components/SmallStep";
@@ -9,11 +12,18 @@ import { TopBar } from "@/components/shell/TopBar";
 import { Glyph, Notice, SectionTitle } from "@/components/ui";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api, ApiError } from "@/lib/api";
-import { scratch, useApi } from "@/lib/hooks";
+import { scratch, useApi, usePrivateVisit } from "@/lib/hooks";
 import { errorText, formatClock, formatSlot, yen, type Booking, type ChangeOptions } from "@/lib/talk";
 
 /** 预约详情（PRD F10）：进入会谈室、给对方的一句话、取消或改期、结束后的有效时长和退款 */
 export default function BookingDetailPage() {
+  const visit = usePrivateVisit();
+  const {user,ready} = useSession();
+  const {code} = useParams<{code:string}>();
+  return ready ? <PrivateBooking key={`${user?.id ?? "guest"}-${code}-${visit}`}/> : null;
+}
+
+function PrivateBooking() {
   const { code } = useParams<{ code: string }>();
   const { t, href, locale } = useI18n();
   const booking = useApi<Booking>(`/talk/bookings/${code}`, locale);
@@ -186,7 +196,7 @@ function SharePanel({ b, note, update, conflict }: { b: Booking; note: string; u
     setBusy(true);
     setError("");
     try {
-      update(await api<Booking>(`/talk/bookings/${b.code}/share`, revoke
+      update(await api<Booking>(`/talk/bookings/${b.code}/share${revoke ? `?version=${b.shareVersion}` : ""}`, revoke
         ? { method: "DELETE" }
         : { method: "PUT", body: { text: text.trim(), version: b.shareVersion } }));
     } catch (e) {
@@ -215,7 +225,18 @@ function SharePanel({ b, note, update, conflict }: { b: Booking; note: string; u
       ) : (
         <>
           {b.shareRevoked && <p role="status" className="text-sm text-tab">{t.bookings.shareRevoked}</p>}
-          <textarea value={text} aria-label={t.bookings.shareTitle} maxLength={200} rows={3}
+          <details className="glass rounded-2xl p-3">
+            <summary className="cursor-pointer text-sm font-semibold">{pause[locale].prep}</summary>
+            <p className="my-2 text-xs text-muted">{pause[locale].intro}</p>
+            {pause[locale].goals.map(goal=>{
+              const next=appendGoal(text,goal);
+              return <button key={goal} disabled={next===null} onClick={()=>{if(next!==null) setText(next);}}
+                className="min-h-11 w-full text-left text-sm text-tab disabled:opacity-50">{goal} ＋</button>;
+            })}
+            {pause[locale].goals.some(goal=>!text.includes(goal) && appendGoal(text,goal)===null) && <p className="text-xs text-muted">{pause[locale].full}</p>}
+          </details>
+          <span className="text-right text-xs text-muted">{text.length}/200</span>
+          <textarea autoComplete="off" value={text} aria-label={t.bookings.shareTitle} maxLength={200} rows={3}
             className="field" placeholder={t.book.sharePlaceholder} onChange={e => setText(e.target.value)} />
           <button disabled={!text.trim()} className="btn-ghost glass" onClick={() => setPreview(true)}>{c.preview}</button>
         </>

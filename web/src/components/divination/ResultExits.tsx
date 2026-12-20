@@ -68,7 +68,7 @@ export function ResultExits({
       )}
       <div className="flex items-center justify-center gap-6 text-[14px]">
         {features.community && (
-          <Link href={href("/community/new")} className="min-h-11 content-center text-muted">
+          <Link href={href("/community/new")} onClick={() => scratch.remove("communityCard")} className="min-h-11 content-center text-muted">
             {t.result.share}
           </Link>
         )}

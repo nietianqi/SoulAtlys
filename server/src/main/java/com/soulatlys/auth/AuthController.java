@@ -36,8 +36,8 @@ public class AuthController {
     }
 
     @PostMapping("/email/start")
-    public StartResponse start(@Valid @RequestBody StartRequest req) {
-        return new StartResponse(true, auth.start(req.email()));
+    public StartResponse start(@Valid @RequestBody StartRequest req, com.soulatlys.content.Lang lang) {
+        return new StartResponse(true, auth.start(req.email(), lang));
     }
 
     @PostMapping("/email/verify")

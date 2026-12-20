@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 interface LoginCodeRepository extends JpaRepository<LoginCode, Long> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     Optional<LoginCode> findFirstByEmailOrderByCreatedAtDescIdDesc(String email);
 
     long countByEmailAndCreatedAtAfter(String email, LocalDateTime since);

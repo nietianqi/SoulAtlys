@@ -58,6 +58,8 @@ public class RefundService {
         if (!ok) {
             // 退款失败保留记录转人工，不自动重扣
             store.db.sql("update refund set status = 'FAILED' where refund_no = :n").param("n", refundNo).update();
+            store.db.sql("update payment_order set escalated = true, updated_at = :t where id = :id")
+                    .param("t", now).param("id", order.id()).update();
             log.warn("退款失败，转人工处理：订单 {} 退款单 {}", orderNo, refundNo);
             return 0;
         }

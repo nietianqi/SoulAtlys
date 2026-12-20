@@ -4,6 +4,7 @@ import com.soulatlys.auth.AppUserRepository;
 import com.soulatlys.auth.Viewer;
 import com.soulatlys.common.ApiException;
 import com.soulatlys.common.Times;
+import com.soulatlys.growth.Membership;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -38,10 +39,12 @@ public class PrivacyController {
 
     private final PrivacyService privacy;
     private final AppUserRepository users;
+    private final Membership membership;
 
-    public PrivacyController(PrivacyService privacy, AppUserRepository users) {
+    public PrivacyController(PrivacyService privacy, AppUserRepository users, Membership membership) {
         this.privacy = privacy;
         this.users = users;
+        this.membership = membership;
     }
 
     @GetMapping("/api/privacy")
@@ -88,7 +91,11 @@ public class PrivacyController {
 
     @PostMapping("/api/privacy/closure")
     public PrivacyService.Closed close(Viewer viewer, @Valid @RequestBody CloseRequest req) {
-        return privacy.close(viewer.requireUser(), req.reauth());
+        long userId = viewer.requireUser();
+        // 先确认本人再动外部订单：结束未付款的结账页，避免注销后仍能付款却无从核对。Stripe 调用不放在注销事务和行锁里
+        privacy.verifyReauth(userId, req.reauth());
+        membership.releaseCheckout(userId);
+        return privacy.close(userId, req.reauth());
     }
 
     /** 凭工单号和原邮箱查询注销进度；验证码先用登录的发码接口发到原邮箱 */

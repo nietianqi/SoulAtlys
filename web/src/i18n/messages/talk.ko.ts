@@ -461,6 +461,8 @@ const talk: TalkMessages = {
     EXPORT_NOT_FOUND: "내보내기 파일이 없거나 만료됐어요.",
     CATEGORY_INVALID: "이 데이터는 여기에서 삭제할 수 없어요.",
     PROVIDER_CLOSURE: "서비스 제공자 계정은 먼저 운영팀에 연락해 일정과 정산을 정리해 주세요.",
+    SUBSCRIPTION_OPEN: "멤버십 자동 갱신이 아직 켜져 있습니다. 멤버십 페이지에서 갱신을 끈 뒤 탈퇴해 주세요.",
+    GROWTH_BUSY: "멤버십 상태를 업데이트하고 있습니다. 잠시 후 다시 시도해 주세요.",
     TICKET_NOT_FOUND: "접수 번호를 찾을 수 없어요. 접수 번호와 이메일을 확인해 주세요.",
     TOO_MANY_CODES: "너무 자주 요청했어요. 한 시간 뒤에 다시 시도해 주세요.",
     ENTRY_CONFLICT: "이 기록이 다른 곳에서 바뀌었어요. 먼저 최신 내용을 불러와 주세요.",

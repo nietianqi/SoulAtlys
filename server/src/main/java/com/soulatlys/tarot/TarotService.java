@@ -42,6 +42,11 @@ public class TarotService {
         this.times = times;
     }
 
+    /** 图鉴只读取文案，不调用每日用量或创建抽取记录。 */
+    public java.util.List<SharedCard> guide(Lang lang) {
+        return content.deck(lang).stream().map(c -> new SharedCard(Card.of(c), c.question())).toList();
+    }
+
     public DailyCard draw(Viewer viewer, Theme theme, Lang lang) {
         LocalDate date = times.today();
         String subject = viewer.subjectKey();

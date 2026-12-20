@@ -1,5 +1,7 @@
 "use client";
+import { discovery } from "@/i18n/discovery";
 
+import { useQuery } from "@/lib/talk";
 import { motion, useAnimate } from "motion/react";
 import { useState } from "react";
 import { StarField } from "@/components/art/StarField";
@@ -17,6 +19,10 @@ import type { DailyLot } from "@/lib/types";
  */
 export default function LotPage() {
   const { t, href, locale } = useI18n();
+  const d = discovery[locale];
+  const query = useQuery();
+  const [mode,change] = useState<boolean>();
+  const love = mode ?? (query?.get("love")==="1");
   const today = useApi<DailyLot>("/lots/daily", locale);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -29,8 +35,8 @@ export default function LotPage() {
     setFailed(false);
     try {
       const request = api<DailyLot>("/lots/daily", { method: "POST", locale });
-      await animate(scope.current, { rotate: [0, -12, 10, -8, 6, 0], y: [0, -6, 0, -4, 0, 0] }, { duration: 0.9, ease: "easeInOut" });
-      today.setData(await request);
+      const [drawn] = await Promise.all([request, animate(scope.current, { rotate: [0, -12, 10, -8, 6, 0], y: [0, -6, 0, -4, 0, 0] }, { duration: 0.9, ease: "easeInOut" })]);
+      today.setData(drawn);
     } catch {
       setFailed(true);
     } finally {
@@ -39,12 +45,18 @@ export default function LotPage() {
   };
 
   const data = today.data;
+  const scene = data ? (data.lot.number - 1) % d.steps.length : 0;
+  const title = love ? d.koi : d.lot;
 
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden">
       <div className="absolute inset-x-0 top-0 h-[440px] bg-[linear-gradient(180deg,var(--hero-from)_0%,var(--hero-to)_70%,transparent_100%)]" />
       <StarField count={140} className="h-[440px]" />
-      <TopBar title={t.lot.title} backHref={href("/explore#tarot")} onDark />
+      <TopBar title={title} backHref={href("/explore#tarot")} onDark />
+      <div className="relative mx-5 flex rounded-full bg-white/10 p-1 text-white">
+        {[d.lot,d.koi].map((name,i)=><button key={name} aria-pressed={love===!!i} className="min-h-11 flex-1 rounded-full aria-pressed:bg-white/25" onClick={()=>change(!!i)}>{name}</button>)}
+      </div>
+      <p className="relative mt-2 text-center text-xs text-[var(--hero-muted)]">{d.same}</p>
 
       {today.loading && !data && <p className="relative mt-24 text-center text-[var(--hero-muted)]">{t.common.loading}</p>}
 
@@ -101,10 +113,10 @@ export default function LotPage() {
           </motion.article>
 
           <dl className="glass flex w-full flex-col divide-y divide-[var(--glass-border)] rounded-[24px] px-5">
-            <Row label={t.lot.wish} body={data.lot.wish} />
+            <Row label={love ? d.scenes[scene] : t.lot.wish} body={love ? d.questions[scene] : data.lot.wish} />
             <Row label={t.lot.people} body={data.lot.people} />
-            <Row label={t.lot.work} body={data.lot.work} />
-            <Row label={t.lot.step} body={data.lot.step} accent />
+            {!love && <Row label={t.lot.work} body={data.lot.work} />}
+            <Row label={t.lot.step} body={love ? d.steps[scene] : data.lot.step} accent />
           </dl>
 
           <p className="text-center text-[12px] leading-5 text-soft">
@@ -115,7 +127,7 @@ export default function LotPage() {
 
           <ResultExits
             recommendation={data.recommendation}
-            journal={{ kind: "LOT", label: `${t.lot.title} · ${data.lot.term}`, prompt: data.lot.step }}
+            journal={{ kind: "LOT", label: `${title} · ${data.lot.term}`, prompt: love ? d.questions[scene] : data.lot.step }}
           />
         </div>
       )}

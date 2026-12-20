@@ -69,3 +69,22 @@ export function monthCells(ym: string): (string | null)[] {
 export function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 }
+
+/** 只组装本人实际填写的段落，不把空题或测评结果写入心事。 */
+export function reflectionBody(answers: readonly string[], prompts: readonly string[]) {
+  const [fact, feeling, thought, alternative, nextStep] = answers.map(x => x.trim());
+  return {
+    fact,
+    feeling: [feeling, thought, alternative]
+      .map((text, i) => text ? prompts[i+1] + "\n" + text : "")
+      .filter(Boolean).join("\n\n"),
+    nextStep,
+  };
+}
+
+/** 与会前输入框一致，计入换行，不截断已有文字。 */
+export function appendGoal(draft: string, goal: string) {
+  if (draft.includes(goal)) return null;
+  const text = [draft.trim(), goal].filter(Boolean).join("\n");
+  return text.length <= 200 ? text : null;
+}

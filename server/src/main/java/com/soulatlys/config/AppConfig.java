@@ -36,7 +36,7 @@ public class AppConfig implements WebMvcConfigurer {
     }
 
     /**
-     * @param exposeDevCode 开发环境把登录验证码直接返回给前端（邮件发送尚未接入）。生产必须为 false。
+     * @param exposeDevCode 开发环境把登录验证码直接返回给前端（仅限隔离演示）。生产必须为 false。
      * @param requireReview 为 true 时，没有复核人信息的测评不上线（BRD：未复核的测评不上线）。
      * @param tokenDays 登录状态保留天数
      * @param stage 开放阶段（BRD B11）：1 占卜测评记录，2 加倾诉咨询，3 加社区，4 加会员。未开放的接口直接访问也返回 404

@@ -21,6 +21,10 @@ export function getToken(): string | null {
 
 export function setToken(token: string | null) {
   if (getToken() !== token) {
+    if (getToken()) {
+      sessionStorage.removeItem("sa.journalSource");
+      sessionStorage.removeItem("sa.journalDraft");
+    }
     for (const key of Object.keys(sessionStorage)) {
       if (key.startsWith("sa.quizResult.") || key === "sa.talkPick" || key === "sa.communityCard") sessionStorage.removeItem(key);
     }
@@ -55,8 +59,8 @@ export async function api<T>(path: string, { method = "GET", body, locale }: Opt
     cache: "no-store",
   });
 
-  if (res.status === 204) return undefined as T;
-  const data = await res.json().catch(() => null);
+  const data = res.status === 204 ? undefined : await res.json().catch(() => null);
+  if (getToken() !== token) throw new ApiError(409, "SESSION_CHANGED", "Session changed");
   if (!res.ok) {
     if (res.status === 401 && token) setToken(null);
     throw new ApiError(res.status, data?.code ?? "UNKNOWN", data?.message ?? res.statusText);
@@ -72,6 +76,7 @@ export async function downloadFile(path: string, fallbackName: string): Promise<
     const data = await res.json().catch(() => null);
     throw new ApiError(res.status, data?.code ?? "UNKNOWN", data?.message ?? res.statusText);
   }
+  if (getToken() !== token) throw new ApiError(409, "SESSION_CHANGED", "Session changed");
   const name = /filename="?([^";]+)"?/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? fallbackName;
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a");

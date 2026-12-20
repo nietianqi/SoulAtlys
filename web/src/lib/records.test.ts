@@ -1,7 +1,7 @@
 // 运行：pnpm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { daysBetween, defaultReminder, fromLocalInput, monthCells, monthRange, reminderOk, shiftMonth, toLocalInput, tokyoDate } from "./records.ts";
+import { appendGoal, reflectionBody, daysBetween, defaultReminder, fromLocalInput, monthCells, monthRange, reminderOk, shiftMonth, toLocalInput, tokyoDate } from "./records.ts";
 
 test("情绪日历按东京日期：UTC 15:00 已经是东京的第二天", () => {
   assert.equal(tokyoDate(new Date(Date.UTC(2026, 11, 18, 14, 59))), "2026-12-18");
@@ -45,4 +45,19 @@ test("月份加减和月末", () => {
   assert.equal(shiftMonth("2026-01", -1), "2025-12");
   assert.deepEqual(monthRange("2028-02"), { from: "2028-02-01", to: "2028-02-29" });
   assert.equal(daysBetween("2026-12-16", "2026-12-19"), 3);
+});
+
+test("五问跳题时保持题意，清除空白，行动独立保存", () => {
+  const prompts = ["事实", "感受", "想法", "另一种解释", "行动"];
+  assert.deepEqual(reflectionBody(["  ", "", " 想问问 ", " ", "明天确认 "], prompts),
+    {fact:"", feeling:"想法\n想问问", nextStep:"明天确认"});
+  assert.deepEqual(reflectionBody(["见面", "紧张", "", "可能在忙", ""], prompts),
+    {fact:"见面", feeling:"感受\n紧张\n\n另一种解释\n可能在忙", nextStep:""});
+});
+
+test("会前开场句避免重复，换行计入 200 字，超长不截断", () => {
+  assert.equal(appendGoal("  ", "先听我说"), "先听我说");
+  assert.equal(appendGoal("先听我说", "先听我说"), null);
+  assert.equal(appendGoal("文".repeat(198), "好")?.length, 200);
+  assert.equal(appendGoal("文".repeat(199), "好"), null);
 });

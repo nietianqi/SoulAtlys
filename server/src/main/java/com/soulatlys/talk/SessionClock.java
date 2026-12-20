@@ -71,7 +71,11 @@ public class SessionClock {
     private void each(List<BookingRow> rows, java.util.function.Consumer<BookingRow> action) {
         for (var b : rows) {
             try {
-                tx.executeWithoutResult(s -> action.accept(store.lockBooking(b.id())));
+                tx.executeWithoutResult(s -> {
+                    var current = store.lockBooking(b.id());
+                    // 扫描与加锁之间可能发生付款、取消或改期，过时任务交给下轮重新判断。
+                    if (current.status().equals(b.status()) && current.slotId() == b.slotId()) action.accept(current);
+                });
             } catch (RuntimeException e) {
                 log.error("处理预约 {} 时出错", b.code(), e);
             }
@@ -159,7 +163,15 @@ public class SessionClock {
         if (refund > 0 && order.isPresent()) refunds.refund(order.get().orderNo(), refund, reason);
         int refunded = store.paidOrder(b.id()).map(TalkStore.OrderRow::refunded).orElse(0);
         int paid = order.map(TalkStore.OrderRow::amount).orElse(0);
-        var split = ServiceRules.split(b.kindEnum(), paid, refunded);
+        // 不得将退款渠道失败、在途或缺少付款凭据的金额分给服务者或平台。
+        // 核对实际到账金额，而非本次调用的返回值（幂等重放时返回 0）。
+        boolean unresolved = order.isEmpty() || refunded < refund;
+        if (unresolved) {
+            settlement = "FROZEN";
+            order.ifPresent(o -> store.db.sql("update payment_order set escalated = true, updated_at = :t where id = :id")
+                    .param("t", now).param("id", o.id()).update());
+        }
+        var split = ServiceRules.split(b.kindEnum(), unresolved ? 0 : paid, refunded);
         store.db.sql("""
                         update booking set status = 'COMPLETED', share_text = null, share_revoked = true, effective_minutes = :m, provider_amount = :p, platform_amount = :f,
                         settlement = :s, updated_at = :t where id = :id""")

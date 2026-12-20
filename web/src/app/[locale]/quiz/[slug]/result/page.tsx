@@ -1,4 +1,5 @@
 "use client";
+import { pause } from "@/i18n/pause";
 
 import { care } from "@/i18n/care";
 import { SmallStep } from "@/components/SmallStep";
@@ -143,7 +144,7 @@ export default function QuizResultPage() {
             )}
             {features.community && result.saved && (
               <Link
-                href={href("/community/new")}
+                href={href("/community/new?attach=QUIZ")}
                 onClick={() => scratch.set("communityCard", { kind: "QUIZ", attemptId: result.attemptId, label: result.title } satisfies ShareDraft)}
                 className="glass flex min-h-13 items-center gap-3 rounded-[18px] px-4 text-[14px]"
               >
@@ -169,6 +170,7 @@ export default function QuizResultPage() {
           </p>
         )}
 
+        <Link href={href("/pause")} className="glass flex min-h-14 items-center rounded-[22px] px-5">{pause[locale].title} · {pause[locale].reflect} ›</Link>
         <section aria-labelledby="fb" className="flex flex-col gap-2 border-t border-[var(--line)] pt-4">
           <h3 id="fb" className="text-[14px] font-semibold">
             {t.quiz.feedbackQ}

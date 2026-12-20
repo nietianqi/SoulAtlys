@@ -12,7 +12,8 @@ import { TopBar } from "@/components/shell/TopBar";
 import { Avatar, Chip, Notice, Segmented } from "@/components/ui";
 import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
-import { scratch, useApi, useBrowserValue } from "@/lib/hooks";
+import { selectedShare } from "@/lib/divination";
+import { parse, scratch, useApi, useBrowserValue } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import {
   MOODS,
@@ -80,7 +81,7 @@ export default function NewPostPage() {
 
   const me = nick ?? profile.data ?? null;
   const ready2 = query !== undefined && shareRaw !== undefined && meta.data && (!editId || editing.data);
-  const share = editId ? null : shareRaw ? (JSON.parse(shareRaw) as ShareDraft) : null;
+  const share = selectedShare(query, parse<ShareDraft>(shareRaw));
   const initialKind: PostKind = kindParam === "HOLE" || kindParam === "SHARE" ? kindParam : share ? "SHARE" : "HELP";
 
   return (
@@ -96,7 +97,7 @@ export default function NewPostPage() {
           </div>
         )}
         {user && profile.data === undefined && !profile.loading && !nick && <NicknameForm current={null} onSaved={setNick} />}
-        {user && me && ready2 && <Composer meta={meta.data!} profile={me} edit={editing.data ?? null} share={share} initialKind={initialKind} />}
+        {user && me && ready2 && <Composer key={query?.toString()} meta={meta.data!} profile={me} edit={editing.data ?? null} share={share} initialKind={initialKind} />}
       </div>
     </main>
   );
@@ -438,7 +439,7 @@ function Composer({
               {card.kind === "TAROT" ? t.community.card.tarot : t.community.card.quiz} · {card.label}
             </span>
           </span>
-          <button type="button" onClick={() => setCard(null)} className="min-h-9 text-[13px] text-soft">
+          <button type="button" onClick={() => { scratch.remove("communityCard"); setCard(null); }} className="min-h-9 text-[13px] text-soft">
             {t.community.form.removeCard}
           </button>
         </div>

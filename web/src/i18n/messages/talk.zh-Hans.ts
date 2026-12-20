@@ -460,6 +460,8 @@ const talk = {
     EXPORT_NOT_FOUND: "导出文件不存在或已过期。",
     CATEGORY_INVALID: "这类数据不能在这里清空。",
     PROVIDER_CLOSURE: "服务者账号请先联系运营处理排班和结算。",
+    SUBSCRIPTION_OPEN: "会员还在自动续费。请先在会员页取消续费，再申请注销。",
+    GROWTH_BUSY: "会员状态正在更新，请稍后再试。",
     TICKET_NOT_FOUND: "没有找到这个工单，请核对工单号和邮箱。",
     TOO_MANY_CODES: "发送太频繁，请一小时后再试。",
     ENTRY_CONFLICT: "这条记录在别处改过了，请先载入最新版本。",

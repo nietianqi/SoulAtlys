@@ -1,10 +1,13 @@
 "use client";
+import { Growth } from "@/components/divination/Growth";
+import { CardReflection } from "@/components/divination/CardReflection";
 
 import { motion } from "motion/react";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { RelatedQuiz } from "@/components/divination/ResultExits";
 import { TopBar } from "@/components/shell/TopBar";
+import { SaveCard } from "@/components/tarot/SaveCard";
 import { TarotCardFace } from "@/components/tarot/TarotCardFace";
 import { useI18n } from "@/i18n/provider";
 import { fitFontSize, isSameName } from "@/lib/divination";
@@ -94,6 +97,9 @@ export default function DailyResultPage() {
             <p className="mt-1.5 text-[16px] leading-7">{data.question}</p>
           </section>
 
+          <SaveCard key={data.date + data.card.code} draw={data} />
+          {features.membership && <Growth key={data.card.code} card={data.card.code}/>}
+          <CardReflection key={data.card.code} name={data.card.nameEn} />
           <RelatedQuiz recommendation={data.recommendation} />
 
           <div className="grid w-full grid-cols-[1fr_1.5fr] gap-3">
@@ -110,7 +116,7 @@ export default function DailyResultPage() {
           <div className="flex w-full items-center justify-center gap-6 text-[14px]">
             {features.community && (
               <Link
-                href={href("/community/new")}
+                href={href("/community/new?attach=TAROT")}
                 onClick={() =>
                   scratch.set("communityCard", { kind: "TAROT", theme: data.theme, label: `${data.card.roman} ${data.card.name}` } satisfies ShareDraft)
                 }

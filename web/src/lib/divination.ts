@@ -108,3 +108,38 @@ function tokyoDateParts(now: Date): [number, number, number] {
   const [y, m, d] = parts.split("-").map(Number);
   return [y, m, d];
 }
+
+/** Three independent twelve-sided dice, always rolled on the device. */
+export function rollAstro(pick = randomIndex): [number, number, number] {
+  return [pick(12), pick(12), pick(12)];
+}
+
+export function lesson(cards: { keyword: string }[], pick = randomIndex) {
+  const remaining = cards.map((_, i) => i);
+  const keywords = [...new Set(cards.map(c => c.keyword))];
+  if (keywords.length < 3) return [];
+  return Array.from({ length: 3 }, () => {
+    const index = remaining.splice(pick(remaining.length), 1)[0];
+    const correct = cards[index].keyword;
+    const others = keywords.filter(k => k !== correct);
+    const choices = [others.splice(pick(others.length), 1)[0], others[pick(others.length)]];
+    choices.splice(pick(3), 0, correct);
+    return { index, choices };
+  });
+}
+
+/** 普通发帖、树洞、编辑或其他类型入口，不继承上次临时结果。 */
+export function selectedShare<T extends { kind: string }>(query: URLSearchParams | undefined, draft: T | null) {
+  if (!query || query.has("edit") || query.has("kind") || !draft) return null;
+  const source = query.get("attach");
+  return (source === "TAROT" || source === "QUIZ") && source === draft.kind ? draft : null;
+}
+
+/** 两个黄经的最小夹角，仅匹配五类主要相位。 */
+export function aspect(a:number,b:number) {
+  if (![a,b].every(v=>Number.isFinite(v) && v>=0 && v<360)) return null;
+  const distance = Math.abs(a-b);
+  const angle = Math.min(distance,360-distance);
+  const index = [0,60,90,120,180].findIndex(v=>Math.abs(angle-v)<=6);
+  return index<0 ? null : {index,angle};
+}

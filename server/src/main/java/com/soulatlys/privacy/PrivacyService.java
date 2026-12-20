@@ -92,7 +92,8 @@ public class PrivacyService {
     public Summary summary(long userId) {
         var user = active(userId);
         Map<String, Long> counts = new LinkedHashMap<>();
-        counts.put("RECORDS", count("select count(*) from journal_entry where user_id = :u", userId));
+        counts.put("RECORDS", count("select count(*) from journal_entry where user_id = :u", userId)
+                + count("select count(*) from tarot_saved where user_id = :u", userId));
         counts.put("MOODS", count("select count(*) from mood_day where user_id = :u", userId));
         counts.put("QUIZZES", count("select count(*) from quiz_attempt where user_id = :u", userId));
         counts.put("NOTIFICATIONS", count("select count(*) from notification where user_id = :u", userId));
@@ -121,7 +122,9 @@ public class PrivacyService {
             case "NOTIFICATIONS" -> "delete from notification where user_id = :u";
             default -> throw ApiException.badRequest("CATEGORY_INVALID", "这类数据不能在这里清空");
         };
-        return db.sql(sql).param("u", userId).update();
+        long deleted = db.sql(sql).param("u", userId).update();
+        if ("RECORDS".equals(category)) deleted += db.sql("delete from tarot_saved where user_id = :u").param("u", userId).update();
+        return deleted;
     }
 
     // ---------- 重新验证 ----------
@@ -129,7 +132,9 @@ public class PrivacyService {
     /** 给本人邮箱发验证码；开发环境返回验证码本身 */
     @Transactional
     public String startReauth(long userId) {
-        return auth.start(active(userId).getEmail());
+        var user = active(userId);
+        var lang = com.soulatlys.content.Lang.fromTag(user.getLocale()).orElse(com.soulatlys.content.Lang.DEFAULT);
+        return auth.start(user.getEmail(), lang);
     }
 
     @Transactional(noRollbackFor = ApiException.class)
@@ -144,6 +149,13 @@ public class PrivacyService {
     }
 
     /** 核对重新验证的凭证；consume 为 true 时用过即作废（注销） */
+    /** 只核对、不消耗再验证凭据：注销前先确认本人，再处理外部订单 */
+    @Transactional(readOnly = true)
+    public void verifyReauth(long userId, String token) {
+        active(userId);
+        requireReauth(userId, token, false);
+    }
+
     private void requireReauth(long userId, String token, boolean consume) {
         if (token == null || token.isBlank()) throw reauthRequired();
         var now = times.nowUtc();
@@ -217,6 +229,10 @@ public class PrivacyService {
                             select id, title, topic, fact, feeling, next_step, step_tried, status, source_kind, source_label, remind_at,
                                    created_at, updated_at from journal_entry
                             where user_id = :u and created_at >= :from and created_at < :to order by created_at""", p));
+                    out.put("tarotCalendar", rows("""
+                            select tokyo_date, card_code from tarot_saved
+                            where user_id = :u and tokyo_date >= :fromDate and tokyo_date < :toDate order by tokyo_date""",
+                            Map.of("u", userId, "fromDate", Times.tokyoDate(from), "toDate", Times.tokyoDate(to))));
                     out.put("recordActions", rows("""
                             select entry_id, kind, step, note, created_at from journal_event
                             where user_id = :u and created_at >= :from and created_at < :to order by created_at""", p));
@@ -283,7 +299,13 @@ public class PrivacyService {
      */
     @Transactional
     public Closed close(long userId, String reauth) {
+        // 与收藏使用同一用户行锁，避免清空后、账号关闭前写入新收藏。
+        if (db.sql("select id from app_user where id = :u and status = 'ACTIVE' for update")
+                .param("u", userId).query(Long.class).optional().isEmpty()) throw ApiException.unauthorized();
         var user = active(userId);
+        if (db.sql("select count(*) from growth_customer where user_id=:u and (checkout_id is not null or (state not in ('none','canceled','incomplete_expired') and cancel_end=false))")
+                .param("u",userId).query(Long.class).single()>0)
+            throw ApiException.conflict("SUBSCRIPTION_OPEN", "请先在会员页关闭续费或结束待支付订单");
         if (isProvider(userId)) throw ApiException.conflict("PROVIDER_CLOSURE", "服务者账号请先联系运营处理排班和结算");
         requireReauth(userId, reauth, true);
         var now = times.nowUtc();
@@ -296,6 +318,12 @@ public class PrivacyService {
         db.sql("update post_comment set status = 'DELETED' where author_id = :u and status in ('VISIBLE', 'PENDING')").param("u", userId).update();
         db.sql("update community_profile set nickname = :n where user_id = :u").param("n", "closed-" + userId).param("u", userId).update();
         for (String sql : List.of(
+                "delete from reader_application where user_id = :u",
+                "delete from login_identity where user_id = :u",
+                "delete from growth_customer where user_id = :u",
+                "delete from reading_meter where user_id = :u",
+                "delete from spread_access where user_id = :u",
+                "delete from tarot_saved where user_id = :u",
                 "delete from journal_entry where user_id = :u",
                 "delete from mood_day where user_id = :u",
                 "delete from quiz_attempt where user_id = :u",

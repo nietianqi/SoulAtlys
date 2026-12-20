@@ -1,7 +1,8 @@
 // 运行：pnpm test（node --test，Node 22.18+ 可以直接运行 TypeScript）
 import assert from "node:assert/strict";
+import { monthCells, shiftMonth } from "./records.ts";
 import { test } from "node:test";
-import { charCount, hitsCrisis, isValidBirthday, isValidMonthDay, lifePathNumber, lifePathSteps, randomIndex, signFor, displayWidth, fitFontSize, isSameName } from "./divination.ts";
+import { aspect, lesson, rollAstro, selectedShare, charCount, hitsCrisis, isValidBirthday, isValidMonthDay, lifePathNumber, lifePathSteps, randomIndex, signFor, displayWidth, fitFontSize, isSameName } from "./divination.ts";
 
 test("生命灵数按 PRD T04-8 计算，中途得到 11、22、33 时保留", () => {
   assert.equal(lifePathNumber(1992, 8, 14), 7);
@@ -75,4 +76,44 @@ test("长牌名缩小字号，英文名相同时不重复", () => {
   assert.equal(fitFontSize("", 124, 22, 11), 22);
   assert.equal(isSameName("Rider", "rider "), true);
   assert.equal(isSameName("騎士", "Rider"), false);
+});
+
+test("三骰独立，允许同点，首尾均可取", () => {
+  const draws = [0, 11, 11];
+  assert.deepEqual(rollAstro(n => { assert.equal(n, 12); return draws.shift()!; }), [0, 11, 11]);
+});
+test("认牌不重复，每题三个不同选项且仅有一个正确答案", () => {
+  const cards = ["a","b","c","a","d"].map(keyword => ({ keyword }));
+  for (const pick of [() => 0, (n: number) => n - 1, randomIndex]) {
+    const round = lesson(cards, pick);
+    assert.equal(new Set(round.map(q => q.index)).size, 3);
+    for (const q of round) {
+      assert.equal(new Set(q.choices).size, 3);
+      assert.ok(q.choices.includes(cards[q.index].keyword));
+    }
+  }
+});
+test("周一起算，东京日期跨年和闰日不受设备时区影响", () => {
+  assert.equal(shiftMonth("2026-12", 1), "2027-01");
+  assert.equal(shiftMonth("2026-01", -1), "2025-12");
+  assert.equal(monthCells("2024-02").filter(Boolean).at(-1), "2024-02-29");
+  assert.equal(monthCells("2026-02").filter(Boolean).at(-1), "2026-02-28");
+  assert.equal(monthCells("2026-12")[1], "2026-12-01");
+});
+
+test("仅匹配的主动分享入口加载临时卡片，骰子、普通发帖、树洞和编辑不沿用旧卡", () => {
+  const last = { kind: "QUIZ", attemptId: 21 };
+  for (const q of ["", "attach=TAROT", "kind=HOLE&attach=QUIZ", "edit=3&attach=QUIZ"]) {
+    assert.equal(selectedShare(new URLSearchParams(q), last), null);
+  }
+  assert.equal(selectedShare(new URLSearchParams("attach=QUIZ"), last), last);
+  assert.equal(selectedShare(new URLSearchParams("attach=TAROT"), { kind: "TAROT" })?.kind, "TAROT");
+});
+
+test("黄经跨零、容许度边界与无效输入",()=>{
+  assert.deepEqual(aspect(358,2),{index:0,angle:4});
+  assert.equal(aspect(0,66)?.index,1);
+  assert.equal(aspect(0,66.1),null);
+  assert.equal(aspect(20,200)?.index,4);
+  for(const n of [-1,NaN,360]) assert.equal(aspect(n,0),null);
 });

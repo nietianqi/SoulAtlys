@@ -1,4 +1,5 @@
 "use client";
+import { pause } from "@/i18n/pause";
 
 import Link from "next/link";
 import { StarField } from "@/components/art/StarField";
@@ -145,6 +146,10 @@ export default function HomePage() {
         )}
 
         <TodayMood />
+        <Link href={href("/pause")} className="glass flex min-h-16 items-center gap-3 rounded-[22px] px-5 py-3">
+          <Icon name="heart" size={22}/><span className="flex-1">{pause[locale].title}<span className="block text-xs text-muted">{pause[locale].subtitle}</span></span>
+          <Icon name="chevronRight" size={18}/>
+        </Link>
 
         <Link href={href(drawn ? "/tarot/daily/result" : "/tarot/daily")} className="glass relative flex min-h-[150px] overflow-hidden rounded-[28px]">
           <div className="relative z-10 flex flex-col justify-center gap-4 pl-6">

@@ -133,7 +133,7 @@ export type QuizHistory = {
   } | null;
 };
 
-export type JournalSource = "TAROT" | "ANSWER_BOOK" | "QUIZ" | "LENORMAND" | "ZODIAC" | "NUMEROLOGY" | "WHEEL" | "MATCH" | "LOT";
+export type JournalSource = "TAROT" | "ANSWER_BOOK" | "QUIZ" | "LENORMAND" | "ZODIAC" | "NUMEROLOGY" | "WHEEL" | "MATCH" | "LOT" | "ASTRO_DICE" | "SPREAD" | "LOVE_PROMPT" | "OUTLOOK" | "REFLECTION";
 
 /** 心事记录（PRD F03）：事实、感受、下一步至少一项。pending 表示写了下一步、还没试过、记录未结束 */
 export type JournalEntry = {
@@ -165,3 +165,6 @@ export type JournalDetail = { entry: JournalEntry; events: JournalEvent[] };
 export type JournalSaved = { entry: JournalEntry; crisis: boolean };
 export type TimelineItem = JournalEvent & { title: string | null; topic: Topic | null };
 export type MoodDay = { date: string; mood: number; note: string | null };
+
+export type GuideCard = { card: TarotCard; question: string };
+export type TarotMonth = { today: string; month: string; days: { date: string; code: string }[] };

@@ -4,6 +4,12 @@ import com.soulatlys.auth.Viewer;
 import com.soulatlys.content.Lang;
 import com.soulatlys.tarot.TarotService.DailyCard;
 import com.soulatlys.tarot.TarotService.Theme;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,8 +25,33 @@ public class TarotController {
 
     private final TarotService tarot;
 
-    public TarotController(TarotService tarot) {
+    private final TarotCalendar calendar;
+
+    public TarotController(TarotService tarot, TarotCalendar calendar) {
         this.tarot = tarot;
+        this.calendar = calendar;
+    }
+
+    @GetMapping("/guide")
+    public List<TarotService.SharedCard> guide(Lang lang) {
+        return tarot.guide(lang);
+    }
+
+    @GetMapping("/calendar")
+    public TarotCalendar.Month calendar(Viewer viewer, @RequestParam(required = false) YearMonth month) {
+        return calendar.month(viewer, month);
+    }
+
+    public record SaveRequest(String code) {}
+
+    @PutMapping("/calendar/{day}")
+    public TarotCalendar.Day save(Viewer viewer, @PathVariable LocalDate day, @RequestBody SaveRequest request) {
+        return calendar.save(viewer, day, request.code());
+    }
+
+    @DeleteMapping("/calendar/{day}")
+    public void remove(Viewer viewer, @PathVariable LocalDate day) {
+        calendar.remove(viewer, day);
     }
 
     @PostMapping("/daily")

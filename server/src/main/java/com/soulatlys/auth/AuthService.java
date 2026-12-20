@@ -1,6 +1,7 @@
 package com.soulatlys.auth;
 
 import com.soulatlys.common.ApiException;
+import com.soulatlys.content.Lang;
 import com.soulatlys.common.Hashes;
 import com.soulatlys.common.Times;
 import com.soulatlys.config.AppConfig.AppProperties;
@@ -57,6 +58,11 @@ public class AuthService {
     /** 发送验证码。开发环境返回验证码本身，生产返回 null。 */
     @Transactional
     public String start(String rawEmail) {
+        return start(rawEmail, Lang.DEFAULT);
+    }
+
+    @Transactional
+    public String start(String rawEmail, Lang lang) {
         String email = normalize(rawEmail);
         var now = times.nowUtc();
         if (codes.countByEmailAndCreatedAtAfter(email, now.minusHours(1)) >= CODES_PER_HOUR) {
@@ -64,7 +70,7 @@ public class AuthService {
         }
         String code = "%06d".formatted(random.nextInt(1_000_000));
         codes.save(new LoginCode(email, codeHash(email, code), now));
-        sender.send(email, code);
+        sender.send(email, code, lang);
         return props.exposeDevCode() ? code : null;
     }
 
@@ -87,6 +93,12 @@ public class AuthService {
         login.consume();
         AppUser user = existing.orElseGet(() -> users.save(new AppUser(email, defaultName(email), safeLocale(locale), now)));
 
+        return issue(user, clientId);
+    }
+
+    Session issue(AppUser user, String clientId) {
+        if (!user.isActive()) throw ApiException.unauthorized();
+        var now = times.nowUtc();
         byte[] raw = new byte[32];
         random.nextBytes(raw);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
@@ -138,9 +150,9 @@ public class AuthService {
         if (token != null) sessions.deleteByHash(Hashes.sha256Hex(token));
     }
 
-    private static String normalize(String email) {
+    static String normalize(String email) {
         String e = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
-        if (e.length() > 254 || !EMAIL.matcher(e).matches()) {
+        if (e.length() > 254 || e.endsWith("@closed.invalid") || e.matches(".*[,;<>].*") || !EMAIL.matcher(e).matches()) {
             throw ApiException.badRequest("EMAIL_INVALID", "请填写正确的邮箱");
         }
         return e;

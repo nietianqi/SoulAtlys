@@ -259,8 +259,12 @@ public class BookingService {
     }
 
     @Transactional
-    public BookingDto revokeShare(Viewer viewer, String code) {
+    public BookingDto revokeShare(Viewer viewer, String code, long version) {
         var b = own(viewer, code, true);
+        if (b.shareRevoked() && b.shareText() == null) return dto(b);
+        if (version != b.shareVersion()) {
+            throw ApiException.conflict("SHARE_CHANGED", "授权已变化，请刷新后确认");
+        }
         store.db.sql("update booking set share_text = null, share_revoked = true, share_version = share_version + 1, updated_at = :t where id = :id")
                 .param("t", times.nowUtc()).param("id", b.id()).update();
         return dto(store.booking(b.id()).orElseThrow());

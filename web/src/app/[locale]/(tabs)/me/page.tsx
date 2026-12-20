@@ -1,4 +1,6 @@
 "use client";
+import { growth } from "@/i18n/growth";
+import { discovery } from "@/i18n/discovery";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -44,6 +46,8 @@ export default function MePage() {
     ...(user ? [{ icon: "bell" as const, label: t.me.notifications, path: "/notifications" }] : []),
     ...(features.community ? [{ icon: "people" as const, label: t.me.community, path: "/community/me" }] : []),
     ...(work.data ? [{ icon: "briefcase" as const, label: t.me.work, path: "/work" }] : []),
+    ...(features.membership ? [{ icon: "sparkle" as const, label: growth[locale].title, path: "/growth" }] : []),
+    ...(features.readerPilot ? [{ icon: "cards" as const, label: discovery[locale].reader, path: "/reader" }] : []),
     ...(ops.data ? [{ icon: "check" as const, label: t.me.ops, path: "/ops" }] : []),
     { icon: "lock", label: user ? t.privacy.title : t.privacy.ticket, path: user ? "/privacy" : "/privacy/ticket" },
     { icon: "lifebuoy", label: t.common.help, path: "/help" },

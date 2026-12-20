@@ -4,6 +4,7 @@ const raw = process.env.NEXT_PUBLIC_STAGE ?? "M1";
 export const stage = Number.parseInt(raw.replace(/\D/g, ""), 10) || 1;
 
 export const features = {
+  readerPilot: process.env.NEXT_PUBLIC_READER_PILOT === "true" || process.env.NODE_ENV === "development",
   services: stage >= 2, // 找人倾诉、找咨询、我的预约
   divinationBatch2: stage >= 2, // 第二批占卜（PRD F04“M2 之后”）：今日一签、星座配对
   community: stage >= 3, // 社区、分享到社区

@@ -93,6 +93,11 @@ public class ContentService {
     }
 
     public List<TarotCardDef> tarot(Lang lang) {
+        return deck(lang).subList(0, 22);
+    }
+
+    /** 图鉴使用全部牌。每日一牌及首版会员牌阵保留原 22 张牌的顺序。 */
+    public List<TarotCardDef> deck(Lang lang) {
         return divination.get(lang).tarot();
     }
 
@@ -193,7 +198,7 @@ public class ContentService {
 
     private static void validateDivination(String where, Divination d) {
         var tarot = d.tarot();
-        if (tarot.size() != 22) throw new IllegalStateException(where + "/tarot.json 应为 22 张大阿尔卡那，实际 " + tarot.size());
+        if (tarot.size() != 78 || tarot.stream().map(TarotCardDef::code).distinct().count() != 78) throw new IllegalStateException(where + "/tarot.json 应为 78 张不重复的牌，实际 " + tarot.size());
         for (int i = 0; i < tarot.size(); i++) {
             var c = tarot.get(i);
             if (c.number() != i) throw new IllegalStateException(where + "/tarot.json 第 " + i + " 张的 number 不对");

@@ -1,0 +1,101 @@
+package com.soulatlys.tarot;
+
+import com.soulatlys.auth.Viewer;
+import com.soulatlys.common.ApiException;
+import com.soulatlys.common.Hashes;
+import com.soulatlys.common.Times;
+import com.soulatlys.config.AppConfig.AppProperties;
+import com.soulatlys.content.ContentService;
+import com.soulatlys.content.Lang;
+import com.soulatlys.usage.DailyUsageService;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api")
+public class DiscoveryController {
+    private final ContentService content;
+    private final Times times;
+    private final AppProperties props;
+    private final JdbcClient db;
+    private final DailyUsageService usage;
+
+    public DiscoveryController(ContentService content, Times times, AppProperties props, JdbcClient db, DailyUsageService usage) {
+        this.content = content;
+        this.times = times;
+        this.props = props;
+        this.db = db;
+        this.usage = usage;
+    }
+
+    public record Spread(String day, boolean sample, boolean eligible, List<TarotService.Card> cards) {}
+    public record Outlook(String start, String end, String sign, String focus, String love, String work, String step) {}
+
+    private boolean allowed(Viewer viewer) {
+        return props.stage() >= 4 && viewer.loggedIn() && db.sql("""
+                select count(*) from spread_access where user_id = :id and starts_at <= :now and ends_at > :now
+                """).param("id", viewer.userId()).param("now", times.nowUtc()).query(Long.class).single() == 1;
+    }
+
+    private Spread spread(LocalDate day, String detail, boolean eligible, Lang lang) {
+        var indexes = detail == null ? List.of(17, 6, 14) : Arrays.stream(detail.split(",")).map(Integer::parseInt).toList();
+        return new Spread(day.toString(), detail == null, eligible,
+                indexes.stream().map(i -> TarotService.Card.of(content.tarot(lang).get(i))).toList());
+    }
+
+    @GetMapping("/tarot/spread")
+    public Spread view(Viewer viewer, Lang lang) {
+        var day = times.today();
+        boolean eligible = allowed(viewer);
+        String detail = eligible ? usage.get(viewer.subjectKey(), "TAROT_THREE", day).detail() : null;
+        return spread(day, detail, eligible, lang);
+    }
+
+    @PostMapping("/tarot/spread")
+    @Transactional
+    public Spread draw(Viewer viewer, Lang lang) {
+        if (props.stage() < 4) throw ApiException.notFound("FEATURE_CLOSED", "会员牌阵尚未开放");
+        if (db.sql("select id from app_user where id = :id and status = 'ACTIVE' for update")
+                .param("id", viewer.requireUser()).query(Long.class).optional().isEmpty()) throw ApiException.unauthorized();
+        if (!allowed(viewer)) throw new ApiException(HttpStatus.FORBIDDEN, "MEMBER_REQUIRED", "需要有效会员权益");
+        var day = times.today();
+        var key = viewer.subjectKey();
+        var detail = usage.once(key, "TAROT_THREE", day, ignored -> {
+            var pool = new ArrayList<Integer>();
+            for (int i = 0; i < 22; i++) pool.add(i);
+            var picks = new ArrayList<String>();
+            for (int i = 0; i < 3; i++) {
+                int at = Hashes.pick(key + "|three|" + day + "|" + i, pool.size());
+                picks.add(pool.remove(at).toString());
+            }
+            return String.join(",", picks);
+        });
+        return spread(day, detail, true, lang);
+    }
+
+    /** 周期文案按东京日期编排。四语使用同一索引，不做天体位置预测。 */
+    @GetMapping("/zodiac/{sign}/outlook")
+    public Outlook outlook(@PathVariable String sign, @RequestParam String period, Lang lang) {
+        var z = content.sign(sign, lang).orElseThrow(() -> ApiException.notFound("SIGN_NOT_FOUND", "星座无效"));
+        LocalDate today = times.today();
+        var start = switch (period) {
+            case "week" -> today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            case "month" -> today.withDayOfMonth(1);
+            default -> throw ApiException.badRequest("PERIOD_INVALID", "请选择周或月");
+        };
+        var end = period.equals("week") ? start.plusDays(6) : start.with(TemporalAdjusters.lastDayOfMonth());
+        long cycle = period.equals("week") ? start.toEpochDay() / 7 : start.getYear() * 12L + start.getMonthValue();
+        int index = Math.floorMod(cycle + content.zodiac(lang).indexOf(z) * 5, 24);
+        var text = content.lots(lang).get(index);
+        return new Outlook(start.toString(), end.toString(), z.name(), z.profile().tip(),
+                text.people(), text.work(), text.step());
+    }
+}

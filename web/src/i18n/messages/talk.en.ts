@@ -461,6 +461,8 @@ const talk: TalkMessages = {
     EXPORT_NOT_FOUND: "This export doesn't exist or has expired.",
     CATEGORY_INVALID: "This kind of data can't be cleared here.",
     PROVIDER_CLOSURE: "For a provider account, please contact the operations team first to settle schedules and payouts.",
+    SUBSCRIPTION_OPEN: "Your membership still renews automatically. Turn off renewal on the membership page, then close your account.",
+    GROWTH_BUSY: "Your membership status is updating. Please try again shortly.",
     TICKET_NOT_FOUND: "We couldn't find that ticket. Check the ticket number and email.",
     TOO_MANY_CODES: "Too many codes requested. Please try again in an hour.",
     ENTRY_CONFLICT: "This note was changed elsewhere. Load the latest version first.",

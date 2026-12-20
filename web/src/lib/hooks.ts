@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { api, ApiError } from "./api";
 
 type ApiState<T> = { key: string | null; data: T | null; error: ApiError | null };
@@ -77,4 +77,18 @@ export function parse<T>(raw: string | null | undefined): T | null {
   } catch {
     return null;
   }
+}
+
+/** Next Activity 隐藏路由时会保留状态。重新显示时让私密表单重新挂载。 */
+export function usePrivateVisit() {
+  const [visit, setVisit] = useState(0);
+  useLayoutEffect(() => {
+    const reset = () => setVisit(n => n + 1);
+    window.addEventListener("pagehide", reset);
+    return () => {
+      window.removeEventListener("pagehide", reset);
+      reset();
+    };
+  }, []);
+  return visit;
 }

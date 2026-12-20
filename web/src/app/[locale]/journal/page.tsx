@@ -1,4 +1,5 @@
 "use client";
+import { pause } from "@/i18n/pause";
 
 import Link from "next/link";
 import { Icon } from "@/components/icons";
@@ -26,6 +27,7 @@ export default function JournalPage() {
           <span className="flex-1">{t.journal.new}</span>
           <Icon name="lock" size={16} className="text-soft" />
         </Link>
+        <Link href={href("/pause")} className="glass flex min-h-14 items-center rounded-[22px] px-5">{pause[locale].reflect} · {pause[locale].week} ›</Link>
         <Link href={href("/journal/calendar")} className="glass flex min-h-14 items-center gap-3 rounded-[22px] px-5">
           <Icon name="calendar" size={20} />
           <span className="flex-1 text-[15px]">{t.mood.title}</span>

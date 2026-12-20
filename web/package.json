@@ -7,11 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/divination.test.ts src/lib/records.test.ts",
+    "test": "node --test src/lib/divination.test.ts src/lib/records.test.ts src/lib/natal.test.ts",
     "art": "node scripts/crop-art.mjs",
     "prototypes": "node scripts/prototypes.mjs"
   },
   "dependencies": {
+    "astronomy-engine": "2.1.19",
     "motion": "^15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",

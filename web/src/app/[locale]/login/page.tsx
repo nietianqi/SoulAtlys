@@ -1,131 +1,170 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { TopBar } from "@/components/shell/TopBar";
+import { authCopy } from "@/i18n/auth";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api, ApiError } from "@/lib/api";
-import { scratch } from "@/lib/hooks";
+import { scratch, useApi, usePrivateVisit } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import type { User } from "@/lib/types";
 
-export default function LoginPage() {
-  const { t, href, locale } = useI18n();
-  const router = useRouter();
-  const { signIn } = useSession();
-  const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [terms, setTerms] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [devCode, setDevCode] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+type Session = {token:string; user:User};
+type Provider = "google" | "apple";
+type Options = {google:boolean; apple:boolean; demo:boolean; mail:boolean; origin:string};
+type Challenge = {proof:string; state:string};
+type Result = {session:Session|null; linkEmail:string|null};
 
-  const send = async () => {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setMessage(t.login.invalidEmail);
-      return;
+export default function LoginPage(){
+  const visit=usePrivateVisit();
+  return <LoginForm key={visit}/>;
+}
+
+function LoginForm(){
+  const {locale,href,t}=useI18n();
+  const copy=authCopy[locale];
+  const router=useRouter();
+  const {signIn}=useSession();
+  const options=useApi<Options>("/auth/social",locale);
+  const [email,setEmail]=useState("");
+  const [code,setCode]=useState("");
+  const [terms,agree]=useState(false);
+  const [busy,wait]=useState(false);
+  const [sent,setSent]=useState(false);
+  const [link,setLink]=useState<Challenge|null>(null);
+  const [devCode,showCode]=useState("");
+  const [message,notify]=useState("");
+  const [seconds,tick]=useState(0);
+
+  const complete=useCallback((session:Session)=>{
+    signIn(session.token,session.user);
+    const back=scratch.get<string>("returnTo");
+    scratch.remove("returnTo");
+    scratch.remove("social");
+    router.replace(href(back && /^\/(?![\/\\])/.test(back)?back:"/me"));
+  },[href,router,signIn]);
+
+  useEffect(()=>{
+    const result=new URLSearchParams(location.search).get("social");
+    if(!result) return;
+    let active=true;
+    // Only the tab that started authorization has the proof. Never put a session token in the URL.
+    const timer=setTimeout(async()=>{
+      const ticket=scratch.get<Challenge>("social");
+      scratch.remove("social");
+      history.replaceState(history.state,"",location.pathname);
+      if(result!=="finish" || !ticket){notify(copy.failed);return;}
+      wait(true);
+      try{
+        const data=await api<Result>("/auth/social/finish",{method:"POST",body:ticket,locale});
+        if(!active) return;
+        if(data.session) complete(data.session);
+        else if(data.linkEmail){setEmail(data.linkEmail);setLink(ticket);agree(true);}
+        else notify(copy.failed);
+      }catch{if(active) notify(copy.failed);}
+      finally{if(active) wait(false);}
+    },0);
+    return ()=>{active=false;clearTimeout(timer);};
+  },[complete,copy.failed,locale]);
+
+  useEffect(()=>{
+    if(seconds<=0) return;
+    const timer=setTimeout(()=>tick(seconds-1),1000);
+    return ()=>clearTimeout(timer);
+  },[seconds]);
+
+  function reset(){
+    setSent(false);setCode("");showCode("");notify("");setLink(null);tick(0);
+  }
+
+  async function social(provider:Provider){
+    if(!terms){notify(copy.terms);return;}
+    if(location.origin!==options.data?.origin){notify(copy.domain);return;}
+    wait(true);notify("");
+    try{
+      const {url,proof,state}=await api<Challenge & {url:string}>(`/auth/social/${provider}/start`,
+        {method:"POST",body:{acceptTerms:terms},locale});
+      if(new URL(url).origin!==(provider==="google"?"https://accounts.google.com":"https://appleid.apple.com")) throw Error();
+      scratch.set("social",{proof,state});
+      location.assign(url);
+    }catch{notify(copy.failed);wait(false);}
+  }
+
+  async function send(){
+    if(busy||seconds>0) return;
+    wait(true);notify("");
+    try{
+      const data=await api<{devCode?:string}>("/auth/email/start",{method:"POST",body:{email:email.trim()},locale});
+      setSent(true);setCode("");showCode(data.devCode??"");tick(60);
+      if(!data.devCode) notify(t.login.codeSent);
+    }catch(e){
+      const reason=e instanceof ApiError?e.code:"";
+      notify(reason==="TOO_MANY_CODES"?copy.limit:reason==="EMAIL_INVALID"?t.login.invalidEmail:copy.unavailable);
+    }finally{wait(false);}
+  }
+
+  async function verify(){
+    if(busy||code.length!==6) return;
+    wait(true);notify("");
+    try{
+      if(link){
+        const result=await api<Result>("/auth/social/finish",{method:"POST",body:{...link,code},locale});
+        if(!result.session) throw Error();
+        complete(result.session);
+      }else{
+        const session=await api<Session>("/auth/email/verify",{method:"POST",body:{email:email.trim(),code,acceptTerms:terms,locale},locale});
+        complete(session);
+      }
+    }catch(e){
+      const reason=e instanceof ApiError?e.code:"";
+      notify(reason==="TERMS_REQUIRED"?t.login.termsRequired:reason==="CODE_INVALID"?t.login.invalidCode:
+        reason==="ALREADY_LINKED"?copy.conflict:link?copy.failed:t.common.error);
+      wait(false);
     }
-    setBusy(true);
-    setMessage(null);
-    try {
-      const r = await api<{ sent: boolean; devCode?: string }>("/auth/email/start", { method: "POST", body: { email }, locale });
-      setSent(true);
-      setDevCode(r.devCode ?? null);
-      setMessage(t.login.codeSent);
-    } catch {
-      setMessage(t.common.error);
-    } finally {
-      setBusy(false);
-    }
-  };
+  }
 
-  const verify = async () => {
-    setBusy(true);
-    setMessage(null);
-    try {
-      const r = await api<{ token: string; user: User }>("/auth/email/verify", {
-        method: "POST",
-        body: { email, code, acceptTerms: terms, locale },
-      });
-      signIn(r.token, r.user);
-      const back = scratch.get<string>("returnTo") ?? "/me";
-      scratch.remove("returnTo");
-      router.replace(href(back));
-    } catch (e) {
-      const c = e instanceof ApiError ? e.code : "";
-      setMessage(c === "TERMS_REQUIRED" ? t.login.termsRequired : c === "CODE_INVALID" ? t.login.invalidCode : t.common.error);
-      setBusy(false);
-    }
-  };
-
-  return (
-    <main className="flex min-h-dvh flex-col">
-      <TopBar title={t.login.title} />
-      <form
-        className="flex flex-1 flex-col gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))]"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (sent) verify();
-          else send();
-        }}
-      >
-        <p className="serif mt-4 text-[22px] font-bold leading-9">{t.login.lead}</p>
-
-        <label className="flex flex-col gap-1.5 text-[14px] font-medium">
-          {t.login.email}
-          <input
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="field"
-            required
-          />
-        </label>
-
-        {sent && (
-          <>
-            <label className="flex flex-col gap-1.5 text-[14px] font-medium">
-              {t.login.code}
-              <input
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                className="field tracking-[0.4em]"
-                required
-              />
-            </label>
-            <label className="flex min-h-11 items-start gap-3 text-[14px] leading-6">
-              <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-1 size-5 shrink-0 accent-[var(--tab-active)]" />
-              {t.login.terms}
-            </label>
-          </>
-        )}
-
-        {devCode && <p className="rounded-xl bg-[var(--chip-on)] px-3 py-2 text-[13px] text-muted">{fmt(t.login.devCode, { code: devCode })}</p>}
-        {message && (
-          <p role="status" className="text-[13px] text-muted">
-            {message}
-          </p>
-        )}
-
-        <button type="submit" disabled={busy || (sent && code.length !== 6)} className="btn-primary mt-auto">
-          {sent ? t.login.submit : t.login.sendCode}
-        </button>
-        {sent && (
-          <button type="button" onClick={send} disabled={busy} className="btn-ghost">
-            {t.login.resend}
-          </button>
-        )}
-        <button type="button" onClick={() => router.back()} className="btn-ghost text-muted">
-          {t.login.later}
-        </button>
-      </form>
-    </main>
-  );
+  const opts=options.data;
+  return <main className="min-h-dvh pb-10">
+    <TopBar title={copy.title}/>
+    <form className="mx-auto grid max-w-md gap-4 px-5" onSubmit={e=>{e.preventDefault();if(sent) void verify();else void send();}}>
+      <div className="my-3 text-center">
+        <div className="serif text-3xl tracking-wide text-tab">✧ SoulAtlys</div>
+        <p className="mt-2 text-sm text-muted">{link?copy.link:copy.intro}</p>
+      </div>
+      {!sent && !link && opts && (opts.google||opts.apple||opts.demo) && <>
+        {(["google","apple"] as const).map(provider=>(opts[provider]||opts.demo) &&
+          <button type="button" key={provider} disabled={busy||!opts[provider]} onClick={()=>social(provider)}
+            className={`min-h-13 rounded-full font-medium disabled:opacity-50 ${provider==="apple"?"bg-black text-white":"bg-white text-neutral-800 shadow-sm"}`}>
+            {copy[provider]}
+          </button>)}
+        {opts.demo && <p className="text-center text-xs leading-5 text-muted">{copy.demo}</p>}
+        <div className="text-center text-sm text-muted">{copy.or}</div>
+      </>}
+      <label className="grid gap-2 text-sm">{t.login.email}
+        <input type="email" autoComplete="email" inputMode="email" maxLength={254} className="field"
+          readOnly={sent||!!link||busy} value={email} onChange={e=>setEmail(e.target.value)} required/>
+      </label>
+      {sent && <label className="grid gap-2 text-sm">{t.login.code}
+        <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
+          value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,""))} className="field tracking-[0.4em]" required/>
+      </label>}
+      {!link && <label className="flex min-h-11 items-start gap-3 text-sm leading-6">
+        <input type="checkbox" checked={terms} onChange={e=>agree(e.target.checked)} className="mt-1 size-5 shrink-0 accent-[var(--tab-active)]"/>
+        {t.login.terms}
+      </label>}
+      {devCode && <p className="rounded-xl bg-[var(--chip-on)] p-3 text-sm">{fmt(t.login.devCode,{code:devCode})}</p>}
+      {message && <p role="status" className="text-sm text-tab">{message}</p>}
+      <button type="submit" className="btn-primary" disabled={busy||(sent&&code.length!==6)}>
+        {busy?t.common.loading:sent?(link?copy.confirm:t.login.submit):t.login.sendCode}
+      </button>
+      {(sent||link) && <div className="flex justify-around text-sm text-tab">
+        <button type="button" className="min-h-11" disabled={busy} onClick={reset}>{copy.change}</button>
+        {sent && <button type="button" className="min-h-11" disabled={busy||seconds>0} onClick={send}>
+          {t.login.resend}{seconds>0?` (${seconds}s)`:""}
+        </button>}
+      </div>}
+      <button type="button" onClick={()=>router.replace(href("/"))} className="btn-ghost text-muted">{t.login.later}</button>
+    </form>
+  </main>;
 }

@@ -1,5 +1,8 @@
 "use client";
+import { growth } from "@/i18n/growth";
+import { discovery } from "@/i18n/discovery";
 
+import { stars } from "@/i18n/stars";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ThemedArt } from "@/components/art/ThemedArt";
@@ -14,6 +17,8 @@ const tabs: Tab[] = ["rec", "tarot", "assess"];
 
 export default function ExplorePage() {
   const { t, href, locale } = useI18n();
+  const s = stars[locale];
+  const d = discovery[locale];
   const [tab, setTab] = useState<Tab>("rec");
   const quizzes = useApi<QuizSummary[]>("/quizzes", locale);
 
@@ -35,20 +40,28 @@ export default function ExplorePage() {
 
   const open = (quizzes.data ?? []).filter((q) => q.open);
 
-  // 占卜按一级分类列出已开放的玩法（PRD F04“占卜分类与开放顺序”）；三张牌阵属于 M4 会员，开放前不显示
+  // 占卜按一级分类列出已开放的玩法（PRD F04“占卜分类与开放顺序”）；三张牌阵属于 M4 会员，开放前不显示，实际抽取由服务端校验
   type Game = { path: string; title: string; desc: string; freq: string; art?: "icon-tarot"; icon?: IconName };
   const allCategories: { key: keyof typeof t.explore.categories; batch2?: boolean; games: Game[] }[] = [
     {
       key: "cards",
       games: [
         { path: "/tarot/daily", title: t.draw.title, desc: t.explore.dailyDesc, freq: t.explore.oncePerDay, art: "icon-tarot" },
+        ...(features.membership ? [{ path: "/tarot/spread", title: d.spread, desc: d.sample, freq: t.common.free, icon: "cards" } satisfies Game] : []),
+        { path: "/tarot/guide", title: s.guide, desc: s.desc, freq: t.common.free, icon: "book" },
+        { path: "/tarot/calendar", title: s.calendar, desc: s.calDesc, freq: t.common.free, icon: "calendar" },
         { path: "/lenormand", title: t.lenormand.title, desc: t.lenormand.desc, freq: t.explore.oncePerDay, icon: "cards" },
       ],
     },
     // 第二批（M2 起）：今日一签（抽签类）和星座配对（缘分类）
-    { key: "lots", batch2: true, games: [{ path: "/lot", title: t.lot.title, desc: t.lot.desc, freq: t.explore.oncePerDay, icon: "lot" }] },
-    { key: "astro", games: [{ path: "/zodiac", title: t.zodiac.title, desc: t.zodiac.desc, freq: t.explore.unlimited, icon: "orbit" }] },
-    { key: "match", batch2: true, games: [{ path: "/match", title: t.match.title, desc: t.match.desc, freq: t.explore.unlimited, icon: "pair" }] },
+    { key: "lots", batch2: true, games: [{ path: "/lot", title: d.lot, desc: t.lot.desc, freq: t.explore.oncePerDay, icon: "lot" }] },
+    { key: "astro", games: [{ path: "/zodiac", title: t.zodiac.title, desc: t.zodiac.desc, freq: t.explore.unlimited, icon: "orbit" },
+      { path: "/outlook", title: d.forecast, desc: d.editorial, freq: t.common.free, icon: "calendar" },
+      { path: "/chart", title: d.chart, desc: growth[locale].note, freq: d.pilot, icon: "orbit" },
+      { path: "/astro-dice", title: s.dice, desc: s.diceDesc, freq: t.explore.unlimited, icon: "sparkle" }] },
+    { key: "match", batch2: true, games: [{ path: "/love", title: d.love, desc: d.scenes.join(" · "), freq: t.common.free, icon: "heart" },
+      { path: "/lot?love=1", title: d.koi, desc: d.same, freq: t.explore.oncePerDay, icon: "lot" },
+      { path: "/match", title: t.match.title, desc: t.match.desc, freq: t.explore.unlimited, icon: "pair" }] },
     { key: "numbers", games: [{ path: "/numerology", title: t.numerology.title, desc: t.numerology.desc, freq: t.explore.unlimited, icon: "hash" }] },
     {
       key: "fun",
@@ -151,6 +164,12 @@ export default function ExplorePage() {
                 <ThemedArt name="banner-cards" width={210} height={138} className="feather-left h-auto w-full" />
               </span>
             </Link>
+            <div className="grid grid-cols-2 gap-3">
+              {([["/tarot/guide", s.guide, "book"], ["/astro-dice", s.dice, "orbit"]] as const).map(([path, name, icon]) =>
+                <Link key={path} href={href(path)} className="glass flex min-h-14 items-center justify-center gap-2 rounded-[20px] px-2 text-center text-sm font-semibold">
+                  <Icon name={icon} size={20} className="shrink-0 text-accent" />{name}
+                </Link>)}
+            </div>
             {/* 恋爱是日本占卜里最常见的主题：感情主题的每日一牌和星座配对放在一起，随第二批在 M2 起显示 */}
             {features.divinationBatch2 && (
               <section aria-labelledby="love" className="glass flex flex-col gap-3 rounded-[24px] px-4 py-3.5">
@@ -159,7 +178,7 @@ export default function ExplorePage() {
                     <Icon name="heart" size={20} />
                   </span>
                   <span className="flex flex-col">
-                    <span className="text-[16px] font-semibold">{t.explore.love.title}</span>
+                    <Link className="text-[16px] font-semibold" href={href("/love")}>{d.love} ›</Link>
                     <span className="text-[12px] leading-5 text-muted">{t.explore.love.desc}</span>
                   </span>
                 </h2>

@@ -1,4 +1,6 @@
 "use client";
+import { ReaderPanel } from "@/components/divination/ReaderPanel";
+import { features } from "@/lib/stage";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -38,6 +40,7 @@ export default function OpsPage() {
         {roles.error && <Notice tone="danger">{roles.error.status === 403 ? t.ops.forbidden : errorText(t, roles.error)}</Notice>}
         {roles.data?.moderator && <Moderation />}
         {roles.data?.support && <NoShows />}
+        {roles.data?.support && features.readerPilot && <ReaderPanel queue />}
       </div>
     </main>
   );

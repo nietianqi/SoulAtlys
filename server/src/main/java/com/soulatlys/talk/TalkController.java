@@ -120,8 +120,8 @@ public class TalkController {
     }
 
     @DeleteMapping("/bookings/{code}/share")
-    public BookingService.BookingDto revoke(Viewer viewer, @PathVariable String code) {
-        return bookings.revokeShare(viewer, code);
+    public BookingService.BookingDto revoke(Viewer viewer, @PathVariable String code, @RequestParam long version) {
+        return bookings.revokeShare(viewer, code, version);
     }
 
     @GetMapping("/rooms/{code}")

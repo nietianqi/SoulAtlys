@@ -19,26 +19,37 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
+    const initial = getToken();
+    const sync = (event: StorageEvent) => {
+      if (event.storageArea !== localStorage || (event.key !== "sa.token" && event.key !== null)) return;
+      for (const key of Object.keys(sessionStorage)) if (key.startsWith("sa.")) sessionStorage.removeItem(key);
+      window.location.reload();
+    };
+    window.addEventListener("storage", sync);
     const load = getToken()
       ? api<{ user: User }>("/auth/me").then((r) => r.user).catch(() => null)
       : Promise.resolve(null);
     load.then((u) => {
-      if (!alive) return;
+      if (!alive || (getToken() && getToken() !== initial)) return;
       setUser(u);
       setReady(true);
     });
     return () => {
+      window.removeEventListener("storage", sync);
       alive = false;
     };
   }, []);
 
   const signIn = useCallback((token: string, next: User) => {
     setToken(token);
+    setReady(true);
     setUser(next);
   }, []);
 
   const signOut = useCallback(async () => {
+    const previous = getToken();
     await api("/auth/logout", { method: "POST" }).catch(() => undefined);
+    if (getToken() && getToken() !== previous) return;
     setToken(null);
     setUser(null);
   }, []);

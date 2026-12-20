@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api")
 public class JournalController {
 
-    private static final String SOURCES = "TAROT|ANSWER_BOOK|QUIZ|LENORMAND|ZODIAC|NUMEROLOGY|WHEEL|MATCH|LOT";
+    private static final String SOURCES = "TAROT|ANSWER_BOOK|QUIZ|LENORMAND|ZODIAC|NUMEROLOGY|WHEEL|MATCH|LOT|ASTRO_DICE|SPREAD|LOVE_PROMPT|OUTLOOK|REFLECTION";
     private static final String TOPIC = "LOVE|JAPAN_LIFE|EMOTION|FAMILY|PEOPLE|WORK|SELF";
 
     public record CreateRequest(
