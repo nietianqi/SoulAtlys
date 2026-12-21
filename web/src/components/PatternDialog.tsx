@@ -5,7 +5,7 @@ import { assess } from "@/i18n/assess";
 import { patterns } from "@/i18n/patterns";
 import { fmt, useI18n } from "@/i18n/provider";
 import { quizFlow } from "@/i18n/quizFlow";
-import { summarizePatterns } from "@/lib/patterns";
+import { practiceOptions, summarizePatterns } from "@/lib/patterns";
 import { Icon } from "./icons";
 import { QuizReview, QuizSteps } from "./QuizReview";
 
@@ -27,6 +27,12 @@ export function PatternDialog({group,close}:{group:number;close:()=>void}) {
   const reviewing=index===total;
   const finished=index===total+1;
   const report=summarizePatterns(answers);
+  const pools=practiceOptions(answers);
+  function suggest(ids:number[]) {
+    const previous=goal===null?-1:ids.indexOf(goal);
+    choose(ids[(previous+1)%ids.length]);
+    schedule(2);
+  }
   const skipped=answers.filter(x=>x===3).length;
   const exit=()=>{
     if(!answers.length || finished || window.confirm(flow.close)) dialog.current?.close();
@@ -79,6 +85,21 @@ export function PatternDialog({group,close}:{group:number;close:()=>void}) {
       </div>
     </div> : report&&<div className="grid gap-3">
       <p className="text-sm text-muted">{c.rate} · {c.pick}</p>
+      <div className="grid gap-2">
+        {pools.map((ids,i)=>ids.length>0&&<button key={i}
+          className="glass flex min-h-12 items-center justify-between gap-2 rounded-2xl px-3 text-left text-sm text-tab"
+          disabled={ids.length===1&&goal===ids[0]} onClick={()=>suggest(ids)}>
+          <span>{c.actions[i]} ({ids.length})</span>
+          {goal!==null&&ids.includes(goal)?ids.length>1?c.actions[2]:<Icon name="check" size={16}/>:<Icon name="chevronRight" size={16}/>}
+        </button>)}
+      </div>
+      {goal!==null&&<section className="grid gap-3 rounded-2xl bg-[var(--chip-on)] p-4">
+        <h3 className="text-sm font-semibold text-tab">{c.plan}</h3>
+        <div className="flex flex-wrap gap-2">{flow.when.map((name,i)=>
+          <button key={name} className="glass min-h-11 rounded-2xl px-3 text-sm aria-pressed:bg-tab aria-pressed:text-bg"
+            aria-pressed={when===i} onClick={()=>schedule(i)}>{name}</button>)}</div>
+        <p role="status">{flow.when[when]} · {questions[goal]}</p>
+      </section>}
       {report.map((row,i)=><section className="glass rounded-2xl p-4" key={i}>
         <div className="flex justify-between gap-2"><b>{set.axes[i].name}</b>
           <span className="text-tab">{row.applicable?row.often+" / "+row.applicable:"—"}</span>
@@ -88,18 +109,15 @@ export function PatternDialog({group,close}:{group:number;close:()=>void}) {
           const id=i*3+j;
           return <button key={id} disabled={v===3} aria-pressed={goal===id}
             className="mt-2 grid w-full gap-1 rounded-xl p-2 text-left text-sm disabled:opacity-65 aria-pressed:ring-1 aria-pressed:ring-current"
-            onClick={()=>choose(goal===id?null:id)}>
+            onClick={()=>{
+              choose(goal===id?null:id);
+              schedule(2);
+              if(goal!==id) dialog.current?.scrollTo(0,0);
+            }}>
             <span>{questions[id]}</span><span className="text-tab">{options[v]} {goal===id?"✓ "+c.selected:v!==3?"＋":""}</span>
           </button>;
         })}
       </section>)}
-      {goal!==null&&<section className="grid gap-3 rounded-2xl bg-[var(--chip-on)] p-4">
-        <h3 className="text-sm font-semibold text-tab">{c.plan}</h3>
-        <div className="flex flex-wrap gap-2">{flow.when.map((name,i)=>
-          <button key={name} className="glass min-h-11 rounded-2xl px-3 text-sm aria-pressed:bg-tab aria-pressed:text-bg"
-            aria-pressed={when===i} onClick={()=>schedule(i)}>{name}</button>)}</div>
-        <p role="status">{flow.when[when]} · {questions[goal]}</p>
-      </section>}
       <button className="btn-primary px-2 text-base tracking-normal" onClick={exit}>{flow.end}</button>
       <button className="btn-ghost glass" onClick={()=>move(total)}>{c.edit}</button>
       <button className="min-h-11" onClick={()=>{if(window.confirm(flow.confirm)){save([]);choose(null);move(0)}}}>{c.restart}</button>

@@ -8,3 +8,14 @@ export function summarizePatterns(answers: readonly number[]) {
     return { responses, applicable: valid.length, often: valid.filter(v => v === 2).length };
   });
 }
+
+export function practiceOptions(answers: readonly number[]) {
+  const keep: number[] = [], explore: number[] = [];
+  if (summarizePatterns(answers)) {
+    answers.forEach((v,i)=>{
+      if (v===2) keep.push(i);
+      if (v===0 || v===1) explore.push(i);
+    });
+  }
+  return [keep,explore];
+}

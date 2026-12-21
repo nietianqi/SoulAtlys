@@ -3,10 +3,12 @@ import { useDayApi } from "@/lib/dayApi";
 import { Growth } from "@/components/divination/Growth";
 import { CardReflection } from "@/components/divination/CardReflection";
 
+import { choices } from "@/i18n/choices";
 import { reading } from "@/i18n/reading";
 import { readingAngle, readingTheme } from "@/lib/reading";
 import { ReadingSteps } from "@/components/tarot/ReadingSteps";
 import { motion, useReducedMotion } from "motion/react";
+import { useReducer } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { RelatedQuiz } from "@/components/divination/ResultExits";
@@ -22,6 +24,7 @@ import type { DailyCard } from "@/lib/types";
 
 export default function DailyResultPage() {
   const { t, href, locale } = useI18n();
+  const [,refresh] = useReducer((n:number)=>n+1,0);
   const raw = useBrowserValue(() => scratch.raw("dailyTheme"));
   const theme = raw === undefined ? undefined : readingTheme(parse(raw));
   const focus = parse(useBrowserValue(() => scratch.raw("readingFocus")));
@@ -33,7 +36,9 @@ export default function DailyResultPage() {
   const { data, error, loading } = useDayApi<DailyCard>(path, locale);
 
   const angle = data ? readingAngle(focus,data.date,data.card.code,data.theme) : null;
-  const prompt = angle===null ? null : copy.prompts[data?.theme??"ANY"][angle];
+  const compare = angle!==null && typeof focus==="object" && focus!==null && "compare" in focus && focus.compare===true;
+  const paths = choices[locale];
+  const prompt = angle===null ? null : (compare?paths:copy).prompts[data?.theme??"ANY"][angle];
 
   const writeDown = () => {
     if (!data) return;
@@ -63,6 +68,12 @@ export default function DailyResultPage() {
       {data && (
         <div className="relative flex flex-1 flex-col items-center gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
           {prompt&&<div className="w-full text-tab"><ReadingSteps step={2}/></div>}
+          {compare&&<div className="glass flex w-full rounded-full p-1" role="group" aria-label={paths.title}>
+            {paths.angles.map((label,i)=><button key={label} aria-pressed={angle===i}
+              className="min-h-11 flex-1 rounded-full text-sm aria-pressed:bg-[var(--chip-on)] aria-pressed:text-tab"
+              onClick={()=>{scratch.set("readingFocus",{date:data.date,code:data.card.code,theme:data.theme,angle:i,compare:true});refresh()}}
+              >{label}</button>)}
+          </div>}
           {prompt&&<p className="text-center text-sm leading-6 text-muted">{copy.question} · {prompt.ask}</p>}
           <span className="rounded-full bg-[var(--chip-on)] px-3 py-1 text-[12px] text-muted ring-1 ring-[var(--glass-border)]">
             {t.common.entertainment}

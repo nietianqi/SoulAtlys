@@ -22,3 +22,16 @@ test("all question paths have distinct questions and actions in all languages",(
     assert.ok(paths.every(p=>p.ask.trim()&&p.act.trim()));
   }
 });
+
+import { choices } from "../i18n/choices.ts";
+
+test("each locale offers 30 distinct prompts and actions across both reading modes",()=>{
+  for (const key of Object.keys(choices) as (keyof typeof choices)[]) {
+    const paths=choices[key];
+    assert.equal(paths.angles.length,3);
+    for(const group of Object.values(paths.prompts)) assert.equal(group.length,3);
+    const all=[...Object.values(paths.prompts).flat(),...Object.values(reading[key].prompts).flat()];
+    assert.equal(new Set(all.map(p=>p.ask)).size,30);
+    assert.equal(new Set(all.map(p=>p.act)).size,30);
+  }
+});

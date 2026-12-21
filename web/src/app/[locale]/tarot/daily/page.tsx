@@ -9,6 +9,7 @@ import { TopBar } from "@/components/shell/TopBar";
 import { ThemeChips } from "@/components/tarot/ThemeChips";
 import { ReadingSteps } from "@/components/tarot/ReadingSteps";
 import { useI18n } from "@/i18n/provider";
+import { choices } from "@/i18n/choices";
 import { reading } from "@/i18n/reading";
 import { api } from "@/lib/api";
 import { useDayApi } from "@/lib/dayApi";
@@ -32,7 +33,10 @@ export default function DailyDrawPage() {
   const locked=useRef(false);
   const retry=today.error && today.error.code!=="NOT_DRAWN";
   const drawn=!!today.data;
-  const prompts=copy.prompts[theme??"ANY"];
+  const [compare,setCompare]=useState(false);
+  const paths=choices[locale];
+  const mode=compare?paths:copy;
+  const prompts=mode.prompts[theme??"ANY"];
   function stage(next:boolean){
     guide(next);
     fail(false);
@@ -49,7 +53,7 @@ export default function DailyDrawPage() {
       const data=today.data??await api<DailyCard>("/tarot/daily",{method:"POST",body:{theme},locale});
       if(!drawn)today.setData(data);
       scratch.set("dailyTheme",theme);
-      scratch.set("readingFocus",{date:data.date,code:data.card.code,theme,angle:focus});
+      scratch.set("readingFocus",{date:data.date,code:data.card.code,theme,angle:focus,compare:focus!==null&&compare});
       router.push(href("/tarot/daily/result"));
     } catch {
       fail(true);
@@ -68,13 +72,18 @@ export default function DailyDrawPage() {
       <div className="text-white"><ReadingSteps step={guided?1:0}/></div>
       <motion.section key={String(guided)} initial={guided&&!reduce?{opacity:0,y:10}:false} animate={{opacity:1,y:0}} className="text-center">
         <h2 id="ask" className="serif mt-7 text-balance text-2xl font-semibold text-white">{guided?copy.title:t.draw.ask}</h2>
-        <p className="mx-auto mt-2 mb-5 max-w-sm text-sm leading-6 text-white/85">{guided?copy.hint:t.draw.hint}</p>
+        <p className="mx-auto mt-2 mb-5 max-w-sm text-sm leading-6 text-white/85">{guided?mode.hint:t.draw.hint}</p>
         {!guided?<div inert={busy}>
           <ThemeChips value={theme} onChange={setPicked} labelId="ask"/>
           <ThemedArt name="draw-stage" width={380} height={320} className="feather-radial mx-auto mt-3 w-full max-w-[340px]" priority/>
         </div>:<>
+          <div className="mx-auto mb-3 flex max-w-sm rounded-full bg-indigo-950/40 p-1">
+            {[paths.normal,paths.title].map((label,i)=><button key={label} disabled={busy} aria-pressed={compare===!!i}
+              className="min-h-11 flex-1 rounded-full text-sm text-white aria-pressed:bg-amber-100 aria-pressed:text-indigo-950"
+              onClick={()=>setCompare(!!i)}>{label}</button>)}
+          </div>
           <div role="group" aria-labelledby="ask" className="mx-auto grid max-w-sm grid-cols-3 items-start gap-2 py-4">
-            {copy.angles.map((label,i)=><motion.button key={label} disabled={busy} aria-pressed={angle===i}
+            {mode.angles.map((label,i)=><motion.button key={label} disabled={busy} aria-pressed={angle===i}
               onClick={()=>select(i)} initial={reduce?false:{x:(1-i)*85,rotate:0}}
               animate={{x:0,y:angle===i?-10:5,rotate:angle===i?0:(i-1)*5}}
               transition={{duration:reduce?0:.32}} className="group flex min-w-0 flex-col items-center gap-3">
@@ -88,7 +97,7 @@ export default function DailyDrawPage() {
             </motion.button>)}
           </div>
           <div className="glass-strong my-6 rounded-3xl p-5" aria-live="polite">
-            <span className="text-sm text-tab">{theme?t.themes[theme]:t.draw.title} · {copy.angles[angle]}</span>
+            <span className="text-sm text-tab">{theme?t.themes[theme]:t.draw.title} · {mode.angles[angle]}</span>
             <p className="serif mt-2 text-balance text-xl leading-8">{prompts[angle].ask}</p>
           </div>
         </>}
