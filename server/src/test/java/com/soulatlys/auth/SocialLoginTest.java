@@ -32,7 +32,7 @@ class SocialLoginTest {
     }
 
     @Test void emailFailureIsNotReportedAsSent() {
-        var sender=new LoginCodeSender(config,json,"","");
+        var sender=new LoginCodeSender(config,json,"","",null);
         assertThatThrownBy(()->sender.send("test@example.test","123456",Lang.EN))
             .isInstanceOf(ApiException.class).hasMessageContaining("验证码");
     }
@@ -90,7 +90,7 @@ class SocialLoginTest {
 
     @Test void bothCallbacksRequireSameBrowserAndAreSingleUse(){
         var idp=spy(provider());
-        var sender=new LoginCodeSender(config,json,"test","demo@example.test");
+        var sender=new LoginCodeSender(config,json,"test","demo@example.test",null);
         var social=new SocialController(config,idp,accounts,sender,times);
         var browser=new Viewer(null,"browser-test-01");
         for(Name name:Name.values()){

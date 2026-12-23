@@ -11,13 +11,29 @@
 | 配置 | 内容 |
 | --- | --- |
 | APP_EXPOSE_DEV_CODE | 正式站点设为 false |
+| SMTP_USERNAME | 用 Gmail 等邮箱发验证码时填，完整邮箱地址。与 Resend 二选一，两样都填时用 SMTP |
+| SMTP_PASSWORD | 对应的密码。Gmail 填 16 位应用专用密码，不是登录密码 |
+| SMTP_HOST、SMTP_PORT | 默认 smtp.gmail.com 和 465，用 Gmail 时不用填。其他端口（如 587）强制 STARTTLS |
 | RESEND_API_KEY | 具备发送权限的 Resend API 密钥 |
-| AUTH_EMAIL_FROM | 已验证发信域名下的邮箱，例如 SoulAtlys <login@example.com> |
+| AUTH_EMAIL_FROM | 发件人，例如 SoulAtlys <login@example.com>。用 Resend 时必填，须是已验证域名下的邮箱；用 SMTP 时可不填，默认就是 SMTP_USERNAME |
 | AUTH_WEB_ORIGIN | 网页 HTTPS 来源，不带末尾斜杠，例如 https://app.example.com |
 | GOOGLE_CLIENT_ID | Google OAuth Web 客户端 ID |
 | GOOGLE_CLIENT_SECRET | 对应客户端密钥 |
 | APPLE_SERVICE_ID | 已关联启用 Sign in with Apple 的 App ID 的 Services ID |
 | APPLE_CLIENT_SECRET | 使用 Apple 团队凭证预签发的有效客户端密钥 JWT，须在过期前轮换。不要直接填 .p8 私钥 |
+
+### 用 Gmail 发验证码
+
+不需要域名，适合内部测试。个人 Gmail 每天大约只能发 500 封，收件人会看到这个 Gmail 地址，正式上线建议换成自有域名的发信服务。
+
+1. 准备一个专门发信的 Gmail 账号，开启两步验证。
+2. 打开 https://myaccount.google.com/apppasswords 新建应用专用密码，得到 16 位密码。
+3. 后端设置 `APP_EXPOSE_DEV_CODE=false`、`SMTP_USERNAME`、`SMTP_PASSWORD`，重启。
+4. 打开 `/api/auth/social`，应看到 `"demo":false,"mail":true`，再用自己的邮箱登录一次。发不出去时看后端日志里的「验证码没有发出」。
+
+### 第三方登录
+
+Google 的回调地址必须是 HTTPS 域名，不接受 IP 地址，所以要先有域名和证书。第三方登录还要求邮件已配置，用于同邮箱绑定确认。
 
 将下表中的域名替换为真实站点，并在相应平台登记完全一致的回调地址。使用 Apple 隐藏邮箱时，还需要在 Apple 配置允许的发信来源并测试转发。
 
@@ -40,4 +56,4 @@
 - 各提供商使用批准的测试账号验证注册、拒绝授权、回跳、同邮箱绑定、Apple 隐藏邮箱与注销。不要用模拟成功替代真实回调。
 - `SocialLoginTest` 覆盖本地签名令牌、过期、受众、nonce、跨浏览器、重复回调、同邮箱验证和无邮件凭据的失败行为。网页以 `/zh-Hans/login` 为例，另有 ja、en、ko。
 
-[Resend](https://resend.com/docs/api-reference/emails/send-email) · [Google](https://developers.google.com/identity/openid-connect/openid-connect) · [Apple](https://developer.apple.com/documentation/signinwithapple/verifying-a-user)
+[Resend](https://resend.com/docs/api-reference/emails/send-email) · [Gmail 应用专用密码](https://support.google.com/mail/answer/185833) · [Google](https://developers.google.com/identity/openid-connect/openid-connect) · [Apple](https://developer.apple.com/documentation/signinwithapple/verifying-a-user)
