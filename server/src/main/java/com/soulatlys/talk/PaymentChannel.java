@@ -11,8 +11,11 @@ import java.time.LocalDateTime;
  */
 public interface PaymentChannel {
 
-    /** 要收的一笔钱。给渠道的只有这些，不含用户的邮箱、和谁谈、谈什么 */
-    record Sale(String orderNo, String bookingCode, int amount, int minutes, String mode, Lang lang, LocalDateTime now) {}
+    /**
+     * 要收的一笔钱。给渠道的只有这些，不含用户的邮箱、和谁谈、谈什么、是哪套测评。
+     * title 是收款页和收据上的名称；page 是付完回到哪一页（带语言，不带域名）；booking 区分预约和单次解锁。
+     */
+    record Sale(String orderNo, int amount, String title, String page, Lang lang, LocalDateTime now, boolean booking) {}
 
     /** ref 是收款页编号；next 是前端下一步要打开的地址 */
     record Started(String ref, String next) {}
@@ -22,7 +25,7 @@ public interface PaymentChannel {
 
     /** next 只在 OPEN 时有；amount、currency 和 payRef 只在 PAID 时有 */
     record Look(State state, String next, int amount, String currency, String payRef) {
-        static Look of(State state) {
+        public static Look of(State state) {
             return new Look(state, null, 0, null, null);
         }
     }
@@ -39,7 +42,12 @@ public interface PaymentChannel {
         return false;
     }
 
-    /** 暂停新售时仍须继续查账和退款。 */
+    /** 会真的扣款。测试密钥和模拟渠道都不会 */
+    default boolean live() {
+        return false;
+    }
+
+    /** 预约能不能新售。暂停新售时仍须继续查账和退款。单次解锁另有自己的开关 */
     default boolean salesEnabled() { return true; }
 
     Started start(Sale sale);

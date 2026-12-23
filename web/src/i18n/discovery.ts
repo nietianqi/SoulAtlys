@@ -7,7 +7,7 @@ export const discovery = {
       "下一步"
     ],
     "sample": "固定示例 · 非个人抽牌",
-    "member": "会员每日一组，东京时间零点更新。",
+    "member": "每天一组，东京时间零点更新。",
     "draw": "抽取今天的三张牌",
     "choose": "依次翻牌，点已翻开的牌回看",
     "love": "恋爱关系专题",
@@ -102,7 +102,7 @@ export const discovery = {
       "次の一歩"
     ],
     "sample": "固定サンプル・実際の結果ではありません",
-    "member": "会員は1日1組。日本時間の午前0時に更新。",
+    "member": "1日1組。日本時間の午前0時に更新。",
     "draw": "今日の3枚を引く",
     "choose": "順番にめくり、開いたカードで振り返る",
     "love": "恋愛のヒント",
@@ -197,7 +197,7 @@ export const discovery = {
       "Next step"
     ],
     "sample": "Fixed example · not a personal draw",
-    "member": "One spread per member per day, reset at midnight in Tokyo.",
+    "member": "One spread a day, reset at midnight in Tokyo.",
     "draw": "Draw today’s cards",
     "choose": "Reveal in order. Tap an open card to revisit.",
     "love": "Love & relationships",
@@ -292,7 +292,7 @@ export const discovery = {
       "다음 한 걸음"
     ],
     "sample": "고정 예시 · 개인 결과가 아니에요",
-    "member": "회원은 하루 한 번, 일본 시간 자정 갱신.",
+    "member": "하루 한 번, 일본 시간 자정 갱신.",
     "draw": "오늘의 세 장 뽑기",
     "choose": "순서대로 뒤집고 열린 카드를 다시 보세요",
     "love": "연애 이야기",

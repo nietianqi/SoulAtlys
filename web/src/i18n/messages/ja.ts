@@ -465,6 +465,7 @@ const ja: Messages = {
     doneAt: "完了日時：{time}",
     backHome: "ホームへ",
   },
+  legal: { terms: "利用規約", privacy: "プライバシーポリシー" },
   login: {
     title: "ログイン",
     lead: "メールアドレスでログインして、記録を保存しましょう。",
@@ -473,7 +474,7 @@ const ja: Messages = {
     resend: "もう一度送る",
     code: "6 桁の認証コード",
     submit: "ログイン",
-    terms: "利用規約とプライバシーポリシーを読み、同意します",
+    terms: "{terms}と{privacy}を読み、同意します",
     termsRequired: "初めてのログインでは、利用規約とプライバシーポリシーへの同意が必要です。",
     codeSent: "認証コードを送りました。10 分間有効です。",
     devCode: "開発環境の認証コード：{code}",

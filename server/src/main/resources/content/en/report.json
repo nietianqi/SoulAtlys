@@ -1,0 +1,278 @@
+{
+  "intimacy": {
+    "PURSUE": {
+      "gain": "You clear up doubts the same day, so small misunderstandings rarely last overnight, and the other person knows what matters to you.",
+      "cost": "When they're busy or upset, a run of questions can sound like an interrogation. You want reassurance, but they may hear distrust.",
+      "step": "Turn the question into a feeling and a request: “I felt uneasy when I didn't hear from you. Just drop me a line when you're free.”"
+    },
+    "NEGOTIATE": {
+      "gain": "You give the worry somewhere to go. Knowing when you'll talk makes the time in between easier.",
+      "cost": "If the agreed time falls through, it hurts more than having no plan at all. Scheduling everything can also make a relationship feel like a calendar.",
+      "step": "When you set a time, agree on a backup too: “If tonight doesn't work, send me a line and we'll talk tomorrow.”"
+    },
+    "WAIT": {
+      "gain": "You give the other person room to breathe, and you avoid saying things in anger that you can't take back.",
+      "cost": "If you wait too long, you may have played out the whole argument in your head while they know nothing about it.",
+      "step": "Put a limit on the wait: “If it's still on my mind tomorrow evening, I'll bring it up.” One sentence is enough."
+    }
+  },
+  "boundaries": {
+    "DIRECT": {
+      "gain": "People don't have to guess what you mean, and your yes is worth more because you say so when you can't.",
+      "cost": "If you give only the answer, they may feel you're turning them down as a person rather than the request.",
+      "step": "Acknowledge first, then decline: “I'm glad you asked me. I just can't fit it in this week.”"
+    },
+    "EXPLORE": {
+      "gain": "You don't agree out of a passing soft spot, and when you do help, you know exactly what you're taking on.",
+      "cost": "They may take your questions as half a yes, which makes it harder to say no later.",
+      "step": "Say it before you ask: “Let me find out more first. I can't promise I'll be able to help.”"
+    },
+    "ACCEPT": {
+      "gain": "You keep things friendly, and people feel at ease coming to you.",
+      "cost": "Saying yes now and regretting it later leaves you either pushing through or backing out at the last minute. Both feel worse than speaking up early.",
+      "step": "Learn one line by heart: “Let me check my schedule and get back to you tonight.” Step away first, then decide."
+    }
+  },
+  "japan-rhythm": {
+    "EXPLORE": {
+      "gain": "You find shops, routes and events you like sooner than most, and an unfamiliar city soon has a map of your own.",
+      "cost": "Once the novelty fades, life can feel empty again. You may have been to many places without having one you go back to.",
+      "step": "Pick one place you've already been to. Go three times this month and say hello to the staff or a regular."
+    },
+    "ROUTINE": {
+      "gain": "Set steps save you a lot of energy, so paperwork, weather and language trouble don't throw you off so easily.",
+      "cost": "When life is steady, new people and things have a harder time getting in. After a while it's hard to tell calm from standing still.",
+      "step": "Keep your steps and change just one: another way home, or another shop for breakfast."
+    },
+    "FAMILIAR": {
+      "gain": "When you're tired you know where to go and who to call. That's hard to come by when you live away from home.",
+      "cost": "If someone close moves away or goes home, it hits hard, because most of your support was with them.",
+      "step": "Keep one link outside your circle: a class, an event, or a neighbor you chat with now and then."
+    }
+  },
+  "others-opinions": {
+    "CHECK": {
+      "gain": "You don't get upset over guesses, and many misunderstandings stop with you.",
+      "cost": "When it was only a passing remark, asking about it can turn a small comment into a big deal for both of you.",
+      "step": "Weigh it first: will this matter in a week? If yes, ask. If not, let it go."
+    },
+    "OWN": {
+      "gain": "You have your own yardstick, so neither praise nor criticism changes your direction easily.",
+      "cost": "People may feel you didn't take it in and stop telling you what they really think.",
+      "step": "Repeat it back before you respond: “You mean the opening is too long, right? I'll think about that.”"
+    },
+    "ADJUST": {
+      "gain": "You fall in with others quickly, which makes working together easy.",
+      "cost": "After many changes, there may be little of your own idea left, and no one knows you saw it differently.",
+      "step": "Before you change anything, name one thing to keep: “I'd like to keep this part. Everything else can change.”"
+    }
+  },
+  "stress-sources": {
+    "TASKS": {
+      "gain": "You see everything that needs doing and rarely miss a thing, so people trust you with their work.",
+      "cost": "You're always rushing to the next task, so finished ones never get a pause, and tiredness feels like being too slow.",
+      "step": "Turn a new request into a choice: “I can do this, but the other one moves back. Which should come first?”"
+    },
+    "PEOPLE": {
+      "gain": "You're quick to pick up on feelings, and you're often the first to notice when the mood is off.",
+      "cost": "One look on someone's face can take up your whole evening, even though they were probably thinking about themselves.",
+      "step": "After seeing people, wrap up with two columns: “what I actually saw” and “what I guessed.” Keep only the first."
+    },
+    "UNKNOWN": {
+      "gain": "You think ahead about what might happen, so you're better prepared when something does go wrong.",
+      "cost": "More thinking doesn't make it more certain. Running through it again and again is as tiring as if it had happened.",
+      "step": "Give worry fifteen minutes a day, write it down and close the notebook. At other times, tell yourself “later, at the set time.”"
+    }
+  },
+  "parents-distance": {
+    "SHARE": {
+      "gain": "They know how you're doing without guessing, and your calls are more than just “I'm fine.”",
+      "cost": "The more you share, the more advice you get. You may only want someone to listen while they rush to fix it.",
+      "step": "Start with what you need: “I just want to talk it through. You don't have to solve it.”"
+    },
+    "SCOPE": {
+      "gain": "You both know what's yours to decide and what's open for discussion, so you don't have the same argument twice.",
+      "cost": "To parents who are used to looking after you, a boundary can sound like being pushed away.",
+      "step": "Leave a door open when you draw the line: “I'll decide about work. You choose where we eat this weekend.”"
+    },
+    "KEEP": {
+      "gain": "You give yourself time to think it over, and you don't speak in the heat of the moment.",
+      "cost": "They hear it from someone else, or never hear it at all. By the time you have to tell them, one thing has become several.",
+      "step": "Try a softer opening: “There's something I haven't worked out yet, but I wanted you to know.” You don't have to say it all at once."
+    }
+  },
+  "work-rhythm": {
+    "PLAN": {
+      "gain": "You know what comes next, so several tasks at once don't throw you, and you're easy to work with.",
+      "cost": "Planning takes energy too. Sometimes the plan has been redone several times and nothing has started.",
+      "step": "Stop the plan at “today's first three,” then spend five minutes on number one right away."
+    },
+    "PUSH": {
+      "gain": "Once you're in the flow you get a lot done, and you don't have to keep starting over.",
+      "cost": "When you can't stop, meals, sleep and messages all slide, and it takes longer to recover afterward.",
+      "step": "Set your stop signal before you begin: first alarm, get up for water. Second alarm, wrap up."
+    },
+    "PAUSE": {
+      "gain": "You know when you need to stop, so you stay steady and are less likely to burn out all at once.",
+      "cost": "If breaks have no set length, they can stretch without you noticing, and it's harder to get going again.",
+      "step": "Before you rest, write down the first thing you'll do when you're back. Make it small enough for two minutes."
+    }
+  },
+  "big-five": {
+    "E": {
+      "high": "Being around people gives you energy. You warm up a room and are often the first to speak. Watch for this: with too little time alone, you may not notice you're worn out.",
+      "low": "You recover in quiet. You listen closely, think things through, and build deep ties once you know someone. Watch for this: people may take your silence for lack of interest.",
+      "step": "For three days, note “more energy” or “more tired” after seeing people. See which settings suit you best."
+    },
+    "A": {
+      "high": "People trust you, and you look after everyone when you work together. Watch for this: your own needs may always come last.",
+      "low": "You can say what others are too polite to say, and favors don't sway your judgment. Watch for this: when you're right too fast, people may only remember the tone.",
+      "step": "Once this week, practice saying how you feel before what you need, or the other way around. Pick the one you use less."
+    },
+    "C": {
+      "high": "People can leave things with you, and you reach long-term goals step by step. Watch for this: a changed plan isn't a personal failure.",
+      "low": "You can switch direction at any time, and sudden changes don't stop you. Watch for this: when something important rests on improvising, the last few days get rough.",
+      "step": "Pick one thing for this week and write what “done” looks like. Stop when you reach it, or don't stop until you do."
+    },
+    "S": {
+      "high": "You keep things steady when others panic. Watch for this: if you seem too calm, people may think you don't care, and you may notice your own tiredness late.",
+      "low": "You're sensitive to change, notice early when something is off, and feel things fully. Watch for this: when emotions come fast, hold off on decisions.",
+      "step": "Have one fixed buffer: climb a flight of stairs, wash your face, or write three lines. Then respond."
+    },
+    "O": {
+      "high": "You connect things that seem unrelated and come up with ideas others miss. Watch for this: with too many ideas, none gets finished.",
+      "low": "You focus on what's useful, work steadily, and aren't taken in by fancy talk. Watch for this: you only find out whether some new methods work by trying them.",
+      "step": "Swap for a month: if you love ideas, finish one. If you're practical, try one method you've never used."
+    }
+  },
+  "career-interest": {
+    "LEAD": {
+      "high": "Moving people and making decisions gives you energy. Look out for work that involves coordinating, persuading and owning results.",
+      "low": "You may prefer to do your own part well and not manage others. That's a clear direction too, and expert paths go far.",
+      "step": "Try it on a small scale: organize a dinner or show a newcomer around. Notice whether you end up energized or drained."
+    },
+    "ORG": {
+      "high": "Sorting out a mess feels rewarding to you. Look out for work with budgets, processes, schedules and records.",
+      "low": "Detailed records wear you out. Share them with a template, a tool or a partner, and spend your energy elsewhere.",
+      "step": "Spend thirty minutes on your messiest corner and note whether it felt good or annoying. That tells you more than imagining it."
+    },
+    "CARE": {
+      "high": "Seeing someone do better because of you feels worthwhile. Look out for teaching, care and support work.",
+      "low": "You may prefer dealing with things rather than people's needs all day. Helping is easier when the scope is clear.",
+      "step": "Spend an hour teaching someone something you know. Notice whether you enjoy explaining it or seeing their reaction."
+    },
+    "ART": {
+      "high": "Making something that's yours satisfies you. Look out for writing, design, video and performance work.",
+      "low": "You may care more about whether it works than how it looks. Making things easier to use is a creative direction too.",
+      "step": "Spend twenty minutes making something no one else will see. Notice whether the time goes quickly."
+    },
+    "ANA": {
+      "high": "Figuring something out is a pleasure in itself. Look out for research, data, troubleshooting and programming work.",
+      "low": "You'd rather learn by doing than read a long manual first. Tasks you can start right away will suit you better.",
+      "step": "Pick a question you've been curious about, spend thirty minutes on it, and write a three-sentence conclusion."
+    },
+    "MAKE": {
+      "high": "You focus when something changes shape in your hands. Look out for repair, cooking, gardening, craft and on-site work.",
+      "low": "You may enjoy ideas, people or words more. There's no need to force it. Knowing who to ask is enough.",
+      "step": "Spend half an hour fixing, planting or making something small. It needn't look good. Notice whether you forgot about your phone."
+    },
+    "ADV": {
+      "high": "You come alive when your body moves and the setting changes. Look out for outdoor, physical or quick-response work.",
+      "low": "A steady, predictable setting suits you better. Before taking a job, ask about travel, shifts and physical demands.",
+      "step": "Choose an activity slightly harder than usual, bring someone along, and write down afterward whether you'd go again."
+    },
+    "WORD": {
+      "high": "A good sentence or a new word can make your day. Look out for editing, translation, teaching and research work.",
+      "low": "Long texts tire you out. With pictures, audio or a demonstration, you learn just as fast.",
+      "step": "For three days, read or listen to the same topic for ten minutes. On day three, see whether you want to go on or switch."
+    }
+  },
+  "emotion-habits": {
+    "NOTICE": {
+      "high": "You know how you're doing and can take care of yourself early. Watch for this: if you think about a feeling too long, it turns into going around in circles.",
+      "low": "You don't get stuck in emotions, and things keep moving. Watch for this: your body may be tired or tense well before you know why.",
+      "step": "At a set time each day, write one word and one thing: “Annoyed, the meeting ran over.” Then stop."
+    },
+    "JOY": {
+      "high": "People can see when you're happy, which brings warmth to your relationships. Watch for this: some people need more time to get used to that closeness.",
+      "low": "Your kindness shows in what you do, and people close to you understand. Watch for this: those who don't know you well may think you feel nothing.",
+      "step": "Pick one person and go half a step further in your own way: send a photo, write a note, or say it in person."
+    },
+    "PAIN": {
+      "high": "People know when you're hurting, so they have a chance to help. Watch for this: in the angriest few minutes, words easily go too far.",
+      "low": "You keep things together and don't unload on others. Watch for this: if you hold it in for long, no one knows a line has been crossed.",
+      "step": "Rate the feeling from 0 to 10. At 6, say so: “I'm at about a six right now. I need a moment.”"
+    },
+    "SHARE": {
+      "high": "You're truly happy for others, so people like to bring you good news. Watch for this: when you're low, a lively crowd may tire you more.",
+      "low": "The mood of the room doesn't carry you away, and you keep your own pace. Watch for this: when someone shares good news, they may be waiting for your reaction.",
+      "step": "Next time someone has good news, ask “What was it like?” and let them talk a little longer."
+    },
+    "HEART": {
+      "high": "Your choices tend to feel right to you, and you rarely regret not listening to yourself. Watch for this: a very good or bad mood makes feelings louder.",
+      "low": "You think your reasons through and can explain them. Watch for this: if it all makes sense but you still can't get going, that tells you something too.",
+      "step": "Write your next decision in two lines: “The facts are…” and “My feeling is….” If they point different ways, wait another day."
+    }
+  },
+  "attachment": {
+    "WORRY": {
+      "high": "This relationship matters to you, and you notice changes early. Watch for this: no news isn't bad news, and checking again only calms you for a while.",
+      "low": "You give the other person space, and small things don't shake you. Watch for this: when they're anxious, “it's fine” may not be enough. Something specific helps more.",
+      "step": "Agree on one small regular thing, such as a line before bed. Reassurance comes from knowing what to expect, not from how often."
+    },
+    "DISTANCE": {
+      "high": "You take care of yourself and don't put all the pressure on the other person. Watch for this: if you step back without a word, all they see is you leaving.",
+      "low": "You let the other person see who you really are, so the relationship can deepen. Watch for this: if you tell one person everything, they get tired too.",
+      "step": "Agree on a way to pause: “I need some time alone. I'll come find you at nine.” Then be back on time."
+    }
+  },
+  "conflict-style": {
+    "HOLD": {
+      "high": "You stand by what matters, and people know where your line is. Watch for this: if you win every time, they may simply have stopped talking.",
+      "low": "You don't fight over small things, so you're easy to be with. Watch for this: no one may know when something truly matters to you.",
+      "step": "Rate it before you speak. Stand firm at 7 or above. Below 7, hear their idea first."
+    },
+    "SOLVE": {
+      "high": "You take the time, and afterward both sides feel heard. Watch for this: going deep on every small thing wears people out.",
+      "low": "You like to end disagreements quickly. Watch for this: when the same issue keeps coming back, something hasn't been talked about yet.",
+      "step": "Ask “What matters most to you in this?” first, then say yours. Write both down before looking for a solution."
+    },
+    "MIDDLE": {
+      "high": "You keep things moving instead of getting stuck on who's right. Watch for this: when each side gives up half, neither may be happy.",
+      "low": "You'd rather find what truly fits than settle. Watch for this: when time is short, a temporary answer is better than none.",
+      "step": "When you compromise, state the whole deal: “Let's do it your way this time and look at it again next month.”"
+    },
+    "YIELD": {
+      "high": "You put the relationship ahead of winning, so many arguments never happen. Watch for this: they may not see how often you give way.",
+      "low": "You say what you think, so you don't resent it later. Watch for this: giving way on a small thing now and then is remembered for a long time.",
+      "step": "Say it when you give way: “We'll go with yours this time, because it matters more to you.” They'll know it's a choice, not a lack of opinion."
+    },
+    "PAUSE": {
+      "high": "You step away at the most heated moment, so many harsh words never get said. Watch for this: if you don't say when you'll talk, they may think you don't want to.",
+      "low": "You sort things out on the spot and don't let them sit. Watch for this: when they're still angry, even the right words won't get through.",
+      "step": "Replace “not now” with a time: “I can't say this well right now. Can we talk after dinner tomorrow?”"
+    }
+  },
+  "procrastination": {
+    "FEAR": {
+      "high": "You care about quality and take responsibility for results. Watch for this: if you wait until you feel sure, only the last few days may be left.",
+      "low": "You make something first and improve it later, so you start fast. Watch for this: a quick look beforehand would catch some mistakes.",
+      "step": "Name the first version “Draft, for my eyes only.” Finish it today and be the editor tomorrow."
+    },
+    "BORED": {
+      "high": "You know what's worth your energy and give a lot to what you love. Watch for this: with some boring tasks, doing them late costs more.",
+      "low": "You finish things even when they don't interest you, and people count on that. Watch for this: do only those, and you may forget what you like.",
+      "step": "Pair the boring task with something you enjoy: play that show only while you're doing it."
+    },
+    "VAGUE": {
+      "high": "You want the whole picture before you start, which keeps you from going the wrong way. Watch for this: with some things, you only see the next step once you begin.",
+      "low": "You're good at breaking things into steps and starting on your own. Watch for this: people working with you can't see the order in your head.",
+      "step": "Answer one question: “If I had only ten minutes, which step could I do?” Do it, then ask again."
+    },
+    "TIRED": {
+      "high": "For you, putting things off is often your body talking, not laziness. Watch for this: doing important work while tired takes twice as long.",
+      "low": "You have enough energy for work that needs focus. Watch for this: being able to cope isn't a reason to keep adding more.",
+      "step": "Move your single most important task to your clearest hour of the day. Just that one. If you've been tired for two weeks in a row, look after your health first and see a doctor if you need to."
+    }
+  }
+}

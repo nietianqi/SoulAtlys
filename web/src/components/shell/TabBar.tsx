@@ -21,7 +21,7 @@ const all: Tab[] = [
 /** 二级页属于哪个标签。倾诉、社区的二级页路径本来就带前缀，不用列 */
 const sections: Partial<Record<Tab["key"], RegExp>> = {
   explore: /^\/(ask|tarot|lenormand|lot|answer-book|wheel|zodiac|numerology|match|love|outlook|astro-dice|chart|reader|quiz)(\/|$)/,
-  me: /^\/(portrait|journal|bookings|notifications|password|privacy|growth)(\/|$)/,
+  me: /^\/(portrait|journal|bookings|notifications|password|privacy|growth|terms|privacy-policy)(\/|$)/,
 };
 
 /** 正在填写或进行中的页面不显示导航，免得误点离开丢了内容 */

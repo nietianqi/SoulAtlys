@@ -45,11 +45,16 @@ public class StripeChannel implements PaymentChannel {
         return test(key) || approved;
     }
 
+    @Override
+    public boolean live() {
+        return !test(key);
+    }
+
     public StripeChannel(Gateway gateway, @Value("${STRIPE_SECRET_KEY}") String key, @Value("${PUBLIC_WEB_ORIGIN}") String origin) {
         this.gateway = gateway;
         this.key = key;
         this.origin = origin;
-        log.info("预约收款已接 Stripe（{}）", test(key) ? "测试模式，不会真的扣款" : "正式模式，会真的扣款");
+        log.info("收款已接 Stripe（{}）", test(key) ? "测试模式，不会真的扣款" : "正式模式，会真的扣款");
     }
 
     static boolean test(String key) {
@@ -82,8 +87,8 @@ public class StripeChannel implements PaymentChannel {
 
     @Override
     public Started start(Sale s) {
-        if (!salesEnabled()) throw startFailed();
-        String page = origin + "/" + s.lang().tag() + "/talk/bookings/" + s.bookingCode() + "/result";
+        if (s.booking() && !salesEnabled()) throw startFailed();
+        String page = origin + s.page();
         Map<String, String> f = new LinkedHashMap<>();
         f.put("mode", "payment");
         f.put("client_reference_id", s.orderNo());
@@ -92,26 +97,26 @@ public class StripeChannel implements PaymentChannel {
         f.put("line_items[0][price_data][currency]", "jpy");
         // 日元没有小数，1 就是 1 日元
         f.put("line_items[0][price_data][unit_amount]", String.valueOf(s.amount()));
-        f.put("line_items[0][price_data][product_data][name]", title(s));
+        f.put("line_items[0][price_data][product_data][name]", s.title());
         f.put("payment_intent_data[metadata][order_no]", s.orderNo());
         f.put("locale", s.lang() == Lang.ZH_HANS ? "zh" : s.lang().tag());
         f.put("expires_at", String.valueOf(s.now().plus(PAGE_LIFE).toEpochSecond(ZoneOffset.UTC)));
         f.put("success_url", page);
-        f.put("cancel_url", page + "?back=1");
-        var res = gateway.stripe(key, "checkout/sessions", f, "booking-" + s.orderNo());
+        f.put("cancel_url", page + (page.contains("?") ? "&" : "?") + "back=1");
+        var res = gateway.stripe(key, "checkout/sessions", f, "order-" + s.orderNo());
         String id = res.path("id").asString(""), url = res.path("url").asString("");
         if (!id.startsWith("cs_") || !url.startsWith("https://")) throw Gateway.unavailable();
         return new Started(id, url);
     }
 
     /** 用户在收款页和收据上看到的名称：写清买的是什么，不写和谁谈、谈什么 */
-    private static String title(Sale s) {
-        boolean text = "TEXT".equals(s.mode()), voice = "VOICE".equals(s.mode());
-        return switch (s.lang()) {
-            case ZH_HANS -> "SoulAtlys " + (text ? "文字会谈 " : voice ? "语音会谈 " : "视频会谈 ") + s.minutes() + " 分钟";
-            case JA -> "SoulAtlys " + (text ? "テキスト" : voice ? "音声" : "ビデオ") + "セッション " + s.minutes() + "分";
-            case KO -> "SoulAtlys " + (text ? "텍스트" : voice ? "음성" : "영상") + " 세션 " + s.minutes() + "분";
-            case EN -> "SoulAtlys " + (text ? "text" : voice ? "voice" : "video") + " session, " + s.minutes() + " minutes";
+    static String title(String mode, int minutes, Lang lang) {
+        boolean text = "TEXT".equals(mode), voice = "VOICE".equals(mode);
+        return switch (lang) {
+            case ZH_HANS -> "SoulAtlys " + (text ? "文字会谈 " : voice ? "语音会谈 " : "视频会谈 ") + minutes + " 分钟";
+            case JA -> "SoulAtlys " + (text ? "テキスト" : voice ? "音声" : "ビデオ") + "セッション " + minutes + "分";
+            case KO -> "SoulAtlys " + (text ? "텍스트" : voice ? "음성" : "영상") + " 세션 " + minutes + "분";
+            case EN -> "SoulAtlys " + (text ? "text" : voice ? "voice" : "video") + " session, " + minutes + " minutes";
         };
     }
 
@@ -200,7 +205,7 @@ public class StripeChannel implements PaymentChannel {
         }, id);
     }
 
-    static ApiException startFailed() {
+    public static ApiException startFailed() {
         return new ApiException(org.springframework.http.HttpStatus.BAD_GATEWAY, "PAY_PAGE_FAILED", "付款页面暂时打不开，没有扣款，请再试一次");
     }
 }

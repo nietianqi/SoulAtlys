@@ -9,6 +9,8 @@ import { api, setToken } from "@/lib/api";
 import { scratch, useApi } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { errorText } from "@/lib/talk";
+import { features } from "@/lib/stage";
+import { unlock } from "@/i18n/unlock";
 
 type Preview = {
   openItems: { type: "BOOKING" | "REFUND"; code: string; status: string; at: string }[];
@@ -132,6 +134,7 @@ export default function ClosePage() {
                   <li key={x}>{x}</li>
                 ))}
               </ul>
+              {features.membership && <p className="text-[13px] leading-6 text-muted">{unlock[locale].closing}</p>}
             </section>
 
             {p.retained.length > 0 && (

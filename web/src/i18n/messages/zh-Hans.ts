@@ -465,6 +465,7 @@ const zh = {
     doneAt: "完成时间：{time}",
     backHome: "回到首页",
   },
+  legal: { terms: "服务条款", privacy: "隐私政策" },
   login: {
     title: "登录",
     lead: "用邮箱登录，保存心事和测评记录。",
@@ -473,8 +474,8 @@ const zh = {
     resend: "重新发送",
     code: "6 位验证码",
     submit: "登录",
-    terms: "我已阅读并同意服务条款和隐私说明",
-    termsRequired: "首次登录需要同意服务条款和隐私说明。",
+    terms: "我已阅读并同意{terms}和{privacy}",
+    termsRequired: "首次登录需要同意服务条款和隐私政策。",
     codeSent: "验证码已发送，10 分钟内有效。",
     devCode: "开发环境验证码：{code}",
     invalidCode: "验证码不对或已过期。",

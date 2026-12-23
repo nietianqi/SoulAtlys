@@ -5,6 +5,7 @@ import static com.soulatlys.talk.ProviderApplications.stale;
 import com.soulatlys.auth.Viewer;
 import com.soulatlys.common.*;
 import com.soulatlys.notify.NotificationService;
+import com.soulatlys.unlock.UnlockOrders;
 import java.time.LocalDate;
 import java.util.*;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -37,9 +38,11 @@ public class FinanceController {
     private final NotificationService notifications;
     private final ObjectProvider<PaymentChannel> channels;
     private final PaymentSync sync;
+    private final UnlockOrders unlocks;
 
     FinanceController(TalkStore store, ProviderApplications access, Times times, RefundService refunds, NotificationService notifications,
-                      ObjectProvider<PaymentChannel> channels, PaymentSync sync) {
+                      ObjectProvider<PaymentChannel> channels, PaymentSync sync, UnlockOrders unlocks) {
+        this.unlocks = unlocks;
         this.sync = sync;
         this.channels = channels;
         this.store = store;
@@ -65,6 +68,7 @@ public class FinanceController {
         int n = 0;
         for (long id : ids) n += store.db.sql("update payment_order set finance_alerted=true where id=:id and escalated=true and finance_alerted=false")
                 .param("id",id).update();
+        n += store.db.sql("update unlock_order set alerted=true where issue is not null and alerted=false").update();
         if (n>0) for (long id : staff) notifications.send(id,"FINANCE_ALERT",Map.of(),"/ops",true);
     }
 
@@ -110,6 +114,19 @@ public class FinanceController {
                 join booking b on b.id=m.booking_id order by m.id desc limit 100
                 """).query(Entry.class).list();
         return new Desk(lines,payouts,log);
+    }
+
+    /** 单次付费和看广告：两个月的合计，以及要处理的单子 */
+    @GetMapping("/unlocks")
+    public UnlockOrders.Desk unlockDesk(Viewer viewer) {
+        actor(viewer);
+        return unlocks.desk();
+    }
+
+    @PostMapping("/unlocks/{no}")
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    public void unlockDecide(Viewer viewer, @PathVariable String no, @RequestBody Decision d) {
+        unlocks.decide(actor(viewer), no, d.action(), note(d.note()));
     }
 
     private Line line(TalkStore.BookingRow b, TalkStore.ProviderRow p, TalkStore.OrderRow o, TalkStore.RefundRow r) {

@@ -8,20 +8,26 @@ import {useApi} from "@/lib/hooks";
 import {api,ApiError} from "@/lib/api";
 import {useSession} from "@/lib/session";
 import {uuid} from "@/lib/uuid";
+import {useDayApi} from "@/lib/dayApi";
+import {offerPath,unlockError,type Offer} from "@/lib/unlock";
+import {unlock} from "@/i18n/unlock";
+import {Unlock} from "@/components/unlock/Unlock";
 
 type Status={enabled:boolean;active:boolean;manage:boolean;cancelEnd:boolean;pending:boolean;until:string;ai:boolean;remaining:number};
 type Turn={question:string;answer:string};
 
+/** 会员页；给了 card 时是这张牌的 AI 追问 */
 export function Growth({card}:{card?:string}){
+  return card ? <Chat card={card}/> : <Plan/>;
+}
+
+function Plan(){
   const {locale,t,href}=useI18n();
   const g=growth[locale];
   const {user,ready}=useSession();
   const state=useApi<Status>(user?"/growth":null,locale);
   const [busy,wait]=useState(false);
   const [error,fail]=useState("");
-  const [history,save]=useState<Turn[]>([]);
-  const [question,ask]=useState("");
-  const [consent,agree]=useState(false);
   const s=state.data;
   async function payment(action:string){
     wait(true);fail("");
@@ -32,22 +38,9 @@ export function Growth({card}:{card?:string}){
       else fail(t.common.error);
     } catch {fail(t.common.error);} finally {wait(false);}
   }
-  async function send(){
-    if(!s || !consent || !question.trim() || busy) return;
-    wait(true);fail("");
-    try {
-      const reply=await api<{answer:string;remaining:number}>("/growth/reading",{method:"POST",locale,
-        body:{id:uuid(),card,question,history:history.slice(-4),consent}});
-      save([...history,{question,answer:reply.answer}]);ask("");
-      state.setData({...s,remaining:reply.remaining});
-    } catch(e){
-      if(e instanceof ApiError && e.code==="HELP") location.assign(href("/help"));
-      else {fail(t.common.error);state.reload();}
-    } finally {wait(false);}
-  }
   return <section className="glass flex flex-col gap-3 rounded-3xl p-5">
-    <h2 className="serif text-xl">{card?g.ai:g.title}</h2>
-    {!card && <><p>{g.price}</p><p className="text-sm text-muted">{g.perks}</p></>}
+    <h2 className="serif text-xl">{g.title}</h2>
+    <p>{g.price}</p><p className="text-sm text-muted">{g.perks}</p>
     {error && <p role="alert">{error}</p>}
     {!ready || state.loading ? t.common.loading : !user ? <Link className="btn-ghost glass" href={href("/login")}>{g.login}</Link> :
       !s ? <button onClick={state.reload}>{t.common.retry}</button> : <>
@@ -55,20 +48,57 @@ export function Growth({card}:{card?:string}){
         <p className="text-sm text-accent">{g.until} {new Date(s.until).toLocaleString(locale)} · {g.left} {s.remaining}/60</p>
         {s.cancelEnd && <p>{g.off}</p>}
       </>}
-      {card ? !s.ai ? <p>{g.offline}</p> : !s.active ? <Link className="btn-ghost glass" href={href("/growth")}>{g.title}</Link> : <>
-        <p className="text-xs text-muted">{g.caution}</p>
-        {history.map((turn,i)=><div key={i} className="wrap-anywhere whitespace-pre-wrap text-sm leading-6">
-          <p className="mb-2 rounded-2xl bg-[var(--chip-on)] p-3">{turn.question}</p>{turn.answer}</div>)}
-        <label className="text-sm"><input type="checkbox" checked={consent} onChange={e=>agree(e.target.checked)}/> {g.consent}</label>
-        <textarea className="field" maxLength={300} disabled={busy} value={question} onChange={e=>ask(e.target.value)} placeholder={g.ask} />
-        <button className="btn-primary" disabled={busy||!question.trim()||!consent||s.remaining===0} onClick={send}>{busy?t.common.loading:g.send}</button>
-        <button disabled={busy} onClick={()=>{save([]);ask("");agree(false);}}>{g.clear}</button>
-      </> : <>
-        {s.pending && <p>{g.processing}</p>}
-        {s.manage ? <button className="btn-primary" disabled={busy} onClick={()=>payment("portal")}>{g.manage}</button> :
-          !s.active && (s.enabled ? <button className="btn-primary" disabled={busy} onClick={()=>payment("checkout")}>{s.pending?g.resume:g.subscribe}</button> : <p>{g.closed}</p>)}
-        {(s.enabled||s.manage||s.pending) && <button className="btn-ghost glass" disabled={busy} onClick={()=>payment("refresh")}>{g.refresh}</button>}
-      </>}
+      {s.pending && <p>{g.processing}</p>}
+      {s.manage ? <button className="btn-primary" disabled={busy} onClick={()=>payment("portal")}>{g.manage}</button> :
+        !s.active && (s.enabled ? <button className="btn-primary" disabled={busy} onClick={()=>payment("checkout")}>{s.pending?g.resume:g.subscribe}</button> : <p>{g.closed}</p>)}
+      {(s.enabled||s.manage||s.pending) && <button className="btn-ghost glass" disabled={busy} onClick={()=>payment("refresh")}>{g.refresh}</button>}
+    </>}
+  </section>;
+}
+
+/** 就今天这张牌继续问。会员、单次付费或看广告后可用；用完了，已有的对话还留在页面上 */
+function Chat({card}:{card:string}){
+  const {locale,t,href}=useI18n();
+  const g=growth[locale];
+  const offer=useDayApi<Offer>(offerPath("READING"),locale);
+  const [busy,wait]=useState(false);
+  const [error,fail]=useState("");
+  const [history,save]=useState<Turn[]>([]);
+  const [question,ask]=useState("");
+  const [consent,agree]=useState(false);
+  const o=offer.data;
+  async function send(){
+    if(!o || !consent || !question.trim() || busy) return;
+    wait(true);fail("");
+    try {
+      const reply=await api<{answer:string;remaining:number}>("/growth/reading",{method:"POST",locale,
+        body:{id:uuid(),card,question,history:history.slice(-4),consent}});
+      save([...history,{question,answer:reply.answer}]);ask("");
+      if(reply.remaining>0) offer.setData({...o,left:reply.remaining});
+      else offer.reload();
+    } catch(e){
+      if(e instanceof ApiError && e.code==="HELP") location.assign(href("/help"));
+      else {fail(unlockError(unlock[locale],t.common.error,e));offer.reload();}
+    } finally {wait(false);}
+  }
+  const talk=history.map((turn,i)=><div key={i} className="wrap-anywhere whitespace-pre-wrap text-sm leading-6">
+    <p className="mb-2 rounded-2xl bg-[var(--chip-on)] p-3">{turn.question}</p>{turn.answer}</div>);
+  if(o?.state==="LOCKED") return <>
+    {history.length>0 && <section className="glass flex flex-col gap-3 rounded-3xl p-5"><h2 className="serif text-xl">{g.ai}</h2>{talk}</section>}
+    <Unlock offer={o} update={offer.setData} reload={offer.reload} back="/tarot/daily/result"/>
+  </>;
+  return <section className="glass flex flex-col gap-3 rounded-3xl p-5">
+    <h2 className="serif text-xl">{g.ai}</h2>
+    {error && <p role="alert">{error}</p>}
+    {!o ? offer.loading ? t.common.loading : <button onClick={offer.reload}>{t.common.retry}</button> :
+      o.state!=="OPEN" ? <p>{g.offline}</p> : <>
+      <p className="text-sm text-accent">{g.left} {o.left}</p>
+      <p className="text-xs text-muted">{g.caution}</p>
+      {talk}
+      <label className="text-sm"><input type="checkbox" checked={consent} onChange={e=>agree(e.target.checked)}/> {g.consent}</label>
+      <textarea className="field" maxLength={300} disabled={busy} value={question} onChange={e=>ask(e.target.value)} placeholder={g.ask} />
+      <button className="btn-primary" disabled={busy||!question.trim()||!consent} onClick={send}>{busy?t.common.loading:g.send}</button>
+      <button disabled={busy} onClick={()=>{save([]);ask("");agree(false);}}>{g.clear}</button>
     </>}
   </section>;
 }

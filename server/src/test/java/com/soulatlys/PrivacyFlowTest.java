@@ -113,12 +113,22 @@ class PrivacyFlowTest {
         var me = login();
         long id = read(mvc.perform(get("/api/auth/me").header("Authorization", me.bearer()))).at("/user/id").asLong();
         var v = new Viewer(id, null);
-        var m4 = new com.soulatlys.tarot.DiscoveryController(cards, times,
-                new com.soulatlys.config.AppConfig.AppProperties(false,true,30,4,false,false), db,dailyUsage);
+        var stage4 = new com.soulatlys.config.AppConfig.AppProperties(false,true,30,4,false,false);
+        var member = new com.soulatlys.growth.Membership(db,times,new com.soulatlys.growth.Gateway(json),json,stage4,growthTx);
+        var draws = new com.soulatlys.tarot.DiscoveryController(cards, times, stage4, dailyUsage, member,
+                com.soulatlys.unlock.Kit.unlocks(db,times,stage4,member,growthQuizzes));
+        // 手工创建的控制器没有事务代理，抽牌要自己包一层
+        class Draws {
+            com.soulatlys.tarot.DiscoveryController.Spread draw(Viewer who, com.soulatlys.content.Lang lang) {
+                return growthTx.execute(tx -> draws.draw(who, lang));
+            }
+            com.soulatlys.tarot.DiscoveryController.Spread view(Viewer who, com.soulatlys.content.Lang lang) { return draws.view(who, lang); }
+        }
+        var m4 = new Draws();
         var zh = com.soulatlys.content.Lang.ZH_HANS;
         mvc.perform(get("/api/tarot/spread")).andExpect(jsonPath("$.sample").value(true));
         send(me, post("/api/tarot/spread"), "{}").andExpect(status().isNotFound());
-        assertThat(ServicesFlowTest.err(() -> m4.draw(v,zh))).isEqualTo("MEMBER_REQUIRED");
+        assertThat(ServicesFlowTest.err(() -> m4.draw(v,zh))).isEqualTo("UNLOCK_REQUIRED");
         db.sql("insert into spread_access (user_id,starts_at,ends_at) values(:u,:s,:e)")
                 .param("u",id).param("s",times.nowUtc().minusDays(1)).param("e",times.nowUtc().plusDays(1)).update();
         var one = m4.draw(v,zh);
@@ -129,10 +139,13 @@ class PrivacyFlowTest {
         assertThat(m4.draw(v, com.soulatlys.content.Lang.JA).cards().stream().map(c -> c.code()).toList())
                 .isEqualTo(one.cards().stream().map(c -> c.code()).toList());
         assertThat(m4.view(v,zh)).isEqualTo(one);
+        // 会员当天到期，已经抽到的不收回
+        db.sql("update spread_access set ends_at=:t where user_id=:u").param("t",times.nowUtc()).param("u",id).update();
+        assertThat(m4.view(v,zh)).isEqualTo(one);
         assertThat(dailyUsage.get(v.subjectKey(), "DAILY_TAROT",times.today()).used()).isZero();
         clock.advance(Duration.ofDays(1));
         assertThat(m4.view(v,zh).sample()).isTrue();
-        assertThat(ServicesFlowTest.err(() -> m4.draw(v,zh))).isEqualTo("MEMBER_REQUIRED");
+        assertThat(ServicesFlowTest.err(() -> m4.draw(v,zh))).isEqualTo("UNLOCK_REQUIRED");
     }
 
     @Test
@@ -158,6 +171,8 @@ class PrivacyFlowTest {
     }
 
     @Autowired org.springframework.transaction.support.TransactionTemplate growthTx;
+    @Autowired com.soulatlys.quiz.QuizService growthQuizzes;
+    @Autowired com.soulatlys.unlock.UnlockOrders growthOrders;
     @Autowired com.soulatlys.tarot.TarotService growthTarot;
     @Autowired com.soulatlys.safety.SafetyService growthSafety;
 
@@ -192,11 +207,12 @@ class PrivacyFlowTest {
             }
         }
         var provider=new Provider();
-        var service=new com.soulatlys.growth.Membership(db,times,provider,json,
-            new com.soulatlys.config.AppConfig.AppProperties(false,true,30,4,false,false),growthTx);
+        var stage4=new com.soulatlys.config.AppConfig.AppProperties(false,true,30,4,false,false);
+        var service=new com.soulatlys.growth.Membership(db,times,provider,json,stage4,growthTx);
         Map.of("key","test","secret","test","price","price_test","origin","https://example.test","aiKey","test").forEach((k,val)->
             org.springframework.test.util.ReflectionTestUtils.setField(service,k,val));
-        var reading=new com.soulatlys.growth.Reading(service,provider,growthTarot,growthSafety,growthTx,times,db);
+        var unlocks=com.soulatlys.unlock.Kit.unlocks(db,times,stage4,service,growthQuizzes);
+        var reading=new com.soulatlys.growth.Reading(service,provider,growthTarot,growthSafety,growthTx,times,db,unlocks);
         org.springframework.test.util.ReflectionTestUtils.setField(reading,"model","test");
         growthTx.executeWithoutResult(tx->service.action(v,lang,"checkout"));
         assertThat(service.status(v).pending()).isTrue();
@@ -222,6 +238,19 @@ class PrivacyFlowTest {
         var next=new com.soulatlys.growth.Reading.Ask(UUID.randomUUID(),true,code,List.of(),"继续");
         assertThat(ServicesFlowTest.err(()->reading.ask(v,lang,next))).isEqualTo("LIMIT");
         assertThat(provider.calls).isEqualTo(2);
+        // 会员次数用完后，也可以看广告多问一次；失败不扣，成功才扣
+        var item=com.soulatlys.unlock.Item.READING;
+        assertThat(unlocks.offer(v,item,null).membership()).isFalse();
+        var ad=growthTx.execute(tx->unlocks.start(v,item,null));
+        clock.advance(Duration.ofSeconds(15));
+        assertThat(growthTx.execute(tx->unlocks.finish(v,ad.id(),false)).left()).isEqualTo(1);
+        provider.fail=true;
+        assertThat(ServicesFlowTest.err(()->reading.ask(v,lang,next))).isEqualTo("FAILED");
+        assertThat(unlocks.credits(u,item)).isEqualTo(1);
+        provider.fail=false;
+        assertThat(reading.ask(v,lang,next).remaining()).isZero();
+        assertThat(unlocks.credits(u,item)).isZero();
+        assertThat(ServicesFlowTest.err(()->reading.ask(v,lang,new com.soulatlys.growth.Reading.Ask(UUID.randomUUID(),true,code,List.of(),"再问")))).isEqualTo("LIMIT");
         // 续费时新账单先是草稿，订阅仍为 active：权益延续到新周期，不在扣款前中断
         clock.advance(Duration.ofDays(30));provider.start+=2592000;provider.stop=true;provider.invoice="draft";
         growthTx.executeWithoutResult(tx->service.action(v,lang,"refresh"));
@@ -231,6 +260,8 @@ class PrivacyFlowTest {
         provider.canceled=true;
         growthTx.executeWithoutResult(tx->service.action(v,lang,"refresh"));
         assertThat(service.status(v).active()).isFalse();
+        var today=growthTarot.draw(v,null,lang).card().code();
+        assertThat(ServicesFlowTest.err(()->reading.ask(v,lang,new com.soulatlys.growth.Reading.Ask(UUID.randomUUID(),true,today,List.of(),"你好")))).isEqualTo("UNLOCK_REQUIRED");
     }
 
     @Autowired com.soulatlys.privacy.PrivacyService growthPrivacy;
@@ -258,7 +289,7 @@ class PrivacyFlowTest {
             org.springframework.test.util.ReflectionTestUtils.setField(service,k,val));
         service.action(v,com.soulatlys.content.Lang.ZH_HANS,"checkout");
         assertThat(service.status(v).pending()).isTrue();
-        var privacy=new com.soulatlys.privacy.PrivacyController(growthPrivacy,growthUsers,service);
+        var privacy=new com.soulatlys.privacy.PrivacyController(growthPrivacy,growthUsers,service,growthOrders);
         // 未通过再验证时不动外部结账页
         assertThat(ServicesFlowTest.err(()->privacy.close(v,new com.soulatlys.privacy.PrivacyController.CloseRequest("wrong")))).isEqualTo("REAUTH_REQUIRED");
         assertThat(expired.get()).isFalse();

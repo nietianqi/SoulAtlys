@@ -142,7 +142,7 @@ public class BookingService {
         } catch (RuntimeException e) {
             log.warn("订单 {} 的付款页面没有打开：{}", sale.orderNo(), e.toString());
             // 用户还没见到收款页，不会扣款：撤掉这一笔，时段保留期内可以再付
-            tx.executeWithoutResult(s -> withdraw(sale));
+            tx.executeWithoutResult(s -> withdraw(code, sale.orderNo()));
             throw StripeChannel.startFailed();
         }
         int saved = store.db.sql("update payment_order set channel_ref = :r where order_no = :n and status = 'CONFIRMING'")
@@ -155,11 +155,11 @@ public class BookingService {
         return pay(viewer, code, method, Lang.DEFAULT);
     }
 
-    private void withdraw(PaymentChannel.Sale sale) {
-        var b = store.lockBooking(store.requireBooking(sale.bookingCode()).id());
+    private void withdraw(String code, String orderNo) {
+        var b = store.lockBooking(store.requireBooking(code).id());
         var now = times.nowUtc();
         int n = store.db.sql("update payment_order set status = 'FAILED', updated_at = :t where order_no = :n and status = 'CONFIRMING'")
-                .param("t", now).param("n", sale.orderNo()).update();
+                .param("t", now).param("n", orderNo).update();
         if (n == 1) store.setBookingStatus(b.id(), "CONFIRMING", "LOCKED", now);
     }
 
@@ -184,7 +184,8 @@ public class BookingService {
                 .param("n", orderNo).param("u", b.userId()).param("b", b.id()).param("a", b.price()).param("m", method).param("t", now)
                 .update();
         store.setBookingStatus(b.id(), "LOCKED", "CONFIRMING", now);
-        return new PaymentChannel.Sale(orderNo, b.code(), b.price(), b.minutes(), b.mode(), lang, now);
+        return new PaymentChannel.Sale(orderNo, b.price(), StripeChannel.title(b.mode(), b.minutes(), lang),
+                "/" + lang.tag() + "/talk/bookings/" + b.code() + "/result", lang, now, true);
     }
 
     @Transactional(readOnly = true)

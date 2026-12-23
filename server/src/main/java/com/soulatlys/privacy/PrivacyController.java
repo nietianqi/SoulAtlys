@@ -40,8 +40,10 @@ public class PrivacyController {
     private final PrivacyService privacy;
     private final AppUserRepository users;
     private final Membership membership;
+    private final com.soulatlys.unlock.UnlockOrders unlocks;
 
-    public PrivacyController(PrivacyService privacy, AppUserRepository users, Membership membership) {
+    public PrivacyController(PrivacyService privacy, AppUserRepository users, Membership membership, com.soulatlys.unlock.UnlockOrders unlocks) {
+        this.unlocks = unlocks;
         this.privacy = privacy;
         this.users = users;
         this.membership = membership;
@@ -95,6 +97,7 @@ public class PrivacyController {
         // 先确认本人再动外部订单：结束未付款的结账页，避免注销后仍能付款却无从核对。Stripe 调用不放在注销事务和行锁里
         privacy.verifyReauth(userId, req.reauth());
         membership.releaseCheckout(userId);
+        unlocks.release(userId);
         return privacy.close(userId, req.reauth());
     }
 

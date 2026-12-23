@@ -1,10 +1,11 @@
 "use client";
 import { useDayApi } from "@/lib/dayApi";
 
-import { growth } from "@/i18n/growth";
+import { unlock } from "@/i18n/unlock";
+import { Unlock } from "@/components/unlock/Unlock";
+import { offerPath, type Offer } from "@/lib/unlock";
 import { motion, useReducedMotion } from "motion/react";
-import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FlipCard } from "@/components/divination/fx/FlipCard";
 import { Curtain, Ritual, SHUFFLE } from "@/components/divination/fx/Shuffle";
 import { Sparks } from "@/components/divination/fx/Sparks";
@@ -28,6 +29,9 @@ export default function Page() {
   const {locale,href,t} = useI18n();
   const d = discovery[locale];
   const result = useDayApi<Spread>("/tarot/spread",locale);
+  const offer = useDayApi<Offer>(features.membership ? offerPath("SPREAD") : null,locale);
+  const [unlocked,celebrate] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
   const [open,reveal] = useState(0);
   const [index,select] = useState(0);
   const [busy,wait] = useState(false);
@@ -54,17 +58,19 @@ export default function Page() {
       const [drawn] = await Promise.all([api<Spread>("/tarot/spread",{method:"POST",locale}),!reduce&&sleep(SHUFFLE)]);
       if (!reduce) await Promise.all(drawn.cards.map(c=>loadCard(c.number)));
       result.setData(drawn);
-      reveal(0); select(0); next(round+1);
-    } catch { fail(true); result.reload(); } finally { wait(false); }
+      reveal(0); select(0); next(round+1); celebrate(false);
+      offer.reload();
+    } catch { fail(true); result.reload(); offer.reload(); } finally { wait(false); }
   }
   return <main className="relative min-h-dvh overflow-x-clip pb-10">
     {busy && !reduce && <Ritual label={t.lenormand.drawing}/>}
     {round>0 && !busy && !reduce && <Curtain key={round}/>}
     <TopBar title={d.spread} backHref={href("/explore#tarot")}/>
-    <div className="flex flex-col gap-4 px-4">
+    <div ref={top} className="flex scroll-mt-20 flex-col gap-4 px-4">
       {failed && <p role="alert">{t.common.error}</p>}
       {result.loading ? <p>{t.common.loading}</p> : !s ? <button className="btn-ghost glass" onClick={result.reload}>{t.common.retry}</button> : <>
         <h2 className="serif text-center text-xl text-accent">{s.sample ? d.sample : s.day}</h2>
+        {s.sample && s.eligible && unlocked && <p role="status" className="text-center text-sm text-accent">{unlock[locale].unlocked}</p>}
         {s.sample && s.eligible && <button disabled={busy} className="btn-primary" onClick={draw}>{d.draw}</button>}
         <p className="text-center text-sm text-muted">{d.choose}</p>
         <div className="relative grid grid-cols-3 gap-2">{s.cards.map((c,i)=>
@@ -100,7 +106,10 @@ export default function Page() {
           <p className="leading-7">{combined}</p>
         </section>}
         {s.sample && <p className="text-center text-sm text-muted">{d.member}</p>}
-        {s.sample && !s.eligible && features.membership && <Link className="btn-ghost glass" href={href("/growth")}>{growth[locale].title}</Link>}
+        {s.sample && !s.eligible && offer.data?.state==="LOCKED" && <Unlock offer={offer.data} reload={()=>{offer.reload();result.reload();}} back="/tarot/spread" update={o=>{
+          offer.setData(o); result.reload(); celebrate(true);
+          top.current?.scrollIntoView({behavior:reduce?"auto":"smooth"});
+        }}/>}
         {!s.sample && open===3 && <ResultExits recommendation={null} journal={{kind:"SPREAD",label:d.spread+" · "+s.day,prompt:summary+"\n"+combined}}/>}
       </>}
       <p className="text-center text-xs text-muted">{t.common.entertainment}</p>

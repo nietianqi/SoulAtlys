@@ -1,12 +1,14 @@
 "use client";
 import {useState, type FormEvent, type ReactNode} from "react";
 import {Notice} from "@/components/ui";
-import {useI18n} from "@/i18n/provider";
+import {fmt,useI18n} from "@/i18n/provider";
 import {operations} from "@/i18n/operations";
 import {payment} from "@/i18n/payment";
+import {unlock} from "@/i18n/unlock";
 import {api} from "@/lib/api";
 import {useApi} from "@/lib/hooks";
 import {DIRECTIONS, SESSION_LANGS, type Kind, type Mode} from "@/lib/talk";
+import type {Item} from "@/lib/unlock";
 
 const panel="glass flex min-w-0 flex-col gap-3 rounded-[22px] p-4 text-sm leading-6 [overflow-wrap:anywhere]";
 const field="field min-w-0 w-full";
@@ -15,11 +17,11 @@ function useLabels(){
   const {locale,t}=useI18n();
   return {locale,t,c:operations[locale]};
 }
-function Section({title,count,children}:{title:string;count:number;children:ReactNode}){
+function Section({title,count,filled=count>0,children}:{title:string;count:number;filled?:boolean;children:ReactNode}){
   const {c}=useLabels();
   return <details className={panel}>
     <summary className="cursor-pointer py-1 text-base font-semibold">{title} · {count}</summary>
-    <div className="mt-3 grid min-w-0 gap-3">{count?children:c.empty}</div>
+    <div className="mt-3 grid min-w-0 gap-3">{filled?children:c.empty}</div>
   </details>;
 }
 function Input({label,name,type="text",value,limit=200,optional=false}:{label:string;name:string;type?:string;value?:string;limit?:number;optional?:boolean}){
@@ -222,6 +224,7 @@ export function Finance(){
         </form>;
       })}
     </Section>
+    <Unlocks/>
     <Section title={c.history} count={payouts.length}>
       {payouts.map(p=><form key={p.id} className={panel} onSubmit={e=>{
         e.preventDefault();
@@ -238,4 +241,65 @@ export function Finance(){
       {log.map((e,i)=><p className={panel} key={i}>{e.code} · {e.action} · #{e.actorId}<br/>{e.referenceNo} · {e.note}</p>)}
     </Section>
   </div>;
+}
+
+type UnlockDesk={
+  totals:{period:string;item:Item;channel:string;orders:number;paid:number;refunded:number}[];
+  views:{period:string;item:Item;provider:string;started:number;done:number}[];
+  issues:{orderNo:string;item:Item;amount:number;paidAmount:number;status:string;channel:string;issue:"MISMATCH"|"DISPUTE"|"REFUND"|null;refund:"PENDING"|"DONE"|"FAILED"|null;createdAt:string}[];
+};
+type Action="REFUND"|"RETRY"|"OFFLINE"|"RESOLVED";
+/** 单次付费和看广告：两个月的合计、要处理的单子，以及投诉时按单号退款 */
+function Unlocks(){
+  const {c,t,locale}=useLabels();
+  const desk=useApi<UnlockDesk>(base+"/unlocks",locale);
+  const {send,busy,status}=useSubmit(desk.reload);
+  const yen=(amount:number)=>"¥"+amount.toLocaleString(locale);
+  const name=(item:Item)=>unlock[locale].name[item];
+  const via=(channel:string)=>channel==="MOCK"?c.test:channel==="STRIPE_T"?"Stripe · "+c.test:channel;
+  const {totals,views,issues}=desk.data??{totals:[],views:[],issues:[]};
+  const locked=busy||desk.loading||!!desk.error;
+  const decide=(no:string,action:Action,note:FormDataEntryValue|null,amount?:number)=>
+    void send(base+"/unlocks/"+encodeURIComponent(no),{action,note},c[action]+" · "+no+(amount===undefined?"":" · "+yen(amount)));
+  return <>
+    {status}
+    {desk.error&&<button type="button" className={btn} onClick={desk.reload}>{t.common.retry}</button>}
+    <Section title={c.unlocks} count={issues.length} filled={totals.length+views.length+issues.length>0}>
+      {issues.map(o=>{
+        const actions:Action[]=o.refund==="PENDING"?[]:o.refund==="FAILED"?["RETRY","OFFLINE"]:o.issue==="MISMATCH"&&!o.refund?["REFUND"]:o.issue?["RESOLVED"]:[];
+        return <form className={panel} key={[o.orderNo,o.issue,o.refund].join("-")} onSubmit={e=>{
+          e.preventDefault();
+          const f=new FormData(e.currentTarget);
+          decide(o.orderNo,f.get("action") as Action,f.get("note"),o.paidAmount);
+        }}>
+          <b>{name(o.item)} · {o.orderNo} · {via(o.channel)}</b>
+          <span className="text-danger">{o.refund==="PENDING"?payment[locale].refund:o.refund==="FAILED"?c.refundFailed:o.issue==="DISPUTE"?c.dispute:o.issue==="MISMATCH"?c.MISMATCH:c.review}</span>
+          <span>{yen(o.amount)} · {c.paid} {yen(o.paidAmount)}</span>
+          {!!actions.length&&<>
+            <select name="action" aria-label={c.issues} className={field} required defaultValue="">
+              <option disabled value="">—</option>{actions.map(x=><option key={x} value={x}>{c[x]}</option>)}
+            </select>
+            <Input name="note" label={c.note}/><button disabled={locked} className={btn}>{c.confirm}</button>
+          </>}
+        </form>;
+      })}
+      <div className={panel}>
+        <b>{c.totals}</b>
+        {totals.map(x=><div key={[x.period,x.item,x.channel].join("-")} className="flex justify-between gap-3">
+          <span>{x.period} · {name(x.item)} · {via(x.channel)}<br/>{fmt(c.orders,{n:x.orders})}</span>
+          <span className="text-right tabular-nums">{yen(x.paid)}{x.refunded>0&&<><br/>{c.returned} {yen(x.refunded)}</>}</span>
+        </div>)}
+        {views.map(x=><p key={[x.period,x.item,x.provider].join("-")}>{x.period} · {name(x.item)} · {x.provider==="ADSENSE"?"Google AdSense":x.provider==="GOOGLE"?"Google Ad Manager":"SoulAtlys"}<br/>{fmt(c.ads,{a:x.started,b:x.done})}</p>)}
+      </div>
+      <form className={panel} onSubmit={e=>{
+        e.preventDefault();
+        const f=new FormData(e.currentTarget);
+        decide(String(f.get("orderNo")).trim(),"REFUND",f.get("note"));
+      }}>
+        <b>{c.refundAny}</b>
+        <Input name="orderNo" label={c.orderNo} limit={32}/><Input name="note" label={c.note}/>
+        <button disabled={locked} className={btn}>{c.REFUND}</button>
+      </form>
+    </Section>
+  </>;
 }

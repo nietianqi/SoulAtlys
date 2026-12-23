@@ -31,9 +31,11 @@ public class QuizController {
     public record FeedbackRequest(@NotBlank String value, String reason, @NotNull Long version) {}
 
     private final QuizService quizzes;
+    private final QuizReport reports;
 
-    public QuizController(QuizService quizzes) {
+    public QuizController(QuizService quizzes, QuizReport reports) {
         this.quizzes = quizzes;
+        this.reports = reports;
     }
 
     public record RecommendResponse(Recommendation recommendation) {}
@@ -62,6 +64,18 @@ public class QuizController {
     @GetMapping("/quizzes/{slug}/attempts")
     public History history(@PathVariable String slug, Viewer viewer, Lang lang) {
         return quizzes.history(slug, viewer, lang);
+    }
+
+    /** 深度报告（M4）：会员、单次付费或看广告后可看。不指定哪一次时取最近一次 */
+    @GetMapping("/quizzes/{slug}/report")
+    public QuizReport.Report report(@PathVariable String slug, Viewer viewer, Lang lang, @RequestParam(required = false) Long attempt) {
+        return reports.report(slug, attempt, viewer, lang);
+    }
+
+    /** 深度报告的样例，用虚构的答案生成，只给开头一部分。解锁前先看看值不值 */
+    @GetMapping("/quizzes/{slug}/report-sample")
+    public QuizReport.Report sample(@PathVariable String slug, Lang lang) {
+        return reports.sample(slug, lang);
     }
 
     /** 一次浏览里最多做完全部测评，给一点余量 */

@@ -34,6 +34,13 @@ public class TestClock extends Clock {
         state.fixed = instant().truncatedTo(ChronoUnit.SECONDS);
     }
 
+    /** 停在接下来的东京正午。会往后拨几十分钟、又按天计数的测试用它，免得半夜运行时跨过零点 */
+    public void freezeAtNoon() {
+        var now = instant().atZone(ZoneId.of("Asia/Tokyo"));
+        var noon = now.truncatedTo(ChronoUnit.DAYS).withHour(12);
+        state.fixed = (noon.isBefore(now) ? noon.plusDays(1) : noon).toInstant();
+    }
+
     public void advance(Duration d) {
         if (state.fixed != null) state.fixed = state.fixed.plus(d);
         else state.offset = state.offset.plus(d);

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { discovery } from "@/i18n/discovery";
 import { useI18n } from "@/i18n/provider";
 import { TopBar } from "@/components/shell/TopBar";
+import { AdSlot } from "@/components/AdSlot";
 import { ResultExits } from "@/components/divination/ResultExits";
 import { forecastChoice } from "@/lib/divination";
 import { parse, scratch, useApi, useBrowserValue } from "@/lib/hooks";
@@ -54,6 +55,7 @@ export default function Page() {
         <ResultExits recommendation={null} journal={{kind:"OUTLOOK", label:o.sign+" · "+o.start+" — "+o.end, prompt:o.step}} />
       </>}
       <p className="text-center text-xs text-muted">{t.common.entertainment}</p>
+      <AdSlot ready={Boolean(o && !list.loading && !result.loading && !list.error && !result.error)} />
     </div>
   </main>;
 }

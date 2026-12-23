@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { discovery } from "@/i18n/discovery";
 import { useState } from "react";
+import { AdSlot } from "@/components/AdSlot";
 import { Orb } from "@/components/divination/fx/Orb";
 import { ProfileSections } from "@/components/divination/ProfileSections";
 import { ResultExits } from "@/components/divination/ResultExits";
@@ -191,6 +192,9 @@ export default function ZodiacPage() {
           )}
         </div>
       )}
+      <div className="relative px-5">
+        <AdSlot ready={Boolean(code && profile.data)} />
+      </div>
     </main>
   );
 }

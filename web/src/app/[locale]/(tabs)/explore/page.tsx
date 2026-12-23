@@ -1,6 +1,7 @@
 "use client";
 import { AssessmentShelf } from "@/components/AssessmentShelf";
 import { growth } from "@/i18n/growth";
+import { unlock } from "@/i18n/unlock";
 import { discovery } from "@/i18n/discovery";
 
 import { stars } from "@/i18n/stars";
@@ -49,7 +50,7 @@ export default function ExplorePage() {
       key: "cards",
       games: [
         { path: "/tarot/daily", title: t.draw.title, desc: t.explore.dailyDesc, freq: t.explore.oncePerDay, art: "icon-tarot" },
-        ...(features.membership ? [{ path: "/tarot/spread", title: d.spread, desc: d.sample, freq: t.common.free, icon: "cards" } satisfies Game] : []),
+        ...(features.membership ? [{ path: "/tarot/spread", title: d.spread, desc: d.sample, freq: unlock[locale].tag, icon: "cards" } satisfies Game] : []),
         { path: "/tarot/guide", title: s.guide, desc: s.desc, freq: t.common.free, icon: "book" },
         { path: "/tarot/calendar", title: s.calendar, desc: s.calDesc, freq: t.common.free, icon: "calendar" },
         { path: "/lenormand", title: t.lenormand.title, desc: t.lenormand.desc, freq: t.explore.oncePerDay, icon: "cards" },

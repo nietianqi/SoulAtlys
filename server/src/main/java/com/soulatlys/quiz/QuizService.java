@@ -367,6 +367,38 @@ public class QuizService {
         return new Recommendation(q.slug(), q.title(), q.questions().size(), note);
     }
 
+    /** 这套测评现在开放 */
+    public boolean open(String slug) {
+        return content.quiz(slug, Lang.DEFAULT).filter(this::isOpen).isPresent();
+    }
+
+    /** 做过这套测评，而且题目没更新过，能按现在的题目解读 */
+    public boolean answered(long userId, String slug) {
+        return latest(userId, slug) != null;
+    }
+
+    /** 某一次作答；id 为 null 时取最近一次能解读的 */
+    QuizAttempt pick(Viewer viewer, String slug, Long id) {
+        if (id == null) {
+            var a = latest(viewer.requireUser(), slug);
+            if (a == null) throw ApiException.notFound("ATTEMPT_NOT_FOUND", "请先做一次这套测评");
+            return a;
+        }
+        viewer.requireUser();
+        var a = owned(id, viewer);
+        if (!a.getQuizSlug().equals(slug) || a.getAnswers() == null) throw ApiException.notFound("ATTEMPT_NOT_FOUND", "找不到这次测评");
+        if (!sameQuestions(content.quiz(slug, Lang.DEFAULT).orElseThrow(() -> ApiException.notFound("QUIZ_NOT_FOUND", "测评不存在")), a)) {
+            throw ApiException.conflict("QUIZ_VERSION_CHANGED", "题目已经更新，请重新做一次");
+        }
+        return a;
+    }
+
+    private QuizAttempt latest(long userId, String slug) {
+        var q = content.quiz(slug, Lang.DEFAULT).orElse(null);
+        return q == null ? null : attempts.findByUserIdAndQuizSlugOrderByCreatedAtDescIdDesc(userId, slug).stream()
+                .filter(a -> a.getAnswers() != null && sameQuestions(q, a)).findFirst().orElse(null);
+    }
+
     /** 记录和现在的题目能否对上。加减题目时忘了升级版本，题数也会对不上，不能按现在的题目重算 */
     private static boolean sameQuestions(QuizDef q, QuizAttempt a) {
         return q.version().equals(a.getQuizVersion())
@@ -400,7 +432,7 @@ public class QuizService {
                 kind(q), readings(q, counts), q.source(), next(q.slug(), done, true, lang));
     }
 
-    private static String kind(QuizDef q) {
+    static String kind(QuizDef q) {
         return q.scaled() ? "SCALE" : "CHOICE";
     }
 
@@ -444,7 +476,7 @@ public class QuizService {
         return java.math.BigInteger.valueOf(a).divide(java.math.BigInteger.valueOf(a).gcd(java.math.BigInteger.valueOf(b))).longValue() * b;
     }
 
-    private static List<Reading> readings(QuizDef q, Map<String, Integer> counts) {
+    static List<Reading> readings(QuizDef q, Map<String, Integer> counts) {
         var list = q.behaviors().stream().map(b -> {
             int n = counts.getOrDefault(b.key(), 0);
             ResultText t = text(q, b.key(), counts);
@@ -526,7 +558,7 @@ public class QuizService {
         return answers.stream().map(String::valueOf).collect(Collectors.joining(","));
     }
 
-    private static Map<String, Integer> count(QuizDef q, List<Integer> answers) {
+    static Map<String, Integer> count(QuizDef q, List<Integer> answers) {
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (Behavior b : q.behaviors()) counts.put(b.key(), 0);
         for (int i = 0; i < answers.size(); i++) {

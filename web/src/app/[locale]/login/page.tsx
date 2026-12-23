@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { PasswordForm, PasswordInput } from "@/components/account/PasswordForm";
@@ -17,6 +18,7 @@ type Provider = "google" | "apple";
 type Options = {google:boolean; apple:boolean; demo:boolean; mail:boolean; origin:string};
 type Challenge = {proof:string; state:string};
 type Result = {session:Session|null; linkEmail:string|null};
+type Draft = {email:string; terms:boolean; sent:boolean; devCode:string};
 
 export default function LoginPage(){
   const visit=usePrivateVisit();
@@ -79,6 +81,18 @@ function LoginForm(){
     },0);
     return ()=>{active=false;clearTimeout(timer);};
   },[complete,copy.failed,locale]);
+
+  // 离开这个页面表单会清空（usePrivateVisit）。去看条款前存一份，回来取出后就删掉
+  const keepDraft=()=>scratch.set("loginDraft",{email,terms,sent,devCode} satisfies Draft);
+  useEffect(()=>{
+    const timer=setTimeout(()=>{
+      const draft=scratch.get<Draft>("loginDraft");
+      if(!draft) return;
+      scratch.remove("loginDraft");
+      setEmail(draft.email);agree(draft.terms);setSent(draft.sent);showCode(draft.devCode);
+    },0);
+    return ()=>clearTimeout(timer);
+  },[]);
 
   useEffect(()=>{
     if(seconds<=0) return;
@@ -190,7 +204,10 @@ function LoginForm(){
       </label>}
       {!link && !byPassword && <label className="flex min-h-11 items-start gap-3 text-sm leading-6">
         <input type="checkbox" checked={terms} onChange={e=>agree(e.target.checked)} className="mt-1 size-5 shrink-0 accent-[var(--tab-active)]"/>
-        {t.login.terms}
+        <span className="[&:lang(ko)]:break-keep">{t.login.terms.split(/\{(terms|privacy)\}/).map((part,i)=>part==="terms"||part==="privacy"?
+          <Link key={i} href={href(part==="terms"?"/terms":"/privacy-policy")} onNavigate={keepDraft} className="text-tab underline underline-offset-4">
+            {t.legal[part]}
+          </Link>:part)}</span>
       </label>}
       {devCode && <p className="rounded-xl bg-[var(--chip-on)] p-3 text-sm">{fmt(t.login.devCode,{code:devCode})}</p>}
       {message && <p role="status" className="text-sm text-tab">{message}</p>}

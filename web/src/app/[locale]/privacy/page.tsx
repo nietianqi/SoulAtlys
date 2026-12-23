@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { Reauth, type ReauthToken } from "@/components/privacy/Reauth";
 import { TopBar } from "@/components/shell/TopBar";
+import { ads } from "@/i18n/ads";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api, downloadFile } from "@/lib/api";
 import { scratch, useApi } from "@/lib/hooks";
@@ -62,6 +64,7 @@ export default function PrivacyPage() {
           <Link href={href("/privacy/ticket")} className="min-h-11 text-[13px] text-muted underline">
             {t.privacy.ticket}
           </Link>
+          <LegalLinks />
         </div>
       </main>
     );
@@ -72,6 +75,9 @@ export default function PrivacyPage() {
       <TopBar title={t.privacy.title} backHref={href("/me")} />
       <div className="flex flex-col gap-5 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
         <p className="text-[13px] leading-6 text-muted">{t.privacy.lead}</p>
+        {process.env.NEXT_PUBLIC_ADSENSE_CLIENT && <Link href={href("/ads")} className="flex min-h-11 items-center justify-between text-[14px] text-tab">
+          {ads[locale].title}<Icon name="chevronRight" size={16} />
+        </Link>}
         {summary.loading && !s && <p className="text-center text-muted">{t.common.loading}</p>}
         {summary.error && <p className="text-center text-danger">{t.common.error}</p>}
         {err && (
@@ -174,6 +180,7 @@ export default function PrivacyPage() {
             </Link>
           </section>
         )}
+        <LegalLinks />
       </div>
     </main>
   );

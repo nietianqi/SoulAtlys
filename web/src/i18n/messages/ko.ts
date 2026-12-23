@@ -464,6 +464,7 @@ const ko: Messages = {
     doneAt: "완료 시간: {time}",
     backHome: "홈으로",
   },
+  legal: { terms: "이용약관", privacy: "개인정보 처리방침" },
   login: {
     title: "로그인",
     lead: "이메일로 로그인해 기록과 셀프 체크 결과를 저장하세요.",
@@ -472,8 +473,8 @@ const ko: Messages = {
     resend: "다시 받기",
     code: "6자리 인증 코드",
     submit: "로그인",
-    terms: "이용약관과 개인정보 안내를 읽고 동의합니다",
-    termsRequired: "처음 로그인할 때는 이용약관과 개인정보 안내에 동의해야 해요.",
+    terms: "{terms}과 {privacy}을 읽고 동의합니다",
+    termsRequired: "처음 로그인할 때는 이용약관과 개인정보 처리방침에 동의해야 해요.",
     codeSent: "인증 코드를 보냈어요. 10분 동안 유효해요.",
     devCode: "개발 환경 인증 코드: {code}",
     invalidCode: "인증 코드가 틀렸거나 만료됐어요.",

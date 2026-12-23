@@ -8,6 +8,7 @@ import { ThemeSync } from "@/components/shell/ThemeSync";
 import { isLocale, locales } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { I18nProvider } from "@/i18n/provider";
+import { adsenseClient } from "@/lib/adsense";
 import { SessionProvider } from "@/lib/session";
 import { themeInitScript } from "@/lib/theme";
 import "../globals.css";
@@ -27,7 +28,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   const t = getMessages(isLocale(locale) ? locale : "zh-Hans");
-  return { title: t.meta.title, description: t.meta.description };
+  const client = adsenseClient();
+  return {
+    title: t.meta.title, description: t.meta.description,
+    ...(client && { other: { "google-adsense-account": client } }),
+  };
 }
 
 export const viewport: Viewport = {

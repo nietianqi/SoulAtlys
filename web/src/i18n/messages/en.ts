@@ -464,6 +464,7 @@ const en: Messages = {
     doneAt: "Completed: {time}",
     backHome: "Back to home",
   },
+  legal: { terms: "Terms of Service", privacy: "Privacy Policy" },
   login: {
     title: "Sign in",
     lead: "Sign in with your email to keep your notes and self-check records.",
@@ -472,8 +473,8 @@ const en: Messages = {
     resend: "Send again",
     code: "6-digit code",
     submit: "Sign in",
-    terms: "I have read and agree to the Terms of Service and Privacy Notice",
-    termsRequired: "Please agree to the Terms of Service and Privacy Notice to sign in for the first time.",
+    terms: "I have read and agree to the {terms} and {privacy}",
+    termsRequired: "Please agree to the Terms of Service and Privacy Policy to sign in for the first time.",
     codeSent: "Code sent. It's valid for 10 minutes.",
     devCode: "Dev environment code: {code}",
     invalidCode: "That code is wrong or has expired.",

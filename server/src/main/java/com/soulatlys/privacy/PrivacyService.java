@@ -299,6 +299,15 @@ public class PrivacyService {
                             select r.refund_no, o.order_no, r.amount, r.reason, r.status, r.created_at, r.done_at
                             from refund r join payment_order o on o.id = r.order_id
                             where o.user_id = :u and r.created_at >= :from and r.created_at < :to order by r.created_at""", p));
+                    out.put("unlockOrders", rows("""
+                            select order_no, item, target, amount, status, paid_amount, refund_state, created_at, paid_at from unlock_order
+                            where user_id = :u and created_at >= :from and created_at < :to order by created_at""", p));
+                    out.put("unlocks", rows("""
+                            select item, target, via, uses, used, revoked, created_at, expires_at from unlock_grant
+                            where user_id = :u and created_at >= :from and created_at < :to order by created_at""", p));
+                    out.put("adViews", rows("""
+                            select item, target, provider, started_at, done_at from ad_view
+                            where user_id = :u and started_at >= :from and started_at < :to order by started_at""", p));
                 }
                 case "NOTIFICATIONS" -> out.put("notifications", rows("""
                         select kind, params, link, created_at, read_at from notification
@@ -317,7 +326,8 @@ public class PrivacyService {
     public ClosurePreview preview(long userId) {
         active(userId);
         List<String> retained = new ArrayList<>();
-        if (count("select count(*) from booking where user_id = :u and status not in ('LOCKED', 'LOCK_EXPIRED')", userId) > 0) retained.add("BOOKINGS");
+        if (count("select count(*) from booking where user_id = :u and status not in ('LOCKED', 'LOCK_EXPIRED')", userId)
+                + count("select count(*) from unlock_order where user_id = :u and paid_at is not null", userId) > 0) retained.add("BOOKINGS");
         if (count("select count(*) from community_report where reporter_id = :u", userId) > 0) retained.add("REPORTS");
         if (count("select count(*) from post where author_id = :u", userId) + count("select count(*) from post_comment where author_id = :u", userId) > 0) {
             retained.add("EVIDENCE");
@@ -338,6 +348,9 @@ public class PrivacyService {
         if (db.sql("select count(*) from growth_customer where user_id=:u and (checkout_id is not null or (state not in ('none','canceled','incomplete_expired') and cancel_end=false))")
                 .param("u",userId).query(Long.class).single()>0)
             throw ApiException.conflict("SUBSCRIPTION_OPEN", "请先在会员页关闭续费或结束待支付订单");
+        if (count("select count(*) from unlock_order where user_id = :u and status = 'WAITING'", userId) > 0) {
+            throw ApiException.conflict("PAYMENT_PENDING", "付款还在确认中，请稍后再注销");
+        }
         if (isProvider(userId)) throw ApiException.conflict("PROVIDER_CLOSURE", "服务者账号请先联系运营处理排班和结算");
         requireReauth(userId, reauth, true);
         var now = times.nowUtc();
@@ -359,6 +372,11 @@ public class PrivacyService {
                 "update app_user set password_hash = null, keep_readings = null where id = :u",
                 "delete from matter where user_id = :u",
                 "delete from growth_customer where user_id = :u",
+                "delete from unlock_grant where user_id = :u",
+                "delete from ad_view where user_id = :u",
+                // 付过的单子作账务凭证留着，但不再留是哪一套测评；没付的直接删
+                "delete from unlock_order where user_id = :u and paid_at is null",
+                "update unlock_order set target = '' where user_id = :u",
                 "delete from reading_meter where user_id = :u",
                 "delete from spread_access where user_id = :u",
                 "delete from tarot_saved where user_id = :u",
@@ -436,6 +454,11 @@ public class PrivacyService {
         db.sql("""
                         select r.refund_no as code, r.status, r.created_at as starts_at from refund r join payment_order o on o.id = r.order_id
                         where o.user_id = :u and r.status <> 'SUCCEEDED' order by r.created_at""")
+                .param("u", userId).query(OpenRow.class).list()
+                .forEach(r -> items.add(new OpenItem("REFUND", r.code(), r.status(), Times.iso(r.startsAt()))));
+        db.sql("""
+                        select refund_no as code, refund_state as status, created_at as starts_at from unlock_order
+                        where user_id = :u and refund_state in ('PENDING', 'FAILED') order by created_at""")
                 .param("u", userId).query(OpenRow.class).list()
                 .forEach(r -> items.add(new OpenItem("REFUND", r.code(), r.status(), Times.iso(r.startsAt()))));
         return items;

@@ -2,7 +2,7 @@ export const growth = {
   "zh-Hans": {
     "title": "成长会员",
     "price": "每月 ¥980 · 自动续费，取消后当期可用",
-    "perks": "每日三张牌阵 · 每个订阅周期 60 次云端解牌",
+    "perks": "每日三张牌阵 · 每个订阅周期 60 次云端解牌 · 测评深度报告",
     "subscribe": "前往 Stripe 订阅",
     "manage": "管理订阅与取消续费",
     "off": "已关闭续费",
@@ -38,7 +38,7 @@ export const growth = {
   "ja": {
     "title": "成長会員",
     "price": "月額 ¥980・自動更新、解約後は期間末まで有効",
-    "perks": "毎日3枚引き・契約期間ごとにクラウド解説60回",
+    "perks": "毎日3枚引き・契約期間ごとにクラウド解説60回・テストの詳細レポート",
     "subscribe": "Stripeで登録",
     "manage": "契約管理・自動更新の停止",
     "off": "更新停止済み",
@@ -74,7 +74,7 @@ export const growth = {
   "en": {
     "title": "Growth membership",
     "price": "¥980 monthly · auto-renews until canceled, access through period end",
-    "perks": "Daily three-card spread · 60 cloud replies per billing cycle",
+    "perks": "Daily three-card spread · 60 cloud replies per billing cycle · in-depth assessment reports",
     "subscribe": "Subscribe via Stripe",
     "manage": "Manage or cancel renewal",
     "off": "Renewal off",
@@ -110,7 +110,7 @@ export const growth = {
   "ko": {
     "title": "성장 회원",
     "price": "월 ¥980 자동 갱신, 해지 후 기간 말까지 이용",
-    "perks": "매일 카드 3장 · 결제 주기당 클라우드 답변 60회",
+    "perks": "매일 카드 3장 · 결제 주기당 클라우드 답변 60회 · 검사 심층 리포트",
     "subscribe": "Stripe 구독",
     "manage": "구독 관리 및 해지",
     "off": "갱신 중지",

@@ -32,7 +32,7 @@ public class Membership {
         this.db=db; this.times=times; this.gateway=gateway; this.json=json; this.app=app; this.tx=tx;
     }
     record Customer(String customerId,String subscriptionId,String state,boolean cancelEnd,String checkoutId){}
-    record Access(LocalDateTime startsAt,LocalDateTime endsAt){}
+    public record Access(LocalDateTime startsAt,LocalDateTime endsAt){}
     /** 从 Stripe 读到的最新状态。touch=false 表示没有订阅，不改动现有权益。 */
     private record Remote(String sub,String state,boolean cancel,String checkout,boolean touch,LocalDateTime start,LocalDateTime end){}
     public record Status(boolean enabled,boolean active,boolean manage,boolean cancelEnd,boolean pending,String until,boolean ai,int remaining){}
@@ -42,7 +42,10 @@ public class Membership {
         return !key.isBlank() && !secret.isBlank() && price.matches("price_[a-zA-Z0-9]+")
             && origin.matches("https://[a-zA-Z0-9.-]+(:[0-9]+)?");
     }
-    void lock(long u) {
+    /** 价格、支付和模型都配好了，能开通会员 */
+    public boolean onSale() {return configured() && aiReady() && app.stage()>=4;}
+    public boolean aiReady() {return !aiKey.isBlank();}
+    public void lock(long u) {
         if(db.sql("select id from app_user where id=:u and status='ACTIVE' for update").param("u",u).query(Long.class).optional().isEmpty())
             throw ApiException.unauthorized();
     }
@@ -50,21 +53,26 @@ public class Membership {
         return db.sql("select customer_id, subscription_id, state, cancel_end, checkout_id from growth_customer where user_id=:u")
             .param("u",u).query(Customer.class).optional().orElse(null);
     }
-    Access access(long u) {
+    public Access access(long u) {
         if(app.stage()<4) return null;
         return db.sql("select starts_at,ends_at from spread_access where user_id=:u and starts_at<=:now and ends_at>:now")
             .param("u",u).param("now",times.nowUtc()).query(Access.class).optional().orElse(null);
     }
-    int remaining(long u, Access a) {
-        return Math.max(0,60-db.sql("select count(*) from reading_meter where user_id=:u and period_start=:s and (tokens is not null or created_at>:cut)")
+    public int remaining(long u, Access a) {
+        return Math.max(0,60-db.sql("select count(*) from reading_meter where user_id=:u and period_start=:s and grant_id is null and (tokens is not null or created_at>:cut)")
             .param("u",u).param("s",a.startsAt()).param("cut",times.nowUtc().minusMinutes(3)).query(Integer.class).single());
+    }
+    /** 单次解锁的某一份已经用了几次。和会员次数一样，没有成功的回复不算 */
+    public int spent(long grant) {
+        return db.sql("select count(*) from reading_meter where grant_id=:g and (tokens is not null or created_at>:cut)")
+            .param("g",grant).param("cut",times.nowUtc().minusMinutes(3)).query(Integer.class).single();
     }
     @GetMapping
     public Status status(Viewer viewer) {
         long u=viewer.requireUser();
         var c=customer(u);
         var a=access(u);
-        return new Status(configured() && !aiKey.isBlank() && app.stage()>=4,a!=null,c!=null && c.subscriptionId()!=null,
+        return new Status(onSale(),a!=null,c!=null && c.subscriptionId()!=null,
             c!=null && c.cancelEnd(),c!=null && c.checkoutId()!=null,a==null?null:Times.iso(a.endsAt()),
             !aiKey.isBlank(),a==null?0:remaining(u,a));
     }

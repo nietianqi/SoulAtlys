@@ -181,6 +181,12 @@ public final class Content {
     /** about 说明维度看的是什么，只有维度测评填写 */
     public record Behavior(String key, String label, String about) {}
 
+    /**
+     * 深度报告里每一项的正文（report.json）。情境测评写 gain（这样做照顾到什么）和 cost（什么时候会卡住），
+     * 维度测评写 high、low（偏高、偏低时各自的长处和要留意的地方）；step 是可以试的说法或做法。
+     */
+    public record Deep(String gain, String cost, String high, String low, String step) {}
+
     /** 情境测评写 options；维度测评写 behavior（所属维度）和 reverse（反向计分），选项由 scale 展开 */
     public record Question(String id, String prompt, List<Option> options, String behavior, Boolean reverse) {}
 

@@ -8,6 +8,7 @@ import { fmt, useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { scratch, useBrowserValue } from "@/lib/hooks";
 import { errorText, useQuery } from "@/lib/talk";
+import { isUnlockOrder } from "@/lib/unlock";
 
 /** 开发环境的模拟支付页（server 开启 app.mock-payments 时才有）。真实渠道接入后由渠道页面代替 */
 export default function SandboxPayPage() {
@@ -16,13 +17,14 @@ export default function SandboxPayPage() {
   const query = useQuery();
   const code = useBrowserValue(() => scratch.get<string>("payingCode"));
   const order = query?.get("order") ?? null;
+  const single = isUnlockOrder(order);
   const [err, setErr] = useState<string | null>(null);
 
   const finish = async (result: "SUCCEEDED" | "FAILED" | null) => {
     setErr(null);
     try {
-      if (order && result) await api(`/dev/payments/${order}/notify`, { method: "POST", body: { result } });
-      router.replace(href(code ? `/talk/bookings/${code}/result` : "/bookings"));
+      if (order && result) await api(`/dev/${single ? "unlocks" : "payments"}/${order}/notify`, { method: "POST", body: { result } });
+      router.replace(href(single ? `/unlock?order=${order}` : code ? `/talk/bookings/${code}/result` : "/bookings"));
     } catch (e) {
       setErr(errorText(t, e));
     }

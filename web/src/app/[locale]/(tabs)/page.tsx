@@ -7,6 +7,7 @@ import { ThemedArt, type ArtName } from "@/components/art/ThemedArt";
 import { Icon } from "@/components/icons";
 import { TodayMood } from "@/components/journal/HomeCards";
 import { Entrances, LookBack } from "@/components/matter/HomeAsk";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { fmt, useI18n } from "@/i18n/provider";
 import { tokyoHour, useApi, useBrowserValue } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
@@ -187,6 +188,7 @@ export default function HomePage() {
             </ul>
           </section>
         )}
+        <LegalLinks />
       </div>
     </main>
   );

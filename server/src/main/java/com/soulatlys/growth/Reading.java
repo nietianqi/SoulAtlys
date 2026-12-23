@@ -5,6 +5,8 @@ import com.soulatlys.common.*;
 import com.soulatlys.content.Lang;
 import com.soulatlys.safety.SafetyService;
 import com.soulatlys.tarot.TarotService;
+import com.soulatlys.unlock.Item;
+import com.soulatlys.unlock.Unlocks;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -21,16 +23,25 @@ public class Reading {
     private final TransactionTemplate tx;
     private final Times times;
     private final JdbcClient db;
+    private final Unlocks unlocks;
     @Value("${OPENAI_READING_MODEL:gpt-5-mini}") String model;
 
     public Reading(Membership membership,Gateway gateway,TarotService tarot,SafetyService safety,
-                   TransactionTemplate tx,Times times,JdbcClient db) {
+                   TransactionTemplate tx,Times times,JdbcClient db,Unlocks unlocks) {
+        this.unlocks=unlocks;
         this.membership=membership; this.gateway=gateway; this.tarot=tarot; this.safety=safety;
         this.tx=tx; this.times=times; this.db=db;
     }
     public record Turn(String question,String answer){}
     public record Ask(UUID id,boolean consent,String card,List<Turn> history,String question){}
+    /** remaining 是会员本期和单次解锁合计还剩几次 */
     public record Reply(String answer,int remaining){}
+
+    /** 先用会员的次数，用完或不是会员时用单次付费、看广告换来的次数 */
+    private int left(long u) {
+        var a=membership.access(u);
+        return (a==null?0:membership.remaining(u,a))+unlocks.credits(u,Item.READING);
+    }
 
     private void validate(String text,int max) {
         if(text==null || text.isBlank() || text.length()>max)
@@ -56,19 +67,19 @@ public class Reading {
         var card=tarot.today(viewer,null,lang).card();
         if(!card.code().equals(ask.card())) throw ApiException.conflict("CARD_CHANGED","请重新打开今日一牌");
         String id=ask.id().toString();
-        var a=tx.execute(status->{
+        tx.executeWithoutResult(status->{
             membership.lock(u);
             var access=membership.access(u);
-            if(access==null) throw new ApiException(HttpStatus.FORBIDDEN,"MEMBER_REQUIRED","需要会员");
             if(db.sql("select count(*) from reading_meter where user_id=:u and request_id=:id")
                 .param("u",u).param("id",id).query(Integer.class).single()>0) throw ApiException.conflict("DUPLICATE","请勿重复发送");
-            if(membership.remaining(u,access)<=0) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,"LIMIT","本周期额度已用完");
             if(db.sql("select count(*) from reading_meter where user_id=:u and tokens is null and created_at>:cut")
                 .param("u",u).param("cut",times.nowUtc().minusMinutes(3)).query(Integer.class).single()>0)
                 throw ApiException.conflict("IN_PROGRESS","请等待上一轮完成");
-            db.sql("insert into reading_meter(user_id,request_id,period_start,created_at) values(:u,:id,:s,:t)")
-                .param("u",u).param("id",id).param("s",access.startsAt()).param("t",times.nowUtc()).update();
-            return access;
+            boolean member=access!=null && membership.remaining(u,access)>0;
+            Long grant=member?null:unlocks.take(u,Item.READING);
+            if(!member && grant==null) throw access==null?Unlocks.locked():new ApiException(HttpStatus.TOO_MANY_REQUESTS,"LIMIT","本周期额度已用完");
+            db.sql("insert into reading_meter(user_id,request_id,period_start,created_at,grant_id) values(:u,:id,:s,:t,:g)")
+                .param("u",u).param("id",id).param("s",member?access.startsAt():times.nowUtc()).param("t",times.nowUtc()).param("g",grant).update();
         });
         try {
             String instructions="Reply in "+lang.tag()+" in under 180 words. Reflect on today's tarot card "+card.nameEn()+
@@ -88,7 +99,7 @@ public class Reading {
                 .param("n",response.path("usage").path("total_tokens").asInt(0)).param("u",u).param("id",id)
                 .param("cut",times.nowUtc().minusMinutes(3)).update();
             if(changed!=1) throw Gateway.unavailable();
-            return new Reply(answer,membership.remaining(u,a));
+            return new Reply(answer,left(u));
         } catch(RuntimeException ex) {
             db.sql("delete from reading_meter where user_id=:u and request_id=:id and tokens is null").param("u",u).param("id",id).update();
             throw ex;

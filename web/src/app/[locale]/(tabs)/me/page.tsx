@@ -8,6 +8,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { Icon, type IconName } from "@/components/icons";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { locales, localeNames, type Locale } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
@@ -172,7 +173,8 @@ export default function MePage() {
           {t.me.logout}
         </button>
       )}
-      <p className="pb-2 text-center text-[12px] text-soft">SoulAtlys · M{stage}</p>
+      <LegalLinks />
+      <p className="-mt-3 pb-2 text-center text-[12px] text-soft">SoulAtlys · M{stage}</p>
     </main>
   );
 }

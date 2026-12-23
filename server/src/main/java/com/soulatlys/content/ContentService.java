@@ -47,7 +47,9 @@ public class ContentService {
             List<LotDef> lots,
             List<OutlookDef> outlook,
             Phrases phrases,
-            List<QuizDef> quizzes) {}
+            List<QuizDef> quizzes,
+            /** 测评编号 → 做法或维度 → 深度报告正文 */
+            Map<String, Map<String, Content.Deep>> reports) {}
 
     /** 生命灵数的全部结果：1–9，以及中途保留的 11、22、33 */
     public static final Set<Integer> LIFE_PATH_NUMBERS = Set.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22, 33);
@@ -95,12 +97,14 @@ public class ContentService {
                     read(mapper, dir + "lots.json", new TypeReference<>() {}),
                     read(mapper, dir + "outlook.json", new TypeReference<>() {}),
                     read(mapper, dir + "phrases.json", new TypeReference<>() {}),
-                    read(mapper, dir + "quizzes.json", new TypeReference<List<QuizDef>>() {}).stream().map(QuizDef::expanded).toList()));
+                    read(mapper, dir + "quizzes.json", new TypeReference<List<QuizDef>>() {}).stream().map(QuizDef::expanded).toList(),
+                    read(mapper, dir + "report.json", new TypeReference<>() {})));
         }
         Divination base = divination.get(Lang.DEFAULT);
         divination.forEach((lang, d) -> {
             validateDivination(lang.tag(), d);
             validateQuizzes(lang.tag(), d.quizzes());
+            validateReports(lang.tag(), d.quizzes(), d.reports());
             if (lang != Lang.DEFAULT) {
                 validateSameStructure(lang.tag(), base, d);
                 validateSameQuizzes(lang.tag(), base.quizzes(), d.quizzes());
@@ -180,6 +184,10 @@ public class ContentService {
         return quizzes(lang).stream().filter(q -> q.slug().equals(slug)).findFirst();
     }
 
+    public Content.Deep deep(String slug, String key, Lang lang) {
+        return divination.get(lang).reports().get(slug).get(key);
+    }
+
     private static <T> T read(JsonMapper mapper, String path, TypeReference<T> type) {
         try (InputStream in = new ClassPathResource(path).getInputStream()) {
             return mapper.readValue(in, type);
@@ -217,6 +225,20 @@ public class ContentService {
             if (q.tie() == null) throw new IllegalStateException(at + " 缺少并列结果文案");
             requirePlaceholders(at + " tie", q.tie().observation(), "{labels}");
             requireText(at + " tie", q.tie().condition(), q.tie().tip());
+        }
+    }
+
+    /** 每套测评的每一项都要有深度报告正文，收了钱不能缺页 */
+    static void validateReports(String where, List<QuizDef> quizzes, Map<String, Map<String, Content.Deep>> reports) {
+        for (QuizDef q : quizzes) {
+            var texts = reports.get(q.slug());
+            if (texts == null) throw new IllegalStateException(where + " 缺少深度报告：" + q.slug());
+            for (var b : q.behaviors()) {
+                String at = where + " report " + q.slug() + " " + b.key();
+                var d = texts.get(b.key());
+                if (d == null) throw new IllegalStateException("缺少 " + at);
+                requireText(at, d.step(), q.scaled() ? d.high() : d.gain(), q.scaled() ? d.low() : d.cost());
+            }
         }
     }
 

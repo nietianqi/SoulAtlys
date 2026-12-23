@@ -14,7 +14,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 @org.springframework.scheduling.annotation.EnableScheduling
-@EnableConfigurationProperties(AppConfig.AppProperties.class)
+@EnableConfigurationProperties({AppConfig.AppProperties.class, com.soulatlys.unlock.UnlockSettings.class})
 public class AppConfig implements WebMvcConfigurer {
 
     @Bean

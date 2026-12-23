@@ -4,6 +4,7 @@ import { discovery } from "@/i18n/discovery";
 import { useState } from "react";
 import Link from "next/link";
 import { TopBar } from "@/components/shell/TopBar";
+import { AdSlot } from "@/components/AdSlot";
 import { TarotCardFace } from "@/components/tarot/TarotCardFace";
 import { DetailRows, Keywords } from "@/components/divination/Detail";
 import { notes } from "@/i18n/notes";
@@ -97,6 +98,8 @@ function Study({ cards }: { cards: GuideCard[] }) {
           </>}
         </section>
       ) : !practice && <p className="p-5 text-center">{s.none}</p>}
+      {/* 练习时下面是答题按钮，不放广告 */}
+      <AdSlot ready={!practice && Boolean(selected)} />
       {!practice && <div className="grid grid-cols-2 gap-2">
         {visible.map(({ card }, i) => <button key={card.code} aria-pressed={i === index} className="glass flex min-h-14 items-center gap-2 rounded-2xl px-3 text-left text-sm aria-pressed:ring-1 aria-pressed:ring-tab"
           onClick={() => { choose(i); window.scrollTo(0, 0); }}>

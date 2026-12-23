@@ -6,6 +6,7 @@ import { portrait } from "@/i18n/portrait";
 
 import { care } from "@/i18n/care";
 import { SmallStep } from "@/components/SmallStep";
+import { ReportOffer } from "@/components/unlock/ReportOffer";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
@@ -180,6 +181,7 @@ export default function QuizResultPage() {
           <p className="text-sm leading-6 text-muted">{flow.suggestion}</p>
           <SmallStep key={result.attemptId + (tip ?? "")} tip={tip ?? result.tip} quiz={result.title} back={`/quiz/${slug}/result`} />
         </div>
+        <ReportOffer slug={slug} attempt={result.saved ? result.attemptId : null}/>
         {result.next && <Link href={href(`/quiz/${result.next.slug}`)} className="glass flex min-h-14 items-center gap-3 rounded-[18px] px-4 py-3 text-[14px]">
           <Icon name="compass" size={18} className="shrink-0 text-tab"/>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5"><small className="text-muted">{mine.next}</small>
