@@ -148,7 +148,12 @@ public class PrivacyService {
         return new Reauth(token, Times.iso(now.plus(REAUTH_TTL)));
     }
 
-    /** 核对重新验证的凭证；consume 为 true 时用过即作废（注销） */
+    /** 核对并作废重新验证的凭证：设置、修改登录密码 */
+    @Transactional
+    public void consumeReauth(long userId, String token) {
+        requireReauth(userId, token, true);
+    }
+
     /** 只核对、不消耗再验证凭据：注销前先确认本人，再处理外部订单 */
     @Transactional(readOnly = true)
     public void verifyReauth(long userId, String token) {
@@ -156,6 +161,7 @@ public class PrivacyService {
         requireReauth(userId, token, false);
     }
 
+    /** 核对重新验证的凭证；consume 为 true 时用过即作废（注销） */
     private void requireReauth(long userId, String token, boolean consume) {
         if (token == null || token.isBlank()) throw reauthRequired();
         var now = times.nowUtc();
@@ -320,6 +326,7 @@ public class PrivacyService {
         for (String sql : List.of(
                 "delete from reader_application where user_id = :u",
                 "delete from login_identity where user_id = :u",
+                "update app_user set password_hash = null where id = :u",
                 "delete from growth_customer where user_id = :u",
                 "delete from reading_meter where user_id = :u",
                 "delete from spread_access where user_id = :u",

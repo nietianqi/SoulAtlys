@@ -32,5 +32,8 @@ build/
 ### VS Code ###
 .vscode/
 
+### 本机密钥（照 local.properties.example 填）###
+local.properties
+
 ### 本地 H2 数据（application-h2.properties）###
 data/

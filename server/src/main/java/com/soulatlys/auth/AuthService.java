@@ -27,7 +27,8 @@ public class AuthService {
         }
     }
 
-    public record Session(String token, UserDto user) {}
+    /** offerPassword：刚用验证码注册，页面上问一次要不要设置密码 */
+    public record Session(String token, UserDto user, boolean offerPassword) {}
 
     private final AppUserRepository users;
     private final LoginCodeRepository codes;
@@ -93,21 +94,25 @@ public class AuthService {
         login.consume();
         AppUser user = existing.orElseGet(() -> users.save(new AppUser(email, defaultName(email), safeLocale(locale), now)));
 
-        return issue(user, clientId);
+        return issue(user, clientId, true, existing.isEmpty());
     }
 
     Session issue(AppUser user, String clientId) {
+        return issue(user, clientId, false, false);
+    }
+
+    private Session issue(AppUser user, String clientId, boolean byCode, boolean offerPassword) {
         if (!user.isActive()) throw ApiException.unauthorized();
         var now = times.nowUtc();
         byte[] raw = new byte[32];
         random.nextBytes(raw);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
-        sessions.save(new SessionToken(user.getId(), Hashes.sha256Hex(token), now, props.tokenDays()));
+        sessions.save(new SessionToken(user.getId(), Hashes.sha256Hex(token), now, props.tokenDays(), byCode));
         if (clientId != null) {
             // 登录前在这台设备上抽的牌、翻的答案并入账号，牌面和次数登录前后一致
             usage.mergeGuest(Viewer.guestKey(clientId), Viewer.userKey(user.getId()), times.today());
         }
-        return new Session(token, UserDto.of(user));
+        return new Session(token, UserDto.of(user), offerPassword);
     }
 
     /**

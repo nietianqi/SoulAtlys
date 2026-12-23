@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Pattern;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,10 +30,27 @@ public class AuthController {
 
     public record MeResponse(UserDto user) {}
 
-    private final AuthService auth;
+    public record PasswordLogin(@NotBlank String email, @NotBlank String password) {
+        /** 不让密码跟着请求内容进日志 */
+        @Override
+        public String toString() {
+            return "PasswordLogin";
+        }
+    }
 
-    public AuthController(AuthService auth) {
+    public record NewPassword(@NotBlank String password, String reauth) {
+        @Override
+        public String toString() {
+            return "NewPassword";
+        }
+    }
+
+    private final AuthService auth;
+    private final PasswordService passwords;
+
+    public AuthController(AuthService auth, PasswordService passwords) {
         this.auth = auth;
+        this.passwords = passwords;
     }
 
     @PostMapping("/email/start")
@@ -43,6 +61,23 @@ public class AuthController {
     @PostMapping("/email/verify")
     public Session verify(Viewer viewer, @Valid @RequestBody VerifyRequest req) {
         return auth.verify(req.email(), req.code(), req.acceptTerms(), req.locale(), viewer.clientId());
+    }
+
+    @PostMapping("/password/login")
+    public Session passwordLogin(Viewer viewer, @Valid @RequestBody PasswordLogin req) {
+        return passwords.login(req.email(), req.password(), viewer.clientId());
+    }
+
+    @GetMapping("/password")
+    public PasswordService.Status passwordStatus(Viewer viewer, @RequestHeader(value = "Authorization", required = false) String authorization) {
+        return passwords.status(viewer.requireUser(), ViewerArgumentResolver.bearer(authorization));
+    }
+
+    @PutMapping("/password")
+    public ResponseEntity<Void> setPassword(Viewer viewer, @Valid @RequestBody NewPassword req,
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
+        passwords.set(viewer.requireUser(), ViewerArgumentResolver.bearer(authorization), req.password(), req.reauth());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/me")

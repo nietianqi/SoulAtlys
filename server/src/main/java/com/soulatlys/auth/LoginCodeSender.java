@@ -117,11 +117,21 @@ public class LoginCodeSender {
                 .header("Content-Type","application/json").header("User-Agent","SoulAtlys/1.0")
                 .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(payload))).build();
             var result=client.send(request,HttpResponse.BodyHandlers.ofString());
-            if(result.statusCode()/100!=2 || json.readTree(result.body()).path("id").asString("").isBlank()) throw unavailable();
+            var body=json.readTree(result.body());
+            if(result.statusCode()/100!=2 || body.path("id").asString("").isBlank()) {
+                // 只记状态和错误名（如 401 validation_error），说明文字里可能带邮箱地址
+                log.warn("验证码没有发出：Resend 返回 {} {}", result.statusCode(), body.path("name").asString(""));
+                throw unavailable();
+            }
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw unavailable();
-        } catch (Exception ex) { throw unavailable(); }
+        } catch (ApiException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            log.warn("验证码没有发出：连不上 Resend 或返回内容无法读取（{}）", ex.getClass().getSimpleName());
+            throw unavailable();
+        }
     }
 
     private ApiException unavailable() {

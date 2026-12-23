@@ -1,6 +1,7 @@
 "use client";
 import { growth } from "@/i18n/growth";
 import { discovery } from "@/i18n/discovery";
+import { passwordCopy } from "@/i18n/password";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -49,6 +50,7 @@ export default function MePage() {
     ...(features.membership ? [{ icon: "sparkle" as const, label: growth[locale].title, path: "/growth" }] : []),
     ...(features.readerPilot ? [{ icon: "cards" as const, label: discovery[locale].reader, path: "/reader" }] : []),
     ...(ops.data ? [{ icon: "check" as const, label: t.me.ops, path: "/ops" }] : []),
+    ...(user ? [{ icon: "user" as const, label: passwordCopy[locale].row, path: "/password" }] : []),
     { icon: "lock", label: user ? t.privacy.title : t.privacy.ticket, path: user ? "/privacy" : "/privacy/ticket" },
     { icon: "lifebuoy", label: t.common.help, path: "/help" },
   ];

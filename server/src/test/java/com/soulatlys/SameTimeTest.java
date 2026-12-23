@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.soulatlys.auth.AppUser;
 import com.soulatlys.auth.AppUserRepository;
+import com.soulatlys.auth.PasswordService;
 import com.soulatlys.auth.Viewer;
 import com.soulatlys.common.ApiException;
 import com.soulatlys.common.Times;
@@ -32,6 +33,7 @@ class SameTimeTest {
     @Autowired MoodController moods;
     @Autowired CommunityService community;
     @Autowired AppUserRepository users;
+    @Autowired PasswordService passwords;
     @Autowired Times times;
     @Autowired JdbcClient db;
 
@@ -100,6 +102,25 @@ class SameTimeTest {
             return "ok";
         });
         assertThat(community.blocked(a)).containsExactly(name);
+    }
+
+    /** 同时发很多个请求猜密码，也只能试 5 次 */
+    @Test
+    void guessingAPasswordInParallelStillStopsAfterFive() throws Exception {
+        String email = "guess-" + UUID.randomUUID() + "@example.com";
+        var results = together(6, i -> guess(email) + "," + guess(email));
+        var codes = results.stream().flatMap(r -> java.util.Arrays.stream(r.split(","))).toList();
+        assertThat(codes.stream().filter("PASSWORD_WRONG"::equals)).hasSize(5);
+        assertThat(codes.stream().filter("PASSWORD_LOCKED"::equals)).hasSize(7);
+    }
+
+    private String guess(String email) {
+        try {
+            passwords.login(email, "wrong password", null);
+            return "ok";
+        } catch (ApiException e) {
+            return e.code();
+        }
     }
 
     /** 测试库 H2 不会出现 MySQL 的间隙锁死锁，只能在这里守住这项配置 */

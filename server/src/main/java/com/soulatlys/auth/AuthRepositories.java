@@ -23,4 +23,8 @@ interface SessionTokenRepository extends JpaRepository<SessionToken, Long> {
     @Modifying
     @Query("delete from SessionToken s where s.userId = :userId")
     void deleteByUserId(long userId);
+
+    @Modifying
+    @Query("delete from SessionToken s where s.userId = :userId and s.tokenHash <> :keep")
+    void deleteOthers(long userId, String keep);
 }

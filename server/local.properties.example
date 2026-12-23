@@ -1,0 +1,10 @@
+# 本机专用设置。复制成同目录下的 local.properties 再填，那个文件不会进仓库。
+# 只在 dev 配置下读取，改完要重启后端。不要把密钥写进这个示例文件。
+
+# Resend 的 API 密钥，以 re_ 开头
+RESEND_API_KEY=
+# 发件人，域名须已在 Resend 验证
+AUTH_EMAIL_FROM=SoulAtlys <login@soulatlys.com>
+
+# false：验证码发到真实邮箱。true：不发邮件，验证码直接显示在页面上
+app.expose-dev-code=false

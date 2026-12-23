@@ -95,7 +95,7 @@ class CorrectEntityTimesTest {
     void aNewDatabaseNeedsNoTimeZone() throws Exception {
         upgrade("fresh", "");
         try (var db = DriverManager.getConnection("jdbc:h2:mem:times-fresh" + OPTIONS, "sa", "")) {
-            assertThat(row(db, "select max(cast(\"version\" as int)) from \"flyway_schema_history\"")).isEqualTo("15");
+            assertThat(row(db, "select count(*) from \"flyway_schema_history\" where \"version\" = '15' and \"success\"")).isEqualTo("1");
         }
     }
 

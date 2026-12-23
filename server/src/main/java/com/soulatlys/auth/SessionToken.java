@@ -29,10 +29,15 @@ public class SessionToken {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    /** 这次登录用的是邮箱验证码 */
+    @Column(name = "by_code", nullable = false)
+    private boolean byCode;
+
     protected SessionToken() {}
 
-    public SessionToken(Long userId, String tokenHash, LocalDateTime now, int days) {
+    public SessionToken(Long userId, String tokenHash, LocalDateTime now, int days, boolean byCode) {
         this.userId = userId;
+        this.byCode = byCode;
         this.tokenHash = tokenHash;
         this.createdAt = now;
         this.expiresAt = now.plusDays(days);
@@ -40,6 +45,11 @@ public class SessionToken {
 
     public Long getUserId() {
         return userId;
+    }
+
+    /** 在这个时间之后用邮箱验证码登录的 */
+    public boolean verifiedAfter(LocalDateTime since) {
+        return byCode && createdAt.isAfter(since);
     }
 
     public boolean valid(LocalDateTime now) {
