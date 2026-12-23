@@ -2,7 +2,7 @@
 export const notes = {
   "zh-Hans": {
     "suits": [
-      "22 张大牌讲人生里比较大的主题，从愚者出发，一路走到世界。每日一牌只从这 22 张里抽。",
+      "22 张大牌讲人生里比较大的主题，从愚者出发，一路走到世界。抽牌时大牌和小牌都会出现。",
       "权杖属火，讲行动、热情和想开始的事。",
       "圣杯属水，讲感受、关系和心里的回应。",
       "宝剑属风，讲想法、沟通和要看清的事。",
@@ -53,7 +53,7 @@ export const notes = {
   },
   "en": {
     "suits": [
-      "The 22 major cards speak of life's bigger themes, setting out with the Fool and arriving at the World. The daily card is drawn only from these 22.",
+      "The 22 major cards speak of life's bigger themes, setting out with the Fool and arriving at the World. When you draw, major and minor cards can both appear.",
       "Wands belong to fire: action, enthusiasm and things you want to begin.",
       "Cups belong to water: feelings, relationships and inner responses.",
       "Swords belong to air: thoughts, communication and what needs to be seen clearly.",
@@ -104,7 +104,7 @@ export const notes = {
   },
   "ja": {
     "suits": [
-      "大アルカナ22枚は、人生の大きなテーマを表します。愚者から出発して、世界にたどり着きます。毎日の一枚は、この22枚だけから引きます。",
+      "大アルカナ22枚は、人生の大きなテーマを表します。愚者から出発して、世界にたどり着きます。カードを引くときは、大アルカナも小アルカナも出ます。",
       "ワンドは火。行動、熱意、始めたいことを表します。",
       "カップは水。気持ち、関係、心の反応を表します。",
       "ソードは風。考え、伝え方、はっきり見るべきことを表します。",
@@ -155,7 +155,7 @@ export const notes = {
   },
   "ko": {
     "suits": [
-      "메이저 카드 22장은 삶의 큰 주제를 말해요. 바보에서 출발해 세계에 이르러요. 매일 한 장은 이 22장에서만 뽑아요.",
+      "메이저 카드 22장은 삶의 큰 주제를 말해요. 바보에서 출발해 세계에 이르러요. 카드를 뽑을 땐 메이저와 마이너가 모두 나와요.",
       "완드는 불이에요. 행동과 열정, 시작하고 싶은 일을 말해요.",
       "컵은 물이에요. 감정과 관계, 마음의 반응을 말해요.",
       "소드는 공기예요. 생각과 대화, 또렷이 볼 일을 말해요.",

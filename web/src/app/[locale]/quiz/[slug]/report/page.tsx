@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { Icon } from "@/components/icons";
+import { ClaimPlan, StepText } from "@/components/plan/parts";
 import { TopBar } from "@/components/shell/TopBar";
 import { Notice } from "@/components/ui";
 import { price, Unlock, usePay } from "@/components/unlock/Unlock";
+import { planCopy } from "@/i18n/plan";
 import { quizFlow } from "@/i18n/quizFlow";
 import { fmt, useI18n } from "@/i18n/provider";
 import { unlock } from "@/i18n/unlock";
 import { useDayApi } from "@/lib/dayApi";
-import { formatDate, scratch } from "@/lib/hooks";
+import { formatDate } from "@/lib/hooks";
 import { features } from "@/lib/stage";
 import { useQuery } from "@/lib/talk";
 import { offerPath, type Offer, type QuizReport, type ReportPart } from "@/lib/unlock";
@@ -29,7 +30,7 @@ export default function ReportPage() {
       : `/quizzes/${slug}/report${/^\d+$/.test(attempt) ? `?attempt=${attempt}` : ""}`, locale);
   const offer = useDayApi<Offer>(ready ? offerPath("REPORT", slug) : null, locale);
   const code = report.error?.code;
-  const locked = code === "UNLOCK_REQUIRED" || code === "UNAUTHORIZED";
+  const locked = code === "UNLOCK_REQUIRED" || code === "LOGIN_REQUIRED";
   const again = code === "QUIZ_VERSION_CHANGED" ? u.report.changed : code === "ATTEMPT_NOT_FOUND" ? u.report.first : null;
   const unlocked = (o: Offer) => {
     offer.setData(o);
@@ -87,13 +88,11 @@ function Body({ report: r, offer }: { report: QuizReport; offer: Offer | null })
       <p className="mt-1 text-[13px] leading-6 text-muted">{c.planLead}</p>
       <ol className="mt-3 flex flex-col divide-y divide-line">
         {r.plan.map((d) => <li key={d.day} className="py-3">
-          <p className="text-[13px] font-semibold text-tab">{fmt(c.day, { n: d.day })}{d.kind === "DO" && d.label && ` · ${d.label}`}</p>
-          <p className="mt-1 text-[15px] leading-7">{d.kind === "DO" ? d.text : fmt(c[d.kind], { label: d.label ?? "" })}</p>
+          <p className="text-[13px] font-semibold text-tab">{fmt(c.day, { n: d.day })} · {planCopy[locale].kinds[d.kind].title}</p>
+          <div className="mt-1"><StepText step={d} /></div>
         </li>)}
       </ol>
-      {!r.sample && <Link href={href("/journal/new")} className="btn-ghost glass-strong mt-2" onClick={() => scratch.set("journalSource", {
-        kind: "QUIZ", label: r.title, prompt: r.plan.filter((d) => d.text).map((d) => d.text).join("\n"),
-      })}><Icon name="pen" size={16} />{c.write}</Link>}
+      {!r.sample && r.attemptId !== null && <ClaimPlan slug={r.slug} attempt={r.attemptId} />}
     </section>
     <p className="text-[13px] leading-6 text-soft">{c.note}</p>
     {r.source && <p className="text-[13px] leading-6 text-soft"><strong className="font-semibold">{quizFlow[locale].source}</strong> · {r.source}</p>}

@@ -1,15 +1,5 @@
 export const discovery = {
   "zh-Hans": {
-    "spread": "三张塔罗牌阵",
-    "positions": [
-      "现状",
-      "感受",
-      "下一步"
-    ],
-    "sample": "固定示例 · 非个人抽牌",
-    "member": "每天一组，东京时间零点更新。",
-    "draw": "抽取今天的三张牌",
-    "choose": "依次翻牌，点已翻开的牌回看",
     "love": "恋爱关系专题",
     "scenes": [
       "心动",
@@ -95,16 +85,6 @@ export const discovery = {
     "pilot": "试点"
   },
   "ja": {
-    "spread": "タロット3枚引き",
-    "positions": [
-      "今の状況",
-      "気持ち",
-      "次の一歩"
-    ],
-    "sample": "固定サンプル・実際の結果ではありません",
-    "member": "1日1組。日本時間の午前0時に更新。",
-    "draw": "今日の3枚を引く",
-    "choose": "順番にめくり、開いたカードで振り返る",
     "love": "恋愛のヒント",
     "scenes": [
       "気になる人",
@@ -190,16 +170,6 @@ export const discovery = {
     "pilot": "試験版"
   },
   "en": {
-    "spread": "Three-card spread",
-    "positions": [
-      "Situation",
-      "Feelings",
-      "Next step"
-    ],
-    "sample": "Fixed example · not a personal draw",
-    "member": "One spread a day, reset at midnight in Tokyo.",
-    "draw": "Draw today’s cards",
-    "choose": "Reveal in order. Tap an open card to revisit.",
     "love": "Love & relationships",
     "scenes": [
       "Attraction",
@@ -285,16 +255,6 @@ export const discovery = {
     "pilot": "Pilot"
   },
   "ko": {
-    "spread": "타로 세 장",
-    "positions": [
-      "상황",
-      "감정",
-      "다음 한 걸음"
-    ],
-    "sample": "고정 예시 · 개인 결과가 아니에요",
-    "member": "하루 한 번, 일본 시간 자정 갱신.",
-    "draw": "오늘의 세 장 뽑기",
-    "choose": "순서대로 뒤집고 열린 카드를 다시 보세요",
     "love": "연애 이야기",
     "scenes": [
       "설렘",

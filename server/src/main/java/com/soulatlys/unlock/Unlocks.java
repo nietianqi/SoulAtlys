@@ -30,10 +30,9 @@ public class Unlocks {
     static final Duration AD_OPEN = Duration.ofMinutes(30);
     /** 谷歌广告的长短由谷歌决定，这里只挡住根本没播的情况 */
     static final int GOOGLE_SECONDS = 5;
-    public static final String SPREAD_USAGE = "TAROT_THREE";
 
-    /** OPEN 现在就能用；LOCKED 要先解锁；DONE 今天已经抽过；NOT_READY 还没做过这套测评；CLOSED 内容没开放 */
-    public enum State { OPEN, LOCKED, DONE, NOT_READY, CLOSED }
+    /** OPEN 现在就能用；LOCKED 要先解锁；NOT_READY 还没做过这套测评；CLOSED 内容没开放 */
+    public enum State { OPEN, LOCKED, NOT_READY, CLOSED }
 
     /** uses 为 0 表示不计次数，days 为 0 表示长期有效 */
     public record Pay(int amount, int uses, int days) {}
@@ -104,7 +103,6 @@ public class Unlocks {
 
     private Offer offer(long u, Item item, String target) {
         var access = membership.access(u);
-        if (item == Item.SPREAD && drawnToday(u)) return plain(item, target, State.DONE, null, 0, null);
         if (item == Item.REPORT) {
             if (!quizzes.answered(u, target)) return plain(item, target, State.NOT_READY, null, 0, null);
             if (access != null) return plain(item, target, State.OPEN, "MEMBER", 0, access.endsAt());
@@ -155,11 +153,6 @@ public class Unlocks {
         return db.sql("select count(*) from ad_view where user_id = :u and done_at >= :from and done_at < :to")
                 .param("u", u).param("from", Times.tokyoStartUtc(day)).param("to", Times.tokyoStartUtc(day.plusDays(1)))
                 .query(Integer.class).single();
-    }
-
-    private boolean drawnToday(long u) {
-        return db.sql("select count(*) from daily_usage where subject_key = :k and kind = :kind and tokyo_date = :d and used > 0")
-                .param("k", "u:" + u).param("kind", SPREAD_USAGE).param("d", times.today()).query(Integer.class).single() > 0;
     }
 
     /** 还有效的解锁。长期有效的在前，其余先到期的在前 */

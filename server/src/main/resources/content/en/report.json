@@ -274,5 +274,83 @@
       "low": "You have enough energy for work that needs focus. Watch for this: being able to cope isn't a reason to keep adding more.",
       "step": "Move your single most important task to your clearest hour of the day. Just that one. If you've been tired for two weeks in a row, look after your health first and see a doctor if you need to."
     }
+  },
+  "culture-fit": {
+    "READ": {
+      "high": "You notice rules no one says aloud and rarely offend. Keep in mind that reading the room all day can be more tiring than the work itself.",
+      "low": "New places don't freeze you, and you learn fast. Keep in mind that people may not tell you in the moment and simply remember it.",
+      "step": "Have one line ready: “It's my first time here, so please tell me if there's anything I should know.” After that, missing something is fine."
+    },
+    "KEEP": {
+      "high": "You know what matters to you and don't lose it when you move. Keep in mind that without a reason, others may think you don't want to fit in.",
+      "low": "You catch on fast, and people find you easy to be with. Keep in mind that if you always hide yourself, no one gets the chance to know you.",
+      "step": "Pick your most important habit and tell someone close why it matters. A sentence or two is enough."
+    },
+    "ASK": {
+      "high": "Asking feels normal to you, so problems rarely grow. Keep in mind to know a few people you can ask, not just one.",
+      "low": "You're independent and good at finding things out. Keep in mind that once you nod, people stop explaining.",
+      "step": "Remember one line: “Sorry, I didn't catch that. Could you say it again?” Use it once this week."
+    }
+  },
+  "language-load": {
+    "LISTEN": {
+      "high": "You keep listening and haven't given up. Keep in mind that missing things after a few hours is normal. Ask people to write down what matters.",
+      "low": "You follow conversations easily. Keep in mind that the smoother you sound, the easier people forget there are words you don't know.",
+      "step": "Confirm important things in writing: “Could you send me a message so I don't get it wrong?”"
+    },
+    "SPEAK": {
+      "high": "You take care, and what you prepare comes across clearly. Keep in mind that silence can be taken as having no opinion.",
+      "low": "You see mistakes as part of learning. Keep in mind to check important plans and numbers once more.",
+      "step": "Put three lines in your phone: a greeting, “One moment, please,” and “Could you say that again?”"
+    },
+    "POLITE": {
+      "high": "You think about how others feel. Keep in mind that being too indirect is harder to follow. Say the point first, then thank them.",
+      "low": "You can change your tone to fit the setting. Keep in mind that very polite language can feel distant. With friends you can relax.",
+      "step": "Split a refusal into three parts: thanks, not this time, maybe next time. Write one out."
+    },
+    "SELF": {
+      "high": "You have many thoughts that haven't found a way out yet. Keep in mind that people can get to know you in other ways, such as your cooking or your photos.",
+      "low": "You can be yourself in both languages. Keep in mind that newcomers may be stuck right here. Give them a little more time.",
+      "step": "Keep one slot a week for a proper talk in your own language, and put it in your calendar like a date."
+    }
+  },
+  "belonging": {
+    "HERE": {
+      "high": "You've already left your mark here. Keep in mind that missing home doesn't mean life here is going badly.",
+      "low": "You haven't quite put your bags down, perhaps because something is undecided. Keep in mind that even one year here is a year of your life.",
+      "step": "Buy one thing just for this home, such as a cup or a plant."
+    },
+    "ROOTS": {
+      "high": "You have a place to look back to. Keep in mind that people far away can't help with everything urgent.",
+      "low": "You've come far and stand on your own. Keep in mind that missing home is nothing to be ashamed of. Looking back is a kind of rest.",
+      "step": "Set a regular time with one person back home. Fifteen minutes a month is enough."
+    },
+    "PEOPLE": {
+      "high": "You have your own people here. Keep in mind that friends move away too, so getting to know new people little by little helps.",
+      "low": "You've got this far on your own. Keep in mind that looking for help in an emergency is hard, so get to know one or two people beforehand.",
+      "step": "Write down three names: someone to eat with, someone to ask about paperwork, someone to call at midnight. A blank is who to look for next, slowly."
+    }
+  },
+  "cross-culture": {
+    "EXPLAIN": {
+      "high": "You give them a real chance to know your background. Keep in mind that too much can sound like “our way is right”.",
+      "low": "You don't want to put pressure on them. Keep in mind that they can't know they've crossed a line you never mentioned.",
+      "step": "Describe one habit starting with “For me…” rather than “You should…”."
+    },
+    "WONDER": {
+      "high": "You treat differences as a way to get to know them. Keep in mind to let them understand you as well.",
+      "low": "You're direct and don't go in circles. Keep in mind that one action can mean two things on two sides.",
+      "step": "Replace “Why are you like this?” with “What does this mean where you're from?”"
+    },
+    "BLEND": {
+      "high": "You don't argue over whose way is right. You find your own. Keep in mind that not everything needs discussing. Leave some of it loose.",
+      "low": "You give each other a lot of freedom. Keep in mind that what you haven't discussed tends to come up all at once.",
+      "step": "Set aside one evening for one topic: how to spend the next holiday."
+    },
+    "BEND": {
+      "high": "You put a lot into the relationship. Keep in mind that they may think you simply like it that way.",
+      "low": "You hold your own place. Keep in mind that the one living in their own country often doesn't see the other adapting.",
+      "step": "Make two short lists: “Things I can change” and “Things I want to keep”. Read the second one to them."
+    }
   }
 }

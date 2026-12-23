@@ -1,0 +1,319 @@
+{
+  "parts": [
+    {
+      "key": "TALK",
+      "name": "How you talk",
+      "high": "Says it right away",
+      "mid": "It depends",
+      "low": "Thinks first",
+      "questions": [
+        {
+          "prompt": "They did something that bothered you a little.",
+          "options": [
+            "I say so at the time",
+            "It depends how big it is",
+            "I think about how to put it and bring it up later"
+          ]
+        },
+        {
+          "prompt": "You need their help with something.",
+          "options": [
+            "I say exactly what I need",
+            "I check first if they are busy",
+            "I explain the situation and wait for them to offer"
+          ]
+        },
+        {
+          "prompt": "You feel low, and they ask what's wrong.",
+          "options": [
+            "I tell them the reason straight away",
+            "I say a little and leave the rest for later",
+            "I say I need to sort it out first"
+          ]
+        }
+      ],
+      "texts": {
+        "HIGH": {
+          "text": "You both put things into words, so misunderstandings rarely last overnight. When both of you are quick, you may talk over each other.",
+          "action": "Try one small rule: when one person finishes, the other repeats it in a sentence before answering."
+        },
+        "LOW": {
+          "text": "You both think first, so hurtful words are rare. But if both of you wait, some things may never come up.",
+          "action": "Take ten minutes a week. Each says one thing you meant to say this week and didn't."
+        },
+        "DIFF": {
+          "text": "One of you speaks at once, and the other needs time to think. The quick one may feel avoided, and the slower one may feel rushed.",
+          "action": "Agree on a time: “Let me think. I'll tell you at nine tonight.” One gets time, and the other knows when."
+        },
+        "MIX": {
+          "text": "Your pace is much the same, and it mostly depends on the day.",
+          "action": "Before anything important, ask: “Is now a good time?”"
+        }
+      }
+    },
+    {
+      "key": "TOGETHER",
+      "name": "Contact and time together",
+      "high": "Would like more",
+      "mid": "Somewhere in between",
+      "low": "When there's a reason",
+      "questions": [
+        {
+          "prompt": "In an ordinary week, how often would you like to be in touch?",
+          "options": [
+            "A few words every day",
+            "Every day or two",
+            "When there is something to say"
+          ]
+        },
+        {
+          "prompt": "A weekend when you are both free.",
+          "options": [
+            "I'd most like to spend it together",
+            "Half together, half apart",
+            "Separate plans are fine too"
+          ]
+        },
+        {
+          "prompt": "You haven't really seen each other for a while.",
+          "options": [
+            "I miss them and suggest a date",
+            "Whenever it suits",
+            "I'm at ease as long as they're well"
+          ]
+        }
+      ],
+      "texts": {
+        "HIGH": {
+          "text": "You both want plenty of time together. Check now and then whether your own friends and rest are being squeezed out.",
+          "action": "This month, each see your own friends once, then tell each other about it."
+        },
+        "LOW": {
+          "text": "Neither of you needs daily contact to feel secure. Over time, just watch that it doesn't become all errands.",
+          "action": "Set one small regular thing, such as a monthly meal with no practical talk."
+        },
+        "DIFF": {
+          "text": "One of you likes frequent contact, and the other is fine with a message when needed. It isn't about who cares more. You just feel secure in different ways.",
+          "action": "Agree on a minimum, such as one message a day and meeting every two weeks. Anything more is a bonus."
+        },
+        "MIX": {
+          "text": "You want about the same amount. Now and then one of you would like a little more.",
+          "action": "When you want to meet, just say “I'd like to see you this week.”"
+        }
+      }
+    },
+    {
+      "key": "SPACE",
+      "name": "Your own space",
+      "high": "Needs more",
+      "mid": "It depends",
+      "low": "Likes to share",
+      "questions": [
+        {
+          "prompt": "You get home after a busy day.",
+          "options": [
+            "I need some time alone first",
+            "It depends how tired I am",
+            "I want to talk about the day right away"
+          ]
+        },
+        {
+          "prompt": "They are curious who you're messaging.",
+          "options": [
+            "That's my own business. I'll say so if I want to",
+            "It depends what it is",
+            "They can look, I don't mind"
+          ]
+        },
+        {
+          "prompt": "A day out or a few days away on your own.",
+          "options": [
+            "I need it and plan it regularly",
+            "Fine once in a while",
+            "I'd rather go with someone"
+          ]
+        }
+      ],
+      "texts": {
+        "HIGH": {
+          "text": "You both need space and know how not to intrude. When it gets very quiet, you may lose track of how the other is doing.",
+          "action": "When you need time alone, say “I'd like some time to myself. I'll find you at eight,” so it doesn't look like anger."
+        },
+        "LOW": {
+          "text": "You both like to share and know each other's lives well. Having something you'd rather not tell is normal too.",
+          "action": "Agree on a sentence: “I'd like to keep this to myself for now.” After that, no more questions."
+        },
+        "DIFF": {
+          "text": "One of you recharges alone, and the other relaxes by sharing. Wanting quiet isn't coldness, and wanting to talk isn't clinging.",
+          "action": "When you get home, rest apart for half an hour, then talk about the day for ten minutes."
+        },
+        "MIX": {
+          "text": "You need about the same amount of space, a little more on tired days.",
+          "action": "Pick a simple signal, such as headphones on, for “I'd like some quiet now.”"
+        }
+      }
+    },
+    {
+      "key": "REPAIR",
+      "name": "After an argument",
+      "high": "Talk soon",
+      "mid": "Talk a bit later",
+      "low": "Cool down first",
+      "questions": [
+        {
+          "prompt": "You've just had words.",
+          "options": [
+            "I want to clear it up today",
+            "An hour or two later",
+            "I'd rather sleep on it"
+          ]
+        },
+        {
+          "prompt": "They go silent.",
+          "options": [
+            "I go and ask what happened",
+            "I wait a while, then ask",
+            "I wait until they come to me"
+          ]
+        },
+        {
+          "prompt": "After you've made up.",
+          "options": [
+            "I want to talk about why it happened",
+            "Only if it was important",
+            "What's done is done"
+          ]
+        }
+      ],
+      "texts": {
+        "HIGH": {
+          "text": "You both want to clear things up soon, so anger rarely lasts until the next day. While feelings are still high, voices rise easily.",
+          "action": "When voices rise, either of you can call a twenty-minute break. Say when you'll be back."
+        },
+        "LOW": {
+          "text": "You both cool down first, so you rarely hurt each other in anger. But some things may pass without being solved.",
+          "action": "The day after making up, add one sentence: “About yesterday, what really mattered to me was…”"
+        },
+        "DIFF": {
+          "text": "One of you wants to talk now, and the other needs quiet first. The more one pushes, the further the other goes, and the other way round.",
+          "action": "The one who needs quiet says when they'll be back. The one who wants to talk waits until then. Half a step each."
+        },
+        "MIX": {
+          "text": "You mostly find a good moment to talk. Only the timing differs now and then.",
+          "action": "After an argument, first confirm: “We're all right. We just need to talk about this a bit more.”"
+        }
+      }
+    },
+    {
+      "key": "PLANS",
+      "name": "Money and future plans",
+      "high": "Decide together",
+      "mid": "Discuss the big things",
+      "low": "Decide separately",
+      "questions": [
+        {
+          "prompt": "You need something fairly expensive that you'll both use.",
+          "options": [
+            "We discuss it before buying",
+            "Only above a certain amount",
+            "Whoever needs it decides"
+          ]
+        },
+        {
+          "prompt": "Talking about next year.",
+          "options": [
+            "I'd like to make a rough plan together",
+            "Agree on the direction, leave details to each",
+            "Each makes plans and we'll see"
+          ]
+        },
+        {
+          "prompt": "Paying when you go out together.",
+          "options": [
+            "Agree beforehand how to split it",
+            "Roughly take turns",
+            "Whoever finds it convenient"
+          ]
+        }
+      ],
+      "texts": {
+        "HIGH": {
+          "text": "You both like to agree first, so surprises about money and time are rare. Discussing everything can be tiring, though.",
+          "action": "Set an amount. Below it, no need to ask."
+        },
+        "LOW": {
+          "text": "You both decide for yourselves and don't interfere. With bigger things, you may only notice at the last minute that you see them differently.",
+          "action": "Every three months, ask: “Is anything big coming up that affects you?”"
+        },
+        "DIFF": {
+          "text": "One of you wants to discuss first, and the other is used to deciding alone. One may feel left out, and the other may feel controlled.",
+          "action": "List three things you always mention first, such as large expenses, moving, or changing jobs. The rest is up to each of you."
+        },
+        "MIX": {
+          "text": "You discuss the big things, and each has their own way with small ones.",
+          "action": "Be clear about what counts as big: how much money, how much time?"
+        }
+      }
+    }
+  ],
+  "care": {
+    "name": "How you feel cared for",
+    "kinds": {
+      "WORDS": {
+        "label": "Heartfelt words",
+        "action": "Write one line of thanks that says exactly what it is for."
+      },
+      "TIME": {
+        "label": "Undivided time",
+        "action": "Put the phones away and spend twenty minutes together, doing anything."
+      },
+      "HELP": {
+        "label": "A helping hand",
+        "action": "Ask “What could I take off your hands this week?” and then finish it."
+      },
+      "CLOSE": {
+        "label": "Being close",
+        "action": "Take a little longer when you meet and part: a hug or a hand on the shoulder. Stop if they don't want it."
+      }
+    },
+    "questions": [
+      {
+        "prompt": "What makes you feel most cared for?",
+        "options": [
+          "A sincere “thank you” or “you've worked hard”",
+          "Putting the phone away to be with me",
+          "Taking care of something tiresome for me",
+          "A hug, or sitting close"
+        ]
+      },
+      {
+        "prompt": "When you're sad, what would you like most?",
+        "options": [
+          "A few comforting words",
+          "Someone beside me, even in silence",
+          "Help with what's in front of me",
+          "A hand to hold, or a hug"
+        ]
+      },
+      {
+        "prompt": "When you want to be kind to them, what do you usually do?",
+        "options": [
+          "Say it or write it",
+          "Make time",
+          "Help with something",
+          "Come close and give a hug"
+        ]
+      }
+    ],
+    "texts": {
+      "SAME": {
+        "text": "You feel cared for in similar ways. If you do what you'd like yourself, it will probably reach them.",
+        "action": null
+      },
+      "DIFF": {
+        "text": "You feel cared for in different ways. If you only give what you'd like yourself, they may not notice, and both of you can feel overlooked.",
+        "action": null
+      }
+    }
+  }
+}

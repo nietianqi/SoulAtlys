@@ -3,6 +3,7 @@ import { AssessmentShelf } from "@/components/AssessmentShelf";
 import { growth } from "@/i18n/growth";
 import { unlock } from "@/i18n/unlock";
 import { discovery } from "@/i18n/discovery";
+import { spreads } from "@/i18n/spreads";
 
 import { stars } from "@/i18n/stars";
 import Link from "next/link";
@@ -10,6 +11,8 @@ import { useEffect, useState } from "react";
 import { ThemedArt } from "@/components/art/ThemedArt";
 import { Divination, type Game } from "@/components/tarot/Divination";
 import { Icon } from "@/components/icons";
+import { japanCopy } from "@/i18n/japan";
+import { PairEntry } from "@/components/pair/PairEntry";
 import { fmt, useI18n } from "@/i18n/provider";
 import { scratch, useApi } from "@/lib/hooks";
 import { features } from "@/lib/stage";
@@ -44,13 +47,14 @@ export default function ExplorePage() {
 
   const open = (quizzes.data ?? []).filter((q) => q.open);
 
-  // 占卜按一级分类列出已开放的玩法（PRD F04“占卜分类与开放顺序”）；三张牌阵属于 M4 会员，开放前不显示，实际抽取由服务端校验
+  // 占卜按一级分类列出已开放的玩法（PRD F04“占卜分类与开放顺序”）；塔罗牌阵属于 M4，开放前不显示，实际抽取由服务端校验
   const allCategories: { key: keyof typeof t.explore.categories; batch2?: boolean; games: Game[] }[] = [
     {
       key: "cards",
       games: [
         { path: "/tarot/daily", title: t.draw.title, desc: t.explore.dailyDesc, freq: t.explore.oncePerDay, art: "icon-tarot" },
-        ...(features.membership ? [{ path: "/tarot/spread", title: d.spread, desc: d.sample, freq: unlock[locale].tag, icon: "cards" } satisfies Game] : []),
+        ...(features.membership ? [{ path: "/tarot/spread", title: spreads[locale].title, desc: spreads[locale].short, freq: unlock[locale].tag, icon: "cards" } satisfies Game,
+          { path: "/tarot/spread/history", title: spreads[locale].archive, desc: spreads[locale].archiveLead, freq: t.common.free, icon: "calendar" } satisfies Game] : []),
         { path: "/tarot/guide", title: s.guide, desc: s.desc, freq: t.common.free, icon: "book" },
         { path: "/tarot/calendar", title: s.calendar, desc: s.calDesc, freq: t.common.free, icon: "calendar" },
         { path: "/lenormand", title: t.lenormand.title, desc: t.lenormand.desc, freq: t.explore.oncePerDay, icon: "cards" },
@@ -204,7 +208,15 @@ export default function ExplorePage() {
           </>
         )}
         {tab === "tarot" && tarotItems}
-        {tab === "assess" && <AssessmentShelf quizzes={open} loading={quizzes.loading} error={!!quizzes.error} retry={quizzes.reload} />}
+        {tab === "assess" && <div className="flex flex-col gap-4">
+          <PairEntry />
+          <Link href={href("/japan")} className="glass-strong flex min-h-16 items-center gap-3 rounded-[24px] px-4 py-3">
+            <Icon name="compass" size={24} className="shrink-0 text-tab" />
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5"><b className="text-[16px]">{japanCopy[locale].title}</b><span className="text-[13px] leading-5 text-muted">{japanCopy[locale].scenes}</span></span>
+            <Icon name="chevronRight" size={18} className="shrink-0" />
+          </Link>
+          <AssessmentShelf quizzes={open} loading={quizzes.loading} error={!!quizzes.error} retry={quizzes.reload} />
+        </div>}
       </section>
     </main>
   );

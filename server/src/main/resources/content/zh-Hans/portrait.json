@@ -1,0 +1,330 @@
+{
+  "intimacy.PURSUE": {
+    "group": "RELATION",
+    "text": "有疑问会当天问清楚"
+  },
+  "intimacy.NEGOTIATE": {
+    "group": "RELATION",
+    "text": "喜欢把联系说定"
+  },
+  "intimacy.WAIT": {
+    "group": "RELATION",
+    "text": "会先给对方留空间"
+  },
+  "boundaries.DIRECT": {
+    "group": "TALK",
+    "text": "做不到时会直说"
+  },
+  "boundaries.EXPLORE": {
+    "group": "TALK",
+    "text": "先问清楚再答应"
+  },
+  "boundaries.ACCEPT": {
+    "group": "TALK",
+    "text": "常先顾到对方的感受"
+  },
+  "japan-rhythm.EXPLORE": {
+    "group": "STRENGTH",
+    "text": "愿意去试新的地方"
+  },
+  "japan-rhythm.ROUTINE": {
+    "group": "STRENGTH",
+    "text": "能用固定的步骤安顿生活"
+  },
+  "japan-rhythm.FAMILIAR": {
+    "group": "STRENGTH",
+    "text": "知道去哪里充电"
+  },
+  "others-opinions.CHECK": {
+    "group": "TALK",
+    "text": "听到评价会先问清意思"
+  },
+  "others-opinions.OWN": {
+    "group": "STRENGTH",
+    "text": "心里有自己的标准"
+  },
+  "others-opinions.ADJUST": {
+    "group": "TALK",
+    "text": "愿意为对方调整"
+  },
+  "stress-sources.TASKS": {
+    "group": "STRESS",
+    "text": "事情堆多时最紧绷"
+  },
+  "stress-sources.PEOPLE": {
+    "group": "STRESS",
+    "text": "别人的期待最耗力气"
+  },
+  "stress-sources.UNKNOWN": {
+    "group": "STRESS",
+    "text": "没有结果的事最磨人"
+  },
+  "parents-distance.SHARE": {
+    "group": "RELATION",
+    "text": "愿意跟家人说近况"
+  },
+  "parents-distance.SCOPE": {
+    "group": "RELATION",
+    "text": "对家人会说清自己决定的事"
+  },
+  "parents-distance.KEEP": {
+    "group": "RELATION",
+    "text": "有些事会先自己放着"
+  },
+  "work-rhythm.PLAN": {
+    "group": "WORK",
+    "text": "先排好顺序再动手"
+  },
+  "work-rhythm.PUSH": {
+    "group": "WORK",
+    "text": "喜欢一口气做完"
+  },
+  "work-rhythm.PAUSE": {
+    "group": "WORK",
+    "text": "会先留出休息"
+  },
+  "big-five.E.HIGH": {
+    "group": "STRENGTH",
+    "text": "在人群里更有精神"
+  },
+  "big-five.E.LOW": {
+    "group": "STRENGTH",
+    "text": "安静时更有精神"
+  },
+  "big-five.A.HIGH": {
+    "group": "STRENGTH",
+    "text": "会为别人着想"
+  },
+  "big-five.A.LOW": {
+    "group": "TALK",
+    "text": "会先说出自己的看法"
+  },
+  "big-five.C.HIGH": {
+    "group": "STRENGTH",
+    "text": "重视说过的事"
+  },
+  "big-five.C.LOW": {
+    "group": "STRENGTH",
+    "text": "能随时改计划"
+  },
+  "big-five.S.HIGH": {
+    "group": "STRENGTH",
+    "text": "遇事比较稳得住"
+  },
+  "big-five.S.LOW": {
+    "group": "STRESS",
+    "text": "对变化很敏感"
+  },
+  "big-five.O.HIGH": {
+    "group": "STRENGTH",
+    "text": "对新事物好奇"
+  },
+  "big-five.O.LOW": {
+    "group": "STRENGTH",
+    "text": "喜欢用过、信得过的做法"
+  },
+  "career-interest.LEAD.HIGH": {
+    "group": "WORK",
+    "text": "喜欢带着大家往前走"
+  },
+  "career-interest.ORG.HIGH": {
+    "group": "WORK",
+    "text": "喜欢把事情理顺"
+  },
+  "career-interest.CARE.HIGH": {
+    "group": "WORK",
+    "text": "喜欢帮助和教别人"
+  },
+  "career-interest.ART.HIGH": {
+    "group": "WORK",
+    "text": "喜欢创作和表达"
+  },
+  "career-interest.ANA.HIGH": {
+    "group": "WORK",
+    "text": "喜欢弄明白为什么"
+  },
+  "career-interest.MAKE.HIGH": {
+    "group": "WORK",
+    "text": "喜欢动手做东西"
+  },
+  "career-interest.ADV.HIGH": {
+    "group": "WORK",
+    "text": "喜欢活动身体和冒险"
+  },
+  "career-interest.WORD.HIGH": {
+    "group": "WORK",
+    "text": "喜欢文字和知识"
+  },
+  "emotion-habits.NOTICE.HIGH": {
+    "group": "STRENGTH",
+    "text": "很快察觉自己的心情"
+  },
+  "emotion-habits.NOTICE.LOW": {
+    "group": "STRESS",
+    "text": "累了以后才发现情绪"
+  },
+  "emotion-habits.JOY.HIGH": {
+    "group": "TALK",
+    "text": "会把开心和喜欢说出来"
+  },
+  "emotion-habits.JOY.LOW": {
+    "group": "TALK",
+    "text": "开心时比较含蓄"
+  },
+  "emotion-habits.PAIN.HIGH": {
+    "group": "TALK",
+    "text": "难过和生气时会说"
+  },
+  "emotion-habits.PAIN.LOW": {
+    "group": "STRESS",
+    "text": "难过时常自己扛着"
+  },
+  "emotion-habits.SHARE.HIGH": {
+    "group": "STRENGTH",
+    "text": "容易被快乐感染"
+  },
+  "emotion-habits.SHARE.LOW": {
+    "group": "STRENGTH",
+    "text": "热闹里也能保持自己的步子"
+  },
+  "emotion-habits.HEART.HIGH": {
+    "group": "STRENGTH",
+    "text": "做决定时听得到感受"
+  },
+  "emotion-habits.HEART.LOW": {
+    "group": "STRENGTH",
+    "text": "做决定时先看事实"
+  },
+  "attachment.WORRY.HIGH": {
+    "group": "RELATION",
+    "text": "需要清楚的回应才安心"
+  },
+  "attachment.WORRY.LOW": {
+    "group": "RELATION",
+    "text": "回复晚一点也能安心"
+  },
+  "attachment.DISTANCE.HIGH": {
+    "group": "RELATION",
+    "text": "亲近时也要留点空间"
+  },
+  "attachment.DISTANCE.LOW": {
+    "group": "RELATION",
+    "text": "愿意靠近和依靠对方"
+  },
+  "conflict-style.HOLD.HIGH": {
+    "group": "TALK",
+    "text": "意见不同时会坚持立场"
+  },
+  "conflict-style.SOLVE.HIGH": {
+    "group": "TALK",
+    "text": "意见不同时想一起找办法"
+  },
+  "conflict-style.MIDDLE.HIGH": {
+    "group": "TALK",
+    "text": "愿意各让一步"
+  },
+  "conflict-style.YIELD.HIGH": {
+    "group": "TALK",
+    "text": "意见不同时常先让对方"
+  },
+  "conflict-style.PAUSE.HIGH": {
+    "group": "TALK",
+    "text": "吵起来会先停一停"
+  },
+  "procrastination.FEAR.HIGH": {
+    "group": "STRESS",
+    "text": "怕做不好时会往后拖"
+  },
+  "procrastination.BORED.HIGH": {
+    "group": "STRESS",
+    "text": "没意思的事最难开始"
+  },
+  "procrastination.VAGUE.HIGH": {
+    "group": "STRESS",
+    "text": "第一步不清楚时会卡住"
+  },
+  "procrastination.TIRED.HIGH": {
+    "group": "STRESS",
+    "text": "累的时候事情会堆起来"
+  },
+  "culture-fit.READ.HIGH": {
+    "group": "STRENGTH",
+    "text": "到了新地方会先观察"
+  },
+  "culture-fit.READ.LOW": {
+    "group": "STRENGTH",
+    "text": "到了新地方敢先试"
+  },
+  "culture-fit.KEEP.HIGH": {
+    "group": "STRENGTH",
+    "text": "到哪里都留着自己的习惯"
+  },
+  "culture-fit.KEEP.LOW": {
+    "group": "STRESS",
+    "text": "常为了合群收起自己的习惯"
+  },
+  "culture-fit.ASK.HIGH": {
+    "group": "STRENGTH",
+    "text": "遇到不懂的事敢开口问"
+  },
+  "culture-fit.ASK.LOW": {
+    "group": "STRESS",
+    "text": "不好意思麻烦别人，常自己扛"
+  },
+  "language-load.LISTEN.HIGH": {
+    "group": "STRESS",
+    "text": "听一整天外语会很累"
+  },
+  "language-load.SPEAK.HIGH": {
+    "group": "STRESS",
+    "text": "开口前会担心说错"
+  },
+  "language-load.POLITE.HIGH": {
+    "group": "STRESS",
+    "text": "常拿不准话该说到几分"
+  },
+  "language-load.SELF.HIGH": {
+    "group": "STRESS",
+    "text": "用外语时觉得少了一半自己"
+  },
+  "belonging.HERE.HIGH": {
+    "group": "STRENGTH",
+    "text": "在这里有自己的角落"
+  },
+  "belonging.HERE.LOW": {
+    "group": "RELATION",
+    "text": "想要一个能安心待着的地方"
+  },
+  "belonging.ROOTS.HIGH": {
+    "group": "RELATION",
+    "text": "和家乡一直连着"
+  },
+  "belonging.ROOTS.LOW": {
+    "group": "RELATION",
+    "text": "离家乡有点远了"
+  },
+  "belonging.PEOPLE.HIGH": {
+    "group": "STRENGTH",
+    "text": "身边有可以依靠的人"
+  },
+  "belonging.PEOPLE.LOW": {
+    "group": "RELATION",
+    "text": "想在这里有一个能说话的人"
+  },
+  "cross-culture.EXPLAIN.HIGH": {
+    "group": "TALK",
+    "text": "会把自己的习惯讲给对方听"
+  },
+  "cross-culture.WONDER.HIGH": {
+    "group": "RELATION",
+    "text": "遇到不一样会先好奇"
+  },
+  "cross-culture.BLEND.HIGH": {
+    "group": "RELATION",
+    "text": "喜欢两个人一起定规矩"
+  },
+  "cross-culture.BEND.HIGH": {
+    "group": "RELATION",
+    "text": "常先照对方的习惯来"
+  }
+}

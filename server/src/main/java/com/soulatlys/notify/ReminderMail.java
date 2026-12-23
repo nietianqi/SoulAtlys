@@ -86,6 +86,8 @@ public class ReminderMail {
                 String booked = "这封邮件只写时间，其他内容登录后才能看到。";
                 String own = "没有进展也没关系，不想看可以不理会。这封邮件是你自己约的，需要登录后才能看到内容。";
                 yield switch (kind) {
+                    case "PLAN_DAY" -> new Letter("心屿 · 今天的一小步", "七天计划里，下一件小事已经可以做了，几分钟就够。", own);
+                    case "PLAN_RETEST" -> new Letter("心屿 · 你约好再测一次的日子", "你做完七天计划时，约好今天再测一次。想比较的话，现在可以做。", own);
                     case "MATTER_FOLLOWUP", "REVIEW_REMINDER" -> new Letter("心屿 · 你约好回来看看的一件事", "你之前记下了一件事，约好今天回来看看。后来怎么样了？", own);
                     case "TALK_FOLLOWUP" -> new Letter("心屿 · 你约好回来看看的一件事", "你约好今天回来看看。那件事后来怎么样了？", own);
                     case "BOOKING_CONFIRMED" -> new Letter("心屿 · 预约成功", "你的预约已经确认：" + at + "。\n开始前 10 分钟可以进入。改期或取消也在下面的页面办理。", booked);
@@ -111,6 +113,8 @@ public class ReminderMail {
                 String booked = "This email only shows the time. Sign in to see anything else.";
                 String own = "No progress is fine, and you can ignore this. We sent it because you set this reminder. Sign in to see what you wrote.";
                 yield switch (kind) {
+                    case "PLAN_DAY" -> new Letter("SoulAtlys: today's small step", "The next small thing in your seven-day plan is ready. A few minutes is enough.", own);
+                    case "PLAN_RETEST" -> new Letter("SoulAtlys: the day you planned to retake it", "When you finished your seven-day plan, you asked to take the assessment again today. It is ready if you want to compare.", own);
                     case "MATTER_FOLLOWUP", "REVIEW_REMINDER" -> new Letter("SoulAtlys: you asked us to check in", "You wrote something down and asked us to check in today. How did it go?", own);
                     case "TALK_FOLLOWUP" -> new Letter("SoulAtlys: you asked us to check in", "You asked us to check in today. How have things been since?",
                             "No progress is fine, and you can ignore this. We sent it because you set this reminder.");
@@ -138,6 +142,8 @@ public class ReminderMail {
                 String booked = "このメールには日時だけを記載しています。そのほかの内容はログイン後にご覧ください。";
                 String own = "変わりがなくても大丈夫です。気が向かなければそのままで構いません。ご自身で設定したお知らせで、内容はログイン後に見られます。";
                 yield switch (kind) {
+                    case "PLAN_DAY" -> new Letter("SoulAtlys 今日の小さな一歩", "7日間のプランで、次の小さなことができるようになりました。数分で大丈夫です。", own);
+                    case "PLAN_RETEST" -> new Letter("SoulAtlys もう一度受けるお約束の日", "7日間のプランを終えたとき、今日もう一度受けるお約束をしました。比べてみたいときは、今受けられます。", own);
                     case "MATTER_FOLLOWUP", "REVIEW_REMINDER" -> new Letter("SoulAtlys お約束のふりかえり", "以前書きとめたことを、今日ふりかえるお約束でした。その後いかがですか。", own);
                     case "TALK_FOLLOWUP" -> new Letter("SoulAtlys お約束のふりかえり", "今日ふりかえるお約束でした。あのことは、その後いかがですか。", own);
                     case "BOOKING_CONFIRMED" -> new Letter("SoulAtlys ご予約を確定しました", "ご予約は " + at + " です。\n開始10分前から入室できます。変更やキャンセルも下のページで行えます。", booked);
@@ -163,6 +169,8 @@ public class ReminderMail {
                 String booked = "이 메일에는 시간만 적혀 있어요. 다른 내용은 로그인 후 볼 수 있습니다.";
                 String own = "달라진 게 없어도 괜찮아요. 내키지 않으면 넘기셔도 됩니다. 직접 설정한 알림이며, 내용은 로그인 후 볼 수 있어요.";
                 yield switch (kind) {
+                    case "PLAN_DAY" -> new Letter("SoulAtlys 오늘의 작은 한 걸음", "7일 계획의 다음 작은 일을 할 수 있어요. 몇 분이면 충분해요.", own);
+                    case "PLAN_RETEST" -> new Letter("SoulAtlys 다시 해 보기로 한 날이에요", "7일 계획을 마칠 때 오늘 다시 해 보기로 했어요. 비교해 보고 싶다면 지금 할 수 있어요.", own);
                     case "MATTER_FOLLOWUP", "REVIEW_REMINDER" -> new Letter("SoulAtlys 다시 보기로 한 일이 있어요", "전에 적어 둔 일을 오늘 다시 보기로 하셨어요. 그 뒤로 어떠셨나요?", own);
                     case "TALK_FOLLOWUP" -> new Letter("SoulAtlys 다시 보기로 한 일이 있어요", "오늘 다시 보기로 하셨어요. 그 일은 그 뒤로 어떠셨나요?", own);
                     case "BOOKING_CONFIRMED" -> new Letter("SoulAtlys 예약이 확정되었어요", "예약 시간은 " + at + "입니다.\n시작 10분 전부터 들어갈 수 있어요. 변경이나 취소도 아래 페이지에서 할 수 있습니다.", booked);

@@ -14,7 +14,7 @@ import { api } from "@/lib/api";
 import { hitsCrisis } from "@/lib/divination";
 import { loadCard, markFresh, sleep, useFresh } from "@/lib/fresh";
 import { parse, scratch, useApi, useBrowserValue, useFormRound } from "@/lib/hooks";
-import { isScene, matterDraft, SCENES, type MatterDraft, type MatterDraw, type MatterSaved, type Scene } from "@/lib/matter";
+import { ASK_QUESTION, isScene, matterDraft, SCENES, type MatterDraft, type MatterDraw, type MatterSaved, type Scene } from "@/lib/matter";
 import { useSession } from "@/lib/session";
 import { errorText } from "@/lib/talk";
 import { uuid } from "@/lib/uuid";
@@ -28,13 +28,23 @@ export default function AskPage() {
   const preset = useBrowserValue(() => new URLSearchParams(window.location.search).get("scene"));
   const { user, ready } = useSession();
   const [round, done] = useFormRound();
+  // 从恋爱专题带着问题过来：算一件新的事，重新开始，换一张新的牌
+  const [brought, bring] = useState<{ no: string; round: number; text: string } | null>(null);
+  useEffect(() => {
+    const question = scratch.get<string>(ASK_QUESTION);
+    if (!question) return;
+    scratch.remove(ASK_QUESTION);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 只在打开时读一次浏览器里的内容
+    bring({ no: uuid(), round, text: String(question).slice(0, 200) });
+  }, [round]);
   if (draft === undefined || preset === undefined || !ready) return <main className="min-h-dvh" />;
   const d = matterDraft(parse(draft));
   // 换了账号、带来新的草稿或换了场景入口时重新开始，不显示上一个人写的内容
-  return <Ask key={[user?.id, round, d?.key, preset].join()} draft={d} preset={isScene(preset) ? preset : null} onSaved={done} />;
+  const now = brought?.round === round ? brought : null;
+  return <Ask key={[user?.id, round, d?.key, preset, now?.no].join()} draft={d} question={now?.text ?? ""} preset={isScene(preset) ? preset : null} onSaved={done} />;
 }
 
-function Ask({ draft, preset, onSaved }: { draft: MatterDraft | null; preset: Scene | null; onSaved: () => void }) {
+function Ask({ draft, question, preset, onSaved }: { draft: MatterDraft | null; question: string; preset: Scene | null; onSaved: () => void }) {
   const { t, href, locale } = useI18n();
   const c = scenes[locale];
   const router = useRouter();
@@ -45,7 +55,7 @@ function Ask({ draft, preset, onSaved }: { draft: MatterDraft | null; preset: Sc
   // 牌由 key 决定：重试、登录前后和保存时都是同一张
   const [key] = useState(() => draft?.key ?? uuid());
   const [scene, setScene] = useState<Scene | null>(draft?.scene ?? preset);
-  const [text, setText] = useState(draft?.question ?? "");
+  const [text, setText] = useState(draft?.question ?? question);
   const [card, setCard] = useState<MatterDraw | null>(null);
   const [casting, setCasting] = useState(false);
   const [busy, setBusy] = useState(draft !== null);

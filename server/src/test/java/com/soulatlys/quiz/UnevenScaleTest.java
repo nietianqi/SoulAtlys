@@ -37,6 +37,6 @@ class UnevenScaleTest {
             for (int i = 0; i < n; i++) list.add(own.get(i % own.size()));
         });
         return new QuizDef(q.slug(), q.title(), q.direction(), q.area(), q.topic(), q.minutes(), q.version(), q.glyph(), q.open(), q.intro(),
-                q.reviewer(), q.behaviors(), list, q.results(), q.tie(), q.scale(), q.balanced(), q.source(), q.focus(), q.adds());
+                q.behaviors(), list, q.results(), q.tie(), q.scale(), q.balanced(), q.source(), q.focus(), q.adds());
     }
 }

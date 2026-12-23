@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
+import { TraitsSection } from "@/components/portrait/Traits";
 import { TopBar } from "@/components/shell/TopBar";
+import { planCopy } from "@/i18n/plan";
 import { portrait } from "@/i18n/portrait";
 import { fmt, useI18n } from "@/i18n/provider";
 import { formatDate, scratch, useApi } from "@/lib/hooks";
 import type { Topic } from "@/lib/records";
 import { useSession } from "@/lib/session";
+import { features } from "@/lib/stage";
 import type { Portrait, PortraitQuiz } from "@/lib/types";
 
 const icons: Record<Topic, IconName> = {
@@ -69,6 +72,8 @@ function Filled({ data }: { data: Portrait }) {
         <p className="text-[13px] leading-6 text-muted">{c.lead}</p>
       </section>
 
+      {data.seen > 0 && <TraitsSection />}
+
       {data.next ? (
         <Link href={href(`/quiz/${data.next.slug}`)} className="glass flex items-center gap-3 rounded-[22px] px-4 py-3.5 ring-1 ring-[var(--tab-active)]">
           <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -79,6 +84,14 @@ function Filled({ data }: { data: Portrait }) {
           <Icon name="chevronRight" size={18} className="shrink-0" />
         </Link>
       ) : data.seen > 0 && <p className="glass rounded-[22px] px-4 py-3 text-[14px] leading-6 text-muted">{c.allDone}</p>}
+
+      {features.membership && data.seen > 0 && (
+        <Link href={href("/plan")} className="glass flex min-h-14 items-center gap-3 rounded-[22px] px-4 py-3">
+          <Icon name="check" size={20} className="shrink-0 text-tab" />
+          <span className="flex-1 text-[15px] font-semibold">{planCopy[locale].mine}</span>
+          <Icon name="chevronRight" size={18} className="shrink-0" />
+        </Link>
+      )}
 
       {done.map((a) => (
         <section key={a.area} aria-labelledby={`area-${a.area}`} className="flex flex-col gap-3">

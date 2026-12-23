@@ -11,7 +11,6 @@
     "open": true,
     "intro": "Everyday moments about keeping in touch and waiting. See what you tend to do when you feel unsure in a relationship.",
     "adds": "Whether you ask, set a time to talk or wait when a relationship feels uncertain",
-    "reviewer": null,
     "behaviors": [
       {
         "key": "PURSUE",
@@ -351,7 +350,6 @@
     "open": true,
     "intro": "Moments about requests and saying no, mostly at work, with friends and with family. See how you tend to respond when you're asked for something difficult.",
     "adds": "How you answer when people ask things of you, and when you say yes too soon",
-    "reviewer": null,
     "behaviors": [
       {
         "key": "DIRECT",
@@ -691,7 +689,6 @@
     "open": true,
     "intro": "Everyday moments of life in Japan, from days off to long holidays. See how you tend to settle yourself.",
     "adds": "Whether you explore, keep a routine or stay with the familiar in Japan",
-    "reviewer": null,
     "behaviors": [
       {
         "key": "EXPLORE",
@@ -1031,7 +1028,6 @@
     "open": true,
     "intro": "Moments when you hear an opinion, or guess at one. See what you tend to do first.",
     "adds": "What you do first when someone comments on you: ask, check your own standards or adjust",
-    "reviewer": null,
     "behaviors": [
       {
         "key": "CHECK",
@@ -1371,7 +1367,6 @@
     "open": true,
     "intro": "Everyday moments when you feel a bit tired or tense. See where the pressure tends to come from. This is self-reflection, not a health check.",
     "adds": "Whether your stress comes mostly from tasks, people or not knowing what will happen",
-    "reviewer": null,
     "behaviors": [
       {
         "key": "TASKS",
@@ -1711,7 +1706,6 @@
     "open": true,
     "intro": "Moments with your parents. This only looks at what you do and doesn't judge them. If someone else raised you, answer with them in mind. For adults.",
     "adds": "How much you tell your parents, and what you decide for yourself",
-    "reviewer": null,
     "behaviors": [
       {
         "key": "SHARE",
@@ -2051,7 +2045,6 @@
     "open": true,
     "intro": "Moments when things get busy. If you're studying, answer with your studies in mind. See how you tend to spend your energy.",
     "adds": "Whether you set the order, push through or protect your rest first",
-    "reviewer": null,
     "behaviors": [
       {
         "key": "PLAN",
@@ -2391,7 +2384,6 @@
     "open": true,
     "intro": "Fifty short statements about how you usually are, across five areas: extraversion, agreeableness, conscientiousness, emotional stability and openness. Go with your first impression.",
     "adds": "Where you usually fall on five areas, such as extraversion and conscientiousness",
-    "reviewer": null,
     "source": "Items come from the 50-item Big-Five Factor Markers in the International Personality Item Pool (IPIP), which is in the public domain. We don't have norms for our users, so you see only where your own answers fall. There are no percentiles and no comparison with other people.",
     "scale": [
       "Very inaccurate",
@@ -2818,7 +2810,6 @@
     "open": true,
     "intro": "Forty-eight things you might do at work or in life. See which kinds appeal to you most. Think only about whether you'd like doing them, not whether you're able to or how well they pay.",
     "adds": "Which of eight kinds of work interest you most",
-    "reviewer": null,
     "source": "Items come from the Oregon Vocational Interest Scales (ORVIS) in the International Personality Item Pool (IPIP), which is in the public domain. The full set has 92 items, and we use 6 from each area. This shorter version hasn't been validated, so use it to look for directions. It can't tell you which job you should or shouldn't do.",
     "focus": "HIGH",
     "scale": [
@@ -3281,7 +3272,6 @@
     "open": true,
     "intro": "Forty-five short statements about how you notice and show your feelings, and how they affect you. This isn't an emotional intelligence score or a health check.",
     "adds": "How you notice and show feelings, and how much they guide your decisions",
-    "reviewer": null,
     "source": "Items come from Barchard's (2001) emotion scales in the International Personality Item Pool (IPIP), which is in the public domain. There are seven scales, and we use five of them with 9 items each. We don't have norms for our users, so you see only where your own answers fall. There are no percentiles and no comparison with other people.",
     "scale": [
       "Very inaccurate",
@@ -3677,7 +3667,6 @@
     "open": true,
     "intro": "Statements about contact, disagreements and leaning on someone. What people call \"attachment styles\" mostly comes down to these two sides. We describe your tendencies and don't sort you into a type. If you don't have a partner now, think of the person closest to you.",
     "adds": "How easily you worry in a relationship, and how much distance you like to keep",
-    "reviewer": null,
     "source": "Original items. They look at the two sides often studied in attachment research, and none are taken from an existing scale. They haven't been validated yet, so they only describe how you answered this time.",
     "scale": [
       "Very inaccurate",
@@ -3925,7 +3914,6 @@
     "open": true,
     "intro": "Statements about disagreements. See whether you more often stand firm, work it out, meet halfway, give way or let it rest. Each has its time. Think of friends, family or coworkers.",
     "adds": "Whether you stand firm, work it out, give way or let it rest when you disagree",
-    "reviewer": null,
     "source": "Original items. They look at five ways of handling conflict that are common in research, and none are taken from an existing scale. They haven't been validated yet, so they only describe how you answered this time.",
     "focus": "HIGH",
     "scale": [
@@ -4254,7 +4242,6 @@
     "open": true,
     "intro": "Statements about where you get stuck when you put things off: fear of doing badly, lack of interest, not knowing where to start, or lack of energy. If you're a student, think of your studies.",
     "adds": "What usually holds you back when you put things off",
-    "reviewer": null,
     "source": "Original items. They look at reasons that are common in research on procrastination, and none are taken from an existing scale. They haven't been validated yet, so they only describe how you answered this time.",
     "focus": "HIGH",
     "scale": [
@@ -4531,6 +4518,870 @@
       "observation": "None of the four reasons stands out.",
       "condition": "You may not put things off much, or the reason may differ each time.",
       "tip": "Think of something you put off recently and write down your first thought at the time."
+    }
+  },
+  {
+    "slug": "culture-fit",
+    "title": "Settling into a New Culture",
+    "direction": "Life in Japan",
+    "area": "JAPAN_LIFE",
+    "topic": "Adapting",
+    "minutes": 3,
+    "version": "v1",
+    "glyph": "Fit",
+    "open": true,
+    "intro": "A few statements about what you do somewhere different from home: watch first, keep your own habits, or ask people. You can answer about living, studying, or working in Japan.",
+    "adds": "How you watch, keep your own ways, and ask for help in a different culture",
+    "source": "Original items. They look at topics often discussed in research on adapting to a new culture, and none are taken from an existing scale. They haven't been validated yet, so they only describe how you answered this time.",
+    "scale": [
+      "Very inaccurate",
+      "Somewhat inaccurate",
+      "Not sure",
+      "Somewhat accurate",
+      "Very accurate"
+    ],
+    "behaviors": [
+      {
+        "key": "READ",
+        "label": "Watching first",
+        "about": "Whether you see what others do before you act"
+      },
+      {
+        "key": "KEEP",
+        "label": "Keeping your own habits",
+        "about": "Whether you hold on to what makes you feel at ease"
+      },
+      {
+        "key": "ASK",
+        "label": "Asking for help",
+        "about": "Whether you ask when something is unclear or difficult"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "In a new setting, I first watch what people around me do.",
+        "behavior": "READ"
+      },
+      {
+        "id": "q2",
+        "prompt": "I still keep a few old habits here that make me feel at ease.",
+        "behavior": "KEEP"
+      },
+      {
+        "id": "q3",
+        "prompt": "When I can't make sense of a letter or form, I ask someone.",
+        "behavior": "ASK"
+      },
+      {
+        "id": "q4",
+        "prompt": "When something isn't said outright, I read faces and pauses.",
+        "behavior": "READ"
+      },
+      {
+        "id": "q5",
+        "prompt": "I've put away many of my habits so I don't stand out.",
+        "behavior": "KEEP",
+        "reverse": true
+      },
+      {
+        "id": "q6",
+        "prompt": "I don't like to bother people, so I often look things up alone late at night.",
+        "behavior": "ASK",
+        "reverse": true
+      },
+      {
+        "id": "q7",
+        "prompt": "I often find out only later that there was an unwritten rule.",
+        "behavior": "READ",
+        "reverse": true
+      },
+      {
+        "id": "q8",
+        "prompt": "When people are curious about where I'm from, I like to tell them.",
+        "behavior": "KEEP"
+      },
+      {
+        "id": "q9",
+        "prompt": "If I'm ill or something goes wrong, I know who to contact.",
+        "behavior": "ASK"
+      },
+      {
+        "id": "q10",
+        "prompt": "Before a gathering I've never been to, I find out how it works.",
+        "behavior": "READ"
+      },
+      {
+        "id": "q11",
+        "prompt": "If a request doesn't feel right, I think it over even if everyone does it.",
+        "behavior": "KEEP"
+      },
+      {
+        "id": "q12",
+        "prompt": "If someone at a counter speaks too fast, I ask them to repeat it.",
+        "behavior": "ASK"
+      },
+      {
+        "id": "q13",
+        "prompt": "When I'm not sure of the rules, I usually just go ahead.",
+        "behavior": "READ",
+        "reverse": true
+      },
+      {
+        "id": "q14",
+        "prompt": "Sometimes I feel I'm not quite my old self here.",
+        "behavior": "KEEP",
+        "reverse": true
+      },
+      {
+        "id": "q15",
+        "prompt": "When I don't understand, I usually nod first.",
+        "behavior": "ASK",
+        "reverse": true
+      },
+      {
+        "id": "q16",
+        "prompt": "I notice when people say the same thing differently to different people.",
+        "behavior": "READ"
+      },
+      {
+        "id": "q17",
+        "prompt": "I can learn how things are done here without losing my own ways.",
+        "behavior": "KEEP"
+      },
+      {
+        "id": "q18",
+        "prompt": "Once someone has helped me, I feel able to ask them again.",
+        "behavior": "ASK"
+      }
+    ],
+    "results": {
+      "READ.LOW": {
+        "label": "Learns by doing",
+        "observation": "In a new setting, you tend to start and adjust as you go.",
+        "condition": "You get going quickly and don't scare yourself off. For formal occasions, asking first helps.",
+        "tip": "Before your next formal occasion, ask someone who has been: “Is there anything I should know?”"
+      },
+      "READ.MID": {
+        "label": "Depends on the setting",
+        "observation": "You watch first when it matters and simply act on ordinary days.",
+        "condition": "You save your energy for the right places. Missing something when you're tired is fine.",
+        "tip": "Recall a recent awkward moment and write down one rule you learned from it."
+      },
+      "READ.HIGH": {
+        "label": "Watches first",
+        "observation": "You tend to look around carefully before deciding what to do.",
+        "condition": "This saves many missteps. Reading the room all day is tiring, so leave time to unwind.",
+        "tip": "Pick someone you know well. Today, don't guess. Ask: “What did you mean just now?”"
+      },
+      "KEEP.LOW": {
+        "label": "Follows local ways first",
+        "observation": "You tend to put your own habits away and follow how things are done here.",
+        "condition": "People accept you quickly. After a long while it can feel a little empty.",
+        "tip": "This week, cook a dish from home or play a song you used to love."
+      },
+      "KEEP.MID": {
+        "label": "Keeps some",
+        "observation": "You've kept some habits and swapped others for local ones.",
+        "condition": "Having both keeps life balanced. The most important ones are worth keeping for good.",
+        "tip": "Write down three habits you wouldn't feel like yourself without."
+      },
+      "KEEP.HIGH": {
+        "label": "Keeps both",
+        "observation": "You learn new ways and hold on to your own.",
+        "condition": "This keeps you steady anywhere. A short explanation helps when others don't know.",
+        "tip": "Show someone a small thing from home and tell them its story."
+      },
+      "ASK.LOW": {
+        "label": "Tries alone first",
+        "observation": "When things get difficult, you tend to work them out yourself.",
+        "condition": "You've learned a lot this way. With paperwork and health, waiting costs more.",
+        "tip": "Find one piece of paperwork you've put off, and ask a person or an office today."
+      },
+      "ASK.MID": {
+        "label": "Depends what it is",
+        "observation": "You handle small things yourself and ask about big ones.",
+        "condition": "You know what matters. If you've been stuck for more than two days, call it big.",
+        "tip": "Save two people you could contact in trouble in your phone."
+      },
+      "ASK.HIGH": {
+        "label": "Able to ask",
+        "observation": "You ask when you don't know, and you know who to ask.",
+        "condition": "This saves many detours. If it's always the same person, leave them some room.",
+        "tip": "Pass on one useful thing you learned to someone else who needs it."
+      }
+    },
+    "tie": {
+      "observation": "Your answers stand out equally on {labels}.",
+      "condition": "These can go together: learning new ways while keeping your own.",
+      "tip": "Pick one and try it once this week in something small."
+    },
+    "balanced": {
+      "observation": "All three are near the middle.",
+      "condition": "You may act quite differently in familiar and unfamiliar places.",
+      "tip": "Think of something you recently weren't sure how to do, and write down what you did first."
+    }
+  },
+  {
+    "slug": "language-load",
+    "title": "The Weight of Another Language",
+    "direction": "Life in Japan",
+    "area": "JAPAN_LIFE",
+    "topic": "Language stress",
+    "minutes": 4,
+    "version": "v1",
+    "glyph": "Aa",
+    "open": true,
+    "intro": "A few statements about where the strain comes from when you live in Japanese or another language: keeping up, fear of mistakes, getting the tone right, or not sounding like yourself.",
+    "adds": "What takes the most out of you when you live in another language",
+    "source": "Original items. They draw on topics from research on anxiety and tiredness in using a second language, and none are taken from an existing scale. They haven't been validated yet and can't be used to judge language ability.",
+    "focus": "HIGH",
+    "scale": [
+      "Very inaccurate",
+      "Somewhat inaccurate",
+      "Not sure",
+      "Somewhat accurate",
+      "Very accurate"
+    ],
+    "behaviors": [
+      {
+        "key": "LISTEN",
+        "label": "Keeping up",
+        "about": "Whether you can follow fast talk or groups"
+      },
+      {
+        "key": "SPEAK",
+        "label": "Fear of mistakes",
+        "about": "Whether you worry before you speak"
+      },
+      {
+        "key": "POLITE",
+        "label": "Getting the tone right",
+        "about": "Whether you're unsure about politeness, refusals, or jokes"
+      },
+      {
+        "key": "SELF",
+        "label": "Not sounding like yourself",
+        "about": "Whether you feel less like yourself in another language"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "When several people chat, I often can't keep up.",
+        "behavior": "LISTEN"
+      },
+      {
+        "id": "q2",
+        "prompt": "I rehearse in my head several times before speaking.",
+        "behavior": "SPEAK"
+      },
+      {
+        "id": "q3",
+        "prompt": "I'm often unsure how polite to be.",
+        "behavior": "POLITE"
+      },
+      {
+        "id": "q4",
+        "prompt": "I seem to turn into a quieter person in another language.",
+        "behavior": "SELF"
+      },
+      {
+        "id": "q5",
+        "prompt": "The phone is much harder than talking in person.",
+        "behavior": "LISTEN"
+      },
+      {
+        "id": "q6",
+        "prompt": "If I get one word wrong, I think about it for a long time.",
+        "behavior": "SPEAK"
+      },
+      {
+        "id": "q7",
+        "prompt": "Saying no in another language is far more tiring than saying yes.",
+        "behavior": "POLITE"
+      },
+      {
+        "id": "q8",
+        "prompt": "My sense of humour doesn't work in another language.",
+        "behavior": "SELF"
+      },
+      {
+        "id": "q9",
+        "prompt": "After a day of listening, I don't want to hear anything else.",
+        "behavior": "LISTEN"
+      },
+      {
+        "id": "q10",
+        "prompt": "By the time I've worked out what to say, the topic has moved on.",
+        "behavior": "SPEAK"
+      },
+      {
+        "id": "q11",
+        "prompt": "I rewrite a work email many times.",
+        "behavior": "POLITE"
+      },
+      {
+        "id": "q12",
+        "prompt": "People see that I speak slowly but not how much I'm thinking.",
+        "behavior": "SELF"
+      },
+      {
+        "id": "q13",
+        "prompt": "I often understand half and guess the rest.",
+        "behavior": "LISTEN"
+      },
+      {
+        "id": "q14",
+        "prompt": "I'm more nervous speaking in front of people from my own country.",
+        "behavior": "SPEAK"
+      },
+      {
+        "id": "q15",
+        "prompt": "When someone turns me down politely, I'm not sure it was a no.",
+        "behavior": "POLITE"
+      },
+      {
+        "id": "q16",
+        "prompt": "When I'm sad, I can't find the right words.",
+        "behavior": "SELF"
+      },
+      {
+        "id": "q17",
+        "prompt": "When people laugh, it takes me a moment to work out why.",
+        "behavior": "LISTEN"
+      },
+      {
+        "id": "q18",
+        "prompt": "I keep putting off phone calls I need to make.",
+        "behavior": "SPEAK"
+      },
+      {
+        "id": "q19",
+        "prompt": "I worry that I sound too blunt or too stiff.",
+        "behavior": "POLITE"
+      },
+      {
+        "id": "q20",
+        "prompt": "I often say what I can say, not what I want to say.",
+        "behavior": "SELF"
+      }
+    ],
+    "results": {
+      "LISTEN.LOW": {
+        "label": "Mostly keeps up",
+        "observation": "Listening isn't a main source of strain for you.",
+        "condition": "You can use your energy elsewhere and help someone who's lost.",
+        "tip": "Next time someone misses something, quietly repeat the main point."
+      },
+      "LISTEN.MID": {
+        "label": "Tired in groups",
+        "observation": "One to one is fine, but in groups you miss things.",
+        "condition": "Catching what matters is enough. You don't need every sentence.",
+        "tip": "When you miss something today, ask one thing: “What time was it?”"
+      },
+      "LISTEN.HIGH": {
+        "label": "Listening is tiring",
+        "observation": "Fast conversation and phone calls take a lot out of you.",
+        "condition": "You're tired because your brain is doing two jobs at once, not because you don't try.",
+        "tip": "Give yourself twenty minutes today without hearing another language."
+      },
+      "SPEAK.LOW": {
+        "label": "Speaks freely",
+        "observation": "You can keep going even after a mistake.",
+        "condition": "You improve quickly. For formal occasions, a few notes help.",
+        "tip": "Use a word you've just learned today. Getting it wrong is fine."
+      },
+      "SPEAK.MID": {
+        "label": "Depends who it is",
+        "observation": "You speak up with people you know and prepare for new settings.",
+        "condition": "Preparing is good. If you wait for perfect, the topic moves on.",
+        "tip": "Next time you want to speak, say “Me too” first, then add the rest slowly."
+      },
+      "SPEAK.HIGH": {
+        "label": "Often worries",
+        "observation": "You often keep things to yourself for fear of getting them wrong.",
+        "condition": "You care about being accurate. People mostly remember what you said, not which word was off.",
+        "tip": "Practise just one sentence you use a lot. Say it three times today."
+      },
+      "POLITE.LOW": {
+        "label": "Gets the tone right",
+        "observation": "You have a good sense of how polite to be and when.",
+        "condition": "This prevents many misunderstandings. New circles may have different rules.",
+        "tip": "Teach someone who's just arrived one polite phrase you use a lot."
+      },
+      "POLITE.MID": {
+        "label": "Unsure now and then",
+        "observation": "You're fine most days but hesitate when refusing or apologising.",
+        "condition": "The more it matters, the more it's worth going slowly. A few set phrases are enough.",
+        "tip": "Save a polite refusal in your phone: “Today is a bit difficult, but please ask me again.”"
+      },
+      "POLITE.HIGH": {
+        "label": "Often unsure",
+        "observation": "Politeness, refusals, and hidden meanings take a lot of thought.",
+        "condition": "You care how others feel. They can usually tell you mean well and aren't counting words.",
+        "tip": "Find a well-written email and save its opening and ending as your template."
+      },
+      "SELF.LOW": {
+        "label": "Still myself",
+        "observation": "You can express yourself even in another language.",
+        "condition": "You can have real friends in it too. When you're tired, going back to your own language is fine.",
+        "tip": "Tell someone a childhood story in your other language."
+      },
+      "SELF.MID": {
+        "label": "A little missing",
+        "observation": "Everyday talk is fine, but feelings are harder.",
+        "condition": "This is common, and the words come little by little.",
+        "tip": "Learn one word that says how you feel today."
+      },
+      "SELF.HIGH": {
+        "label": "Feels like half",
+        "observation": "In another language, you often feel people know only half of you.",
+        "condition": "It doesn't mean you're dull. The words just haven't caught up. If you feel lonely or low for two weeks or more, talk to someone.",
+        "tip": "Send a friend a long voice message in your own language today."
+      }
+    },
+    "tie": {
+      "observation": "{labels} take the most out of you, to about the same degree.",
+      "condition": "They often come together. Start with the one you meet most.",
+      "tip": "Pick one and try the small tip below today."
+    },
+    "balanced": {
+      "observation": "Nothing stands out in particular.",
+      "condition": "You may already have your own ways, or only certain situations tire you.",
+      "tip": "Think back to last week. After which conversation were you most tired?"
+    }
+  },
+  {
+    "slug": "belonging",
+    "title": "My Place Here",
+    "direction": "Life in Japan",
+    "area": "JAPAN_LIFE",
+    "topic": "Belonging",
+    "minutes": 3,
+    "version": "v1",
+    "glyph": "Here",
+    "open": true,
+    "intro": "A few statements about how much the place you live in feels like yours, how close you are to home, and whether you have people to rely on. Anyone living away from home can answer.",
+    "adds": "How much the place you live in now feels like “my place too”",
+    "source": "Original items. They look at topics often discussed in research on belonging and life across cultures, and none are taken from an existing scale. They haven't been validated yet and can't tell you whether to stay or go home.",
+    "scale": [
+      "Very inaccurate",
+      "Somewhat inaccurate",
+      "Not sure",
+      "Somewhat accurate",
+      "Very accurate"
+    ],
+    "behaviors": [
+      {
+        "key": "HERE",
+        "label": "This place is mine",
+        "about": "Whether you have familiar corners where you feel at ease"
+      },
+      {
+        "key": "ROOTS",
+        "label": "Ties with home",
+        "about": "How connected you are to the people, language, and food of home"
+      },
+      {
+        "key": "PEOPLE",
+        "label": "People nearby",
+        "about": "Whether you have people here to talk to or call on"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "There are a few places nearby where I relax as soon as I arrive.",
+        "behavior": "HERE"
+      },
+      {
+        "id": "q2",
+        "prompt": "I keep in regular touch with people back home.",
+        "behavior": "ROOTS"
+      },
+      {
+        "id": "q3",
+        "prompt": "There's someone here I can talk to honestly.",
+        "behavior": "PEOPLE"
+      },
+      {
+        "id": "q4",
+        "prompt": "When I come back from a trip, it feels like coming home.",
+        "behavior": "HERE"
+      },
+      {
+        "id": "q5",
+        "prompt": "When I crave food from home, I know where to go or can make it.",
+        "behavior": "ROOTS"
+      },
+      {
+        "id": "q6",
+        "prompt": "When I want company for a meal at the weekend, I often can't think of anyone.",
+        "behavior": "PEOPLE",
+        "reverse": true
+      },
+      {
+        "id": "q7",
+        "prompt": "I always feel I'm only living here for now.",
+        "behavior": "HERE",
+        "reverse": true
+      },
+      {
+        "id": "q8",
+        "prompt": "I find it harder and harder to join in on news from home.",
+        "behavior": "ROOTS",
+        "reverse": true
+      },
+      {
+        "id": "q9",
+        "prompt": "If I'm ill, someone could pick up a few things for me.",
+        "behavior": "PEOPLE"
+      },
+      {
+        "id": "q10",
+        "prompt": "Someone in a shop or a neighbour knows my face.",
+        "behavior": "HERE"
+      },
+      {
+        "id": "q11",
+        "prompt": "I celebrate important days in my own way.",
+        "behavior": "ROOTS"
+      },
+      {
+        "id": "q12",
+        "prompt": "Talk with people here never gets past the weather and work.",
+        "behavior": "PEOPLE",
+        "reverse": true
+      },
+      {
+        "id": "q13",
+        "prompt": "Local festivals and events don't seem to have much to do with me.",
+        "behavior": "HERE",
+        "reverse": true
+      },
+      {
+        "id": "q14",
+        "prompt": "When I go back, I feel like a guest.",
+        "behavior": "ROOTS",
+        "reverse": true
+      },
+      {
+        "id": "q15",
+        "prompt": "There's a place or a group I go to regularly.",
+        "behavior": "PEOPLE"
+      },
+      {
+        "id": "q16",
+        "prompt": "There are one or two things here that happen because of me.",
+        "behavior": "HERE"
+      },
+      {
+        "id": "q17",
+        "prompt": "I like telling people where I come from.",
+        "behavior": "ROOTS"
+      },
+      {
+        "id": "q18",
+        "prompt": "When something good happens, I know who I'd tell first.",
+        "behavior": "PEOPLE"
+      }
+    ],
+    "results": {
+      "HERE.LOW": {
+        "label": "Passing through",
+        "observation": "You often feel you're only here for a while.",
+        "condition": "That's natural before you've settled. You don't have to like everything. One corner is enough.",
+        "tip": "Pick a café or shop and go at the same time three weeks in a row."
+      },
+      "HERE.MID": {
+        "label": "A little like home",
+        "observation": "Some places are familiar, and others still feel like outside.",
+        "condition": "Belonging builds up bit by bit. There's no hurry.",
+        "tip": "Give a street you often walk a name only you know."
+      },
+      "HERE.HIGH": {
+        "label": "This is my place too",
+        "observation": "You have familiar corners here, and people who know you.",
+        "condition": "It steadies ordinary days. If you move or change jobs, you can take the habit with you.",
+        "tip": "Take someone new to a place you like."
+      },
+      "ROOTS.LOW": {
+        "label": "A little far",
+        "observation": "People and events back home are getting further away.",
+        "condition": "You may be busy, or you may be moving on. You can always get back in touch.",
+        "tip": "Send a photo to an old friend you haven't talked to in a while."
+      },
+      "ROOTS.MID": {
+        "label": "Near and far",
+        "observation": "You're still connected, just not as closely as before.",
+        "condition": "Distance changes over time. It doesn't mean you've forgotten.",
+        "tip": "Ask your family how to make a dish you love."
+      },
+      "ROOTS.HIGH": {
+        "label": "Always connected",
+        "observation": "The people and food of home are always behind you.",
+        "condition": "It helps in hard times. Sharing only good news for too long is tiring.",
+        "tip": "Next time you talk, mention one small thing that hasn't gone well."
+      },
+      "PEOPLE.LOW": {
+        "label": "Someone's missing",
+        "observation": "You don't yet have many people here to rely on.",
+        "condition": "That's common, especially soon after arriving or moving. If loneliness is affecting your sleep or meals, talk to someone.",
+        "tip": "Find something that meets every week and go once. Sitting at the back is fine."
+      },
+      "PEOPLE.MID": {
+        "label": "A few people",
+        "observation": "You have people to eat with, but few to confide in.",
+        "condition": "Doing something together brings people closer than forcing a talk.",
+        "tip": "Invite someone you get on with to come along on an errand you'd run anyway."
+      },
+      "PEOPLE.HIGH": {
+        "label": "People close by",
+        "observation": "There are people here who can help and listen.",
+        "condition": "That's worth a lot. They may need you too.",
+        "tip": "Send someone who helped you a specific thank-you."
+      }
+    },
+    "tie": {
+      "observation": "Your answers stand out equally on {labels}.",
+      "condition": "Belonging has more than one form. Together they show where you are now.",
+      "tip": "Pick one and do something small today. Three minutes is enough."
+    },
+    "balanced": {
+      "observation": "All three are near the middle.",
+      "condition": "Some days it feels like home, and some days you're passing through. Both are real.",
+      "tip": "Write down the moment this week that felt most like being at home."
+    }
+  },
+  {
+    "slug": "cross-culture",
+    "title": "Close to Someone from Another Culture",
+    "direction": "Life in Japan",
+    "area": "JAPAN_LIFE",
+    "topic": "Across cultures",
+    "minutes": 4,
+    "version": "v1",
+    "glyph": "Us",
+    "open": true,
+    "intro": "A few statements about what you usually do when you and a partner, friend, or relative from another culture see things differently. If you don't have a partner, answer about a friend.",
+    "adds": "When close to someone from another culture, whether you explain, ask, decide together, or go along",
+    "source": "Original items. They look at approaches often discussed in research on communication across cultures, and none are taken from an existing scale. They haven't been validated yet, so they only describe how you answered this time.",
+    "focus": "HIGH",
+    "scale": [
+      "Very inaccurate",
+      "Somewhat inaccurate",
+      "Not sure",
+      "Somewhat accurate",
+      "Very accurate"
+    ],
+    "behaviors": [
+      {
+        "key": "EXPLAIN",
+        "label": "Explaining your ways",
+        "about": "Whether you tell them how things are done where you're from"
+      },
+      {
+        "key": "WONDER",
+        "label": "Asking about theirs",
+        "about": "Whether you get curious when things differ"
+      },
+      {
+        "key": "BLEND",
+        "label": "Making new rules together",
+        "about": "Whether you work out something comfortable for both"
+      },
+      {
+        "key": "BEND",
+        "label": "Going along first",
+        "about": "Whether you put your own habits aside"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "I tell them how this is usually done where I'm from.",
+        "behavior": "EXPLAIN"
+      },
+      {
+        "id": "q2",
+        "prompt": "When they do something unexpected, I first ask why.",
+        "behavior": "WONDER"
+      },
+      {
+        "id": "q3",
+        "prompt": "We work out a new way that neither side had before.",
+        "behavior": "BLEND"
+      },
+      {
+        "id": "q4",
+        "prompt": "To avoid hassle, I mostly go along with their habits.",
+        "behavior": "BEND"
+      },
+      {
+        "id": "q5",
+        "prompt": "When they misunderstand me, I explain what I really meant.",
+        "behavior": "EXPLAIN"
+      },
+      {
+        "id": "q6",
+        "prompt": "I wonder whether it's their personality or a custom.",
+        "behavior": "WONDER"
+      },
+      {
+        "id": "q7",
+        "prompt": "On holidays, we mix in a bit of both customs.",
+        "behavior": "BLEND"
+      },
+      {
+        "id": "q8",
+        "prompt": "When their family is there, I keep my own views to myself.",
+        "behavior": "BEND"
+      },
+      {
+        "id": "q9",
+        "prompt": "I make clear what important days mean to me.",
+        "behavior": "EXPLAIN"
+      },
+      {
+        "id": "q10",
+        "prompt": "I enjoy hearing about their childhood.",
+        "behavior": "WONDER"
+      },
+      {
+        "id": "q11",
+        "prompt": "We have our own unspoken rule about which language to use.",
+        "behavior": "BLEND"
+      },
+      {
+        "id": "q12",
+        "prompt": "I live in their country, so I feel I should be the one to adapt.",
+        "behavior": "BEND"
+      },
+      {
+        "id": "q13",
+        "prompt": "I prepare them for how my family thinks.",
+        "behavior": "EXPLAIN"
+      },
+      {
+        "id": "q14",
+        "prompt": "When we disagree, I ask “How was it in your family?” first.",
+        "behavior": "WONDER"
+      },
+      {
+        "id": "q15",
+        "prompt": "For money and housework, we make our own rules instead of following either side's.",
+        "behavior": "BLEND"
+      },
+      {
+        "id": "q16",
+        "prompt": "There are hurts I don't mention because I think they wouldn't understand.",
+        "behavior": "BEND"
+      },
+      {
+        "id": "q17",
+        "prompt": "I say what I won't compromise on and why.",
+        "behavior": "EXPLAIN"
+      },
+      {
+        "id": "q18",
+        "prompt": "When I hear an expression I don't know, I ask them to teach me.",
+        "behavior": "WONDER"
+      },
+      {
+        "id": "q19",
+        "prompt": "When our families disagree, the two of us agree on what to say first.",
+        "behavior": "BLEND"
+      },
+      {
+        "id": "q20",
+        "prompt": "I speak their language far more than they speak mine.",
+        "behavior": "BEND"
+      }
+    ],
+    "results": {
+      "EXPLAIN.LOW": {
+        "label": "Rarely explains",
+        "observation": "You seldom bring up how things are done on your side.",
+        "condition": "It may feel like a hassle. Without a reason, they can only guess.",
+        "tip": "Tell them about one small custom from home this week."
+      },
+      "EXPLAIN.MID": {
+        "label": "Explains when needed",
+        "observation": "You don't say much until there's a misunderstanding.",
+        "condition": "It's usually in time. Important things are easier said early.",
+        "tip": "Tell them ahead about a day next month that matters to you."
+      },
+      "EXPLAIN.HIGH": {
+        "label": "Often explains",
+        "observation": "You like to share your habits and the reasons behind them.",
+        "condition": "This prevents many misunderstandings. Afterwards, ask about their side too.",
+        "tip": "After sharing one of your habits, add: “How is it where you're from?”"
+      },
+      "WONDER.LOW": {
+        "label": "Skips a question",
+        "observation": "You tend to go with your own understanding.",
+        "condition": "That's easy once you know each other. When surprised, one question prevents a lot.",
+        "tip": "Next time something seems odd, ask: “Is there a reason you do it that way?”"
+      },
+      "WONDER.MID": {
+        "label": "Depends on the mood",
+        "observation": "You're curious when relaxed but not when rushed.",
+        "condition": "Asking at all is good. When angry, pause first, then ask.",
+        "tip": "Ask them one question about their childhood tonight."
+      },
+      "WONDER.HIGH": {
+        "label": "Often curious",
+        "observation": "When something is different, you first want to know why.",
+        "condition": "They feel taken seriously. Don't forget to say how you feel too.",
+        "tip": "After asking, add: “When I hear that, I feel…”"
+      },
+      "BLEND.LOW": {
+        "label": "Each their own way",
+        "observation": "You rarely discuss it. Each keeps their own habits.",
+        "condition": "It's relaxed for small things. Living together or having children brings more to discuss.",
+        "tip": "Pick the thing that causes the most small friction and spend ten minutes agreeing on it."
+      },
+      "BLEND.MID": {
+        "label": "Working it out",
+        "observation": "Some things have settled, and others haven't come up yet.",
+        "condition": "One at a time is fine. You don't have to cover everything.",
+        "tip": "Write down one “rule of ours” that you already have."
+      },
+      "BLEND.HIGH": {
+        "label": "Makes their own rules",
+        "observation": "You come up with ways that suit you both.",
+        "condition": "It's a very useful skill. You can change the rules again later.",
+        "tip": "Pick a rule you've had for a long time and ask: “Does this still suit us?”"
+      },
+      "BEND.LOW": {
+        "label": "Doesn't always give way",
+        "observation": "You don't keep putting yourself aside for the sake of peace.",
+        "condition": "You stand on equal ground. Notice when they are the one giving way.",
+        "tip": "Think of something they recently gave way on, and say thank you."
+      },
+      "BEND.MID": {
+        "label": "Gives way sometimes",
+        "observation": "You go along with small things and speak up about big ones.",
+        "condition": "That's often about right. If you always give way on the same thing, talk about it.",
+        "tip": "Take three things from last month and count whose habit each followed."
+      },
+      "BEND.HIGH": {
+        "label": "Often gives way",
+        "observation": "You often put your own habits aside and do things their way.",
+        "condition": "It may be kindness, or hurt building up. If you give way because you're afraid, please talk to someone you trust or a support service.",
+        "tip": "Choose something small this week and say: “Can we try it my way this time?”"
+      }
+    },
+    "tie": {
+      "observation": "You most often use {labels}, to about the same degree.",
+      "condition": "Switching is good. Different things call for different approaches.",
+      "tip": "Pick one you rarely use and try it on something small this week."
+    },
+    "balanced": {
+      "observation": "You use all four a little, and none stands out.",
+      "condition": "You may adapt to the person and the moment, or you may still be finding your way.",
+      "tip": "Think of a small habit you two don't share, and write down what you did."
     }
   }
 ]

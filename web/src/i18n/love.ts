@@ -1,0 +1,78 @@
+import type { Locale } from "./config";
+
+type Copy = {
+  lead: string; pick: string; count: string; look: string; act: string; ask: string; spread: string; help: string; helpGo: string;
+  safety: string; others: string; daily: string; talk: string; community: string; note: string;
+};
+
+/** 恋爱专题的界面文案，情境正文在 content/love/ */
+export const loveCopy: Record<Locale, Copy> = {
+  "zh-Hans": {
+    lead: "先分清看到的和猜的，再决定做什么。这里不替你猜对方的心思，也不预测结果。",
+    pick: "你现在是哪一种？",
+    count: "{n} 个情境",
+    look: "先分清",
+    act: "可以这样说，或者这样做",
+    ask: "为这件事抽一张",
+    spread: "用牌阵看看",
+    help: "这件事不适合交给占卜。先保护好自己，找一个信得过的人或者专业的人说说。",
+    helpGo: "看看可以找谁",
+    safety: "如果你觉得害怕，或者有人伤害你，请先联系求助资源，不用先弄清楚谁对谁错。",
+    others: "其他情境",
+    daily: "今天的恋爱提醒",
+    talk: "找人说说",
+    community: "去社区问问",
+    note: "这里写的是一般的相处建议，不能代替专业咨询。",
+  },
+  ja: {
+    lead: "見えていることと想像を分けてから、どうするかを決めましょう。相手の気持ちを当てたり、結果を予言したりはしません。",
+    pick: "今の二人はどれに近い？",
+    count: "{n}の場面",
+    look: "まず分けてみる",
+    act: "こう言う、こうしてみる",
+    ask: "このことで一枚引く",
+    spread: "スプレッドで見る",
+    help: "これは占いに任せることではありません。まず自分を守り、信頼できる人や専門の人に話してください。",
+    helpGo: "相談先を見る",
+    safety: "こわいと感じたり、傷つけられたりしているときは、どちらが正しいかを考える前に、相談先に連絡してください。",
+    others: "ほかの場面",
+    daily: "今日の恋のヒント",
+    talk: "誰かに話す",
+    community: "コミュニティで聞く",
+    note: "一般的な人づきあいのヒントで、専門の相談に代わるものではありません。",
+  },
+  en: {
+    lead: "Separate what you saw from what you guess, then decide what to do. We don't read the other person's mind or predict how it ends.",
+    pick: "Where are you now?",
+    count: "{n} situations",
+    look: "First, separate the two",
+    act: "Something to say or do",
+    ask: "Draw a card for this",
+    spread: "See it in a spread",
+    help: "This is not something for a card to answer. Keep yourself safe first, and talk to someone you trust or a professional.",
+    helpGo: "See who can help",
+    safety: "If you feel afraid or someone is hurting you, contact a help line first. You don't need to work out who is right.",
+    others: "Other situations",
+    daily: "Today's thought on love",
+    talk: "Talk to someone",
+    community: "Ask the community",
+    note: "This is general advice about relationships and does not replace professional counselling.",
+  },
+  ko: {
+    lead: "본 것과 짐작한 것을 나눈 뒤 무엇을 할지 정해요. 상대의 마음을 맞히거나 결과를 예언하지 않아요.",
+    pick: "지금 어느 쪽에 가까운가요?",
+    count: "{n}가지 상황",
+    look: "먼저 나눠 보기",
+    act: "이렇게 말하거나 해 보기",
+    ask: "이 일로 한 장 뽑기",
+    spread: "스프레드로 보기",
+    help: "이 일은 점에 맡길 일이 아니에요. 먼저 나를 지키고, 믿는 사람이나 전문가에게 이야기해 주세요.",
+    helpGo: "도움받을 곳 보기",
+    safety: "두렵거나 누군가 나를 다치게 한다면, 누가 옳은지 따지기 전에 먼저 도움받을 곳에 연락하세요.",
+    others: "다른 상황",
+    daily: "오늘의 연애 힌트",
+    talk: "누군가와 이야기하기",
+    community: "커뮤니티에 물어보기",
+    note: "일반적인 관계 조언이며 전문 상담을 대신하지 않아요.",
+  },
+};

@@ -53,7 +53,7 @@ public class DemoData {
     public void seed() {
         tx.executeWithoutResult(s -> {
             var staff = user("staff@soulatlys.test", "staff", "zh-Hans");
-            staff.setRoles("MODERATOR,SUPPORT");
+            staff.setRoles("MODERATOR,SUPPORT,EDITOR");
             var finance = user("finance@soulatlys.test", "finance", "zh-Hans");
             finance.setRoles("FINANCE");
             users.save(finance);
@@ -62,7 +62,7 @@ public class DemoData {
             seedCommunity();
             seedHoles();
         });
-        log.info("演示数据已就绪：服务者账号 *@soulatlys.test，版主兼客服 staff@soulatlys.test");
+        log.info("演示数据已就绪：服务者账号 *@soulatlys.test，版主兼客服、内容编辑 staff@soulatlys.test");
     }
 
     private void seedProvider(Demo d) {

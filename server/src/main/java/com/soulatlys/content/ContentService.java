@@ -39,6 +39,7 @@ public class ContentService {
     /** 一种语言的全部占卜内容 */
     public record Divination(
             List<TarotCardDef> tarot,
+            Content.SpreadContent spreads,
             List<AnswerDef> answers,
             List<LenormandCardDef> lenormand,
             List<ZodiacSignDef> zodiac,
@@ -49,7 +50,9 @@ public class ContentService {
             Phrases phrases,
             List<QuizDef> quizzes,
             /** 测评编号 → 做法或维度 → 深度报告正文 */
-            Map<String, Map<String, Content.Deep>> reports) {}
+            Map<String, Map<String, Content.Deep>> reports,
+            Content.PairContent pair,
+            Map<String, Content.TraitDef> traits) {}
 
     /** 生命灵数的全部结果：1–9，以及中途保留的 11、22、33 */
     public static final Set<Integer> LIFE_PATH_NUMBERS = Set.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22, 33);
@@ -89,6 +92,7 @@ public class ContentService {
             String dir = "content/" + lang.tag() + "/";
             divination.put(lang, new Divination(
                     read(mapper, dir + "tarot.json", new TypeReference<>() {}),
+                    read(mapper, dir + "spreads.json", new TypeReference<>() {}),
                     read(mapper, dir + "answers.json", new TypeReference<>() {}),
                     read(mapper, dir + "lenormand.json", new TypeReference<>() {}),
                     read(mapper, dir + "zodiac.json", new TypeReference<>() {}),
@@ -98,13 +102,18 @@ public class ContentService {
                     read(mapper, dir + "outlook.json", new TypeReference<>() {}),
                     read(mapper, dir + "phrases.json", new TypeReference<>() {}),
                     read(mapper, dir + "quizzes.json", new TypeReference<List<QuizDef>>() {}).stream().map(QuizDef::expanded).toList(),
-                    read(mapper, dir + "report.json", new TypeReference<>() {})));
+                    read(mapper, dir + "report.json", new TypeReference<>() {}),
+                    read(mapper, dir + "pair.json", new TypeReference<>() {}),
+                    read(mapper, dir + "portrait.json", new TypeReference<>() {})));
         }
         Divination base = divination.get(Lang.DEFAULT);
         divination.forEach((lang, d) -> {
             validateDivination(lang.tag(), d);
+            validateSpreads(lang.tag(), d.spreads());
             validateQuizzes(lang.tag(), d.quizzes());
             validateReports(lang.tag(), d.quizzes(), d.reports());
+            validatePair(lang.tag(), d.pair());
+            validateTraits(lang.tag(), d.quizzes(), d.traits());
             if (lang != Lang.DEFAULT) {
                 validateSameStructure(lang.tag(), base, d);
                 validateSameQuizzes(lang.tag(), base.quizzes(), d.quizzes());
@@ -112,13 +121,39 @@ public class ContentService {
         });
     }
 
+    /** 大牌的张数。大牌排在最前面，编号 0–21 */
+    public static final int MAJORS = 22;
+
+    /** 全部 78 张牌，图鉴和抽牌都用它。顺序就是编号，已经存下的抽牌记录靠它对应，不能改 */
     public List<TarotCardDef> tarot(Lang lang) {
-        return deck(lang).subList(0, 22);
+        return divination.get(lang).tarot();
     }
 
-    /** 图鉴使用全部牌。每日一牌及首版会员牌阵保留原 22 张牌的顺序。 */
-    public List<TarotCardDef> deck(Lang lang) {
-        return divination.get(lang).tarot();
+    /** 大牌和四个牌组，按这个顺序组成两张牌的键（MAJOR-CUPS、CUPS-SWORDS） */
+    public static final List<String> CARD_GROUPS = List.of("MAJOR", "WANDS", "CUPS", "SWORDS", "PENTACLES");
+
+    /** 画像里特点的五组，按显示的顺序 */
+    public static final List<String> TRAIT_GROUPS = List.of("STRENGTH", "RELATION", "TALK", "STRESS", "WORK");
+
+    public Map<String, Content.TraitDef> traits(Lang lang) {
+        return divination.get(lang).traits();
+    }
+
+    /** 双人测评最后三题的四个选项，顺序不能改 */
+    public static final List<String> CARE_KINDS = List.of("WORDS", "TIME", "HELP", "CLOSE");
+
+    private static final List<String> PAIR_PARTS = List.of("TALK", "TOGETHER", "SPACE", "REPAIR", "PLANS");
+
+    public Content.PairContent pair(Lang lang) {
+        return divination.get(lang).pair();
+    }
+
+    public Content.SpreadDef spread(String code, Lang lang) {
+        return divination.get(lang).spreads().spreads().get(code);
+    }
+
+    public Content.SpreadCombo spreadCombo(Lang lang) {
+        return divination.get(lang).spreads().combo();
     }
 
     public List<AnswerDef> answers(Lang lang) {
@@ -158,6 +193,11 @@ public class ContentService {
     /** 两个模式组成的键，同样与顺序无关 */
     public static String modeKey(String a, String b) {
         return pairKey(MODES, a, b);
+    }
+
+    /** 两张牌各属于哪一组，与顺序无关 */
+    public static String cardPair(String a, String b) {
+        return pairKey(CARD_GROUPS, a, b);
     }
 
     private static String pairKey(List<String> order, String a, String b) {
@@ -263,7 +303,7 @@ public class ContentService {
 
     /** 测评译文只换文字：题号、选项顺序和每个选项对应的做法必须一致，否则同一次作答在不同语言里会算出不同结果 */
     private static void validateSameQuizzes(String where, List<QuizDef> base, List<QuizDef> other) {
-        sameKeys(where, "quizzes", base, other, q -> q.slug() + "|" + q.area() + "|" + q.version() + "|" + q.minutes() + "|" + q.open() + "|" + q.reviewer() + "|" + q.focus()
+        sameKeys(where, "quizzes", base, other, q -> q.slug() + "|" + q.area() + "|" + q.version() + "|" + q.minutes() + "|" + q.open() + "|" + q.focus()
                 + "|" + q.behaviors().stream().map(b -> b.key()).toList()
                 + "|" + q.questions().stream()
                         .map(x -> x.id() + x.options().stream().map(o -> o.behavior() + o.value()).toList())
@@ -279,7 +319,6 @@ public class ContentService {
             String at = where + " tarot " + c.code();
             requireText(at, c.name(), c.nameEn(), c.keyword(), c.meaning(), c.question(), c.scene(), c.act());
             requireKeywords(at, c.keywords());
-            if (i >= 22) continue;
             requireText(at, c.watch());
             if (c.themes() == null || !c.themes().keySet().equals(THEMES)) throw new IllegalStateException(at + " 的 themes 应正好有 " + THEMES);
             c.themes().forEach((theme, text) -> requireText(at + " " + theme, text));
@@ -395,6 +434,86 @@ public class ContentService {
         if (p.listSeparator() == null || p.listSeparator().isEmpty() || p.listLastSeparator() == null || p.listLastSeparator().isEmpty()) {
             throw new IllegalStateException(where + "/phrases.json 缺少 listSeparator 或 listLastSeparator");
         }
+    }
+
+    /** 每套测评能得出的每种结果都要有一个特点；只看高分的测评不写偏低的 */
+    private static void validateTraits(String where, List<QuizDef> quizzes, Map<String, Content.TraitDef> traits) {
+        Set<String> keys = new java.util.HashSet<>();
+        for (QuizDef q : quizzes) for (var b : q.behaviors()) {
+            if (!q.scaled()) keys.add(q.slug() + "." + b.key());
+            else {
+                keys.add(q.slug() + "." + b.key() + ".HIGH");
+                if (!q.highest()) keys.add(q.slug() + "." + b.key() + ".LOW");
+            }
+        }
+        if (!traits.keySet().equals(keys)) {
+            Set<String> diff = new java.util.TreeSet<>(keys);
+            for (String k : traits.keySet()) if (!diff.remove(k)) diff.add(k);
+            throw new IllegalStateException(where + "/portrait.json 缺少或多出 " + diff);
+        }
+        traits.forEach((k, t) -> {
+            requireText(where + "/portrait.json " + k, t.text());
+            if (!TRAIT_GROUPS.contains(t.group())) throw new IllegalStateException(where + "/portrait.json " + k + " 的 group 无效");
+        });
+    }
+
+    /** 五项各三题三个选项，加上三题“感受到在意的方式”；两个人怎么组合都要有一段话 */
+    private static void validatePair(String where, Content.PairContent c) {
+        String at = where + "/pair.json";
+        if (!c.parts().stream().map(Content.PairPart::key).toList().equals(PAIR_PARTS)) throw new IllegalStateException(at + " 应依次有 " + PAIR_PARTS);
+        for (var p : c.parts()) {
+            requireText(at + " " + p.key(), p.name(), p.high(), p.mid(), p.low());
+            requirePairQuestions(at + " " + p.key(), p.questions(), 3);
+            if (!p.texts().keySet().equals(Set.of("HIGH", "LOW", "DIFF", "MIX"))) throw new IllegalStateException(at + " " + p.key() + " 的 texts 不完整");
+            p.texts().forEach((k, t) -> requireText(at + " " + p.key() + "." + k, t.text(), t.action()));
+        }
+        var care = c.care();
+        requireText(at + " care", care.name());
+        requirePairQuestions(at + " care", care.questions(), CARE_KINDS.size());
+        if (!care.kinds().keySet().equals(Set.copyOf(CARE_KINDS))) throw new IllegalStateException(at + " 的 kinds 应为 " + CARE_KINDS);
+        care.kinds().forEach((k, v) -> requireText(at + " " + k, v.label(), v.action()));
+        if (!care.texts().keySet().equals(Set.of("SAME", "DIFF"))) throw new IllegalStateException(at + " care 的 texts 不完整");
+        care.texts().forEach((k, t) -> requireText(at + " care." + k, t.text()));
+    }
+
+    private static void requirePairQuestions(String at, List<Content.PairQuestion> questions, int options) {
+        if (questions.size() != 3) throw new IllegalStateException(at + " 应有 3 题");
+        for (var q : questions) {
+            requireText(at, q.prompt());
+            if (q.options().size() != options) throw new IllegalStateException(at + " 每题应有 " + options + " 个选项");
+            requireText(at, q.options().toArray(String[]::new));
+        }
+    }
+
+    /** 每个牌阵的位置数要和 Spread 一致，组合的句子一句都不能缺 */
+    private static void validateSpreads(String where, Content.SpreadContent c) {
+        String at = where + "/spreads.json";
+        var codes = java.util.Arrays.stream(com.soulatlys.tarot.Spread.values()).map(Enum::name).collect(Collectors.toSet());
+        if (c.spreads() == null || !c.spreads().keySet().equals(codes)) throw new IllegalStateException(at + " 应正好有 " + codes);
+        for (var s : com.soulatlys.tarot.Spread.values()) {
+            var d = c.spreads().get(s.name());
+            requireText(at + " " + s, d.title(), d.lead(), d.close());
+            if (d.positions() == null || d.positions().size() != s.texts()) throw new IllegalStateException(at + " " + s + " 应有 " + s.texts() + " 个位置");
+            for (var p : d.positions()) {
+                requireText(at + " " + s, p.ask());
+                if (s.texts() > 1) requireText(at + " " + s, p.name());
+            }
+        }
+        var combo = c.combo();
+        requireText(at, combo.minors());
+        requirePlaceholders(at + " majors", combo.majors(), "{n}", "{m}");
+        requirePlaceholders(at + " courts", combo.courts(), "{m}");
+        requirePlaceholders(at + " reversed", combo.reversed(), "{m}");
+        requirePlaceholders(at + " number", combo.number(), "{m}", "{word}");
+        requirePlaceholders(at + " pair", combo.pair(), "{a}", "{ca}", "{b}", "{cb}", "{text}");
+        if (combo.numbers().size() != 10) throw new IllegalStateException(at + " 的 numbers 应为 10 个");
+        requireText(at + " numbers", combo.numbers().toArray(String[]::new));
+        if (!combo.suits().keySet().equals(Set.copyOf(CARD_GROUPS.subList(1, 5)))) throw new IllegalStateException(at + " 的 suits 应为四个牌组");
+        combo.suits().forEach((k, text) -> requirePlaceholders(at + " suits." + k, text, "{m}"));
+        Set<String> keys = new java.util.HashSet<>();
+        for (String a : CARD_GROUPS) for (String b : CARD_GROUPS) keys.add(pairKey(CARD_GROUPS, a, b));
+        if (!combo.pairs().keySet().equals(keys)) throw new IllegalStateException(at + " 的 pairs 应正好有这 15 组：" + keys);
+        combo.pairs().forEach((k, text) -> requireText(at + " pairs." + k, text));
     }
 
     /** 译文只换文字：编号、英文名、星座符号和日期表必须和简体中文一致 */

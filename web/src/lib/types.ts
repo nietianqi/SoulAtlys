@@ -17,8 +17,8 @@ export type TarotCard = {
   meaning: string;
   /** 传统牌面上画了什么 */
   scene: string;
-  /** 要留意的地方，只有 22 张大牌有 */
-  watch: string | null;
+  /** 要留意的地方，逆位时也用它 */
+  watch: string;
   /** 今天可以做的一小步 */
   act: string;
 };
@@ -266,6 +266,6 @@ export type JournalSaved = { entry: JournalEntry; crisis: boolean };
 export type TimelineItem = JournalEvent & { title: string | null; topic: Topic | null };
 export type MoodDay = { date: string; mood: number; note: string | null };
 
-/** themes 是四个主题各一句解读，只有 22 张大牌有 */
-export type GuideCard = { card: TarotCard; question: string; themes: Record<ThemeKey, string> | null };
+/** themes 是四个主题各一句解读 */
+export type GuideCard = { card: TarotCard; question: string; themes: Record<ThemeKey, string> };
 export type TarotMonth = { today: string; month: string; days: { date: string; code: string; echo: boolean | null }[] };

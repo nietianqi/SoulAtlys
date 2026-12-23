@@ -29,16 +29,19 @@ type Secondary = { label: string; icon: IconName; onClick: () => void };
 
 /**
  * 占卜结果页的统一出口（PRD“占卜的共同规则”）：相关测评、写进心事、分享到社区（M3 起）和紧急帮助。
- * 不放倾诉和咨询的购买按钮。结果默认不保存，用户点“写进心事”才存为私人记录。
+ * 不放倾诉和咨询的购买按钮。结果默认不保存，用户点“写进心事”才存为私人记录；塔罗牌阵会存进占卜档案。
  */
 export function ResultExits({
   recommendation,
   journal,
   secondary,
+  note,
 }: {
   recommendation: QuizRecommendation | null;
   journal: { kind: JournalSource; label: string; prompt: string };
   secondary?: Secondary;
+  /** 结果已经存在账号里的玩法（塔罗牌阵）换一句说明 */
+  note?: string;
 }) {
   const { t, href } = useI18n();
   const write = (
@@ -76,7 +79,7 @@ export function ResultExits({
           {t.common.help}
         </Link>
       </div>
-      <p className="text-center text-[12px] leading-5 text-soft">{t.divination.resultNote}</p>
+      <p className="text-center text-[12px] leading-5 text-soft">{note ?? t.divination.resultNote}</p>
     </div>
   );
 }

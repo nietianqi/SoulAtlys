@@ -1,0 +1,330 @@
+{
+  "intimacy.PURSUE": {
+    "group": "RELATION",
+    "text": "궁금한 건 그날 바로 물어봄"
+  },
+  "intimacy.NEGOTIATE": {
+    "group": "RELATION",
+    "text": "연락할 때를 정해 두고 싶어 함"
+  },
+  "intimacy.WAIT": {
+    "group": "RELATION",
+    "text": "상대에게 먼저 여유를 줌"
+  },
+  "boundaries.DIRECT": {
+    "group": "TALK",
+    "text": "못 할 때는 바로 말함"
+  },
+  "boundaries.EXPLORE": {
+    "group": "TALK",
+    "text": "사정을 들은 뒤 대답함"
+  },
+  "boundaries.ACCEPT": {
+    "group": "TALK",
+    "text": "상대의 마음을 먼저 살핌"
+  },
+  "japan-rhythm.EXPLORE": {
+    "group": "STRENGTH",
+    "text": "새로운 곳에 가 보는 편"
+  },
+  "japan-rhythm.ROUTINE": {
+    "group": "STRENGTH",
+    "text": "정해진 순서로 생활을 꾸림"
+  },
+  "japan-rhythm.FAMILIAR": {
+    "group": "STRENGTH",
+    "text": "어디서 기운을 얻는지 앎"
+  },
+  "others-opinions.CHECK": {
+    "group": "TALK",
+    "text": "평가의 뜻을 먼저 확인함"
+  },
+  "others-opinions.OWN": {
+    "group": "STRENGTH",
+    "text": "자기만의 기준이 있음"
+  },
+  "others-opinions.ADJUST": {
+    "group": "TALK",
+    "text": "상대에게 맞춰 바꿔 봄"
+  },
+  "stress-sources.TASKS": {
+    "group": "STRESS",
+    "text": "할 일이 쌓이면 가장 긴장됨"
+  },
+  "stress-sources.PEOPLE": {
+    "group": "STRESS",
+    "text": "남의 기대에 가장 지침"
+  },
+  "stress-sources.UNKNOWN": {
+    "group": "STRESS",
+    "text": "결과를 모를 때 가장 힘듦"
+  },
+  "parents-distance.SHARE": {
+    "group": "RELATION",
+    "text": "가족에게 근황을 이야기함"
+  },
+  "parents-distance.SCOPE": {
+    "group": "RELATION",
+    "text": "스스로 정할 일을 가족에게 말함"
+  },
+  "parents-distance.KEEP": {
+    "group": "RELATION",
+    "text": "가족에게는 우선 말하지 않음"
+  },
+  "work-rhythm.PLAN": {
+    "group": "WORK",
+    "text": "순서를 정하고 시작함"
+  },
+  "work-rhythm.PUSH": {
+    "group": "WORK",
+    "text": "한 번에 끝내는 편"
+  },
+  "work-rhythm.PAUSE": {
+    "group": "WORK",
+    "text": "쉴 시간을 먼저 챙김"
+  },
+  "big-five.E.HIGH": {
+    "group": "STRENGTH",
+    "text": "사람들과 있으면 힘이 남"
+  },
+  "big-five.E.LOW": {
+    "group": "STRENGTH",
+    "text": "조용할 때 힘이 남"
+  },
+  "big-five.A.HIGH": {
+    "group": "STRENGTH",
+    "text": "다른 사람을 배려함"
+  },
+  "big-five.A.LOW": {
+    "group": "TALK",
+    "text": "자기 생각을 먼저 말함"
+  },
+  "big-five.C.HIGH": {
+    "group": "STRENGTH",
+    "text": "한 말을 소중히 여김"
+  },
+  "big-five.C.LOW": {
+    "group": "STRENGTH",
+    "text": "계획을 그때그때 바꿀 수 있음"
+  },
+  "big-five.S.HIGH": {
+    "group": "STRENGTH",
+    "text": "일이 생겨도 차분한 편"
+  },
+  "big-five.S.LOW": {
+    "group": "STRESS",
+    "text": "변화에 민감함"
+  },
+  "big-five.O.HIGH": {
+    "group": "STRENGTH",
+    "text": "새로운 것에 호기심이 많음"
+  },
+  "big-five.O.LOW": {
+    "group": "STRENGTH",
+    "text": "익숙하고 믿을 만한 방법을 좋아함"
+  },
+  "career-interest.LEAD.HIGH": {
+    "group": "WORK",
+    "text": "사람들을 이끄는 일을 좋아함"
+  },
+  "career-interest.ORG.HIGH": {
+    "group": "WORK",
+    "text": "일을 정리하는 걸 좋아함"
+  },
+  "career-interest.CARE.HIGH": {
+    "group": "WORK",
+    "text": "돕고 가르치는 일을 좋아함"
+  },
+  "career-interest.ART.HIGH": {
+    "group": "WORK",
+    "text": "만들고 표현하는 일을 좋아함"
+  },
+  "career-interest.ANA.HIGH": {
+    "group": "WORK",
+    "text": "왜 그런지 알아내는 걸 좋아함"
+  },
+  "career-interest.MAKE.HIGH": {
+    "group": "WORK",
+    "text": "손으로 만드는 일을 좋아함"
+  },
+  "career-interest.ADV.HIGH": {
+    "group": "WORK",
+    "text": "몸을 움직이고 모험하는 걸 좋아함"
+  },
+  "career-interest.WORD.HIGH": {
+    "group": "WORK",
+    "text": "글과 지식을 좋아함"
+  },
+  "emotion-habits.NOTICE.HIGH": {
+    "group": "STRENGTH",
+    "text": "내 기분을 빨리 알아차림"
+  },
+  "emotion-habits.NOTICE.LOW": {
+    "group": "STRESS",
+    "text": "지친 뒤에야 감정을 알아챔"
+  },
+  "emotion-habits.JOY.HIGH": {
+    "group": "TALK",
+    "text": "기쁨과 좋아하는 마음을 표현함"
+  },
+  "emotion-habits.JOY.LOW": {
+    "group": "TALK",
+    "text": "기쁠 때도 조용한 편"
+  },
+  "emotion-habits.PAIN.HIGH": {
+    "group": "TALK",
+    "text": "슬프거나 화날 때 말함"
+  },
+  "emotion-habits.PAIN.LOW": {
+    "group": "STRESS",
+    "text": "힘든 일을 혼자 안고 있음"
+  },
+  "emotion-habits.SHARE.HIGH": {
+    "group": "STRENGTH",
+    "text": "즐거움이 잘 옮아옴"
+  },
+  "emotion-habits.SHARE.LOW": {
+    "group": "STRENGTH",
+    "text": "북적여도 내 속도를 지킴"
+  },
+  "emotion-habits.HEART.HIGH": {
+    "group": "STRENGTH",
+    "text": "정할 때 마음의 소리를 들음"
+  },
+  "emotion-habits.HEART.LOW": {
+    "group": "STRENGTH",
+    "text": "정할 때 사실을 먼저 봄"
+  },
+  "attachment.WORRY.HIGH": {
+    "group": "RELATION",
+    "text": "분명한 대답이 있어야 마음이 놓임"
+  },
+  "attachment.WORRY.LOW": {
+    "group": "RELATION",
+    "text": "답이 늦어도 마음이 편함"
+  },
+  "attachment.DISTANCE.HIGH": {
+    "group": "RELATION",
+    "text": "가까워도 조금은 여유가 필요함"
+  },
+  "attachment.DISTANCE.LOW": {
+    "group": "RELATION",
+    "text": "가까이 다가가 기댈 수 있음"
+  },
+  "conflict-style.HOLD.HIGH": {
+    "group": "TALK",
+    "text": "의견이 달라도 입장을 지킴"
+  },
+  "conflict-style.SOLVE.HIGH": {
+    "group": "TALK",
+    "text": "의견이 다르면 함께 방법을 찾음"
+  },
+  "conflict-style.MIDDLE.HIGH": {
+    "group": "TALK",
+    "text": "서로 한 걸음씩 양보함"
+  },
+  "conflict-style.YIELD.HIGH": {
+    "group": "TALK",
+    "text": "의견이 다르면 먼저 양보하는 편"
+  },
+  "conflict-style.PAUSE.HIGH": {
+    "group": "TALK",
+    "text": "다투게 되면 잠시 멈춤"
+  },
+  "procrastination.FEAR.HIGH": {
+    "group": "STRESS",
+    "text": "잘 못할까 봐 미룸"
+  },
+  "procrastination.BORED.HIGH": {
+    "group": "STRESS",
+    "text": "재미없는 일은 시작하기 어려움"
+  },
+  "procrastination.VAGUE.HIGH": {
+    "group": "STRESS",
+    "text": "첫걸음이 안 보이면 막힘"
+  },
+  "procrastination.TIRED.HIGH": {
+    "group": "STRESS",
+    "text": "지치면 일이 쌓임"
+  },
+  "culture-fit.READ.HIGH": {
+    "group": "STRENGTH",
+    "text": "새로운 곳에서는 먼저 살핌"
+  },
+  "culture-fit.READ.LOW": {
+    "group": "STRENGTH",
+    "text": "새로운 곳에서도 먼저 해 봄"
+  },
+  "culture-fit.KEEP.HIGH": {
+    "group": "STRENGTH",
+    "text": "어디서든 내 습관을 지킴"
+  },
+  "culture-fit.KEEP.LOW": {
+    "group": "STRESS",
+    "text": "어울리려고 내 습관을 접는 편"
+  },
+  "culture-fit.ASK.HIGH": {
+    "group": "STRENGTH",
+    "text": "모르는 걸 물을 줄 앎"
+  },
+  "culture-fit.ASK.LOW": {
+    "group": "STRESS",
+    "text": "폐 끼칠까 봐 혼자 안는 편"
+  },
+  "language-load.LISTEN.HIGH": {
+    "group": "STRESS",
+    "text": "하루 종일 외국어를 들으면 지침"
+  },
+  "language-load.SPEAK.HIGH": {
+    "group": "STRESS",
+    "text": "말하기 전에 틀릴까 걱정함"
+  },
+  "language-load.POLITE.HIGH": {
+    "group": "STRESS",
+    "text": "어디까지 말할지 자주 헷갈림"
+  },
+  "language-load.SELF.HIGH": {
+    "group": "STRESS",
+    "text": "외국어로는 나의 반만 나오는 느낌"
+  },
+  "belonging.HERE.HIGH": {
+    "group": "STRENGTH",
+    "text": "여기에 나만의 자리가 있음"
+  },
+  "belonging.HERE.LOW": {
+    "group": "RELATION",
+    "text": "마음 놓일 자리를 원함"
+  },
+  "belonging.ROOTS.HIGH": {
+    "group": "RELATION",
+    "text": "고향과 늘 이어져 있음"
+  },
+  "belonging.ROOTS.LOW": {
+    "group": "RELATION",
+    "text": "고향과 조금 멀어짐"
+  },
+  "belonging.PEOPLE.HIGH": {
+    "group": "STRENGTH",
+    "text": "곁에 기댈 사람이 있음"
+  },
+  "belonging.PEOPLE.LOW": {
+    "group": "RELATION",
+    "text": "여기서 이야기할 사람을 원함"
+  },
+  "cross-culture.EXPLAIN.HIGH": {
+    "group": "TALK",
+    "text": "내 습관을 상대에게 들려줌"
+  },
+  "cross-culture.WONDER.HIGH": {
+    "group": "RELATION",
+    "text": "다른 점을 보면 먼저 궁금해함"
+  },
+  "cross-culture.BLEND.HIGH": {
+    "group": "RELATION",
+    "text": "둘이 함께 정하는 걸 좋아함"
+  },
+  "cross-culture.BEND.HIGH": {
+    "group": "RELATION",
+    "text": "먼저 상대의 습관에 맞춤"
+  }
+}

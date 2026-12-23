@@ -15,11 +15,43 @@ public final class Content {
 
     /**
      * 塔罗牌。scene 说明传统牌面上画了什么、各代表什么；act 是今天可以做的一小步。
-     * watch（用过头时要留意的地方）和 themes（四个主题各一句解读）只有 22 张大牌有，因为每日一牌和三张牌阵只抽大牌。
+     * watch 是用过头时要留意的地方，逆位时也用它；themes 是四个主题各一句解读。
      */
     public record TarotCardDef(
             String code, int number, String roman, String name, String nameEn, String keyword, List<String> keywords,
             String meaning, String question, String scene, String watch, String act, Map<String, String> themes) {}
+
+    /** 牌阵。每周和年度的位置名按日期写，positions 只有一句提问 */
+    public record SpreadDef(String title, String lead, List<SpreadPlace> positions, String close) {}
+
+    public record SpreadPlace(String name, String ask) {}
+
+    /**
+     * 把一副牌连起来看的句子。majors、minors 看大牌多不多；suits 是哪个牌组最多；courts 是宫廷牌；reversed 是逆位；
+     * number 和 numbers（王牌到十各一个词）是同样的数字；pair 是两两组合的句式，pairs 按两张牌各属于哪一组取一句。
+     */
+    public record SpreadCombo(String majors, String minors, Map<String, String> suits, String courts, String reversed, String number,
+                              List<String> numbers, String pair, Map<String, String> pairs) {}
+
+    public record SpreadContent(Map<String, SpreadDef> spreads, SpreadCombo combo) {}
+
+    /** 「我的画像」里的一个特点。编号是“测评.做法”，维度测评再加档位，如 big-five.E.HIGH */
+    public record TraitDef(String group, String text) {}
+
+    /** 双人测评的一题。每项三题，选项从“偏多”排到“偏少”；最后三题的四个选项对应 ContentService.CARE_KINDS */
+    public record PairQuestion(String prompt, List<String> options) {}
+
+    public record DuoText(String text, String action) {}
+
+    /** high、mid、low 是三档各自的说法；texts 按两个人的档位取：HIGH、LOW 两人一样，DIFF 一高一低，MIX 其他 */
+    public record PairPart(String key, String name, String high, String mid, String low, List<PairQuestion> questions, Map<String, DuoText> texts) {}
+
+    public record PairKind(String label, String action) {}
+
+    /** 感受到在意的方式。texts 只有 SAME 和 DIFF，要做的小事写在 kinds 里 */
+    public record PairCare(String name, Map<String, PairKind> kinds, List<PairQuestion> questions, Map<String, DuoText> texts) {}
+
+    public record PairContent(List<PairPart> parts, PairCare care) {}
 
     public record AnswerDef(String answer, String followUp) {}
 
@@ -119,7 +151,6 @@ public final class Content {
             String glyph,
             boolean open,
             String intro,
-            Reviewer reviewer,
             List<Behavior> behaviors,
             List<Question> questions,
             Map<String, ResultText> results,
@@ -151,7 +182,7 @@ public final class Content {
                 }
                 return new Question(q.id(), q.prompt(), List.copyOf(options), q.behavior(), q.reverse());
             }).toList();
-            return new QuizDef(slug, title, direction, area, topic, minutes, version, glyph, open, intro, reviewer,
+            return new QuizDef(slug, title, direction, area, topic, minutes, version, glyph, open, intro,
                     behaviors, list, results, tie, scale, balanced, source, focus, adds);
         }
 
@@ -175,8 +206,6 @@ public final class Content {
             return sum * 2 < n * 5 ? "LOW" : sum * 2 > n * 7 ? "HIGH" : "MID";
         }
     }
-
-    public record Reviewer(String name, String qualification, String reviewedOn) {}
 
     /** about 说明维度看的是什么，只有维度测评填写 */
     public record Behavior(String key, String label, String about) {}

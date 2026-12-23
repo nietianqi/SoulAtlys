@@ -7,7 +7,7 @@ import com.soulatlys.content.Lang;
  * 看广告只给一次或 24 小时，付费给得更多、更久；括号里是默认值，价格和秒数可以用设置改。
  */
 public enum Item {
-    /** 今天的三张牌阵（付费 1 次，30 天内用；广告 1 次，24 小时内用） */
+    /** 任意一个塔罗牌阵（付费 1 次，30 天内用；广告 1 次，24 小时内用） */
     SPREAD(100, 1, 30, 1),
     /** 每日一牌的 AI 追问（付费 10 次，30 天内用；广告 1 次，24 小时内用） */
     READING(150, 10, 15, 1),
@@ -31,10 +31,10 @@ public enum Item {
     String title(Lang lang) {
         return "SoulAtlys " + switch (this) {
             case SPREAD -> switch (lang) {
-                case ZH_HANS -> "三张牌阵 1 次";
-                case JA -> "3枚引き 1回";
-                case KO -> "카드 세 장 1회";
-                case EN -> "three-card spread, 1 draw";
+                case ZH_HANS -> "塔罗牌阵 1 次";
+                case JA -> "タロットスプレッド 1回";
+                case KO -> "타로 스프레드 1회";
+                case EN -> "tarot spread, 1 draw";
             };
             case READING -> switch (lang) {
                 case ZH_HANS -> "AI 解牌 " + uses + " 次";

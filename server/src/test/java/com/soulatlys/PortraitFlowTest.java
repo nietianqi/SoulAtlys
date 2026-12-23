@@ -99,7 +99,7 @@ class PortraitFlowTest {
         mvc.perform(get("/api/portrait")).andExpect(status().isUnauthorized());
         JsonNode empty = read(portrait(me, "zh-Hans").andExpect(jsonPath("$.seen").value(0)).andExpect(jsonPath("$.total").value(7))
                 .andExpect(jsonPath("$.next.slug").value("intimacy")).andExpect(jsonPath("$.next.note").isNotEmpty()));
-        assertThat(quizzes(empty)).hasSize(13).allMatch(q -> q.get("latest").isNull() && !q.get("adds").asString().isBlank());
+        assertThat(quizzes(empty)).hasSize(17).allMatch(q -> q.get("latest").isNull() && !q.get("adds").asString().isBlank());
 
         submit(me, null, "intimacy", Collections.nCopies(16, 2));
         long last = submit(me, null, "intimacy", CHOICES).get("attemptId").asLong();
@@ -160,7 +160,7 @@ class PortraitFlowTest {
             JsonNode n = submit(me, null, next, same(next, 0)).get("next");
             next = n.isNull() ? null : n.get("slug").asString();
         }
-        assertThat(done).hasSize(13);
+        assertThat(done).hasSize(17);
         portrait(me, "zh-Hans").andExpect(jsonPath("$.seen").value(7)).andExpect(jsonPath("$.next").doesNotExist());
     }
 

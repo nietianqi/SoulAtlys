@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/divination.test.ts src/lib/records.test.ts src/lib/natal.test.ts src/lib/patterns.test.ts src/lib/quizDraft.test.ts src/lib/reading.test.ts src/lib/matter.test.ts src/lib/unlock.test.ts src/lib/rewardedAd.test.ts src/lib/displayAd.test.ts src/i18n/legal/legal.test.ts",
+    "test": "node --test src/lib/divination.test.ts src/lib/records.test.ts src/lib/natal.test.ts src/lib/patterns.test.ts src/lib/quizDraft.test.ts src/lib/reading.test.ts src/lib/matter.test.ts src/lib/unlock.test.ts src/lib/spread.test.ts src/lib/love.test.ts src/lib/plan.test.ts src/lib/pair.test.ts src/lib/trend.test.ts src/lib/recap.test.ts src/lib/rewardedAd.test.ts src/lib/displayAd.test.ts src/i18n/legal/legal.test.ts",
     "art": "node scripts/crop-art.mjs",
     "prototypes": "node scripts/prototypes.mjs"
   },

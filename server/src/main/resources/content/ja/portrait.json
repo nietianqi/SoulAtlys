@@ -1,0 +1,330 @@
+{
+  "intimacy.PURSUE": {
+    "group": "RELATION",
+    "text": "疑問はその日のうちに聞く"
+  },
+  "intimacy.NEGOTIATE": {
+    "group": "RELATION",
+    "text": "連絡の約束を決めておきたい"
+  },
+  "intimacy.WAIT": {
+    "group": "RELATION",
+    "text": "まず相手に時間をあげる"
+  },
+  "boundaries.DIRECT": {
+    "group": "TALK",
+    "text": "できないときははっきり言う"
+  },
+  "boundaries.EXPLORE": {
+    "group": "TALK",
+    "text": "事情を聞いてから返事をする"
+  },
+  "boundaries.ACCEPT": {
+    "group": "TALK",
+    "text": "相手の気持ちを先に考える"
+  },
+  "japan-rhythm.EXPLORE": {
+    "group": "STRENGTH",
+    "text": "新しい場所に行ってみる"
+  },
+  "japan-rhythm.ROUTINE": {
+    "group": "STRENGTH",
+    "text": "決まった手順で暮らしを整える"
+  },
+  "japan-rhythm.FAMILIAR": {
+    "group": "STRENGTH",
+    "text": "元気が戻る場所を知っている"
+  },
+  "others-opinions.CHECK": {
+    "group": "TALK",
+    "text": "評価の意味を先に確かめる"
+  },
+  "others-opinions.OWN": {
+    "group": "STRENGTH",
+    "text": "自分の基準を持っている"
+  },
+  "others-opinions.ADJUST": {
+    "group": "TALK",
+    "text": "相手に合わせて変えてみる"
+  },
+  "stress-sources.TASKS": {
+    "group": "STRESS",
+    "text": "やることが重なると張りつめる"
+  },
+  "stress-sources.PEOPLE": {
+    "group": "STRESS",
+    "text": "人の期待にいちばん疲れる"
+  },
+  "stress-sources.UNKNOWN": {
+    "group": "STRESS",
+    "text": "結果がわからないとつらい"
+  },
+  "parents-distance.SHARE": {
+    "group": "RELATION",
+    "text": "家族に近況を話す"
+  },
+  "parents-distance.SCOPE": {
+    "group": "RELATION",
+    "text": "自分で決めることを家族に伝える"
+  },
+  "parents-distance.KEEP": {
+    "group": "RELATION",
+    "text": "家族にはまず言わずにおく"
+  },
+  "work-rhythm.PLAN": {
+    "group": "WORK",
+    "text": "順番を決めてから動く"
+  },
+  "work-rhythm.PUSH": {
+    "group": "WORK",
+    "text": "一気に終わらせたい"
+  },
+  "work-rhythm.PAUSE": {
+    "group": "WORK",
+    "text": "先に休む時間をとる"
+  },
+  "big-five.E.HIGH": {
+    "group": "STRENGTH",
+    "text": "人といると元気が出る"
+  },
+  "big-five.E.LOW": {
+    "group": "STRENGTH",
+    "text": "静かなときに力が戻る"
+  },
+  "big-five.A.HIGH": {
+    "group": "STRENGTH",
+    "text": "人のことを思いやる"
+  },
+  "big-five.A.LOW": {
+    "group": "TALK",
+    "text": "自分の考えを先に言う"
+  },
+  "big-five.C.HIGH": {
+    "group": "STRENGTH",
+    "text": "言ったことを大事にする"
+  },
+  "big-five.C.LOW": {
+    "group": "STRENGTH",
+    "text": "予定をその場で変えられる"
+  },
+  "big-five.S.HIGH": {
+    "group": "STRENGTH",
+    "text": "何かあっても落ち着いている"
+  },
+  "big-five.S.LOW": {
+    "group": "STRESS",
+    "text": "変化に気づきやすく、疲れやすい"
+  },
+  "big-five.O.HIGH": {
+    "group": "STRENGTH",
+    "text": "新しいことに興味がある"
+  },
+  "big-five.O.LOW": {
+    "group": "STRENGTH",
+    "text": "慣れた確かなやり方が好き"
+  },
+  "career-interest.LEAD.HIGH": {
+    "group": "WORK",
+    "text": "みんなを引っぱるのが好き"
+  },
+  "career-interest.ORG.HIGH": {
+    "group": "WORK",
+    "text": "物事を整えるのが好き"
+  },
+  "career-interest.CARE.HIGH": {
+    "group": "WORK",
+    "text": "人を助けたり教えたりするのが好き"
+  },
+  "career-interest.ART.HIGH": {
+    "group": "WORK",
+    "text": "つくること、表現することが好き"
+  },
+  "career-interest.ANA.HIGH": {
+    "group": "WORK",
+    "text": "理由をつきとめるのが好き"
+  },
+  "career-interest.MAKE.HIGH": {
+    "group": "WORK",
+    "text": "手を動かしてつくるのが好き"
+  },
+  "career-interest.ADV.HIGH": {
+    "group": "WORK",
+    "text": "体を動かすことや冒険が好き"
+  },
+  "career-interest.WORD.HIGH": {
+    "group": "WORK",
+    "text": "言葉や知識に触れるのが好き"
+  },
+  "emotion-habits.NOTICE.HIGH": {
+    "group": "STRENGTH",
+    "text": "自分の気持ちにすぐ気づく"
+  },
+  "emotion-habits.NOTICE.LOW": {
+    "group": "STRESS",
+    "text": "疲れてから気持ちに気づく"
+  },
+  "emotion-habits.JOY.HIGH": {
+    "group": "TALK",
+    "text": "うれしさや好意を伝える"
+  },
+  "emotion-habits.JOY.LOW": {
+    "group": "TALK",
+    "text": "うれしいときも控えめ"
+  },
+  "emotion-habits.PAIN.HIGH": {
+    "group": "TALK",
+    "text": "つらさや怒りを言葉にする"
+  },
+  "emotion-habits.PAIN.LOW": {
+    "group": "STRESS",
+    "text": "つらいことをひとりで抱える"
+  },
+  "emotion-habits.SHARE.HIGH": {
+    "group": "STRENGTH",
+    "text": "まわりの楽しさが伝わりやすい"
+  },
+  "emotion-habits.SHARE.LOW": {
+    "group": "STRENGTH",
+    "text": "にぎやかな場でも自分のペース"
+  },
+  "emotion-habits.HEART.HIGH": {
+    "group": "STRENGTH",
+    "text": "決めるときに気持ちを大切にする"
+  },
+  "emotion-habits.HEART.LOW": {
+    "group": "STRENGTH",
+    "text": "決めるときはまず事実を見る"
+  },
+  "attachment.WORRY.HIGH": {
+    "group": "RELATION",
+    "text": "はっきりした返事があると安心する"
+  },
+  "attachment.WORRY.LOW": {
+    "group": "RELATION",
+    "text": "返事が遅くても落ち着いている"
+  },
+  "attachment.DISTANCE.HIGH": {
+    "group": "RELATION",
+    "text": "近い関係でも少し距離がほしい"
+  },
+  "attachment.DISTANCE.LOW": {
+    "group": "RELATION",
+    "text": "相手に近づき、頼ることができる"
+  },
+  "conflict-style.HOLD.HIGH": {
+    "group": "TALK",
+    "text": "意見が違っても立場を守る"
+  },
+  "conflict-style.SOLVE.HIGH": {
+    "group": "TALK",
+    "text": "意見が違うときは一緒に方法を探す"
+  },
+  "conflict-style.MIDDLE.HIGH": {
+    "group": "TALK",
+    "text": "お互いに少しずつゆずる"
+  },
+  "conflict-style.YIELD.HIGH": {
+    "group": "TALK",
+    "text": "意見が違うと相手にゆずりがち"
+  },
+  "conflict-style.PAUSE.HIGH": {
+    "group": "TALK",
+    "text": "もめたら少し間をおく"
+  },
+  "procrastination.FEAR.HIGH": {
+    "group": "STRESS",
+    "text": "うまくできるか不安で後回しにする"
+  },
+  "procrastination.BORED.HIGH": {
+    "group": "STRESS",
+    "text": "つまらないことは始めにくい"
+  },
+  "procrastination.VAGUE.HIGH": {
+    "group": "STRESS",
+    "text": "最初の一歩が見えないと止まる"
+  },
+  "procrastination.TIRED.HIGH": {
+    "group": "STRESS",
+    "text": "疲れると用事がたまる"
+  },
+  "culture-fit.READ.HIGH": {
+    "group": "STRENGTH",
+    "text": "新しい場ではまず様子を見る"
+  },
+  "culture-fit.READ.LOW": {
+    "group": "STRENGTH",
+    "text": "新しい場でもまずやってみる"
+  },
+  "culture-fit.KEEP.HIGH": {
+    "group": "STRENGTH",
+    "text": "どこにいても自分の習慣を大事にする"
+  },
+  "culture-fit.KEEP.LOW": {
+    "group": "STRESS",
+    "text": "なじむために自分の習慣をしまいがち"
+  },
+  "culture-fit.ASK.HIGH": {
+    "group": "STRENGTH",
+    "text": "わからないことを聞ける"
+  },
+  "culture-fit.ASK.LOW": {
+    "group": "STRESS",
+    "text": "遠慮してひとりで抱えやすい"
+  },
+  "language-load.LISTEN.HIGH": {
+    "group": "STRESS",
+    "text": "一日じゅう外国語を聞くと疲れる"
+  },
+  "language-load.SPEAK.HIGH": {
+    "group": "STRESS",
+    "text": "話す前に間違いが心配になる"
+  },
+  "language-load.POLITE.HIGH": {
+    "group": "STRESS",
+    "text": "どこまで言えばいいか迷いやすい"
+  },
+  "language-load.SELF.HIGH": {
+    "group": "STRESS",
+    "text": "外国語だと半分の自分しか出せない気がする"
+  },
+  "belonging.HERE.HIGH": {
+    "group": "STRENGTH",
+    "text": "ここに自分の居場所がある"
+  },
+  "belonging.HERE.LOW": {
+    "group": "RELATION",
+    "text": "安心していられる場所がほしい"
+  },
+  "belonging.ROOTS.HIGH": {
+    "group": "RELATION",
+    "text": "故郷とずっとつながっている"
+  },
+  "belonging.ROOTS.LOW": {
+    "group": "RELATION",
+    "text": "故郷が少し遠くなった"
+  },
+  "belonging.PEOPLE.HIGH": {
+    "group": "STRENGTH",
+    "text": "頼れる人がそばにいる"
+  },
+  "belonging.PEOPLE.LOW": {
+    "group": "RELATION",
+    "text": "ここに話せる人がほしい"
+  },
+  "cross-culture.EXPLAIN.HIGH": {
+    "group": "TALK",
+    "text": "自分の習慣を相手に話す"
+  },
+  "cross-culture.WONDER.HIGH": {
+    "group": "RELATION",
+    "text": "違いに出会うとまず理由を知りたくなる"
+  },
+  "cross-culture.BLEND.HIGH": {
+    "group": "RELATION",
+    "text": "二人で一緒に決めるのが好き"
+  },
+  "cross-culture.BEND.HIGH": {
+    "group": "RELATION",
+    "text": "まず相手の習慣に合わせることが多い"
+  }
+}

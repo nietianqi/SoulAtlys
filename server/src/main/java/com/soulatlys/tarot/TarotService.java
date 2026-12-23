@@ -24,7 +24,6 @@ public class TarotService {
 
     public enum Theme { LOVE, PEOPLE, WORK, SELF }
 
-    /** watch 只有 22 张大牌有，小牌为 null */
     public record Card(String code, int number, String roman, String name, String nameEn, String keyword, List<String> keywords,
                        String meaning, String scene, String watch, String act) {
         static Card of(TarotCardDef d) {
@@ -48,12 +47,12 @@ public class TarotService {
         this.times = times;
     }
 
-    /** 图鉴里的一张牌。themes 是四个主题各一句解读，只有 22 张大牌有，小牌为 null */
+    /** 图鉴里的一张牌。themes 是四个主题各一句解读 */
     public record GuideCard(Card card, String question, Map<String, String> themes) {}
 
     /** 图鉴只读取文案，不调用每日用量或创建抽取记录。 */
     public List<GuideCard> guide(Lang lang) {
-        return content.deck(lang).stream().map(c -> new GuideCard(Card.of(c), c.question(), c.themes())).toList();
+        return content.tarot(lang).stream().map(c -> new GuideCard(Card.of(c), c.question(), c.themes())).toList();
     }
 
     public DailyCard draw(Viewer viewer, Theme theme, Lang lang) {
@@ -94,7 +93,7 @@ public class TarotService {
         return Card.of(byCode(code, lang));
     }
 
-    /** 由 seed 决定的一张大牌，跳过 seen 里的；22 张都出现过时从头开始 */
+    /** 由 seed 决定的一张牌，跳过 seen 里的；所有牌都出现过时从头开始 */
     public String pick(String seed, java.util.Set<String> seen) {
         var codes = content.tarot(Lang.DEFAULT).stream().map(TarotCardDef::code).toList();
         var left = codes.stream().filter(c -> !seen.contains(c)).toList();

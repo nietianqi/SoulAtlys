@@ -7,6 +7,7 @@ import { ThemedArt, type ArtName } from "@/components/art/ThemedArt";
 import { Icon } from "@/components/icons";
 import { TodayMood } from "@/components/journal/HomeCards";
 import { Entrances, LookBack } from "@/components/matter/HomeAsk";
+import { PlanToday } from "@/components/plan/parts";
 import { LegalLinks } from "@/components/legal/LegalLinks";
 import { fmt, useI18n } from "@/i18n/provider";
 import { tokyoHour, useApi, useBrowserValue } from "@/lib/hooks";
@@ -116,6 +117,7 @@ export default function HomePage() {
         )}
         <Entrances />
         <LookBack />
+        <PlanToday />
         <Link href={href("/journal/new")} className="glass-strong flex min-h-14 items-center gap-3 rounded-full px-5 text-[16px]">
           <Icon name="pen" size={20} />
           <span className="flex-1">{t.home.write}</span>

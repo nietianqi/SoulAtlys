@@ -6,6 +6,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Icon } from "@/components/icons";
+import { Trend } from "@/components/quiz/Trend";
 import { TopBar } from "@/components/shell/TopBar";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
@@ -98,6 +99,8 @@ export default function QuizHistoryPage() {
             <p className="text-[13px] leading-6 text-muted">{scaled ? flow.scaleCompare : t.quiz.compareNote}</p>
           </section>
         )}
+
+        {history.data && <Trend history={history.data} />}
 
         {history.data && (
           <section aria-labelledby="all" className="flex flex-col">

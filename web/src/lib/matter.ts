@@ -6,6 +6,9 @@ export type Scene = (typeof SCENES)[number];
 export const OUTCOMES = ["BETTER", "SAME", "HARDER", "OVER"] as const;
 export type Outcome = (typeof OUTCOMES)[number];
 
+/** 恋爱专题带着问题过来时，放在 scratch 里的名字 */
+export const ASK_QUESTION = "askQuestion";
+
 /** 约几天后回来看看 */
 export const ASK_DAYS = [3, 7] as const;
 
@@ -79,6 +82,6 @@ export function isDue(m: { status: string; askOn: string | null }, today: string
 }
 
 /** 东京日期（yyyy-mm-dd）按界面语言显示成几月几日 */
-export function dayLabel(day: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(day + "T00:00:00Z"));
+export function dayLabel(day: string, locale: string, year = false): string {
+  return new Intl.DateTimeFormat(locale, { ...(year && { year: "numeric" }), month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(day + "T00:00:00Z"));
 }

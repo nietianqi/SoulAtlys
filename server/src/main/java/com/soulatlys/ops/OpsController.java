@@ -42,7 +42,7 @@ public class OpsController {
 
     public record Finding(NoShowService.Finding finding) {}
 
-    public record Roles(boolean moderator, boolean support, boolean finance) {}
+    public record Roles(boolean moderator, boolean support, boolean finance, boolean editor) {}
 
     public record Handled(SafetyAlertService.Result result, long lastId) {}
 
@@ -71,8 +71,9 @@ public class OpsController {
     public Roles me(Viewer viewer) {
         long userId = viewer.requireUser();
         var u = users.findById(userId).orElseThrow(ApiException::unauthorized);
-        if (!u.hasRole("MODERATOR") && !u.hasRole("SUPPORT") && !u.hasRole("FINANCE")) throw forbidden();
-        return new Roles(u.hasRole("MODERATOR"), u.hasRole("SUPPORT"), u.hasRole("FINANCE"));
+        var roles = new Roles(u.hasRole("MODERATOR"), u.hasRole("SUPPORT"), u.hasRole("FINANCE"), u.hasRole("EDITOR"));
+        if (!roles.moderator() && !roles.support() && !roles.finance() && !roles.editor()) throw forbidden();
+        return roles;
     }
 
     @GetMapping("/community")

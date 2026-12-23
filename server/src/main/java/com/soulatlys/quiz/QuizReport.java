@@ -33,7 +33,10 @@ public class QuizReport {
     public record Part(String key, String label, int count, Double score, String position, String level, String gain, String cost, String high, String low,
                        String step, List<Moment> up, List<Moment> down, boolean mixed) {}
 
-    /** kind：OBSERVE 先观察，DO 照 text 试，REPEAT 再做一次最顺手的，REVIEW 回头看 */
+    /** 七天各做什么：先认识这种做法，记一次真实的情境，试一种新的说法，看看心情，再试一种，重复最顺手的，最后回头看 */
+    public static final List<String> KINDS = List.of("OBSERVE", "RECORD", "DO", "FEEL", "DO", "REPEAT", "REVIEW");
+
+    /** kind 见 KINDS。text 是从结果里来的具体做法，OBSERVE、REPEAT 和 REVIEW 没有 */
     public record Day(int day, String kind, String label, String text) {}
 
     /**
@@ -42,6 +45,9 @@ public class QuizReport {
      */
     public record Report(boolean sample, Long attemptId, String slug, String title, String version, String createdAt, String kind, String shape,
                          int total, List<String> top, List<Part> parts, List<Day> plan, String source, String via, String until) {}
+
+    /** 领取七天计划要记住的：哪一次回答，用到哪一两项。维度测评的一项带档位，如 E.HIGH */
+    public record Seed(long attemptId, List<String> parts) {}
 
     private final ContentService content;
     private final QuizService quizzes;
@@ -67,10 +73,16 @@ public class QuizReport {
     public Report sample(String slug, Lang lang) {
         requireOpen();
         QuizDef q = quiz(slug, lang);
-        if (!quizzes.open(slug)) throw ApiException.notFound("QUIZ_NOT_FOUND", "测评不存在或还没上线");
+        if (!quizzes.open(slug, lang)) throw ApiException.notFound("QUIZ_NOT_FOUND", "测评不存在或还没上线");
         var full = build(q, imagined(q), lang, true, null, null, null, null);
         return new Report(true, null, full.slug(), full.title(), full.version(), null, full.kind(), full.shape(), full.total(), full.top(),
                 full.parts().subList(0, 1), full.plan().subList(0, 2), full.source(), null, null);
+    }
+
+    /** 只有看得到报告的人才能领取计划 */
+    public Seed seed(String slug, Long attempt, Viewer viewer, Lang lang) {
+        var r = report(slug, attempt, viewer, lang);
+        return new Seed(r.attemptId(), r.parts().stream().limit(2).map(p -> p.level() == null ? p.key() : p.key() + "." + p.level()).toList());
     }
 
     private void requireOpen() {
@@ -88,7 +100,8 @@ public class QuizReport {
         var order = !q.scaled() || q.highest() ? readings : readings.stream()
                 .sorted(Comparator.comparingDouble((Reading r) -> Math.abs((double) r.count() / q.items(r.key()) - 3)).reversed()).toList();
         return new Report(sample, id, q.slug(), q.title(), q.version(), at, QuizService.kind(q), shape(q, counts), q.questions().size(),
-                QuizService.top(q, counts), order.stream().map(r -> part(q, r, answers, lang)).toList(), plan(q, order, lang), q.source(), via, until);
+                QuizService.top(q, counts), order.stream().map(r -> part(q, r, answers, lang)).toList(),
+                days(q.slug(), order.stream().limit(2).map(r -> q.scaled() ? r.key() + "." + q.level(r.key(), r.count()) : r.key()).toList(), lang), q.source(), via, until);
     }
 
     static String shape(QuizDef q, Map<String, Integer> counts) {
@@ -129,17 +142,19 @@ public class QuizReport {
                 high.stream().limit(3).map(Pull::moment).toList(), low.stream().limit(3).map(Pull::moment).toList(), high.size() >= 2 && low.size() >= 2);
     }
 
-    /** 七天：先观察一天，前两项各试一个小做法和一个说法，再重复最顺手的，最后回头看 */
-    private List<Day> plan(QuizDef q, List<Reading> order, Lang lang) {
-        List<Day> days = new ArrayList<>();
-        days.add(new Day(1, "OBSERVE", order.get(0).label(), null));
-        for (var r : order.subList(0, Math.min(2, order.size()))) {
-            days.add(new Day(days.size() + 1, "DO", r.label(), r.tip()));
-            days.add(new Day(days.size() + 1, "DO", r.label(), content.deep(q.slug(), r.key(), lang).step()));
-        }
-        days.add(new Day(days.size() + 1, "REPEAT", null, null));
-        days.add(new Day(days.size() + 1, "REVIEW", null, null));
-        return days;
+    /** 七天的具体内容，只看排在最前面的两项。题目更新后某一项不在了，那几天只留一般的说法 */
+    public List<Day> days(String slug, List<String> parts, Lang lang) {
+        var q = content.quiz(slug, lang);
+        var found = parts.stream().limit(2).map(p -> {
+            String key = p.split("\\.")[0];
+            var behavior = q.flatMap(x -> x.behaviors().stream().filter(b -> b.key().equals(key)).findFirst());
+            var text = q.map(x -> x.results().get(p));
+            return behavior.isEmpty() || text.isEmpty() ? new String[3]
+                    : new String[] {behavior.get().label(), text.get().tip(), content.deep(slug, key, lang).step()};
+        }).toList();
+        String[] first = found.get(0), second = found.size() > 1 ? found.get(1) : first;
+        return List.of(new Day(1, "OBSERVE", first[0], null), new Day(2, "RECORD", first[0], first[1]), new Day(3, "DO", first[0], first[2]),
+                new Day(4, "FEEL", second[0], second[1]), new Day(5, "DO", second[0], second[2]), new Day(6, "REPEAT", null, null), new Day(7, "REVIEW", null, null));
     }
 
     /** 样例用的虚构回答：第一项明显，其余有高有低 */

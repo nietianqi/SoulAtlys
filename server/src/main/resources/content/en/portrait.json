@@ -1,0 +1,330 @@
+{
+  "intimacy.PURSUE": {
+    "group": "RELATION",
+    "text": "Asks about doubts the same day"
+  },
+  "intimacy.NEGOTIATE": {
+    "group": "RELATION",
+    "text": "Likes to agree on when to talk"
+  },
+  "intimacy.WAIT": {
+    "group": "RELATION",
+    "text": "Gives the other person room first"
+  },
+  "boundaries.DIRECT": {
+    "group": "TALK",
+    "text": "Says so when it can't be done"
+  },
+  "boundaries.EXPLORE": {
+    "group": "TALK",
+    "text": "Asks first, then answers"
+  },
+  "boundaries.ACCEPT": {
+    "group": "TALK",
+    "text": "Thinks of others' feelings first"
+  },
+  "japan-rhythm.EXPLORE": {
+    "group": "STRENGTH",
+    "text": "Willing to try new places"
+  },
+  "japan-rhythm.ROUTINE": {
+    "group": "STRENGTH",
+    "text": "Settles in through steady routines"
+  },
+  "japan-rhythm.FAMILIAR": {
+    "group": "STRENGTH",
+    "text": "Knows where to recharge"
+  },
+  "others-opinions.CHECK": {
+    "group": "TALK",
+    "text": "Checks what feedback means"
+  },
+  "others-opinions.OWN": {
+    "group": "STRENGTH",
+    "text": "Has a standard of their own"
+  },
+  "others-opinions.ADJUST": {
+    "group": "TALK",
+    "text": "Willing to adjust for others"
+  },
+  "stress-sources.TASKS": {
+    "group": "STRESS",
+    "text": "Tense when tasks pile up"
+  },
+  "stress-sources.PEOPLE": {
+    "group": "STRESS",
+    "text": "Drained most by expectations"
+  },
+  "stress-sources.UNKNOWN": {
+    "group": "STRESS",
+    "text": "Not knowing is the hardest part"
+  },
+  "parents-distance.SHARE": {
+    "group": "RELATION",
+    "text": "Keeps family up to date"
+  },
+  "parents-distance.SCOPE": {
+    "group": "RELATION",
+    "text": "Tells family what is theirs to decide"
+  },
+  "parents-distance.KEEP": {
+    "group": "RELATION",
+    "text": "Keeps some things from family at first"
+  },
+  "work-rhythm.PLAN": {
+    "group": "WORK",
+    "text": "Sets the order, then starts"
+  },
+  "work-rhythm.PUSH": {
+    "group": "WORK",
+    "text": "Likes to finish in one go"
+  },
+  "work-rhythm.PAUSE": {
+    "group": "WORK",
+    "text": "Protects time to rest"
+  },
+  "big-five.E.HIGH": {
+    "group": "STRENGTH",
+    "text": "Gains energy around people"
+  },
+  "big-five.E.LOW": {
+    "group": "STRENGTH",
+    "text": "Gains energy in quiet"
+  },
+  "big-five.A.HIGH": {
+    "group": "STRENGTH",
+    "text": "Considerate of others"
+  },
+  "big-five.A.LOW": {
+    "group": "TALK",
+    "text": "Puts their own view first"
+  },
+  "big-five.C.HIGH": {
+    "group": "STRENGTH",
+    "text": "Takes commitments seriously"
+  },
+  "big-five.C.LOW": {
+    "group": "STRENGTH",
+    "text": "Can change plans on the go"
+  },
+  "big-five.S.HIGH": {
+    "group": "STRENGTH",
+    "text": "Stays steady when things happen"
+  },
+  "big-five.S.LOW": {
+    "group": "STRESS",
+    "text": "Sensitive to change"
+  },
+  "big-five.O.HIGH": {
+    "group": "STRENGTH",
+    "text": "Curious about new things"
+  },
+  "big-five.O.LOW": {
+    "group": "STRENGTH",
+    "text": "Prefers tried and trusted ways"
+  },
+  "career-interest.LEAD.HIGH": {
+    "group": "WORK",
+    "text": "Enjoys leading others"
+  },
+  "career-interest.ORG.HIGH": {
+    "group": "WORK",
+    "text": "Enjoys putting things in order"
+  },
+  "career-interest.CARE.HIGH": {
+    "group": "WORK",
+    "text": "Enjoys helping and teaching"
+  },
+  "career-interest.ART.HIGH": {
+    "group": "WORK",
+    "text": "Enjoys creating and expressing"
+  },
+  "career-interest.ANA.HIGH": {
+    "group": "WORK",
+    "text": "Enjoys working out why"
+  },
+  "career-interest.MAKE.HIGH": {
+    "group": "WORK",
+    "text": "Enjoys making things by hand"
+  },
+  "career-interest.ADV.HIGH": {
+    "group": "WORK",
+    "text": "Enjoys activity and adventure"
+  },
+  "career-interest.WORD.HIGH": {
+    "group": "WORK",
+    "text": "Enjoys words and knowledge"
+  },
+  "emotion-habits.NOTICE.HIGH": {
+    "group": "STRENGTH",
+    "text": "Quick to notice their own feelings"
+  },
+  "emotion-habits.NOTICE.LOW": {
+    "group": "STRESS",
+    "text": "Notices feelings only once tired"
+  },
+  "emotion-habits.JOY.HIGH": {
+    "group": "TALK",
+    "text": "Shows joy and affection"
+  },
+  "emotion-habits.JOY.LOW": {
+    "group": "TALK",
+    "text": "Quiet about being happy"
+  },
+  "emotion-habits.PAIN.HIGH": {
+    "group": "TALK",
+    "text": "Speaks up when hurt or angry"
+  },
+  "emotion-habits.PAIN.LOW": {
+    "group": "STRESS",
+    "text": "Often carries sadness alone"
+  },
+  "emotion-habits.SHARE.HIGH": {
+    "group": "STRENGTH",
+    "text": "Easily catches others' joy"
+  },
+  "emotion-habits.SHARE.LOW": {
+    "group": "STRENGTH",
+    "text": "Keeps their own pace in a crowd"
+  },
+  "emotion-habits.HEART.HIGH": {
+    "group": "STRENGTH",
+    "text": "Listens to feelings when deciding"
+  },
+  "emotion-habits.HEART.LOW": {
+    "group": "STRENGTH",
+    "text": "Looks at facts first when deciding"
+  },
+  "attachment.WORRY.HIGH": {
+    "group": "RELATION",
+    "text": "Feels at ease with clear replies"
+  },
+  "attachment.WORRY.LOW": {
+    "group": "RELATION",
+    "text": "At ease even when replies are late"
+  },
+  "attachment.DISTANCE.HIGH": {
+    "group": "RELATION",
+    "text": "Needs some space even when close"
+  },
+  "attachment.DISTANCE.LOW": {
+    "group": "RELATION",
+    "text": "Comfortable being close"
+  },
+  "conflict-style.HOLD.HIGH": {
+    "group": "TALK",
+    "text": "Holds their ground in a disagreement"
+  },
+  "conflict-style.SOLVE.HIGH": {
+    "group": "TALK",
+    "text": "Looks for a solution together"
+  },
+  "conflict-style.MIDDLE.HIGH": {
+    "group": "TALK",
+    "text": "Willing to meet halfway"
+  },
+  "conflict-style.YIELD.HIGH": {
+    "group": "TALK",
+    "text": "Often gives way in a disagreement"
+  },
+  "conflict-style.PAUSE.HIGH": {
+    "group": "TALK",
+    "text": "Pauses when things heat up"
+  },
+  "procrastination.FEAR.HIGH": {
+    "group": "STRESS",
+    "text": "Puts things off for fear of doing badly"
+  },
+  "procrastination.BORED.HIGH": {
+    "group": "STRESS",
+    "text": "Boring tasks are hardest to start"
+  },
+  "procrastination.VAGUE.HIGH": {
+    "group": "STRESS",
+    "text": "Gets stuck when the first step is unclear"
+  },
+  "procrastination.TIRED.HIGH": {
+    "group": "STRESS",
+    "text": "Things pile up when tired"
+  },
+  "culture-fit.READ.HIGH": {
+    "group": "STRENGTH",
+    "text": "Watches first in new places"
+  },
+  "culture-fit.READ.LOW": {
+    "group": "STRENGTH",
+    "text": "Dares to try things in new places"
+  },
+  "culture-fit.KEEP.HIGH": {
+    "group": "STRENGTH",
+    "text": "Keeps their own habits anywhere"
+  },
+  "culture-fit.KEEP.LOW": {
+    "group": "STRESS",
+    "text": "Often hides habits to fit in"
+  },
+  "culture-fit.ASK.HIGH": {
+    "group": "STRENGTH",
+    "text": "Able to ask when unsure"
+  },
+  "culture-fit.ASK.LOW": {
+    "group": "STRESS",
+    "text": "Hesitates to bother others, carries it alone"
+  },
+  "language-load.LISTEN.HIGH": {
+    "group": "STRESS",
+    "text": "Worn out by a day of listening"
+  },
+  "language-load.SPEAK.HIGH": {
+    "group": "STRESS",
+    "text": "Worries about mistakes before speaking"
+  },
+  "language-load.POLITE.HIGH": {
+    "group": "STRESS",
+    "text": "Often unsure how much to say"
+  },
+  "language-load.SELF.HIGH": {
+    "group": "STRESS",
+    "text": "Feels like half of themselves in another language"
+  },
+  "belonging.HERE.HIGH": {
+    "group": "STRENGTH",
+    "text": "Has a corner of their own here"
+  },
+  "belonging.HERE.LOW": {
+    "group": "RELATION",
+    "text": "Wants a place to feel at ease"
+  },
+  "belonging.ROOTS.HIGH": {
+    "group": "RELATION",
+    "text": "Stays connected to home"
+  },
+  "belonging.ROOTS.LOW": {
+    "group": "RELATION",
+    "text": "A little far from home"
+  },
+  "belonging.PEOPLE.HIGH": {
+    "group": "STRENGTH",
+    "text": "Has people to rely on nearby"
+  },
+  "belonging.PEOPLE.LOW": {
+    "group": "RELATION",
+    "text": "Would like someone to talk to here"
+  },
+  "cross-culture.EXPLAIN.HIGH": {
+    "group": "TALK",
+    "text": "Shares their own customs"
+  },
+  "cross-culture.WONDER.HIGH": {
+    "group": "RELATION",
+    "text": "Gets curious about differences"
+  },
+  "cross-culture.BLEND.HIGH": {
+    "group": "RELATION",
+    "text": "Likes making rules together"
+  },
+  "cross-culture.BEND.HIGH": {
+    "group": "RELATION",
+    "text": "Often goes along with the other's habits"
+  }
+}

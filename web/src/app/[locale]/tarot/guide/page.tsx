@@ -84,7 +84,7 @@ function Study({ cards }: { cards: GuideCard[] }) {
               [t.divination.card.scene, selected.card.scene],
               ...(practice ? [] : [
                 [t.divination.card.watch, selected.card.watch],
-                ...themes.map(key => [fmt(t.divination.card.theme, { theme: t.themes[key] }), selected.themes?.[key]]),
+                ...themes.map(key => [fmt(t.divination.card.theme, { theme: t.themes[key] }), selected.themes[key]]),
                 [t.divination.card.act, selected.card.act],
               ]) as [string, string | null | undefined][],
             ]} />

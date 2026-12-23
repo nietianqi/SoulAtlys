@@ -37,7 +37,9 @@ export default function PrivacyPage() {
   const when = (iso: string) => new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 
   const clear = async (c: Category) => {
-    if (!s || !window.confirm(fmt(t.privacy.clearConfirm, { name: t.privacy.categories[c], n: s.counts[c] }))) return;
+    if (!s) return;
+    const ask = fmt(t.privacy.clearConfirm, { name: t.privacy.categories[c], n: s.counts[c] });
+    if (!window.confirm(c === "QUIZZES" ? `${ask}\n${t.privacy.clearQuizzes}` : ask)) return;
     setErr(null);
     try {
       await api(`/privacy/data/${c}`, { method: "DELETE" });

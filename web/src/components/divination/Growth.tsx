@@ -16,9 +16,9 @@ import {Unlock} from "@/components/unlock/Unlock";
 type Status={enabled:boolean;active:boolean;manage:boolean;cancelEnd:boolean;pending:boolean;until:string;ai:boolean;remaining:number};
 type Turn={question:string;answer:string};
 
-/** 会员页；给了 card 时是这张牌的 AI 追问 */
-export function Growth({card}:{card?:string}){
-  return card ? <Chat card={card}/> : <Plan/>;
+/** 会员页；给了 card 时是今天这张牌的 AI 追问，给了 draw 时是解读这一副牌阵 */
+export function Growth({card,draw,back="/tarot/daily/result"}:{card?:string;draw?:number;back?:string}){
+  return card || draw ? <Chat card={card} draw={draw} back={back}/> : <Plan/>;
 }
 
 function Plan(){
@@ -56,15 +56,15 @@ function Plan(){
   </section>;
 }
 
-/** 就今天这张牌继续问。会员、单次付费或看广告后可用；用完了，已有的对话还留在页面上 */
-function Chat({card}:{card:string}){
+/** 就今天这张牌或抽到的这副牌继续问。会员、单次付费或看广告后可用；用完了，已有的对话还留在页面上 */
+function Chat({card,draw,back}:{card?:string;draw?:number;back:string}){
   const {locale,t,href}=useI18n();
   const g=growth[locale];
   const offer=useDayApi<Offer>(offerPath("READING"),locale);
   const [busy,wait]=useState(false);
   const [error,fail]=useState("");
   const [history,save]=useState<Turn[]>([]);
-  const [question,ask]=useState("");
+  const [question,ask]=useState<string>(draw?g.whole:"");
   const [consent,agree]=useState(false);
   const o=offer.data;
   async function send(){
@@ -72,7 +72,7 @@ function Chat({card}:{card:string}){
     wait(true);fail("");
     try {
       const reply=await api<{answer:string;remaining:number}>("/growth/reading",{method:"POST",locale,
-        body:{id:uuid(),card,question,history:history.slice(-4),consent}});
+        body:{id:uuid(),card,draw,question,history:history.slice(-4),consent}});
       save([...history,{question,answer:reply.answer}]);ask("");
       if(reply.remaining>0) offer.setData({...o,left:reply.remaining});
       else offer.reload();
@@ -83,19 +83,22 @@ function Chat({card}:{card:string}){
   }
   const talk=history.map((turn,i)=><div key={i} className="wrap-anywhere whitespace-pre-wrap text-sm leading-6">
     <p className="mb-2 rounded-2xl bg-[var(--chip-on)] p-3">{turn.question}</p>{turn.answer}</div>);
+  const title=draw?g.aiSpread:g.ai;
+  // 牌阵下面没有这一项也完整：没开放时不占地方
+  if(draw && (!o || o.state==="CLOSED")) return null;
   if(o?.state==="LOCKED") return <>
-    {history.length>0 && <section className="glass flex flex-col gap-3 rounded-3xl p-5"><h2 className="serif text-xl">{g.ai}</h2>{talk}</section>}
-    <Unlock offer={o} update={offer.setData} reload={offer.reload} back="/tarot/daily/result"/>
+    {history.length>0 && <section className="glass flex flex-col gap-3 rounded-3xl p-5"><h2 className="serif text-xl">{title}</h2>{talk}</section>}
+    <Unlock offer={o} update={offer.setData} reload={offer.reload} back={back}/>
   </>;
   return <section className="glass flex flex-col gap-3 rounded-3xl p-5">
-    <h2 className="serif text-xl">{g.ai}</h2>
+    <h2 className="serif text-xl">{title}</h2>
     {error && <p role="alert">{error}</p>}
     {!o ? offer.loading ? t.common.loading : <button onClick={offer.reload}>{t.common.retry}</button> :
       o.state!=="OPEN" ? <p>{g.offline}</p> : <>
       <p className="text-sm text-accent">{g.left} {o.left}</p>
       <p className="text-xs text-muted">{g.caution}</p>
       {talk}
-      <label className="text-sm"><input type="checkbox" checked={consent} onChange={e=>agree(e.target.checked)}/> {g.consent}</label>
+      <label className="text-sm"><input type="checkbox" checked={consent} onChange={e=>agree(e.target.checked)}/> {draw?g.consentSpread:g.consent}</label>
       <textarea className="field" maxLength={300} disabled={busy} value={question} onChange={e=>ask(e.target.value)} placeholder={g.ask} />
       <button className="btn-primary" disabled={busy||!question.trim()||!consent} onClick={send}>{busy?t.common.loading:g.send}</button>
       <button disabled={busy} onClick={()=>{save([]);ask("");agree(false);}}>{g.clear}</button>

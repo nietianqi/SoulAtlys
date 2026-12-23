@@ -1,4 +1,5 @@
 import type { Copy } from "@/i18n/unlock";
+import type { PlanStep } from "./plan";
 
 export type Item = "SPREAD" | "READING" | "REPORT";
 /** HOUSE 是站内自己的广告；ADSENSE 和 GOOGLE（Ad Manager）是谷歌的 */
@@ -7,7 +8,7 @@ export type AdTicket = { id: string; provider: AdProvider; unit: string | null; 
 /** pay、ad 为 null 表示这种方式现在不能用；membership 表示可以改为开通会员 */
 export type Offer = {
   item: Item; target: string;
-  state: "OPEN" | "LOCKED" | "DONE" | "NOT_READY" | "CLOSED";
+  state: "OPEN" | "LOCKED" | "NOT_READY" | "CLOSED";
   via: "PAID" | "AD" | "MEMBER" | null; left: number; until: string | null;
   pay: { amount: number; uses: number; days: number } | null;
   ad: { provider: AdProvider; seconds: number; uses: number; hours: number; left: number } | null;
@@ -25,7 +26,7 @@ export type ReportPart = {
 export type QuizReport = {
   sample: boolean; attemptId: number | null; slug: string; title: string; version: string; createdAt: string | null; kind: "CHOICE" | "SCALE";
   shape: "TIE" | "STEADY" | "TWO" | "MAIN" | "EVEN" | "ONE" | "SEVERAL"; total: number; top: string[]; parts: ReportPart[];
-  plan: { day: number; kind: "OBSERVE" | "DO" | "REPEAT" | "REVIEW"; label: string | null; text: string | null }[];
+  plan: PlanStep[];
   source: string | null; via: string | null; until: string | null;
 };
 

@@ -266,7 +266,7 @@ class ApiFlowTest {
     void quizListIsPublic() throws Exception {
         mvc.perform(get("/api/quizzes"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(13))
+                .andExpect(jsonPath("$.length()").value(17))
                 .andExpect(jsonPath("$[0].questionCount").value(16))
                 .andExpect(jsonPath("$[7].slug").value("big-five"))
                 .andExpect(jsonPath("$[7].kind").value("SCALE"));

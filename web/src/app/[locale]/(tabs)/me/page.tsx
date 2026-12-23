@@ -3,6 +3,7 @@ import { operations } from "@/i18n/operations";
 import { growth } from "@/i18n/growth";
 import { discovery } from "@/i18n/discovery";
 import { passwordCopy } from "@/i18n/password";
+import { recapCopy } from "@/i18n/recap";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -47,6 +48,7 @@ export default function MePage() {
   const rows: { icon: IconName; label: string; path: string }[] = [
     { icon: "book", label: t.me.journal, path: "/journal" },
     { icon: "calendar", label: t.mood.title, path: "/journal/calendar" },
+    { icon: "refresh", label: recapCopy[locale].title, path: "/recap" },
     { icon: "bookmark", label: t.me.quizzes, path: "/portrait" },
     ...(features.services ? [{ icon: "calendar" as const, label: t.me.bookings, path: "/bookings" }] : []),
     ...(user ? [{ icon: "bell" as const, label: t.me.notifications, path: "/notifications" }] : []),

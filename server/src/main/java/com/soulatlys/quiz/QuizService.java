@@ -3,7 +3,6 @@ package com.soulatlys.quiz;
 import com.soulatlys.auth.Viewer;
 import com.soulatlys.common.ApiException;
 import com.soulatlys.common.Times;
-import com.soulatlys.config.AppConfig.AppProperties;
 import com.soulatlys.content.Content.Behavior;
 import com.soulatlys.content.Content.QuizDef;
 import com.soulatlys.content.Content.ResultText;
@@ -41,8 +40,6 @@ public class QuizService {
 
     public record Question(String id, String prompt, List<Option> options) {}
 
-    public record ReviewerDto(String name, String qualification, String reviewedOn) {}
-
     public record Dimension(String label, String about) {}
 
     public record Detail(
@@ -57,7 +54,7 @@ public class QuizService {
             String glyph,
             boolean open,
             String intro,
-            ReviewerDto reviewer,
+            QuizReviews.Reviewer reviewer,
             List<Question> questions,
             String lastAttemptAt,
             String kind,
@@ -122,6 +119,13 @@ public class QuizService {
     /** 「我的画像」：按方向放好每套测评最近一次的结果。seen 是做过至少一套的方向数 */
     public record Portrait(int seen, int total, List<PortraitArea> areas, Recommendation next) {}
 
+    /**
+     * 画像里一个特点的依据。id 是“测评.做法”，维度测评再加档位；情境测评给 count 和 total（选了几次、共几题），
+     * 维度测评给 score 和 position。
+     */
+    public record Evidence(String id, String slug, String title, long attemptId, String createdAt, String label, int count, int total,
+                           Double score, String position, String observation) {}
+
     /** 游客刚做完的一次，answers 只在那个标签页里有 */
     public record GuestAttempt(long id, List<Integer> answers) {}
 
@@ -132,17 +136,17 @@ public class QuizService {
     private final ContentService content;
     private final QuizAttemptRepository attempts;
     private final Times times;
-    private final AppProperties props;
+    private final QuizReviews reviews;
 
-    public QuizService(ContentService content, QuizAttemptRepository attempts, Times times, AppProperties props) {
+    public QuizService(ContentService content, QuizAttemptRepository attempts, Times times, QuizReviews reviews) {
         this.content = content;
         this.attempts = attempts;
         this.times = times;
-        this.props = props;
+        this.reviews = reviews;
     }
 
     public List<Summary> list(Lang lang) {
-        return content.quizzes(lang).stream().map(this::summary).toList();
+        return content.quizzes(lang).stream().map(q -> summary(q, lang)).toList();
     }
 
     @Transactional(readOnly = true)
@@ -156,10 +160,9 @@ public class QuizService {
         var questions = q.questions().stream()
                 .map(x -> new Question(x.id(), x.prompt(), x.options().stream().map(o -> new Option(o.label())).toList()))
                 .toList();
-        var r = q.reviewer();
         return new Detail(
                 q.slug(), q.title(), q.direction(), q.area(), q.topic(), q.questions().size(), q.minutes(), q.version(), q.glyph(), true,
-                q.intro(), r == null ? null : new ReviewerDto(r.name(), r.qualification(), r.reviewedOn()), questions, last,
+                q.intro(), reviews.reviewer(slug, q.version(), lang).orElse(null), questions, last,
                 kind(q), q.scaled() ? q.behaviors().stream().map(b -> new Dimension(b.label(), b.about())).toList() : List.of(), q.source());
     }
 
@@ -277,16 +280,38 @@ public class QuizService {
         Map<String, String> names = new LinkedHashMap<>();
         for (QuizDef q : content.quizzes(lang)) {
             var mine = bySlug.getOrDefault(q.slug(), List.of());
-            if (mine.isEmpty() && !isOpen(q)) continue;
+            boolean open = isOpen(q, lang);
+            if (mine.isEmpty() && !open) continue;
             names.putIfAbsent(q.area(), q.direction());
             quizzes.computeIfAbsent(q.area(), k -> new ArrayList<>()).add(new PortraitQuiz(
-                    q.slug(), q.title(), q.glyph(), kind(q), q.questions().size(), q.minutes(), q.adds(), isOpen(q),
+                    q.slug(), q.title(), q.glyph(), kind(q), q.questions().size(), q.minutes(), q.adds(), open,
                     mine.isEmpty() ? null : latest(q, mine, lang)));
         }
         var areas = quizzes.entrySet().stream().map(e -> new PortraitArea(e.getKey(), names.get(e.getKey()), e.getValue())).toList();
         int seen = (int) areas.stream().filter(a -> a.quizzes().stream().anyMatch(x -> x.latest() != null)).count();
         String last = bySlug.isEmpty() ? null : bySlug.keySet().iterator().next();
         return new Portrait(seen, areas.size(), areas, next(last, bySlug.keySet(), false, lang));
+    }
+
+    /** 每套测评最近一次里最突出的几项。情境测评三种做法一样多时不列；维度测评不列居中的，最多三项 */
+    @Transactional(readOnly = true)
+    public List<Evidence> evidence(long userId, Lang lang) {
+        var seen = new java.util.HashSet<String>();
+        var list = new ArrayList<Evidence>();
+        for (var a : attempts.findByUserIdOrderByCreatedAtDescIdDesc(userId)) {
+            var q = content.quiz(a.getQuizSlug(), lang).orElse(null);
+            if (!seen.add(a.getQuizSlug()) || q == null || !sameQuestions(q, a)) continue;
+            var counts = decode(a.getCounts());
+            var top = top(q, counts);
+            if (!q.scaled() && top.size() == q.behaviors().size()) continue;
+            var picked = q.scaled() ? notable(q, counts).limit(3).toList() : readings(q, counts).stream().filter(r -> top.contains(r.key())).toList();
+            for (var r : picked) {
+                list.add(new Evidence(q.slug() + "." + r.key() + (q.scaled() ? "." + q.level(r.key(), r.count()) : ""), q.slug(), q.title(), a.getId(),
+                        Times.iso(a.getCreatedAt()), r.label(), r.count(), q.questions().size(), r.score(), q.scaled() ? r.position() : null,
+                        text(q, r.key(), counts).observation()));
+            }
+        }
+        return list;
     }
 
     private Latest latest(QuizDef q, List<QuizAttempt> mine, Lang lang) {
@@ -298,6 +323,10 @@ public class QuizService {
 
     /** 最能说明这次结果的几项，最多三项。维度测评不列居中的维度，只看高分的测评只列偏高的 */
     private static List<Trait> traits(QuizDef q, Map<String, Integer> counts) {
+        return notable(q, counts).limit(3).map(r -> new Trait(r.label(), r.count(), r.score(), r.position())).toList();
+    }
+
+    private static java.util.stream.Stream<Reading> notable(QuizDef q, Map<String, Integer> counts) {
         var list = readings(q, counts).stream().filter(r -> {
             if (!q.scaled()) return r.count() > 0;
             String level = q.level(r.key(), r.count());
@@ -307,7 +336,7 @@ public class QuizService {
             list = list.sorted(java.util.Comparator.comparingDouble(
                     (Reading r) -> Math.abs((double) r.count() / q.items(r.key()) - 3)).reversed());
         }
-        return list.limit(3).map(r -> new Trait(r.label(), r.count(), r.score(), r.position())).toList();
+        return list;
     }
 
     @Transactional
@@ -356,10 +385,10 @@ public class QuizService {
             case "SELF" -> "others-opinions";
             default -> null;
         };
-        QuizDef q = slug == null ? null : content.quiz(slug, lang).filter(this::isOpen).orElse(null);
+        QuizDef q = slug == null ? null : content.quiz(slug, lang).filter(x -> isOpen(x, lang)).orElse(null);
         String note = null;
         if (q == null) {
-            q = content.quizzes(lang).stream().filter(this::isOpen).findFirst().orElse(null);
+            q = content.quizzes(lang).stream().filter(x -> isOpen(x, lang)).findFirst().orElse(null);
             // 一套开放的测评都没有时（例如复核信息还没补齐）不显示推荐
             if (q == null) return null;
             if (theme != null) note = content.phrases(lang).quizPreparing();
@@ -367,9 +396,13 @@ public class QuizService {
         return new Recommendation(q.slug(), q.title(), q.questions().size(), note);
     }
 
-    /** 这套测评现在开放 */
+    /** 这套测评至少有一种语言开放 */
     public boolean open(String slug) {
-        return content.quiz(slug, Lang.DEFAULT).filter(this::isOpen).isPresent();
+        return java.util.Arrays.stream(Lang.values()).anyMatch(lang -> open(slug, lang));
+    }
+
+    public boolean open(String slug, Lang lang) {
+        return content.quiz(slug, lang).filter(q -> isOpen(q, lang)).isPresent();
     }
 
     /** 做过这套测评，而且题目没更新过，能按现在的题目解读 */
@@ -500,7 +533,7 @@ public class QuizService {
         List<QuizDef> left = new ArrayList<>();
         for (int i = 1; i <= all.size(); i++) {
             QuizDef q = all.get((at + i) % all.size());
-            if (isOpen(q) && !q.slug().equals(from) && !done.contains(q.slug())) left.add(q);
+            if (isOpen(q, lang) && !q.slug().equals(from) && !done.contains(q.slug())) left.add(q);
         }
         String area = at < 0 ? null : all.get(at).area();
         Set<String> seen = all.stream().filter(q -> done.contains(q.slug())).map(QuizDef::area).collect(Collectors.toSet());
@@ -525,24 +558,15 @@ public class QuizService {
     }
 
     private QuizDef openQuiz(String slug, Lang lang) {
-        return content.quiz(slug, lang).filter(this::isOpen).orElseThrow(() -> ApiException.notFound("QUIZ_NOT_FOUND", "测评不存在或还没上线"));
+        return content.quiz(slug, lang).filter(q -> isOpen(q, lang)).orElseThrow(() -> ApiException.notFound("QUIZ_NOT_FOUND", "测评不存在或还没上线"));
     }
 
-    private boolean isOpen(QuizDef q) {
-        if (!q.open()) return false;
-        if (!props.requireReview()) return true;
-        var r = q.reviewer();
-        if (r == null || r.name() == null || r.name().isBlank() || r.qualification() == null
-                || r.qualification().isBlank() || r.reviewedOn() == null) return false;
-        try {
-            return !java.time.LocalDate.parse(r.reviewedOn()).isAfter(times.today());
-        } catch (java.time.format.DateTimeParseException invalid) {
-            return false;
-        }
+    private boolean isOpen(QuizDef q, Lang lang) {
+        return q.open() && reviews.open(q.slug(), q.version(), lang);
     }
 
-    private Summary summary(QuizDef q) {
-        return new Summary(q.slug(), q.title(), q.direction(), q.area(), q.topic(), q.questions().size(), q.minutes(), q.version(), q.glyph(), isOpen(q), kind(q));
+    private Summary summary(QuizDef q, Lang lang) {
+        return new Summary(q.slug(), q.title(), q.direction(), q.area(), q.topic(), q.questions().size(), q.minutes(), q.version(), q.glyph(), isOpen(q, lang), kind(q));
     }
 
     /** 第一个无效的选择在哪一题，都有效时为 -1。题数要先核对 */

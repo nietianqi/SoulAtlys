@@ -36,12 +36,9 @@ class RulesTest {
 
     @Test
     void unreviewedQuizzesAreUnavailableOutsidePreview() {
-        var gated = new QuizService(content, quizAttempts, times,
-                new com.soulatlys.config.AppConfig.AppProperties(false, true, 30, 1, false, false));
-        for (var lang : Lang.values()) {
-            assertThat(gated.list(lang)).filteredOn(s -> content.quiz(s.slug(), lang).orElseThrow().reviewer() == null)
-                    .allMatch(s -> !s.open());
-        }
+        var gated = new QuizService(content, quizAttempts, times, new com.soulatlys.quiz.QuizReviews(jdbc, times, content,
+                new com.soulatlys.config.AppConfig.AppProperties(false, true, 30, 1, false, false)));
+        for (var lang : Lang.values()) assertThat(gated.list(lang)).noneMatch(QuizService.Summary::open);
     }
     @Autowired AuthService auth;
     @Autowired SafetyService safety;
@@ -171,11 +168,19 @@ class RulesTest {
                 assertThat(tarot.sharedCard(day.card().code(), theme, lang).orElseThrow().question()).isEqualTo(day.question());
             }
         }
-        // 22 张大牌把每个主题的 10 句提问都用上
+        // 大牌和小牌都抽得到，每张牌的四段解读和要留意的地方互不相同
+        var drawn = new HashSet<Integer>();
+        for (int i = 0; i < 400; i++) drawn.add(tarot.draw(guest(), null, ZH).card().number());
+        assertThat(drawn).hasSizeGreaterThan(60).anyMatch(n -> n < 22).anyMatch(n -> n >= 22);
+        for (Lang lang : Lang.values()) {
+            var texts = content.tarot(lang).stream().flatMap(c -> java.util.stream.Stream.concat(java.util.stream.Stream.of(c.watch()), c.themes().values().stream())).toList();
+            assertThat(texts).hasSize(78 * 5).doesNotHaveDuplicates();
+        }
+        // 78 张牌把每个主题的提问都用上
         for (Theme theme : Theme.values()) {
             assertThat(content.tarot(ZH).stream()
                     .map(c -> content.phrases(ZH).tarotQuestion(theme.name(), c).replace("「" + c.keyword() + "」", "")).distinct())
-                    .hasSize(Math.min(content.deck(ZH).size(), content.phrases(ZH).tarotThemes().get(theme.name()).size()));
+                    .hasSize(Math.min(content.tarot(ZH).size(), content.phrases(ZH).tarotThemes().get(theme.name()).size()));
         }
     }
 
@@ -189,14 +194,15 @@ class RulesTest {
                 Lang.KO, List.of("재앙", "숙명", "운명", "불운"));
         banned.forEach((lang, words) -> {
             var texts = new java.util.ArrayList<String>();
-            for (Object part : List.of(content.deck(lang), content.lenormand(lang), content.zodiac(lang),
+            for (Object part : List.of(content.tarot(lang), content.lenormand(lang), content.zodiac(lang),
                     List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22, 33).stream().map(n -> content.lifePath(n, lang).orElseThrow()).toList(),
+                    java.util.Arrays.stream(com.soulatlys.tarot.Spread.values()).map(x -> content.spread(x.name(), lang)).toList(), content.spreadCombo(lang),
                     content.lots(lang), content.outlook(lang), content.match(lang), content.answers(lang), content.phrases(lang))) {
                 collectTexts(json.valueToTree(part), texts);
             }
             assertThat(texts).hasSizeGreaterThan(1500);
             // 主关键词单独显示，另外三个不能和它重复
-            assertThat(content.deck(lang)).allSatisfy(c -> assertThat(c.keywords()).noneMatch(c.keyword()::equalsIgnoreCase));
+            assertThat(content.tarot(lang)).allSatisfy(c -> assertThat(c.keywords()).noneMatch(c.keyword()::equalsIgnoreCase));
             for (String text : texts) {
                 for (String word : words) {
                     assertThat(text.toLowerCase()).as(lang + " 文案不应出现「" + word + "」：" + text).doesNotContain(word);
@@ -408,7 +414,8 @@ class RulesTest {
                 .containsExactly("Me in Close Relationships", "My Boundaries", "My Rhythm of Life in Japan",
                         "How Much Others' Opinions Matter", "Where My Stress Comes From",
                         "The Distance Between Me and My Parents", "My Work Rhythm", "Big Five Traits", "What Kind of Work Interests Me",
-                        "How I Live with My Feelings", "Closeness and Distance in Love", "When We Don't Agree", "Why I Put Things Off");
+                        "How I Live with My Feelings", "Closeness and Distance in Love", "When We Don't Agree", "Why I Put Things Off",
+                        "Settling into a New Culture", "The Weight of Another Language", "My Place Here", "Close to Someone from Another Culture");
         assertThat(quizzes.recommend("LOVE", Lang.KO).title()).isEqualTo("가까운 관계 속의 나");
 
         // 三个并列时前面用顿号，两个并列时只用“最后两个之间”的连接词
@@ -435,10 +442,10 @@ class RulesTest {
             assertThat(r.counts()).allMatch(c -> c.score() == null);
         }
         assertThat(quizzes.submit("others-opinions", guest(), List.of(0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0), "v3", ZH).next().slug()).isEqualTo("big-five");
-        // 同方向没有别的，就推荐后面的方向，并说明能多看到什么
+        // 同方向还有别的，就先推荐同方向的，并说明能多看到什么
         var other = quizzes.submit("japan-rhythm", guest(), List.of(0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0), "v3", ZH).next();
-        assertThat(other.slug()).isEqualTo("others-opinions");
-        assertThat(other.note()).isEqualTo(content.quiz("others-opinions", ZH).orElseThrow().adds());
+        assertThat(other.slug()).isEqualTo("culture-fit");
+        assertThat(other.note()).isEqualTo(content.quiz("culture-fit", ZH).orElseThrow().adds());
         // 同方向有三套时依次往下推荐，最后一套回到第一套
         assertThat(quizzes.submit("work-rhythm", guest(), List.of(0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0), "v3", ZH).next().slug()).isEqualTo("career-interest");
         assertThat(quizzes.submit("career-interest", guest(), all("career-interest", 2), "v1", ZH).next().slug()).isEqualTo("procrastination");

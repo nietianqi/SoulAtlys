@@ -16,7 +16,7 @@ import com.soulatlys.content.ContentService;
 import com.soulatlys.content.Lang;
 import com.soulatlys.quiz.QuizReport;
 import com.soulatlys.quiz.QuizService;
-import com.soulatlys.tarot.DiscoveryController;
+import com.soulatlys.tarot.SpreadService;
 import com.soulatlys.unlock.Unlocks.State;
 import java.time.Duration;
 import java.util.HashSet;
@@ -34,7 +34,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** 付费或看广告二选一：三张牌阵和测评深度报告，用模拟支付 */
+/** 付费或看广告二选一：塔罗牌阵和测评深度报告，用模拟支付 */
 @SpringBootTest(properties = {"app.stage=4", "OPENAI_API_KEY=test"})
 @AutoConfigureMockMvc
 @Import(TestClock.Config.class)
@@ -45,7 +45,7 @@ class UnlockFlowTest {
     @Autowired AppUserRepository users;
     @Autowired Unlocks unlocks;
     @Autowired UnlockOrders orders;
-    @Autowired DiscoveryController spreads;
+    @Autowired SpreadService spreads;
     @Autowired QuizService quizzes;
     @Autowired QuizReport reports;
     @Autowired ContentService content;
@@ -66,6 +66,10 @@ class UnlockFlowTest {
 
     private Viewer user() {
         return new Viewer(users.save(new AppUser(UUID.randomUUID().toString().substring(0, 12) + "@test.example", "test", "zh-Hans", times.nowUtc())).getId(), null);
+    }
+
+    private SpreadService.View draw(Viewer v, String code) {
+        return spreads.draw(v, code, "FULL", true, null, ZH);
     }
 
     static String err(Runnable run) {
@@ -113,7 +117,7 @@ class UnlockFlowTest {
     @Test
     void anAdMustReallyTakeItsTimeAndUnlocksOneDraw() {
         var v = user();
-        assertThat(err(() -> spreads.draw(v, ZH))).isEqualTo("UNLOCK_REQUIRED");
+        assertThat(err(() -> draw(v, "NOW"))).isEqualTo("UNLOCK_REQUIRED");
         var t = unlocks.start(v, Item.SPREAD, null);
         clock.advance(Duration.ofSeconds(29));
         assertThat(err(() -> unlocks.finish(v, t.id(), false))).isEqualTo("AD_TOO_SOON");
@@ -122,18 +126,21 @@ class UnlockFlowTest {
         assertThat(unlocks.finish(v, t.id(), false).state()).isEqualTo(State.OPEN);
         // 重复领取不会多给
         assertThat(unlocks.finish(v, t.id(), false).left()).isEqualTo(1);
-        assertThat(spreads.view(v, ZH)).matches(s -> s.sample() && s.eligible());
+        assertThat(spreads.view(v, "NOW", ZH)).matches(s -> s.sample() && s.eligible());
         assertThat(err(() -> unlocks.start(v, Item.SPREAD, null))).isEqualTo("UNLOCK_NOT_NEEDED");
-        var drawn = spreads.draw(v, ZH);
+        var drawn = draw(v, "NOW");
         assertThat(drawn.sample()).isFalse();
-        assertThat(spreads.draw(v, ZH)).isEqualTo(drawn);
-        assertThat(unlocks.offer(v, Item.SPREAD, null).state()).isEqualTo(State.DONE);
-        // 当天不能付费或看广告重抽
-        assertThat(err(() -> unlocks.start(v, Item.SPREAD, null))).isEqualTo("UNLOCK_NOT_NEEDED");
-        assertThat(err(() -> orders.pay(v, Item.SPREAD, null, ZH))).isEqualTo("UNLOCK_NOT_NEEDED");
+        assertThat(draw(v, "NOW")).isEqualTo(drawn);
+        // 一次只能抽一个牌阵；再解锁也只能抽别的，同一个牌阵当天不能重抽
+        assertThat(unlocks.offer(v, Item.SPREAD, null).state()).isEqualTo(State.LOCKED);
+        assertThat(err(() -> draw(v, "TIME"))).isEqualTo("UNLOCK_REQUIRED");
+        watch(v, Item.SPREAD, null);
+        assertThat(draw(v, "NOW")).isEqualTo(drawn);
+        assertThat(unlocks.credits(v.userId(), Item.SPREAD)).isEqualTo(1);
+        assertThat(draw(v, "TIME").sample()).isFalse();
         clock.advance(Duration.ofDays(1));
-        assertThat(spreads.view(v, ZH)).matches(s -> s.sample() && !s.eligible());
-        assertThat(err(() -> spreads.draw(v, ZH))).isEqualTo("UNLOCK_REQUIRED");
+        assertThat(spreads.view(v, "NOW", ZH)).matches(s -> s.sample() && !s.eligible());
+        assertThat(err(() -> draw(v, "NOW"))).isEqualTo("UNLOCK_REQUIRED");
     }
 
     @Test
@@ -201,7 +208,7 @@ class UnlockFlowTest {
             assertThat(o.pay()).isNull();
             assertThat(o.ad()).isNull();
         }
-        assertThat(spreads.draw(v, ZH).sample()).isFalse();
+        assertThat(draw(v, "NOW").sample()).isFalse();
         assertThat(reports.report("big-five", seen, v, ZH).via()).isEqualTo("MEMBER");
         clock.advance(Duration.ofDays(30));
         assertThat(reports.report("big-five", seen, v, ZH).via()).isEqualTo("MEMBER");
@@ -222,7 +229,7 @@ class UnlockFlowTest {
         assertThat(err(() -> orders.refund(v, unused))).isEqualTo("REFUND_CLOSED");
 
         String used = buy(v, Item.SPREAD, null);
-        spreads.draw(v, ZH);
+        draw(v, "NOW");
         assertThat(err(() -> orders.refund(v, used))).isEqualTo("REFUND_CLOSED");
         answer(v, "intimacy");
         String read = buy(v, Item.REPORT, "intimacy");
@@ -273,7 +280,7 @@ class UnlockFlowTest {
                 var r = reports.report(q.slug(), id, v, lang);
                 assertThat(r.parts()).hasSameSizeAs(q.behaviors());
                 assertThat(r.plan()).hasSize(7).extracting(d -> d.day()).containsExactly(1, 2, 3, 4, 5, 6, 7);
-                assertThat(new HashSet<>(r.plan().stream().filter(d -> d.kind().equals("DO")).map(d -> d.text()).toList())).hasSize(4);
+                assertThat(new HashSet<>(r.plan().stream().filter(d -> d.text() != null).map(d -> d.text()).toList())).hasSize(4);
                 for (var p : r.parts()) {
                     assertThat(p.step()).isNotBlank();
                     if (q.scaled()) assertThat(List.of(p.high(), p.low())).doesNotContain("");

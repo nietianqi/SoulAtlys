@@ -1,6 +1,7 @@
 "use client";
 import { Finance,ReviewProviders } from "@/components/talk/Operations";
 import { usePrivateVisit } from "@/lib/hooks";
+import { QuizDesk } from "@/components/ops/QuizDesk";
 import { ReaderPanel } from "@/components/divination/ReaderPanel";
 import { features } from "@/lib/stage";
 
@@ -33,7 +34,7 @@ export default function OpsPage() {
   const { user, ready } = useSession();
   const visit=usePrivateVisit();
   const scope=[user?.id,visit].join("-");
-  const roles = useApi<{ moderator: boolean; support: boolean; finance:boolean }>(ready && user ? "/ops/me" : null, locale, scope);
+  const roles = useApi<{ moderator: boolean; support: boolean; finance:boolean; editor: boolean }>(ready && user ? "/ops/me" : null, locale, scope);
 
   return (
     <main className="flex min-h-dvh flex-col">
@@ -51,6 +52,7 @@ export default function OpsPage() {
         {roles.data?.support && features.services && <ReviewProviders key={"r"+scope}/>}
         {(roles.data?.support || roles.data?.moderator) && features.community && <WaitingPosts />}
         {roles.data?.moderator && <Moderation />}
+        {roles.data?.editor && <QuizDesk key={"q"+scope} />}
         {roles.data?.support && <NoShows />}
         {roles.data?.support && features.readerPilot && <ReaderPanel queue />}
       </div>
