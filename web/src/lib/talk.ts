@@ -202,7 +202,7 @@ export type PostCard = {
 
 export type SharedCard =
   | { kind: "TAROT"; theme: string | null; tarot: { card: { code: string; roman: string; name: string; nameEn: string; keyword: string }; question: string }; quiz: null }
-  | { kind: "QUIZ"; theme: null; tarot: null; quiz: { slug: string; title: string; counts: { key: string; label: string; count: number }[]; top: string[] } };
+  | { kind: "QUIZ"; theme: null; tarot: null; quiz: { slug: string; title: string; counts: { key: string; label: string; count: number; score?: number | null }[]; top: string[] } };
 
 export type CommentView = {
   id: number;

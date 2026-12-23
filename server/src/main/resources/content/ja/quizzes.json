@@ -5,11 +5,11 @@
     "direction": "恋愛・パートナー",
     "area": "LOVE",
     "topic": "親密な関係",
-    "minutes": 3,
-    "version": "v1",
+    "minutes": 7,
+    "version": "v3",
     "glyph": "親",
     "open": true,
-    "intro": "連絡と待つことにまつわる、6つの日常の場面。関係の中で不安になったとき、あなたがどうすることが多いかを見てみましょう。",
+    "intro": "連絡と待つことにまつわる日常の場面。関係の中で不安になったとき、あなたがどうすることが多いかを見てみましょう。",
     "reviewer": null,
     "behaviors": [
       {
@@ -133,6 +133,186 @@
             "behavior": "WAIT"
           }
         ]
+      },
+      {
+        "id": "q7",
+        "prompt": "本音を長いメッセージで送ったのに、返事はスタンプひとつだけ：",
+        "options": [
+          {
+            "label": "読んでどう思ったかを続けて聞く",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "考えを聞きたいと伝え、いつなら話せるか聞く",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "そのままにして、相手から話が出るか見る",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "記念日が近いのに、相手は何も言わない：",
+        "options": [
+          {
+            "label": "忘れていないか、そのまま聞く",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "その日の過ごし方を一緒に決めようと提案する",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "何も言わず、覚えているか様子を見る",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "電話の相手が、なんとなく上の空：",
+        "options": [
+          {
+            "label": "その場で「どうしたの？」と聞く",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "別の時間にかけ直そうかと聞く",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "早めに切って、休んでもらう",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "相手はSNSを更新しているのに、自分への返事はない：",
+        "options": [
+          {
+            "label": "すぐに、なぜ返事がないのか聞く",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "忙しいときの簡単な知らせ方を二人で決める",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "そのことには触れず、返事を待つ",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "夜に電話する約束なのに、時間を過ぎてもかかってこない：",
+        "options": [
+          {
+            "label": "すぐにかけて、何をしているのか聞く",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "何時に変えればいいか、メッセージで聞く",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "ほかのことをしながら、かかってくるのを待つ",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "相手が「最近つらいから、少し連絡を減らしたい」と言った：",
+        "options": [
+          {
+            "label": "何があったのか、くわしく聞く",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "この時期に負担の少ない連絡のしかたを相談する",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "数日そっとしておいて、相手から来るのを待つ",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "関係をもう一歩進めたいのに、相手は「まだ決められない」と言う：",
+        "options": [
+          {
+            "label": "何に迷っているのか、はっきり聞く",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "話す日を決めて、そのときにまた話す",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "もうふれずに、相手の考えがまとまるのを待つ",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "同じ約束の日時を、相手が2回変えた：",
+        "options": [
+          {
+            "label": "あまり会いたくないのか聞く",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "確実に来られる日を選んでもらう",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "相手の都合がいいときにまた、と言う",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "相手の話に知らない友だちが出てきたが、それ以上の説明はない：",
+        "options": [
+          {
+            "label": "誰なのか、どこで知り合ったのか続けて聞く",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "今度みんなで会おうと提案する",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "聞かずに、相手が話すのを待つ",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "毎晩届く「おやすみ」が、今日は来ない：",
+        "options": [
+          {
+            "label": "もう一度送って、もう寝たか聞く",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "翌日、疲れた日はどう知らせるか相談する",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "もう寝たのだろうと思い、明日話す",
+            "behavior": "WAIT"
+          }
+        ]
       }
     ],
     "results": {
@@ -164,11 +344,11 @@
     "direction": "人間関係",
     "area": "PEOPLE",
     "topic": "境界線",
-    "minutes": 3,
-    "version": "v1",
+    "minutes": 7,
+    "version": "v3",
     "glyph": "界",
     "open": true,
-    "intro": "頼まれごとと断ることにまつわる6つの場面。多くは職場や友だち、家族との間で起こります。困ったことを頼まれたとき、あなたがどう応えることが多いかを見てみましょう。",
+    "intro": "頼まれごとと断ることにまつわる場面。多くは職場や友だち、家族との間で起こります。困ったことを頼まれたとき、あなたがどう応えることが多いかを見てみましょう。",
     "reviewer": null,
     "behaviors": [
       {
@@ -292,6 +472,186 @@
             "behavior": "ACCEPT"
           }
         ]
+      },
+      {
+        "id": "q7",
+        "prompt": "友だちが、約束を直前に取り消すのは3回目：",
+        "options": [
+          {
+            "label": "困っていると伝える",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "最近何かあったのか聞いてみる",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "大丈夫だと言って、次の約束をする",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "同僚に、話したくない私的なことを聞かれた：",
+        "options": [
+          {
+            "label": "その話はあまりしたくないと言う",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "どうして知りたいのか先に聞く",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "答えないのも悪いので、少しだけ話す",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "友だちに仕事を紹介してほしいと頼まれたが、自信がない：",
+        "options": [
+          {
+            "label": "今回は力になれないと言う",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "希望や条件を先に聞く",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "とりあえず聞いてみると引き受ける",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "一緒に住んでいる人が、自分のものをよく使う：",
+        "options": [
+          {
+            "label": "共有したくないものをはっきり伝える",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "自分のものだと知っているか先に聞く",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "あきらめて、多めに買っておく",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "休日に、上司から資料を直してほしいと連絡が来た：",
+        "options": [
+          {
+            "label": "出勤したら対応すると返信する",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "どれくらい急ぎで、どこまで直すのか先に聞く",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "パソコンを開いて、とりあえず直す",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "友だちが、あなたの打ち明け話をほかの人に話したいと言う：",
+        "options": [
+          {
+            "label": "広めないでほしいと伝える",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "誰に、なぜ話したいのか先に聞く",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "少し気になるけれど、いいよと言う",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "美容室で、高いコースを何度もすすめられる：",
+        "options": [
+          {
+            "label": "今日は予約した内容だけにすると言う",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "何が違うのか先に聞く",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "断りにくくて、高いほうに変える",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "親戚から、日本のものをたくさん持って帰ってほしいと頼まれた：",
+        "options": [
+          {
+            "label": "今回は持って行けないと言う",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "量と、いつまでに必要かを先に聞く",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "引き受けてから、運び方を考える",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "イベントの主催者から、次の責任者になってほしいと言われた：",
+        "options": [
+          {
+            "label": "今回は引き受けないと言う",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "何をするのか、どれくらい時間がかかるか先に聞く",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "みんなに見られているので、とりあえず引き受ける",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "知り合ったばかりの人が、個人のアカウントとつながりたいと言う：",
+        "options": [
+          {
+            "label": "このアカウントは親しい人だけだと伝える",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "どんな話がしたいのか先に聞く",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "断るのは失礼だと思い、つながる",
+            "behavior": "ACCEPT"
+          }
+        ]
       }
     ],
     "results": {
@@ -323,11 +683,11 @@
     "direction": "日本での暮らし",
     "area": "JAPAN_LIFE",
     "topic": "生活リズム",
-    "minutes": 3,
-    "version": "v1",
+    "minutes": 7,
+    "version": "v3",
     "glyph": "律",
     "open": true,
-    "intro": "休みの日から長い休暇まで、日本で暮らす中での6つの日常の場面。あなたがどんな方法で自分を落ち着かせることが多いかを見てみましょう。",
+    "intro": "休みの日から長い休暇まで、日本で暮らす中での日常の場面。あなたがどんな方法で自分を落ち着かせることが多いかを見てみましょう。",
     "reviewer": null,
     "behaviors": [
       {
@@ -451,6 +811,186 @@
             "behavior": "FAMILIAR"
           }
         ]
+      },
+      {
+        "id": "q7",
+        "prompt": "季節の変わり目にしたいことは：",
+        "options": [
+          {
+            "label": "その季節のお祭りや花火を見に行く",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "寝具と服を入れ替え、部屋を片づける",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "子どものころから食べ慣れた料理を作る",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "スーパーで見たことのない食材を見つけた：",
+        "options": [
+          {
+            "label": "買って帰り、料理してみる",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "買い物リストどおりに買って帰る",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "いつも買っているものを選ぶ",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "近くの公民館に、体験講座のお知らせが貼ってある：",
+        "options": [
+          {
+            "label": "やったことのないものを選んで行ってみる",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "日時が決まっていて、予定に入るなら行く",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "知り合いが一緒なら行く",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "仕事や学校の帰りに、少し時間がある：",
+        "options": [
+          {
+            "label": "一駅手前で降りて、知らない道を歩く",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "いつもの道で帰り、やることを済ませる",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "よく行く店で少し過ごす",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "急な雨で、出かける予定がなくなった：",
+        "options": [
+          {
+            "label": "行ったことのない美術館に変える",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "家で洗濯や片づけを終わらせる",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "家で、いつも見ている番組を見る",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "廊下で近所の人にあいさつされた：",
+        "options": [
+          {
+            "label": "立ち止まって、近所のことを聞いてみる",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "きちんとあいさつして、いつも通り出かける",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "会釈をする。話すなら知り合いのほうが気楽だ",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "日本語をもっと上達させたいとき、よくするのは：",
+        "options": [
+          {
+            "label": "交流会に行って人と話す",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "毎日決まった時間だけ勉強する",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "好きなドラマを見直して、まねをする",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "いつもより早く仕事や授業が終わった：",
+        "options": [
+          {
+            "label": "思いつきで、行ったことのない駅まで行く",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "スーパーと薬局で、必要なものをそろえる",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "昔からの友だちと、いつもの店で食べる",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "年末で街がにぎわっているとき：",
+        "options": [
+          {
+            "label": "イルミネーションや市を見に行く",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "大掃除をして、一年のことを整理する",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "家族とビデオ通話をするか、ふるさとの料理を作る",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "よく行く店が、急に閉店した：",
+        "options": [
+          {
+            "label": "この機会に、近くの新しい店を探す",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "代わりの店を調べて、リストに加える",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "少しさびしく思いながら、別のなじみの店へ行く",
+            "behavior": "FAMILIAR"
+          }
+        ]
       }
     ],
     "results": {
@@ -474,6 +1014,3510 @@
       "observation": "{labels}を選んだ回数が同じでした。暮らしのリズムは、そのときの状態で変わるようです。",
       "condition": "同数ということは、体力や環境に合わせて、違う方法で自分を落ち着かせているということです。",
       "tip": "各問の根拠を見返して、元気なときと疲れているときに、それぞれどう選ぶか考えてみましょう。"
+    }
+  },
+  {
+    "slug": "others-opinions",
+    "title": "人の評価がどれくらい気になる？",
+    "direction": "自分のこと",
+    "area": "SELF",
+    "topic": "自己評価",
+    "minutes": 7,
+    "version": "v3",
+    "glyph": "評",
+    "open": true,
+    "intro": "評価されたとき、または相手がどう思ったか気になったときの場面。あなたが最初にすることが多いのは何か、見てみましょう。",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "CHECK",
+        "label": "相手の意図を確かめる"
+      },
+      {
+        "key": "OWN",
+        "label": "自分の基準に立ち返る"
+      },
+      {
+        "key": "ADJUST",
+        "label": "相手の考えに合わせて変える"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "新しい服を着ていたら、友だちに「その色、あまり似合わないかも」と言われた：",
+        "options": [
+          {
+            "label": "どこが合わないと思うのか聞く",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "自分は好きなので、そのまま着る",
+            "behavior": "OWN"
+          },
+          {
+            "label": "それからはあまり着なくなる",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "会議で出した案への反応が「もう少し考えてみて」だけだった：",
+        "options": [
+          {
+            "label": "あとで、具体的に何が心配なのか聞く",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "最初の目的と照らして、足りないところを見る",
+            "behavior": "OWN"
+          },
+          {
+            "label": "相手の好みを想像して、すぐに書き直す",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "SNSに載せた写真に、あまり「いいね」がつかない：",
+        "options": [
+          {
+            "label": "親しい友だちにどう思うか聞いてみる",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "撮ったときの気持ちを思い出して、そのまま残す",
+            "behavior": "OWN"
+          },
+          {
+            "label": "消すか、もっと反応のよさそうなものに替える",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "自分のしたことを、面と向かってほめられた：",
+        "options": [
+          {
+            "label": "どこが一番よかったか聞く",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "お礼を言い、出来については自分でもわかっている",
+            "behavior": "OWN"
+          },
+          {
+            "label": "次は期待に応えられないかも、と心配になる",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "進む方向を変えたいと話したら、身近な人に「安定しないんじゃない？」と言われた：",
+        "options": [
+          {
+            "label": "具体的に何が心配なのか聞く",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "自分が大切にしたいことを書き出して比べる",
+            "behavior": "OWN"
+          },
+          {
+            "label": "ひとまずその考えを引っ込める",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "集まりのあと、自分の言い方がよくなかった気がする：",
+        "options": [
+          {
+            "label": "その場にいた人に確かめる",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "本当は何を伝えたかったのか思い出して、区切りをつける",
+            "behavior": "OWN"
+          },
+          {
+            "label": "次の集まりではあまり話さないようにする",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q7",
+        "prompt": "面接に落ちたが、理由は書かれていなかった：",
+        "options": [
+          {
+            "label": "理由を教えてもらえるか問い合わせる",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "自分の準備がどうだったか振り返る",
+            "behavior": "OWN"
+          },
+          {
+            "label": "何が気に入られなかったのか想像して、履歴書を大きく書き直す",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "作った料理を、相手が少ししか食べなかった：",
+        "options": [
+          {
+            "label": "口に合わなかったか聞く",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "自分で味見して、おいしければよしとする",
+            "behavior": "OWN"
+          },
+          {
+            "label": "次は相手の好きなものにする",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "友だちに、最近「変わったね」と言われた：",
+        "options": [
+          {
+            "label": "どんなところか聞く",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "その変化は自分が望んだものか考える",
+            "behavior": "OWN"
+          },
+          {
+            "label": "前の自分に戻ろうとする",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "自分が書いた記事に、批判のコメントがついた：",
+        "options": [
+          {
+            "label": "どの部分のことか返信で聞く",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "一理あるか確かめてから、直すか決める",
+            "behavior": "OWN"
+          },
+          {
+            "label": "まずその意見のとおりに直す",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "上司が報告書を読んで、「うん」とだけ言った：",
+        "options": [
+          {
+            "label": "直すところがあるか聞く",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "求められたことと照らして、できているか確かめる",
+            "behavior": "OWN"
+          },
+          {
+            "label": "不満なのだと思い、急いで直す",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "友だちはみんなつまらないと言う映画を、あなたは気に入った：",
+        "options": [
+          {
+            "label": "どこがつまらなかったのか聞く",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "自分は好きだと言って、理由も話す",
+            "behavior": "OWN"
+          },
+          {
+            "label": "たしかにいまいちだったと合わせる",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "話している間、相手がずっとスマホを見ている：",
+        "options": [
+          {
+            "label": "いま聞いてもらえるか確認する",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "言いたい要点だけ、最後まで話す",
+            "behavior": "OWN"
+          },
+          {
+            "label": "自分の話がつまらないのだと思い、早めに切り上げる",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "部屋の模様替えを、家族に「なんか変」と言われた：",
+        "options": [
+          {
+            "label": "どこが変だと思うのか聞く",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "自分が心地よいので、そのままにする",
+            "behavior": "OWN"
+          },
+          {
+            "label": "言われた通りに置き直す",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "同僚の意見が、自分のやり方と正反対だった：",
+        "options": [
+          {
+            "label": "具体的な例を挙げてもらう",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "両方のやり方を考えて、自分で決める",
+            "behavior": "OWN"
+          },
+          {
+            "label": "同僚の言うやり方に変える",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "グループで発言したら、誰も反応しなかった：",
+        "options": [
+          {
+            "label": "わかりにくかったか、友だちに個別に聞く",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "みんな忙しいのだろうし、言えたのでよしとする",
+            "behavior": "OWN"
+          },
+          {
+            "label": "次からは、人の発言を見てから書く",
+            "behavior": "ADJUST"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "CHECK": {
+        "observation": "評価を聞くと、相手が何を言いたいのかをまず確かめることが多いようです。",
+        "condition": "相手が話してくれるなら、役に立つ情報が得られます。ひと言ごとに確かめていると、自分も疲れてしまいます。",
+        "tip": "次に聞き返す前に、本当に取り入れたい意見をひとつ選び、それだけを聞いてみましょう。"
+      },
+      "OWN": {
+        "observation": "評価を聞くと、自分の目的や気持ちにまず立ち返ることが多いようです。",
+        "condition": "ひと言に振り回されずにすみます。見落としていた事実を教えてもらったときは、少し立ち止まる価値があります。",
+        "tip": "次に違う意見を聞いたら、「この中で事実はどれか」を一行書いてみましょう。"
+      },
+      "ADJUST": {
+        "observation": "評価を聞くと、相手が納得するように自分を変えることが多いようです。",
+        "condition": "物事はスムーズに進みます。すぐに変えすぎると、自分がどうしたいのかがまだ見えていないことがあります。",
+        "tip": "今週、小さな評価を受けたら、変えるかどうかを一日おいて決めてみましょう。"
+      }
+    },
+    "tie": {
+      "observation": "{labels}を選んだ回数が同じでした。誰に、何について言われたかで受け止め方が変わるようです。",
+      "condition": "同数ということは、相手との近さやことの大きさに合わせて、やり方を使い分けているということです。",
+      "tip": "各問の根拠を見返して、誰の評価だとすぐに考えを変えたくなるか思い出してみましょう。"
+    }
+  },
+  {
+    "slug": "stress-sources",
+    "title": "わたしのストレスはどこから？",
+    "direction": "気持ち・ストレス",
+    "area": "EMOTION",
+    "topic": "ストレスと対処",
+    "minutes": 7,
+    "version": "v3",
+    "glyph": "圧",
+    "open": true,
+    "intro": "少し疲れたり、張りつめたりする日常の場面。負担がどこから来ることが多いかを見てみましょう。自分を振り返るためのもので、健康診断ではありません。",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "TASKS",
+        "label": "やることが多い"
+      },
+      {
+        "key": "PEOPLE",
+        "label": "人とのかかわり"
+      },
+      {
+        "key": "UNKNOWN",
+        "label": "先が見えない"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "寝る前に考えごとが止まらないとき、頭にあるのは：",
+        "options": [
+          {
+            "label": "明日やり残していること",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "今日話したことを、相手がどう思ったか",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "まだ決まっていないことが、どうなるか",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "日曜の夜に気が重いのは、たいてい：",
+        "options": [
+          {
+            "label": "来週の予定がもう埋まっているから",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "会うと緊張する人に会うから",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "来週何が起きるかわからないから",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "仕事や学校の連絡が急に届いた。まず思うのは：",
+        "options": [
+          {
+            "label": "急ぎの用事がまた増えた",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "何か気に障ることをしただろうか",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "何か変更があったのだろうか",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "内容がよくわからない日本語の手紙が届いた。まず感じるのは：",
+        "options": [
+          {
+            "label": "手続きの時間をつくらないといけない",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "誰かに読んでもらうのが申し訳ない",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "どんな影響があるのかわからず落ち着かない",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "友だちに週末会おうと誘われて迷う。その理由は：",
+        "options": [
+          {
+            "label": "週末にたまった用事を片づけるつもりだったから",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "会うとずっと相手に気をつかうから",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "行き先も終わる時間も決まっていないから",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "今週からひとつだけ外せるなら、外したいのは：",
+        "options": [
+          {
+            "label": "締め切りが近い作業",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "断れない付き合い",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "なかなか来ない返事",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q7",
+        "prompt": "朝、体が重いと感じて、まず思い浮かぶのは：",
+        "options": [
+          {
+            "label": "今日の予定がぎっしり入っていること",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "今日会う人と、どう接すればいいか",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "今日もまた急な変更があるかもしれないこと",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "旅行の前日、一番気になるのは：",
+        "options": [
+          {
+            "label": "荷造りや手続きが終わっていないこと",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "一緒に行く人が楽しめるかどうか",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "天気や電車に問題が起きないか",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "大事な結果を待つとき、一番つらいのは：",
+        "options": [
+          {
+            "label": "待つ間も、ほかのことをいつもどおりしなければならないこと",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "気にかけてくれる人に、どう答えればいいか分からないこと",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "どんな結果になるか、ずっと考えてしまうこと",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "「やっとほっとできる」と感じるのは、たいてい：",
+        "options": [
+          {
+            "label": "やることが全部終わったとき",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "人の反応を気にしなくてよくなったとき",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "ずっと宙に浮いていたことに答えが出たとき",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "休暇の最終日、一番気になるのは：",
+        "options": [
+          {
+            "label": "たまった用事を片づけること",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "またあの人間関係に戻ること",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "戻ったら何が変わっているかわからないこと",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "会議の前に緊張するのは、たいてい：",
+        "options": [
+          {
+            "label": "資料がまだできていないから",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "その場で問い詰められそうだから",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "どんな話になるかわからないから",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "明日の予定に「面談」とあるのを見て、まず思うのは：",
+        "options": [
+          {
+            "label": "また半日つぶれる",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "あまり知らない人に自分のことを話す",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "どんな返事をもらうかわからない",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "引っ越しや転職で、一番疲れるのは：",
+        "options": [
+          {
+            "label": "手続きが次々にあること",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "また一から人と知り合うこと",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "新しい環境が合うかわからないこと",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "家族との電話のあと、少し気が重くなるのは、たいてい：",
+        "options": [
+          {
+            "label": "頼まれた用事が増えたから",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "自分の言葉で悲しませたかもしれないから",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "家のことがまだ決まっていないから",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "「最近忙しい？」と聞かれて、最初に浮かぶのは：",
+        "options": [
+          {
+            "label": "まだ終わっていないことの長いリスト",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "最近気をつかっている何人かの顔",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "返事を待っているいくつかのこと",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "TASKS": {
+        "observation": "張りつめるのは、やることが多くて時間が足りないときが多いようです。",
+        "condition": "書き出して順番をつけると、少し楽になります。そもそも量が多すぎるときは、うまく並べても疲れます。",
+        "tip": "今夜は明日やることを3つだけ書き、そのうちひとつを消すか、あさってに移してみましょう。"
+      },
+      "PEOPLE": {
+        "observation": "張りつめるのは、人への気づかいや期待を感じるときが多いようです。",
+        "condition": "人を気にかけるのは、関係を大切にしているからです。相手の気持ちを推測し続けると、なかなか休めません。",
+        "tip": "よく気持ちを推測してしまう人をひとり選び、その推測を、直接聞ける質問に言い換えてみましょう。"
+      },
+      "UNKNOWN": {
+        "observation": "張りつめるのは、まだ決まっていないことや、はっきりしないことがあるときが多いようです。",
+        "condition": "確かめられることを先に確かめると、少し落ち着きます。待つしかないこともあり、そのときは今日のことに目を戻すほうが役に立ちます。",
+        "tip": "心配ごとを「自分でできること」と「待つしかないこと」に分け、今日は前者からひとつだけやってみましょう。"
+      }
+    },
+    "tie": {
+      "observation": "{labels}を選んだ回数が同じでした。ストレスのもとはひとつではないようです。",
+      "condition": "同数ということは、日によって張りつめる理由が違うということです。",
+      "tip": "今週は寝る前に一語だけ記録してみましょう。今日の負担は、用事、人、先の見えなさのどれからでしたか。"
+    }
+  },
+  {
+    "slug": "parents-distance",
+    "title": "親とのちょうどいい距離",
+    "direction": "家族",
+    "area": "FAMILY",
+    "topic": "家族との境界線",
+    "minutes": 7,
+    "version": "v3",
+    "glyph": "家",
+    "open": true,
+    "intro": "親とのやりとりにまつわる場面。見るのは自分のふるまいだけで、親を評価するものではありません。ほかの家族に育てられた方は、その人を思い浮かべて答えてください。成人の方が対象です。",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "SHARE",
+        "label": "近況を自分から話す"
+      },
+      {
+        "key": "SCOPE",
+        "label": "自分で決める範囲を伝える"
+      },
+      {
+        "key": "KEEP",
+        "label": "ひとまず話さない"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "親に仕事や収入のことを聞かれた：",
+        "options": [
+          {
+            "label": "だいたいの様子を話す",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "安定していると伝え、細かい数字は自分の中にとどめたいと言う",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "「まあまあ」と流す",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "親が賛成しないかもしれない決断をしようとしている：",
+        "options": [
+          {
+            "label": "早めに伝えて、一緒に話す",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "もう決めたことと、その理由を伝える",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "決まってから話すか、ひとまず言わない",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "ビデオ通話で、親がよその家の子どもの話を始めた：",
+        "options": [
+          {
+            "label": "自分が最近していることを話す",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "比べられるのは苦手だと伝えて、話題を変える",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "話し終わるまで聞いている",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "最近、あまりうまくいっていない：",
+        "options": [
+          {
+            "label": "電話をして、今の気持ちを話す",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "少し問題があるけれど、まず自分で対処して、必要なら頼ると伝える",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "心配をかけないように、元気だと言う",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "親があなたの家にしばらく滞在したいと言っている：",
+        "options": [
+          {
+            "label": "日程を一緒に決めて、行きたい場所を相談する",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "泊まれる日数と、仕事のある時間を伝える",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "あいまいに返事をして、あとで考える",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "長い休みに帰省するかどうか、親と考えが違う：",
+        "options": [
+          {
+            "label": "迷っている理由を話し、親の希望も聞く",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "3日だけ帰るなど、できる範囲を提案する",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "ぎりぎりまで決めずにおく",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q7",
+        "prompt": "親に、つきあっている人はいるのかと聞かれた：",
+        "options": [
+          {
+            "label": "いまの状況を話す",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "進展があれば話すが、いまは自分のペースで進めたいと言う",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "笑って話題を変える",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "親から、使わないものがたくさん入った箱が届いた：",
+        "options": [
+          {
+            "label": "電話でお礼を言い、ふだん使っているものの話もする",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "お礼を言い、次は送る前に聞いてほしいと頼む",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "お礼だけ言い、荷物はしまっておく",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "親が、自分の写真を親戚のグループに送った：",
+        "options": [
+          {
+            "label": "写真のときの話をする",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "これからは送る前に聞いてほしいと言う",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "少し気になるが、何も言わない",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "体調が悪くて病院に行った：",
+        "options": [
+          {
+            "label": "診てもらったらすぐに様子を伝える",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "もう対応したと伝え、助けが必要なら言うと話す",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "治ってから話すか、話さない",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "親に、早くお金をためて家を買うようにすすめられた：",
+        "options": [
+          {
+            "label": "いまの自分の考えを話す",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "自分で考えるので、必要なときに相談すると言う",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "「うん」とだけ言って、話を続けない",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "仕事や学校が変わった：",
+        "options": [
+          {
+            "label": "すぐに伝えて、新しい環境のことを話す",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "結果を伝えて、くわしいことは少しずつ話すと言う",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "聞かれたら話す",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "電話で親が体調がよくないと言い、とても心配になった：",
+        "options": [
+          {
+            "label": "心配だと伝えて、くわしく聞く",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "予約の手伝いなど、自分にできることを伝える",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "「ゆっくり休んで」とだけ言い、心配は胸にしまう",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "髪型や服装について、親に何か言われた：",
+        "options": [
+          {
+            "label": "どうして気に入っているのか話す",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "これは自分の好みで決めたいと言う",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "「うん」と返して、話を広げない",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "親と言い合いになったあと：",
+        "options": [
+          {
+            "label": "後で電話して、そのときの気持ちを話す",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "話し合えることと、自分で決めたいことを分けて伝える",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "数日後にいつも通り連絡し、その話はしない",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "日本にいつまでいるつもりか、親に聞かれた：",
+        "options": [
+          {
+            "label": "考えていることも、迷っていることも話す",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "ここ数年はこちらにいて、その先は自分で考えると言う",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "「そのうちね」と言って、話題を変える",
+            "behavior": "KEEP"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "SHARE": {
+        "observation": "親に対して、近況や気持ちを自分から話すことが多いようです。",
+        "condition": "聞いてもらえるときは、お互いの距離が縮まります。評価されたように感じるときは、話してもいいところまでで十分です。",
+        "tip": "次の電話の前に、話したいことをひとつ、今日は話したくないことをひとつ決めておきましょう。"
+      },
+      "SCOPE": {
+        "observation": "親に対して、自分で決めることの範囲をはっきり伝えることが多いようです。",
+        "condition": "線引きがはっきりすると、同じ言い合いが減ります。口調が強いと、理由より先に拒まれた印象が残ることがあります。",
+        "tip": "次に「自分で決めるね」と言うときは、「決まったら知らせるね」と添えてみましょう。"
+      },
+      "KEEP": {
+        "observation": "親に対して、ひとまず自分の中にとどめておくことが多いようです。",
+        "condition": "目の前の言い合いや心配を避けられます。長く続くと、お互いのことがだんだんわからなくなるかもしれません。",
+        "tip": "今週は、あまり重くない小さなことをひとつ話して、そのあとの気持ちを確かめてみましょう。"
+      }
+    },
+    "tie": {
+      "observation": "{labels}を選んだ回数が同じでした。話の内容によって、親との距離が変わるようです。",
+      "condition": "同数ということは、話題の重さによって、どこまで話すかを決めているということです。",
+      "tip": "各問の根拠を見返して、話しやすい話題と、自分の中にとどめたい話題を考えてみましょう。"
+    }
+  },
+  {
+    "slug": "work-rhythm",
+    "title": "わたしの仕事のリズム",
+    "direction": "仕事・学業",
+    "area": "WORK",
+    "topic": "仕事と生活のバランス",
+    "minutes": 7,
+    "version": "v3",
+    "glyph": "働",
+    "open": true,
+    "intro": "忙しくなったときの場面。学生の方は、勉強の場面に置き換えて答えてください。力の配り方の傾向を見てみましょう。",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "PLAN",
+        "label": "まず順番を決める"
+      },
+      {
+        "key": "PUSH",
+        "label": "一気に終わらせる"
+      },
+      {
+        "key": "PAUSE",
+        "label": "まず休みを確保する"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "終業間際に、急ぎではない用件が入った：",
+        "options": [
+          {
+            "label": "明日の予定に入れて、終わる見込みを返信する",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "残って終わらせてから帰る",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "今日は帰って、明日見る",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "同じ日に3つの提出が重なった：",
+        "options": [
+          {
+            "label": "順番を決めて、ひとつずつ進める",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "3つを同時に進めて、ペースを上げる",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "5分休んで、落ち着いてから始める",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "昼休みになったが、作業がもう少しで終わる：",
+        "options": [
+          {
+            "label": "どこまでやったかメモして、食後に続ける",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "少し遅れても、終わらせてから食べる",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "手を止めて、時間どおりに休む",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "休みの日に仕事の連絡が届いた：",
+        "options": [
+          {
+            "label": "急ぎかどうかだけ確かめ、休み明けに対応すると伝える",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "落ち着かないので、その場で片づける",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "開かずに、仕事の日に見る",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "忙しい2週間が終わり、ようやく1日空いた：",
+        "options": [
+          {
+            "label": "これからの予定を整理する",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "たまっていたことを片づける",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "何も入れずに、ゆっくり休む",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "今週の分が終わりそうにないと気づいた：",
+        "options": [
+          {
+            "label": "延ばせるものを相手と相談する",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "夜や週末に時間を足して仕上げる",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "まず睡眠を確保し、残りは来週にする",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q7",
+        "prompt": "朝、仕事を始めるとき、まずすることは：",
+        "options": [
+          {
+            "label": "今日することをいくつか書き出す",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "一番急ぎのものからすぐに取りかかる",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "何か飲みながら、ゆっくり調子を整える",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "途中で、どうしても進まなくなった：",
+        "options": [
+          {
+            "label": "小さな手順に分けて、並べ直す",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "できるまで、もう少し粘る",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "立って少し歩き、あとでまた見る",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "締め切りが急に2日早まった：",
+        "options": [
+          {
+            "label": "時間を組み直し、どこから出すか決める",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "この2日で頑張って終わらせる",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "まず眠って、元気になってから始める",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "大きな仕事をやっと提出した：",
+        "options": [
+          {
+            "label": "次はどう進めるかを整理する",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "勢いのあるうちに、すぐ次を始める",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "半日、自分に休みをあげる",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "午前中ずっと会議で、自分の仕事に手をつけていない：",
+        "options": [
+          {
+            "label": "残りの時間でどれができるか確かめる",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "すぐ席について、一気に取り戻す",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "先に昼食をとって、ひと休みする",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "同僚はみんな帰り、自分の仕事はもう少し進められそう：",
+        "options": [
+          {
+            "label": "明日どこから続けるかメモして終わる",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "静かなうちに、もう少し進める",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "時間なので帰り、残りは明日考える",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "風邪が治って戻ったら、仕事がたまっていた：",
+        "options": [
+          {
+            "label": "この2日で必ずやることを選ぶ",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "ペースを上げて、早く取り戻す",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "まず半分の量にして、体を慣らす",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "新しいツールや科目を学ぶことになった：",
+        "options": [
+          {
+            "label": "毎日どこまでやるか決める",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "週末に一気に終わらせる",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "手が空いてから始める",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "午後3時、眠くなってきた：",
+        "options": [
+          {
+            "label": "軽い作業に切り替えて、難しいことは明日の朝にする",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "コーヒーを飲んで続ける",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "10分だけ目を閉じて休む",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "一年で一番忙しい月が来た：",
+        "options": [
+          {
+            "label": "予定と分担を早めに決めておく",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "ぐっとこらえて、まず乗り切る",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "先に休む日を確保する",
+            "behavior": "PAUSE"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "PLAN": {
+        "observation": "忙しくなると、まず順番を決めてから動くことが多いようです。",
+        "condition": "やることが多く、期限がばらばらなときに安定します。予定を詰めすぎると、ひとつの変更で全体が崩れます。",
+        "tip": "明日の予定に、急な用件のための30分の空きをつくってみましょう。"
+      },
+      "PUSH": {
+        "observation": "忙しくなると、一気に終わらせてから休むことが多いようです。",
+        "condition": "短い期間なら効果的です。何週間も続くと、進み具合より先に疲れがたまります。",
+        "tip": "今週は1日だけ終わる時刻を決め、その時間になったら明日の最初の一歩を書いて切り上げましょう。"
+      },
+      "PAUSE": {
+        "observation": "忙しくなると、休みを確保してから取りかかることが多いようです。",
+        "condition": "無理なく長く続けられます。待っている人がいるときは、目安の時間を伝えておくとお互いに安心です。",
+        "tip": "次に定時で帰るときは、1分だけ使って「この件は明日の午前に返事します」と伝えてみましょう。"
+      }
+    },
+    "tie": {
+      "observation": "{labels}を選んだ回数が同じでした。忙しさによってリズムが変わるようです。",
+      "condition": "同数ということは、期限や体力に合わせてやり方を使い分けているということです。",
+      "tip": "各問の根拠を見返して、どんなときに休むのを忘れやすいか考えてみましょう。"
+    }
+  },
+  {
+    "slug": "big-five",
+    "title": "ビッグファイブ性格特性",
+    "direction": "自分のこと",
+    "area": "SELF",
+    "topic": "性格特性",
+    "minutes": 8,
+    "version": "v1",
+    "glyph": "五",
+    "open": true,
+    "intro": "ふだんの自分についての短い文が50あります。外向性、協調性、誠実性、情緒の安定性、開放性の5つの面から見ていきます。考えすぎず、最初の印象で選んでください。",
+    "reviewer": null,
+    "source": "設問は、国際パーソナリティ項目プール（IPIP）の50項目版ビッグファイブ尺度を訳したものです。原文はパブリックドメインです。日本語訳はまだ標本による検証をしていないため、今回の回答の位置だけを示し、パーセンタイルやほかの人との比較は表示しません。",
+    "scale": [
+      "まったく当てはまらない",
+      "あまり当てはまらない",
+      "どちらともいえない",
+      "やや当てはまる",
+      "とても当てはまる"
+    ],
+    "behaviors": [
+      {
+        "key": "E",
+        "label": "外向性",
+        "about": "人といるとき、力が外に向かうか、内に向かうか"
+      },
+      {
+        "key": "A",
+        "label": "協調性",
+        "about": "自分の考えと相手の気持ちのどちらに重きを置くか"
+      },
+      {
+        "key": "C",
+        "label": "誠実性",
+        "about": "計画や整理、やり遂げることをどれくらい頼りにするか"
+      },
+      {
+        "key": "S",
+        "label": "情緒の安定性",
+        "about": "気持ちの揺れの大きさと、落ち着くまでの時間"
+      },
+      {
+        "key": "O",
+        "label": "開放性",
+        "about": "想像や抽象的な考え、新しいことへの興味"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "集まりでは場を盛り上げるほうだ。",
+        "behavior": "E"
+      },
+      {
+        "id": "q2",
+        "prompt": "ほかの人のことはあまり気にかけない。",
+        "behavior": "A",
+        "reverse": true
+      },
+      {
+        "id": "q3",
+        "prompt": "いつも前もって準備している。",
+        "behavior": "C"
+      },
+      {
+        "id": "q4",
+        "prompt": "ストレスを感じやすい。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q5",
+        "prompt": "語彙が豊富だ。",
+        "behavior": "O"
+      },
+      {
+        "id": "q6",
+        "prompt": "口数が少ない。",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q7",
+        "prompt": "人に興味がある。",
+        "behavior": "A"
+      },
+      {
+        "id": "q8",
+        "prompt": "持ち物をあちこちに置きっぱなしにする。",
+        "behavior": "C",
+        "reverse": true
+      },
+      {
+        "id": "q9",
+        "prompt": "たいていリラックスしている。",
+        "behavior": "S"
+      },
+      {
+        "id": "q10",
+        "prompt": "抽象的な考えを理解するのは苦手だ。",
+        "behavior": "O",
+        "reverse": true
+      },
+      {
+        "id": "q11",
+        "prompt": "人と一緒にいると落ち着く。",
+        "behavior": "E"
+      },
+      {
+        "id": "q12",
+        "prompt": "人を傷つけることを言う。",
+        "behavior": "A",
+        "reverse": true
+      },
+      {
+        "id": "q13",
+        "prompt": "細かいところに気を配る。",
+        "behavior": "C"
+      },
+      {
+        "id": "q14",
+        "prompt": "いろいろなことを心配する。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q15",
+        "prompt": "想像力が豊かだ。",
+        "behavior": "O"
+      },
+      {
+        "id": "q16",
+        "prompt": "目立たないところにいることが多い。",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q17",
+        "prompt": "人の気持ちに共感する。",
+        "behavior": "A"
+      },
+      {
+        "id": "q18",
+        "prompt": "物事をめちゃくちゃにしてしまうことがある。",
+        "behavior": "C",
+        "reverse": true
+      },
+      {
+        "id": "q19",
+        "prompt": "気分が落ち込むことはめったにない。",
+        "behavior": "S"
+      },
+      {
+        "id": "q20",
+        "prompt": "抽象的な考えには興味がない。",
+        "behavior": "O",
+        "reverse": true
+      },
+      {
+        "id": "q21",
+        "prompt": "自分から会話を始める。",
+        "behavior": "E"
+      },
+      {
+        "id": "q22",
+        "prompt": "ほかの人の悩みには興味がない。",
+        "behavior": "A",
+        "reverse": true
+      },
+      {
+        "id": "q23",
+        "prompt": "用事はすぐに片づける。",
+        "behavior": "C"
+      },
+      {
+        "id": "q24",
+        "prompt": "ちょっとしたことで心が乱れやすい。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q25",
+        "prompt": "すばらしいアイデアを思いつく。",
+        "behavior": "O"
+      },
+      {
+        "id": "q26",
+        "prompt": "話すことがあまりない。",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q27",
+        "prompt": "情にもろい。",
+        "behavior": "A"
+      },
+      {
+        "id": "q28",
+        "prompt": "物を元の場所に戻すのをよく忘れる。",
+        "behavior": "C",
+        "reverse": true
+      },
+      {
+        "id": "q29",
+        "prompt": "動揺しやすい。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q30",
+        "prompt": "想像力はあまりないほうだ。",
+        "behavior": "O",
+        "reverse": true
+      },
+      {
+        "id": "q31",
+        "prompt": "集まりでは、いろいろな人と話す。",
+        "behavior": "E"
+      },
+      {
+        "id": "q32",
+        "prompt": "ほかの人には、実はあまり興味がない。",
+        "behavior": "A",
+        "reverse": true
+      },
+      {
+        "id": "q33",
+        "prompt": "整理されている状態が好きだ。",
+        "behavior": "C"
+      },
+      {
+        "id": "q34",
+        "prompt": "気分がよく変わる。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q35",
+        "prompt": "物事の理解が早い。",
+        "behavior": "O"
+      },
+      {
+        "id": "q36",
+        "prompt": "注目を集めるのは好きではない。",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q37",
+        "prompt": "人のために時間をつくる。",
+        "behavior": "A"
+      },
+      {
+        "id": "q38",
+        "prompt": "やるべきことを避けてしまう。",
+        "behavior": "C",
+        "reverse": true
+      },
+      {
+        "id": "q39",
+        "prompt": "気分の浮き沈みがよくある。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q40",
+        "prompt": "難しい言葉を使う。",
+        "behavior": "O"
+      },
+      {
+        "id": "q41",
+        "prompt": "注目の的になっても気にならない。",
+        "behavior": "E"
+      },
+      {
+        "id": "q42",
+        "prompt": "人の感情を感じ取る。",
+        "behavior": "A"
+      },
+      {
+        "id": "q43",
+        "prompt": "予定に沿って行動する。",
+        "behavior": "C"
+      },
+      {
+        "id": "q44",
+        "prompt": "イライラしやすい。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q45",
+        "prompt": "物事をじっくり振り返る時間をとる。",
+        "behavior": "O"
+      },
+      {
+        "id": "q46",
+        "prompt": "知らない人の前ではおとなしい。",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q47",
+        "prompt": "人をほっとさせる。",
+        "behavior": "A"
+      },
+      {
+        "id": "q48",
+        "prompt": "自分の仕事には厳しい。",
+        "behavior": "C"
+      },
+      {
+        "id": "q49",
+        "prompt": "気分が落ち込むことがよくある。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q50",
+        "prompt": "いつもアイデアがたくさんある。",
+        "behavior": "O"
+      }
+    ],
+    "results": {
+      "E.LOW": {
+        "label": "静かめ",
+        "observation": "静かな付き合いのほうがなじみやすく、口数は少なめで、目立とうと急ぐこともないようです。",
+        "condition": "1対1や少人数の会話でいちばん力を抜けます。大人数ですぐに意見を求められる場では、考えが伝わりにくいかもしれません。",
+        "tip": "次の会議や集まりの前に、言いたいことをひとつ用意し、最初の10分で口にしてみましょう。"
+      },
+      "E.MID": {
+        "label": "どちらも",
+        "observation": "にぎやかにも静かにもなれて、相手や場面によって変わるようです。",
+        "condition": "いろいろな場になじめます。人と会う日が続いたら、疲れていないか確かめてみましょう。",
+        "tip": "今週、話して元気が出た場面と、話して疲れた場面をひとつずつ書き、違いを比べてみましょう。"
+      },
+      "E.HIGH": {
+        "label": "外向きめ",
+        "observation": "人といると自分から話すことが多く、注目されてもあまり気にならないようです。",
+        "condition": "新しい人と知り合うときや、話を引き出すときに役立ちます。打ち解けるのに時間がかかる相手には、少し間をとるとよさそうです。",
+        "tip": "次に質問したら、心の中で3つ数えて、相手が話し終わるのを待ってみましょう。"
+      },
+      "A.LOW": {
+        "label": "自分の判断を重視",
+        "observation": "相手の気持ちより、まず事柄そのものから考えることが多いようです。",
+        "condition": "問題をはっきり伝えるときや、選ぶ必要があるときに役立ちます。落ち込んでいる相手には、少し冷たく見えるかもしれません。",
+        "tip": "次に問題点を伝える前に、相手ができていたことをひとつ言葉にしてみましょう。"
+      },
+      "A.MID": {
+        "label": "場合によって調整",
+        "observation": "相手を思いやりながら、自分の考えも守り、ことの重さで決めているようです。",
+        "condition": "いつも譲ってばかりになりません。どちらも大切なときは、迷う時間が長くなるかもしれません。",
+        "tip": "次に板ばさみになったら、「いちばん譲りたくない点」をひとつ書き出してみましょう。"
+      },
+      "A.HIGH": {
+        "label": "思いやり重視",
+        "observation": "人の気持ちによく気づき、時間をかけて手を貸すことが多いようです。",
+        "condition": "周りの人は安心できます。いつも相手を優先していると、自分の必要が後回しになりがちです。",
+        "tip": "今週は、手伝いを引き受ける前に自分の予定を見てから返事をしましょう。"
+      },
+      "C.LOW": {
+        "label": "気ままめ",
+        "observation": "計画や整理にあまり頼らず、そのときの流れで動くことが多いようです。",
+        "condition": "変化が多く、その場で対応するときに柔軟です。締め切りが重なると慌ただしくなりがちです。",
+        "tip": "いつも見つからない物をひとつ選び、置き場所を決めて1週間試してみましょう。"
+      },
+      "C.MID": {
+        "label": "ほどよく",
+        "observation": "計画どおりに動くことも、気分で動くこともあり、両方を使っているようです。",
+        "condition": "張りつめすぎずにすみます。大事なことは書いておかないと、ぎりぎりになるかもしれません。",
+        "tip": "毎朝、今日必ず終わらせることをひとつだけ書き、それから始めてみましょう。"
+      },
+      "C.HIGH": {
+        "label": "計画的",
+        "observation": "早めに準備し、計画に沿って進め、最後まで仕上げることを大切にしているようです。",
+        "condition": "長く続ける仕事や納期のある仕事で頼りになります。予定が崩れると、人よりつらく感じるかもしれません。",
+        "tip": "今週、小さなことをひとつ「これで十分」で終えて、結果がどれくらい違うか見てみましょう。"
+      },
+      "S.LOW": {
+        "label": "繊細め",
+        "observation": "出来事に気持ちが動かされやすく、ストレスにも早く気づくようです。",
+        "condition": "何かがおかしいと早めに気づけます。ことが重なると、回復に時間がかかるかもしれません。落ち込みや心配が2週間以上続き、睡眠や生活に影響しているときは、専門家に話すことも考えてみてください。",
+        "tip": "次に気分が急に変わったら、返事をする前に、直前に何があったかを書いてみましょう。"
+      },
+      "S.MID": {
+        "label": "揺れもある",
+        "observation": "気持ちの浮き沈みはありますが、たいていは少しずつ落ち着くようです。",
+        "condition": "何をすると落ち着くかを知っておくと役立ちます。とても疲れているときは、揺れが大きくなるかもしれません。",
+        "tip": "落ち着ける小さなことを3つスマホに書いておき、必要なときにひとつやってみましょう。"
+      },
+      "S.HIGH": {
+        "label": "安定め",
+        "observation": "何かあっても、たいてい落ち着いていて、心配を引きずらないようです。",
+        "condition": "慌ただしい場面で周りを安心させます。焦っている人には、軽く見ているように映るかもしれません。",
+        "tip": "次に焦っている人が来たら、「大事なことなんだね」とまず伝えてから、方法を話しましょう。"
+      },
+      "O.LOW": {
+        "label": "実際的",
+        "observation": "具体的で役に立つものを好み、抽象的な話にはあまり興味がないようです。",
+        "condition": "実行に移すときに強みになります。まったく新しいやり方には、早めに「必要ない」と言ってしまうかもしれません。",
+        "tip": "今週、使ったことのない小さな方法を1回だけ試し、続けるかどうかを決めてみましょう。"
+      },
+      "O.MID": {
+        "label": "想像と実際の間",
+        "observation": "新しいアイデアが好きで、使えるかどうかも考えるようです。",
+        "condition": "アイデアを形にしやすくなります。早い段階で実現性を考えすぎると、途中で手放すこともあります。",
+        "tip": "次にアイデアが浮かんだら、まず5分間書き続け、そのあとで判断してみましょう。"
+      },
+      "O.HIGH": {
+        "label": "想像豊か",
+        "observation": "概念や新しいアイデアを考えるのが好きで、いくつもの考えが同時に浮かぶようです。",
+        "condition": "創作や新しい学びに役立ちます。アイデアが多すぎると、どれも始めただけになるかもしれません。",
+        "tip": "今あるアイデアからひとつ選び、今週できる最初の一歩を書きましょう。残りはリストに置いておきます。"
+      }
+    },
+    "tie": {
+      "observation": "{labels}の傾向が、同じくらいはっきり出ています。",
+      "condition": "いくつかが同じくらい目立つときは、合わさって選び方に影響することがよくあります。",
+      "tip": "そのうちひとつを選び、下の説明を読んで、小さな行動を1回試してみましょう。"
+    },
+    "balanced": {
+      "observation": "5つともまんなかに近く、特に目立つものはありませんでした。",
+      "condition": "まんなかに近いのは、場面によって変わりやすいということです。「どちらともいえない」が多かった場合にもこうなります。",
+      "tip": "下の説明を読んで、いちばん自分らしいものを選び、最近の例をひとつ思い出してみましょう。"
+    }
+  },
+  {
+    "slug": "career-interest",
+    "title": "わたしの興味はどんな仕事に向く？",
+    "direction": "仕事・学業",
+    "area": "WORK",
+    "topic": "職業興味",
+    "minutes": 8,
+    "version": "v1",
+    "glyph": "職",
+    "open": true,
+    "intro": "仕事や生活の中でするかもしれないことが48あります。どんなことに一番興味があるかを見ていきます。できるかどうかや収入は考えず、「やってみたいか」だけで選んでください。",
+    "reviewer": null,
+    "source": "設問は、国際パーソナリティ項目プール（IPIP）のオレゴン職業興味尺度（ORVIS）から選んで訳したものです。原文はパブリックドメインです。もとは92項目で、ここでは各分野6項目を使っています。日本語訳と短縮版はまだ標本による検証をしていません。方向を探すためのもので、向き不向きは判断できません。",
+    "focus": "HIGH",
+    "scale": [
+      "まったくやりたくない",
+      "あまりやりたくない",
+      "どちらでもない",
+      "少しやってみたい",
+      "とてもやってみたい"
+    ],
+    "behaviors": [
+      {
+        "key": "LEAD",
+        "label": "率いる・影響を与える",
+        "about": "人を動かし、決定を前に進めたいか"
+      },
+      {
+        "key": "ORG",
+        "label": "整理・管理",
+        "about": "計画、お金、記録を扱いたいか"
+      },
+      {
+        "key": "CARE",
+        "label": "助ける・教える",
+        "about": "人の世話をし、教え、支えたいか"
+      },
+      {
+        "key": "ART",
+        "label": "創作・表現",
+        "about": "書く、描く、演じる、デザインすることをしたいか"
+      },
+      {
+        "key": "ANA",
+        "label": "研究・分析",
+        "about": "仕組みを知り、難しい問題を解きたいか"
+      },
+      {
+        "key": "MAKE",
+        "label": "手を動かす・ものづくり",
+        "about": "道具を使い、育て、つくることをしたいか"
+      },
+      {
+        "key": "ADV",
+        "label": "冒険・体を使う",
+        "about": "体力の限界、自然の中、スリルに挑みたいか"
+      },
+      {
+        "key": "WORD",
+        "label": "ことば・知識",
+        "about": "読むこと、語学、文章に関わりたいか"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "人を率いて物事を進める",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q2",
+        "prompt": "事務所の日々の業務を管理する",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q3",
+        "prompt": "人が新しい考え方を学ぶのを助ける",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q4",
+        "prompt": "芸術作品をつくる",
+        "behavior": "ART"
+      },
+      {
+        "id": "q5",
+        "prompt": "実験を設計する",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q6",
+        "prompt": "新しい建物をつくる",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q7",
+        "prompt": "わくわくする冒険に出る",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q8",
+        "prompt": "翻訳や通訳をする",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q9",
+        "prompt": "会議やイベントの司会をする",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q10",
+        "prompt": "予算を立てる",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q11",
+        "prompt": "病気の人の世話をする",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q12",
+        "prompt": "短編や長編の小説を書く",
+        "behavior": "ART"
+      },
+      {
+        "id": "q13",
+        "prompt": "科学の考え方を人に説明する",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q14",
+        "prompt": "植物を育てる",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q15",
+        "prompt": "大自然の中で生き延びる",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q16",
+        "prompt": "多くの言語を使えるようになる",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q17",
+        "prompt": "広告キャンペーンを企画する",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q18",
+        "prompt": "お金に関する契約書を用意する",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q19",
+        "prompt": "ソーシャルワーカーになる",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q20",
+        "prompt": "劇に出演する",
+        "behavior": "ART"
+      },
+      {
+        "id": "q21",
+        "prompt": "医学の研究をする",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q22",
+        "prompt": "木工をする",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q23",
+        "prompt": "スポーツの大会に出る",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q24",
+        "prompt": "新聞を編集する",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q25",
+        "prompt": "公開の会議で議論する",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q26",
+        "prompt": "スケジュールを組む",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q27",
+        "prompt": "人をなぐさめ、支える",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q28",
+        "prompt": "家の模様替えをする",
+        "behavior": "ART"
+      },
+      {
+        "id": "q29",
+        "prompt": "複雑なパズルを解く",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q30",
+        "prompt": "車を修理する",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q31",
+        "prompt": "プロのスポーツ選手になる",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q32",
+        "prompt": "たくさんの本を読む",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q33",
+        "prompt": "人を説得して考えを変えてもらう",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q34",
+        "prompt": "会社の在庫を管理する",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q35",
+        "prompt": "チャリティー活動に参加する",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q36",
+        "prompt": "ウェブページをデザインする",
+        "behavior": "ART"
+      },
+      {
+        "id": "q37",
+        "prompt": "コンピューターのプログラムを開発する",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q38",
+        "prompt": "道具や機械を使って作業する",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q39",
+        "prompt": "警察官になる",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q40",
+        "prompt": "どんな話題でもよどみなく話す",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q41",
+        "prompt": "多くの人に影響する決定をする",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q42",
+        "prompt": "細かい記録をつける",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q43",
+        "prompt": "人の進路や仕事選びを手伝う",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q44",
+        "prompt": "歌をつくる",
+        "behavior": "ART"
+      },
+      {
+        "id": "q45",
+        "prompt": "統計の専門家になる",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q46",
+        "prompt": "農場を営む",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q47",
+        "prompt": "長距離の自転車選手になる",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q48",
+        "prompt": "日記や随筆を書く",
+        "behavior": "WORD"
+      }
+    ],
+    "results": {
+      "LEAD.LOW": {
+        "label": "裏方のほうが落ち着く",
+        "observation": "チームを率いたり、人前で話して説得したりすることには、あまりひかれないようです。",
+        "condition": "自分の担当をしっかりこなし、前に出るのは人に任せるほうが合うかもしれません。意見が必要なときは、先に要点を書いておくと楽になります。",
+        "tip": "次の打ち合わせで、自分の提案をひとつだけ言ってみましょう。"
+      },
+      "LEAD.MID": {
+        "label": "場面による",
+        "observation": "前に立つのがいやなわけではなく、その価値があるかを見て決めるようです。",
+        "condition": "よく知っている話題では前に出やすくなります。慣れない場では、補佐役も合っています。",
+        "tip": "小さな用事をひとつ選び、みんなに声をかける役を引き受けてみましょう。"
+      },
+      "LEAD.HIGH": {
+        "label": "人を引っぱるのが好き",
+        "observation": "率いること、説得すること、決めることに強い興味があります。",
+        "condition": "プロジェクト管理、マーケティング、公共の仕事などでよく見られる興味です。決めるのが好きなときほど、ほかの意見を聞く時間も取りましょう。",
+        "tip": "今週、短い話し合いを一度進行し、終わる前に誰が何をするか確認しましょう。"
+      },
+      "ORG.LOW": {
+        "label": "細かい管理は苦手",
+        "observation": "帳簿や日程、書類の整理には、あまりひかれないようです。",
+        "condition": "変化の多い仕事のほうが好きかもしれません。避けられない手続きは、時間を決めてまとめると楽です。",
+        "tip": "後回しにしている手続きをひとつ選び、10分で終わらせましょう。"
+      },
+      "ORG.MID": {
+        "label": "必要ならできる",
+        "observation": "整理や日程の調整はできますが、特に楽しみというわけではないようです。",
+        "condition": "やることがはっきりしていれば安定して進められます。一日中表を見ていると、退屈に感じるかもしれません。",
+        "tip": "いま進めていることを三つの手順に分け、日付を書きましょう。"
+      },
+      "ORG.HIGH": {
+        "label": "整っているのが好き",
+        "observation": "予算、日程、記録に強い興味があります。",
+        "condition": "事務、経理、運営、物流などの仕事でよく見られる興味です。予定に少し余裕を持たせると、変更があっても慌てずにすみます。",
+        "tip": "自分や友人のごちゃごちゃした用事をひとつ、1枚の表にまとめてみましょう。"
+      },
+      "CARE.LOW": {
+        "label": "人より物事に目が向く",
+        "observation": "人の世話や相談に、一番時間を使いたいわけではないようです。",
+        "condition": "人に関心がないという意味ではありません。別の形で力になるほうが合っているのでしょう。",
+        "tip": "手を動かす、案を出す、時間をつくる。自分にとって自然な助け方はどれか考えてみましょう。"
+      },
+      "CARE.MID": {
+        "label": "手伝うのはうれしい",
+        "observation": "人を手伝いたい気持ちはありますが、一日中お世話をしたいわけではないようです。",
+        "condition": "相手と時間がはっきりしていると、力を入れやすくなります。",
+        "tip": "自分ができる小さなことを誰かに教え、楽しめたか振り返りましょう。"
+      },
+      "CARE.HIGH": {
+        "label": "人の役に立つのが好き",
+        "observation": "教えること、お世話すること、支えることに強い興味があります。",
+        "condition": "教育、看護、福祉、人事などの仕事でよく見られる興味です。自分が休む時間も残しておきましょう。",
+        "tip": "短時間のボランティアに一度参加し、感じたことを書いてみましょう。"
+      },
+      "ART.LOW": {
+        "label": "実用的なほうが好き",
+        "observation": "創作や舞台には、あまりひかれないようです。",
+        "condition": "基準がはっきりしたことのほうが好きかもしれません。アイデアが必要なときは、見本を少し変えるところから始めると楽です。",
+        "tip": "よく使うものをひとつ選び、もっと使いやすくする工夫を考えてみましょう。"
+      },
+      "ART.MID": {
+        "label": "ときどき作りたくなる",
+        "observation": "気分やテーマによって、何か作りたくなることがあるようです。",
+        "condition": "趣味なら気楽でも、毎日の仕事になると負担に感じるかもしれません。",
+        "tip": "誰にも見せなくていい小さな作品に、30分使ってみましょう。"
+      },
+      "ART.HIGH": {
+        "label": "創作が好き",
+        "observation": "文章、デザイン、演じることなどに強い興味があります。",
+        "condition": "デザイン、文筆、映像、音楽などの仕事でよく見られる興味です。ひらめきと締め切りはぶつかりやすいので、何回かに分けて出すと進めやすくなります。",
+        "tip": "アイデアをひとつ、一番小さな完成品にして、誰か一人に見せましょう。"
+      },
+      "ANA.LOW": {
+        "label": "まずやってみたい",
+        "observation": "実験、データ、推理には、あまりひかれないようです。",
+        "condition": "考えるより先に試すほうが好きかもしれません。データが必要なときは、結論から話してもらうと楽です。",
+        "tip": "数字を見かけたら、「どうやって出したのか」とひとつ聞いてみましょう。"
+      },
+      "ANA.MID": {
+        "label": "興味があれば調べる",
+        "observation": "気になる問題なら、納得するまで調べたいようです。",
+        "condition": "好きなテーマには集中できます。抽象的すぎるときは、実際の例があると分かりやすくなります。",
+        "tip": "前から気になっていた疑問をひとつ、20分調べてみましょう。"
+      },
+      "ANA.HIGH": {
+        "label": "解き明かすのが好き",
+        "observation": "研究、推理、難しい問題に強い興味があります。",
+        "condition": "研究、プログラミング、データ、医療などの仕事でよく見られる興味です。深く考えるときは、いったん結論を出す時刻も決めておきましょう。",
+        "tip": "疑問をひとつ選び、予想と確かめ方を書いてみましょう。"
+      },
+      "MAKE.LOW": {
+        "label": "手作業はあまり好まない",
+        "observation": "修理、木工、植物を育てることには、あまりひかれないようです。",
+        "condition": "人や情報を扱うほうが好きかもしれません。手作業が必要なときは、誰かと一緒にすると進めやすくなります。",
+        "tip": "家でよく壊れる小さなものをひとつ、直せるようになってみましょう。"
+      },
+      "MAKE.MID": {
+        "label": "ときどき手を動かす",
+        "observation": "専門的でなくても、何かをつくってみたい気持ちがあるようです。",
+        "condition": "成果が目に見えると、やる気が出ます。",
+        "tip": "週末に、2時間以内で終わる小さな作業をひとつ仕上げてみましょう。"
+      },
+      "MAKE.HIGH": {
+        "label": "つくるのが好き",
+        "observation": "道具、ものづくり、育てることに強い興味があります。",
+        "condition": "建築、修理、農業、工芸などの仕事でよく見られる興味です。体力と安全も合わせて考えましょう。",
+        "tip": "ものづくり体験に参加するか、壊れたままのものをひとつ直してみましょう。"
+      },
+      "ADV.LOW": {
+        "label": "落ち着いたほうが好き",
+        "observation": "試合、野外、激しい挑戦には、あまりひかれないようです。",
+        "condition": "安定した環境のほうが力を出せそうです。体を動かしたいときは、軽い運動で十分です。",
+        "tip": "気持ちのいい道を選び、20分歩いてみましょう。"
+      },
+      "ADV.MID": {
+        "label": "ときには試したい",
+        "observation": "挑戦したくなることもありますが、安全かどうかを先に確かめるようです。",
+        "condition": "一緒に行く人がいて準備もできていれば、試しやすくなります。",
+        "tip": "したことのない軽い運動をひとつ試してみましょう。"
+      },
+      "ADV.HIGH": {
+        "label": "挑戦が好き",
+        "observation": "体を使うこと、野外、スリルに強い興味があります。",
+        "condition": "スポーツ、警備、救助、野外ガイドなどの仕事でよく見られる興味です。挑戦する前に、危険も確かめましょう。",
+        "tip": "4週間で達成できる、小さな体力づくりの目標を決めましょう。"
+      },
+      "WORD.LOW": {
+        "label": "長い文章は苦手",
+        "observation": "長い読み物や文章の仕事には、あまりひかれないようです。",
+        "condition": "話したり試したりしながら学ぶほうが合うかもしれません。",
+        "tip": "学びたいことがあれば、まず10分の動画や音声から始めてみましょう。"
+      },
+      "WORD.MID": {
+        "label": "内容による",
+        "observation": "好きなテーマなら、読んだり書いたりしたくなるようです。",
+        "condition": "好みに合えば夢中になれます。大量の校正は疲れるかもしれません。",
+        "tip": "ふだん読まない記事をひとつ読み、分かったことを一文で書きましょう。"
+      },
+      "WORD.HIGH": {
+        "label": "ことばと知識が好き",
+        "observation": "読書、語学、文章に強い興味があります。",
+        "condition": "翻訳、編集、教育、図書館などの仕事でよく見られる興味です。たまった知識を使う機会も探しましょう。",
+        "tip": "新しく知ったことばや知識を使って、三つの文を書いてみましょう。"
+      }
+    },
+    "tie": {
+      "observation": "{labels}への興味が、同じくらい高く出ています。",
+      "condition": "いくつかが同じくらい高いときは、それらを一緒に使えることを探してみましょう。たとえば、分析も手作業も必要な仕事です。",
+      "tip": "そのうち二つを選び、両方に関わる仕事をひとつ探して、ふだん何をしているか調べましょう。"
+    },
+    "balanced": {
+      "observation": "今回は、特に興味が高い分野はありませんでした。",
+      "condition": "まだ経験したことが少ないのかもしれませんし、並んでいた活動が好みに合わなかったのかもしれません。興味は経験とともに変わります。",
+      "tip": "下で一番点数が高い分野から、今週試せる小さなことをひとつ選びましょう。"
+    }
+  },
+  {
+    "slug": "emotion-habits",
+    "title": "わたしと気持ちのつきあい方",
+    "direction": "気持ち・ストレス",
+    "area": "EMOTION",
+    "topic": "気持ちへの気づきと表現",
+    "minutes": 8,
+    "version": "v1",
+    "glyph": "情",
+    "open": true,
+    "intro": "気持ちにどう気づき、どう表し、どう影響を受けるかについての短い文が45あります。心の知能指数（EQ）の点数でも、健康診断でもありません。",
+    "reviewer": null,
+    "source": "設問は、国際パーソナリティ項目プール（IPIP）にあるBarchard（2001）の感情の尺度から訳したものです。原文はパブリックドメインです。もとは七つの尺度があり、ここでは五つを各9問使っています。日本語訳はまだ標本による検証をしていないため、今回の回答の位置だけを示し、パーセンタイルやほかの人との比較は表示しません。",
+    "scale": [
+      "まったく当てはまらない",
+      "あまり当てはまらない",
+      "どちらともいえない",
+      "やや当てはまる",
+      "とても当てはまる"
+    ],
+    "behaviors": [
+      {
+        "key": "NOTICE",
+        "label": "気持ちへの気づき",
+        "about": "自分の気持ちとその理由に、どれくらい目を向けるか"
+      },
+      {
+        "key": "JOY",
+        "label": "喜びや好意の表現",
+        "about": "うれしさや好意が、外に出るかどうか"
+      },
+      {
+        "key": "PAIN",
+        "label": "悲しみや怒りの表現",
+        "about": "つらいとき、周りの人に伝わるかどうか"
+      },
+      {
+        "key": "SHARE",
+        "label": "喜びのうつりやすさ",
+        "about": "周りの人が喜んでいると、自分もうれしくなるか"
+      },
+      {
+        "key": "HEART",
+        "label": "気持ちで決める",
+        "about": "選ぶとき、気持ちと理屈のどちらを重く見るか"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "なぜこの気持ちになったのかを考える。",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q2",
+        "prompt": "好意を、触れることで伝える。",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q3",
+        "prompt": "怒ると大きな声を出す。",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q4",
+        "prompt": "子どもがプレゼントを開けるのを見るのが好きだ。",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q5",
+        "prompt": "大事な決定をするとき、自分の気持ちに耳を傾ける。",
+        "behavior": "HEART"
+      },
+      {
+        "id": "q6",
+        "prompt": "自分がどう感じているか、めったに考えない。",
+        "behavior": "NOTICE",
+        "reverse": true
+      },
+      {
+        "id": "q7",
+        "prompt": "大切に思っていることを相手に伝えるのが難しい。",
+        "behavior": "JOY",
+        "reverse": true
+      },
+      {
+        "id": "q8",
+        "prompt": "どんなにつらくても、気持ちを口にしない。",
+        "behavior": "PAIN",
+        "reverse": true
+      },
+      {
+        "id": "q9",
+        "prompt": "悲しいときは、楽しそうな人のそばにいたくない。",
+        "behavior": "SHARE",
+        "reverse": true
+      },
+      {
+        "id": "q10",
+        "prompt": "人生の計画は論理的に立てる。",
+        "behavior": "HEART",
+        "reverse": true
+      },
+      {
+        "id": "q11",
+        "prompt": "自分の気持ちによく注意を向けている。",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q12",
+        "prompt": "おもしろいことがあると声を出して笑う。",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q13",
+        "prompt": "いやなことがあると、つい顔に出てしまう。",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q14",
+        "prompt": "周りの人が笑っていると、たいてい自分も笑ってしまう。",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q15",
+        "prompt": "人生の目標は、理屈よりもひらめきで決める。",
+        "behavior": "HEART"
+      },
+      {
+        "id": "q16",
+        "prompt": "自分の感情を振り返ることはめったにない。",
+        "behavior": "NOTICE",
+        "reverse": true
+      },
+      {
+        "id": "q17",
+        "prompt": "うれしいと子どものようにはしゃぐ。",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q18",
+        "prompt": "腹が立っていることを、その相手に伝えるのが難しい。",
+        "behavior": "PAIN",
+        "reverse": true
+      },
+      {
+        "id": "q19",
+        "prompt": "ほかの人の喜びを感じ取る。",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q20",
+        "prompt": "大事な決定は、筋道立てて考えて行うべきだと思う。",
+        "behavior": "HEART",
+        "reverse": true
+      },
+      {
+        "id": "q21",
+        "prompt": "自分がいまどんな気持ちか、たいてい分かっている。",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q22",
+        "prompt": "好意を表すのが苦手だ。",
+        "behavior": "JOY",
+        "reverse": true
+      },
+      {
+        "id": "q23",
+        "prompt": "怖いときは、それを表に出す。",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q24",
+        "prompt": "ほかの人の喜びに、自分は影響されない。",
+        "behavior": "SHARE",
+        "reverse": true
+      },
+      {
+        "id": "q25",
+        "prompt": "自分がどう感じるかをもとに、人生の計画を立てる。",
+        "behavior": "HEART"
+      },
+      {
+        "id": "q26",
+        "prompt": "自分の気持ちを後回しにすることが多い。",
+        "behavior": "NOTICE",
+        "reverse": true
+      },
+      {
+        "id": "q27",
+        "prompt": "本やテレビを見ていて、声を出して笑うことがある。",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q28",
+        "prompt": "どんなに怖くても、気持ちを口にしない。",
+        "behavior": "PAIN",
+        "reverse": true
+      },
+      {
+        "id": "q29",
+        "prompt": "みんながお祝いしていると、一緒に盛り上がる。",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q30",
+        "prompt": "心よりも頭の声を聞く。",
+        "behavior": "HEART",
+        "reverse": true
+      },
+      {
+        "id": "q31",
+        "prompt": "自分の感情に気づく。",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q32",
+        "prompt": "親しい友だちとハグをする。",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q33",
+        "prompt": "悲しいときは、表情で気づかれていると思う。",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q34",
+        "prompt": "ほかの人の機嫌がよいと、自分も強く影響される。",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q35",
+        "prompt": "感情は人生の方向を示してくれると思う。",
+        "behavior": "HEART"
+      },
+      {
+        "id": "q36",
+        "prompt": "自分の感情の動きにほとんど気づかない。",
+        "behavior": "NOTICE",
+        "reverse": true
+      },
+      {
+        "id": "q37",
+        "prompt": "うれしい気持ちは自分の中にしまっておく。",
+        "behavior": "JOY",
+        "reverse": true
+      },
+      {
+        "id": "q38",
+        "prompt": "怒りを表に出すことはめったにない。",
+        "behavior": "PAIN",
+        "reverse": true
+      },
+      {
+        "id": "q39",
+        "prompt": "盛り上がった雰囲気に乗ることはめったにない。",
+        "behavior": "SHARE",
+        "reverse": true
+      },
+      {
+        "id": "q40",
+        "prompt": "気持ちではなく事実をもとに決める。",
+        "behavior": "HEART",
+        "reverse": true
+      },
+      {
+        "id": "q41",
+        "prompt": "立ち止まって、自分の気持ちを整理することがよくある。",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q42",
+        "prompt": "うれしいときは、その気持ちを表に出す。",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q43",
+        "prompt": "悲しいときは、それを表に出す。",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q44",
+        "prompt": "周りの人が楽しそうだと、いやな気分のままでいるのは難しい。",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q45",
+        "prompt": "頭よりも心の声を聞く。",
+        "behavior": "HEART"
+      }
+    ],
+    "results": {
+      "NOTICE.LOW": {
+        "label": "あまり目を向けない",
+        "observation": "立ち止まって自分の気持ちを考えることは、あまりないようです。",
+        "condition": "忙しいときは目の前のことに集中できます。つらさがたまると、急にあふれることがあります。",
+        "tip": "今夜、今日の気分をひとことで書いてみましょう。"
+      },
+      "NOTICE.MID": {
+        "label": "ときどき目を向ける",
+        "observation": "自分の気持ちに気づくこともありますが、ずっと考え続けるわけではないようです。",
+        "condition": "ふだんはこれで十分です。用事が重なると、気持ちを見落としやすくなります。",
+        "tip": "次にいらいらしたら、疲れ、怒り、悲しさのどれに近いか確かめてみましょう。"
+      },
+      "NOTICE.HIGH": {
+        "label": "よく目を向ける",
+        "observation": "自分の気持ちに気づきやすく、理由も考えるようです。",
+        "condition": "必要なことを伝えるときに役立ちます。長く考えすぎると、かえってつらくなることもあります。",
+        "tip": "10分考えても答えが出なければ、立ち上がって少し体を動かしましょう。"
+      },
+      "JOY.LOW": {
+        "label": "控えめ",
+        "observation": "うれしさや好意は、心の中にしまっておくことが多いようです。",
+        "condition": "親しい人には伝わります。ほかの人は、あなたが喜んでいることに気づかないかもしれません。",
+        "tip": "今日、誰か一人に、何がうれしかったかを添えてお礼を言いましょう。"
+      },
+      "JOY.MID": {
+        "label": "相手による",
+        "observation": "相手によっては、うれしさを自然に出せるようです。",
+        "condition": "無理のない距離の取り方です。知り合ったばかりの人には、少し時間が必要かもしれません。",
+        "tip": "次にうれしいことがあったら、近くの人に理由を話してみましょう。"
+      },
+      "JOY.HIGH": {
+        "label": "素直に出る",
+        "observation": "うれしいときは表に出て、親しみも伝えるようです。",
+        "condition": "場の空気がやわらぎます。触れられるのに慣れていない人もいるので、相手の様子を見ましょう。",
+        "tip": "ハグしたくなったら、先に「いい？」と聞いてみましょう。"
+      },
+      "PAIN.LOW": {
+        "label": "こらえることが多い",
+        "observation": "悲しいときや腹が立ったときは、自分の中に収めることが多いようです。",
+        "condition": "場は穏やかなままですが、助けが必要なことに周りが気づかないかもしれません。",
+        "tip": "信頼できる人に「今日は少し落ち込んでいる」と言ってみましょう。"
+      },
+      "PAIN.MID": {
+        "label": "場面を見て話す",
+        "observation": "つらいとき、話すこともあれば、こらえることもあるようです。",
+        "condition": "場面を選べるのはよいことです。こらえることが続いたら、話す時間をつくりましょう。",
+        "tip": "今週言えなかったことをひとつ書き、伝えるかどうか決めましょう。"
+      },
+      "PAIN.HIGH": {
+        "label": "そのまま表に出る",
+        "observation": "悲しいとき、怖いとき、怒ったときは、周りにも分かるようです。",
+        "condition": "どうしたのか気づいてもらいやすくなります。怒ったまま話すと、相手を傷つけることもあります。",
+        "tip": "怒りがこみ上げたら「5分だけ時間がほしい」と言い、落ち着いてから戻りましょう。"
+      },
+      "SHARE.LOW": {
+        "label": "自分のペースを保つ",
+        "observation": "周りが喜んでいても、自分のペースのままでいることが多いようです。",
+        "condition": "雰囲気に流されにくいのは強みです。相手は、もう少し反応がほしいと思うかもしれません。",
+        "tip": "友だちがよい知らせを話してくれたら、もうひとつ質問してみましょう。"
+      },
+      "SHARE.MID": {
+        "label": "ときどき一緒に喜ぶ",
+        "observation": "雰囲気が合えば、一緒にうれしくなるようです。",
+        "condition": "元気なときほど入りやすくなります。疲れているときは、先に休んでも大丈夫です。",
+        "tip": "最近、誰かに笑わせてもらった場面をひとつ書いてみましょう。"
+      },
+      "SHARE.HIGH": {
+        "label": "一緒に喜びやすい",
+        "observation": "周りの人がうれしそうだと、自分もうれしくなるようです。",
+        "condition": "よい知らせを話したいと思われやすいでしょう。落ち込んでいるときまで、無理に合わせなくて大丈夫です。",
+        "tip": "友だちに最近あったよいことを聞き、最後まで聞いてみましょう。"
+      },
+      "HEART.LOW": {
+        "label": "理屈を重く見る",
+        "observation": "決めるときは、事実や筋道を頼りにするようです。",
+        "condition": "複雑なことを整理できます。人が関わるときは、気持ちもひとつの情報です。",
+        "tip": "次に何かを決めるとき、「自分はどう感じているか」を一行書き足してみましょう。"
+      },
+      "HEART.MID": {
+        "label": "両方を見る",
+        "observation": "気持ちも聞き、理屈も確かめるようです。",
+        "condition": "多くの場合、両方が互いを補います。食い違うと迷うことがあります。",
+        "tip": "迷っていることを、「気持ち」と「事実」の二列に分けて書いてみましょう。"
+      },
+      "HEART.HIGH": {
+        "label": "心の声を聞く",
+        "observation": "大事なことを決めるときほど、自分の気持ちを信じるようです。",
+        "condition": "本当に大切なものを選びやすくなります。気持ちが高ぶっているときは、一晩おくと安心です。",
+        "tip": "大きめのことを決める前に、事実をひとつ確かめましょう。"
+      }
+    },
+    "tie": {
+      "observation": "{labels}の傾向が、同じくらいはっきり出ています。",
+      "condition": "いくつかが同じくらい目立つときは、一緒に表れることがよくあります。",
+      "tip": "そのうちひとつを選び、下の小さな行動を一度試してみましょう。"
+    },
+    "balanced": {
+      "observation": "五つともまんなかに近く、特に目立つものはありませんでした。",
+      "condition": "場面によって変わりやすいのかもしれませんし、「どちらともいえない」が多かったのかもしれません。",
+      "tip": "下から一番知りたいものを選び、最近の例をひとつ思い出してみましょう。"
+    }
+  },
+  {
+    "slug": "attachment",
+    "title": "近づきたい気持ちと、距離",
+    "direction": "恋愛・パートナー",
+    "area": "LOVE",
+    "topic": "愛着の傾向",
+    "minutes": 5,
+    "version": "v2",
+    "glyph": "絆",
+    "open": true,
+    "intro": "連絡、意見の違い、頼ることについての文です。よく言われる「愛着スタイル」は、主にこの二つの面から見るものです。ここでは傾向だけを示し、タイプには分けません。いまパートナーがいない場合は、一番親しい人を思い浮かべて答えてください。",
+    "reviewer": null,
+    "source": "オリジナルの設問です。愛着の研究でよく扱われる二つの面を参考にしましたが、既存の尺度の設問は使っていません。まだ標本による検証をしていないため、今回の回答の傾向だけを示します。",
+    "scale": [
+      "まったく当てはまらない",
+      "あまり当てはまらない",
+      "どちらともいえない",
+      "やや当てはまる",
+      "とても当てはまる"
+    ],
+    "behaviors": [
+      {
+        "key": "WORRY",
+        "label": "関係への心配",
+        "about": "連絡が減ったり意見が合わなかったりしたとき、相手を失う心配をするか"
+      },
+      {
+        "key": "DISTANCE",
+        "label": "近づいたときの距離",
+        "about": "親しくなる、頼る、本音を話すときに、一歩引きたくなるか"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "返事が遅いと、自分が何か悪いことをしたのではと心配になる。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q2",
+        "prompt": "つらいとき、まず「大丈夫」と言ってしまう。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q3",
+        "prompt": "しばらく連絡がなくても、安心して自分のことができる。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q4",
+        "prompt": "困ったことがあれば、相手に話せる。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q5",
+        "prompt": "前と同じように大切に思ってくれているか、確かめたくなることが多い。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q6",
+        "prompt": "もっと知りたいと言われると、少し引きたくなる。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q7",
+        "prompt": "意見が合わなくても、それで関係が切れることはないと信じている。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q8",
+        "prompt": "弱いところを見せても大丈夫だと思う。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q9",
+        "prompt": "相手がほかの人と楽しそうにしていると、自分はそれほど大事ではないのかと心配になる。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q10",
+        "prompt": "関係がとても近くなると、自分だけの場所がもっとほしくなる。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q11",
+        "prompt": "言葉にされなくても、大切に思われていると信じている。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q12",
+        "prompt": "助けが必要なときは、相手に直接頼む。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q13",
+        "prompt": "けんかのあと、このまま関係が終わるのではと心配になる。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q14",
+        "prompt": "相手に頼ることにあまり慣れていない。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q15",
+        "prompt": "相手に自分の予定があっても、深く考えすぎない。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q16",
+        "prompt": "相手とさらに近づくと、ほっとする。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q17",
+        "prompt": "相手が一人になりたいと言うと、避けられているように感じる。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q18",
+        "prompt": "気持ちの話になると、話題を変える。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q19",
+        "prompt": "相手の機嫌が悪くても、すぐに自分のせいだとは思わない。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q20",
+        "prompt": "心に残っている後悔を、相手に話せる。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q21",
+        "prompt": "返事がないと、前のやりとりを何度も見返す。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q22",
+        "prompt": "相手にやさしくされると、かえって落ち着かない。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q23",
+        "prompt": "不満を伝えても、相手が離れていくとは思わない。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q24",
+        "prompt": "体調が悪いときは、相手に世話をしてもらえる。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q25",
+        "prompt": "相手の口調が少し冷たいだけで、長く考えこむ。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q26",
+        "prompt": "困ったことがあると、片づいてから相手に話すことが多い。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q27",
+        "prompt": "数日会えなくても、二人の関係は安定していると感じる。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q28",
+        "prompt": "これからの話をするとき、自然に相手のことも考えに入れている。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q29",
+        "prompt": "関係が順調なときも、長くは続かないのではと心配になる。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q30",
+        "prompt": "何を考えているのか聞かれると、「別に」と答えることが多い。",
+        "behavior": "DISTANCE"
+      }
+    ],
+    "results": {
+      "WORRY.LOW": {
+        "label": "わりと安心している",
+        "observation": "相手が忙しくても、意見が違っても、関係は続いていると思えることが多いようです。",
+        "condition": "お互いにゆとりができます。相手が不安なときは、ひとこと多めに伝えると助けになります。",
+        "tip": "今日、相手のいいと思うところを、小さなことでひとつ伝えましょう。"
+      },
+      "WORRY.MID": {
+        "label": "ときどき心配になる",
+        "observation": "ふだんは安心していますが、変化があると少し考えてしまうようです。",
+        "condition": "多くの場合は自分で落ち着けます。はっきりしないことが続くと、心配は大きくなります。",
+        "tip": "次に考えすぎたら、先に事実を、次に自分の想像を書いてみましょう。"
+      },
+      "WORRY.HIGH": {
+        "label": "心配になりやすい",
+        "observation": "連絡が減ったり、けんかをしたりすると、もう大切にされていないのではと心配になりやすいようです。",
+        "condition": "それだけ関係を大事にしているということです。何度も確かめるより、してほしいことを伝えるほうが届きます。脅されたり、支配されたり、傷つけられたりしているときは、まず安全を確保し、助けを求めてください。",
+        "tip": "「私のことはどうでもいいの？」を「今夜、電話できる？」に言いかえてみましょう。"
+      },
+      "DISTANCE.LOW": {
+        "label": "近づくのが心地よい",
+        "observation": "悩みを話し、助けを求めることもできるようです。",
+        "condition": "関係が深まりやすくなります。相手がゆっくりな場合は、時間をあげましょう。",
+        "tip": "本音を話す前に「いま聞いてもらえる？」とひとこと聞いてみましょう。"
+      },
+      "DISTANCE.MID": {
+        "label": "場面を見て近づく",
+        "observation": "話せることもあれば、まず自分で片づけることもあるようです。",
+        "condition": "近さとゆとりのバランスが取れています。大事なことを言わないままだと、誤解されるかもしれません。",
+        "tip": "ふだんなら「何でもない」と言う小さなことを、ひとつ話してみましょう。"
+      },
+      "DISTANCE.HIGH": {
+        "label": "距離を取りやすい",
+        "observation": "関係が近くなったり、気持ちの話になったりすると、一歩引くことが多いようです。",
+        "condition": "自分のペースは守れます。相手は、関心がないのだと思うかもしれません。",
+        "tip": "一人になりたいときは、「あとで連絡するね」とひとこと添えましょう。"
+      }
+    },
+    "tie": {
+      "observation": "{labels}が、同じくらいはっきり出ています。",
+      "condition": "両方高いときは、近づきたい気持ちと離れたい気持ちが一緒に出ることがあります。両方低いときは、わりと気楽につきあえているようです。まず下でそれぞれの位置を見てください。",
+      "tip": "下からひとつ選び、小さな行動から始めてみましょう。"
+    },
+    "balanced": {
+      "observation": "二つの面とも、まんなかに近い結果です。",
+      "condition": "相手が誰か、何があったかによって変わることが多いのでしょう。",
+      "tip": "一番楽でいられる関係を思い浮かべ、ほかの関係との違いを書いてみましょう。"
+    }
+  },
+  {
+    "slug": "conflict-style",
+    "title": "意見が合わないときのわたし",
+    "direction": "人間関係",
+    "area": "PEOPLE",
+    "topic": "対立への向き合い方",
+    "minutes": 6,
+    "version": "v2",
+    "glyph": "和",
+    "open": true,
+    "intro": "意見の違いについての文です。主張する、話し合う、歩み寄る、譲る、いったん置く。どれをよく使うかを見ていきます。どれにも合う場面があります。友人、家族、同僚を思い浮かべて答えてください。",
+    "reviewer": null,
+    "source": "オリジナルの設問です。対立の研究でよく扱われる五つの向き合い方を参考にしましたが、既存の尺度の設問は使っていません。まだ標本による検証をしていないため、今回の回答の傾向だけを示します。",
+    "focus": "HIGH",
+    "scale": [
+      "まったく当てはまらない",
+      "あまり当てはまらない",
+      "どちらともいえない",
+      "やや当てはまる",
+      "とても当てはまる"
+    ],
+    "behaviors": [
+      {
+        "key": "HOLD",
+        "label": "主張する",
+        "about": "意見が違うとき、自分の考えをどこまで守るか"
+      },
+      {
+        "key": "SOLVE",
+        "label": "一緒に考える",
+        "about": "両方が納得できる方法を、時間をかけて探すか"
+      },
+      {
+        "key": "MIDDLE",
+        "label": "歩み寄る",
+        "about": "お互いに少しずつ譲って、決着をつけるか"
+      },
+      {
+        "key": "YIELD",
+        "label": "譲る",
+        "about": "先に相手の希望に合わせるか"
+      },
+      {
+        "key": "PAUSE",
+        "label": "いったん置く",
+        "about": "すぐに向き合わず、少し待つか"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "自分が正しいと思うときは、最後まで話す。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q2",
+        "prompt": "意見が違うときは、相手が本当に気にしていることをまず聞く。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q3",
+        "prompt": "まとまらないときは、お互いに少しずつ譲ろうと提案する。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q4",
+        "prompt": "相手が強く望んでいるときは、相手に合わせる。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q5",
+        "prompt": "雰囲気が悪くなると、別の話題に変える。",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q6",
+        "prompt": "話し合いでは、理由を挙げて相手を説得する。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q7",
+        "prompt": "二人が必要としていることを並べてから、一緒に方法を考える。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q8",
+        "prompt": "「今回はそちら、次はこちら」という形で決着をつける。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q9",
+        "prompt": "雰囲気を悪くしないように、自分の考えを引っ込める。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q10",
+        "prompt": "大事ではない食い違いは、気づかなかったことにする。",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q11",
+        "prompt": "自分にとって大事なことは、簡単には譲らない。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q12",
+        "prompt": "両方が納得できる方法を見つけるためなら、時間をかけてもいい。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q13",
+        "prompt": "半分受け入れられるなら、まず決めてしまう。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q14",
+        "prompt": "相手のほうが焦っているときは、先に相手の希望をかなえる。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q15",
+        "prompt": "けんかになりそうなときは、少しその場を離れる。",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q16",
+        "prompt": "譲るように言われても、自分の立場をもう一度説明する。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q17",
+        "prompt": "話が行き詰まったら、まだ出ていない案を出してみる。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q18",
+        "prompt": "時間がないときは、みんなが受け入れられる中間の案を探す。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q19",
+        "prompt": "言い合いの途中で「じゃあ、それでいいよ」と言うことが多い。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q20",
+        "prompt": "不満があっても、まず数日は胸にしまっておく。",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q21",
+        "prompt": "意見を否定されても、もう一度伝えてみる。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q22",
+        "prompt": "意見が違うときは、まず同じ考えの部分を探す。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q23",
+        "prompt": "値段や時間のことは、間をとろうと提案することが多い。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q24",
+        "prompt": "相手の機嫌が悪くなると、すぐに意見を変える。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q25",
+        "prompt": "いまは結論が出ないと思ったら、また今度話そうと言う。",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q26",
+        "prompt": "みんなが賛成していても、違う意見を言う。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q27",
+        "prompt": "違うところを書き出して、一つずつ相談する。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q28",
+        "prompt": "相手が一歩譲ると、自分も一歩譲る。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q29",
+        "prompt": "店や映画は、たいてい相手に決めてもらう。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q30",
+        "prompt": "腹の立つメッセージには、すぐに返事をしない。",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q31",
+        "prompt": "ゆずれない考え方については、相手がわかるまで話す。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q32",
+        "prompt": "やり方が決まったあと、それでうまくいきそうか相手に確かめる。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q33",
+        "prompt": "行きたい場所が違うときは、一つずつ選ぼうと提案する。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q34",
+        "prompt": "どちらが正しいかわかる前に、先に謝っていることが多い。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q35",
+        "prompt": "相手が怒っているとわかったら、数日待ってから話す。",
+        "behavior": "PAUSE"
+      }
+    ],
+    "results": {
+      "HOLD.LOW": {
+        "label": "あまり主張しない",
+        "observation": "意見が違っても、自分の考えを押し通すことは少ないようです。",
+        "condition": "小さなことならスムーズです。大事なことを言えないままだと、あとでつらくなるかもしれません。",
+        "tip": "次は「これは私にとって大事なことなんだ」から始めてみましょう。"
+      },
+      "HOLD.MID": {
+        "label": "大事なことは主張する",
+        "observation": "大事なことを選んで主張するようです。",
+        "condition": "力を使うところがはっきりします。どれが本当に大事なのか、相手には分かりにくいかもしれません。",
+        "tip": "話し合う前に、一番譲れない点を伝えましょう。"
+      },
+      "HOLD.HIGH": {
+        "label": "しっかり主張する",
+        "observation": "正しいと思うときは、自分の立場をはっきり伝えるようです。",
+        "condition": "急ぎのときや、譲れない原則があるときに役立ちます。相手がまだ話しているなら、最後まで聞いてから答えましょう。",
+        "tip": "理由を話したあとに「どう思う？」と添えてみましょう。"
+      },
+      "SOLVE.LOW": {
+        "label": "深く話すことは少ない",
+        "observation": "意見が違うとき、時間をかけて新しい方法を一緒に探すことは少ないようです。",
+        "condition": "小さなことなら早く済みます。何度も起きる問題は、一度しっかり話すほうが楽になります。",
+        "tip": "よくもめることをひとつ選び、20分だけ話す時間をつくりましょう。"
+      },
+      "SOLVE.MID": {
+        "label": "ときどき深く話す",
+        "observation": "時間と気持ちに余裕があれば、一緒に考えたいようです。",
+        "condition": "大事なことなら、時間をかける価値があります。小さなことまで毎回話し込む必要はありません。",
+        "tip": "次は最初に「一番気になっているのはどこ？」と聞いてみましょう。"
+      },
+      "SOLVE.HIGH": {
+        "label": "一緒に解決したい",
+        "observation": "両方が必要としていることを確かめてから、方法を探すようです。",
+        "condition": "長くつきあう相手や、一緒に働く人との間で役立ちます。相手が疲れているときは、日を改めましょう。",
+        "tip": "話し終えたら、次にすることをお互いひとつずつ言いましょう。"
+      },
+      "MIDDLE.LOW": {
+        "label": "あまり歩み寄らない",
+        "observation": "お互いに譲って決着をつけることは少ないようです。",
+        "condition": "半分に分けられないこともあります。長引くときは、仮の決め方でもかまいません。",
+        "tip": "「まず1週間試してみよう」と提案してみましょう。"
+      },
+      "MIDDLE.MID": {
+        "label": "ときどき歩み寄る",
+        "observation": "時間がないときや、差が小さいときは、歩み寄るようです。",
+        "condition": "物事が前に進みます。その途中で、大事なことを落とさないようにしましょう。",
+        "tip": "歩み寄る前に、必ず残したいことをひとつ書いておきましょう。"
+      },
+      "MIDDLE.HIGH": {
+        "label": "よく歩み寄る",
+        "observation": "まとまらないとき、お互いに少しずつ譲ろうと提案することが多いようです。",
+        "condition": "公平で、時間も節約できます。毎回そうすると、どちらも満足できないことがあります。",
+        "tip": "次は、歩み寄る案を出す前に、質問をもうひとつしてみましょう。"
+      },
+      "YIELD.LOW": {
+        "label": "あまり譲らない",
+        "observation": "意見が違うとき、先に相手に合わせることは少ないようです。",
+        "condition": "自分の考えが埋もれにくくなります。相手のほうが強く望んでいるなら、一度譲ることも気持ちの表し方です。",
+        "tip": "今週、小さなことをひとつ、相手に決めてもらいましょう。"
+      },
+      "YIELD.MID": {
+        "label": "ときどき譲る",
+        "observation": "相手が強く望んでいるときは、譲ってもいいと思うようです。",
+        "condition": "関係を大切にできます。譲ったあとにもやもやするなら、自分にも大事なことだったのでしょう。",
+        "tip": "譲るときは「今回はあなたに合わせるね」と言葉にしましょう。"
+      },
+      "YIELD.HIGH": {
+        "label": "先に譲ることが多い",
+        "observation": "うまくやっていくために、自分の考えを先に引っ込めることが多いようです。",
+        "condition": "場は落ち着きます。いつも自分が譲っていると、自分の必要なことが見落とされます。相手が怖くて譲っているなら、信頼できる人や相談窓口に話してください。",
+        "tip": "次は先に自分の考えを言ってから、譲るかどうか決めましょう。"
+      },
+      "PAUSE.LOW": {
+        "label": "その場で話したい",
+        "observation": "意見が違うときは、その場で片づけたいようです。",
+        "condition": "問題がたまりにくくなります。相手が落ち着きたいときは、時間をあげましょう。",
+        "tip": "先に「いま話す？それともあとで？」と聞いてみましょう。"
+      },
+      "PAUSE.MID": {
+        "label": "空気を見る",
+        "observation": "張りつめた雰囲気になると、いったん止めるようです。",
+        "condition": "落ち着いてからのほうが話しやすくなります。止めるときは、いつ続きを話すかも決めましょう。",
+        "tip": "中断するときは、具体的な時間を約束しましょう。"
+      },
+      "PAUSE.HIGH": {
+        "label": "まず避けることが多い",
+        "observation": "意見が違うと、まずそのままにしておくことが多いようです。",
+        "condition": "気持ちが高ぶっているときは、間を置くと役立ちます。話さないままだと、小さなことも積み重なります。",
+        "tip": "長く置いたままの小さなことをひとつ選び、ひとことだけ切り出してみましょう。"
+      }
+    },
+    "tie": {
+      "observation": "よく使うのは{labels}で、同じくらいです。",
+      "condition": "いくつかを使い分けているなら、場面を見て選んでいるのでしょう。",
+      "tip": "最近の意見の違いを思い出し、どれを最初に使ったか確かめましょう。"
+    },
+    "balanced": {
+      "observation": "五つのうち、特によく使うものはありませんでした。",
+      "condition": "相手や事の大きさによって変わるのでしょう。",
+      "tip": "最近の意見の違いを思い出し、最初に何をしたか書いてみましょう。"
+    }
+  },
+  {
+    "slug": "procrastination",
+    "title": "どうして先延ばしにするのだろう",
+    "direction": "仕事・学業",
+    "area": "WORK",
+    "topic": "先延ばしと行動",
+    "minutes": 5,
+    "version": "v2",
+    "glyph": "延",
+    "open": true,
+    "intro": "先延ばしのとき、どこで止まりやすいかについての文です。うまくできるか不安、気が乗らない、始め方が分からない、力が残っていない。学生の方は勉強のことを思い浮かべて答えてください。",
+    "reviewer": null,
+    "source": "オリジナルの設問です。先延ばしの研究でよく挙げられる理由を参考にしましたが、既存の尺度の設問は使っていません。まだ標本による検証をしていないため、今回の回答の傾向だけを示します。",
+    "focus": "HIGH",
+    "scale": [
+      "まったく当てはまらない",
+      "あまり当てはまらない",
+      "どちらともいえない",
+      "やや当てはまる",
+      "とても当てはまる"
+    ],
+    "behaviors": [
+      {
+        "key": "FEAR",
+        "label": "うまくできるか不安",
+        "about": "結果や評価への心配で、始めるのが遅くなるか"
+      },
+      {
+        "key": "BORED",
+        "label": "気が乗らない",
+        "about": "つまらない、意味がないと感じると、後回しにし続けるか"
+      },
+      {
+        "key": "VAGUE",
+        "label": "始め方が分からない",
+        "about": "大きすぎる、はっきりしない、時間が読めないときに止まるか"
+      },
+      {
+        "key": "TIRED",
+        "label": "力が残っていない",
+        "about": "疲れ、寝不足、心配ごとがあると後回しにするか"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "十分にできないかもと思うと、なかなか始められない。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q2",
+        "prompt": "つまらないと感じると、先にほかのことをする。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q3",
+        "prompt": "大きすぎることは、最初に何をすればいいか分からない。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q4",
+        "prompt": "忙しい一日のあとは、大事なことをする力が残っていない。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q5",
+        "prompt": "人にどう評価されるかを考えると、手をつけたくなくなる。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q6",
+        "prompt": "何の役に立つのか分からないと、ずっと後回しにする。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q7",
+        "prompt": "かかる時間を短く見積もることが多い。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q8",
+        "prompt": "よく眠れなかった日は、明日に回す。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q9",
+        "prompt": "やり方がすべて決まるまで、少しでも始めるのがいやだ。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q10",
+        "prompt": "単調な作業をしていると、すぐスマホを見てしまう。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q11",
+        "prompt": "いくつか重なると、どれからするか長く迷う。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q12",
+        "prompt": "気がかりなことがあると、座って始めるのが難しい。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q13",
+        "prompt": "終わりに近づくと何度も直して、なかなか出せない。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q14",
+        "prompt": "自分で選んだことより、人から頼まれたことのほうが先延ばしになりやすい。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q15",
+        "prompt": "求められていることがはっきりしないとき、聞かずに置いておく。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q16",
+        "prompt": "難しいことを、一番疲れた時間まで残すことが多い。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q17",
+        "prompt": "前にうまくいかなかったことは、始めるのがもっと遅くなる。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q18",
+        "prompt": "誰かに急かされないと、なかなか始められない。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q19",
+        "prompt": "計画を書いても、いまどれをすればいいか分からないことが多い。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q20",
+        "prompt": "忙しい日が続くと、小さなことまで先延ばしにする。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q21",
+        "prompt": "大事なことほど、始めるのがこわい。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q22",
+        "prompt": "決まりきった手続きは、いつも最終日まで残してしまう。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q23",
+        "prompt": "調べることに時間をかけて、なかなか手をつけない。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q24",
+        "prompt": "仕事や授業から帰ると、横になっていたい。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q25",
+        "prompt": "出す前に、間違いを指摘される場面を何度も想像する。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q26",
+        "prompt": "もっとおもしろいことがあると、いまの作業を置いてしまう。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q27",
+        "prompt": "途中で声をかけられると、どこまでやったか思い出せない。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q28",
+        "prompt": "会議や授業が多い日は、残りのことに手をつける力がない。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q29",
+        "prompt": "ほかの人がうまくやっているのを見ると、よけいに始めたくなくなる。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q30",
+        "prompt": "結果が出るのがずっと先だと、やる気が出ない。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q31",
+        "prompt": "締め切りがはっきりしないと、いつやればいいかわからない。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q32",
+        "prompt": "先に片づけや準備がいると思うと、動きたくなくなる。",
+        "behavior": "TIRED"
+      }
+    ],
+    "results": {
+      "FEAR.LOW": {
+        "label": "失敗をあまり恐れない",
+        "observation": "うまくできないかもという心配は、先延ばしの主な理由ではないようです。",
+        "condition": "先に始めて、あとで直せます。大事なものは、出す前にもう一度確かめましょう。",
+        "tip": "出す前に、大事なところを5分だけ見直しましょう。"
+      },
+      "FEAR.MID": {
+        "label": "ときどき不安になる",
+        "observation": "大事なことほど、心配で始めるのが少し遅くなるようです。",
+        "condition": "ほどよい心配は丁寧さにつながります。求める水準が高すぎると、始めにくくなります。",
+        "tip": "自分だけが見る下書きを、きれいでなくていいので作りましょう。"
+      },
+      "FEAR.HIGH": {
+        "label": "不安で始めにくい",
+        "observation": "結果や評価が気になって、なかなか始められないことが多いようです。",
+        "condition": "質を大切にしているということです。自信がつくまで待つと、時間が足りなくなります。",
+        "tip": "15分だけ、「ひどくてもいい」最初の版を書いてみましょう。"
+      },
+      "BORED.LOW": {
+        "label": "気が乗らなくてもできる",
+        "observation": "おもしろくないことでも、だいたい続けられるようです。",
+        "condition": "周りから頼りにされます。自分の好きなことをする時間も残しましょう。",
+        "tip": "今日は20分、ただ好きだからすることに使いましょう。"
+      },
+      "BORED.MID": {
+        "label": "内容による",
+        "observation": "おもしろいことは早く、そうでないことは少し遅くなるようです。",
+        "condition": "好きなことと組み合わせると、進めやすくなります。",
+        "tip": "好きな音楽をかけて、退屈な小さい用事をひとつ終わらせましょう。"
+      },
+      "BORED.HIGH": {
+        "label": "気が乗らないと止まる",
+        "observation": "意味が見えなかったり退屈だったりすると、後回しにしやすいようです。",
+        "condition": "興味があれば夢中になれます。必ずしなければならないことは、興味がわくのを待っていても始まりません。",
+        "tip": "「終わると何が得られるか」を一行書いてから、10分だけ進めましょう。"
+      },
+      "VAGUE.LOW": {
+        "label": "手順がはっきりしている",
+        "observation": "何から始めて、どれくらいかかるか、だいたい分かっているようです。",
+        "condition": "予定を立てるのがスムーズです。周りがついてきていないときは、手順を声に出すと助かります。",
+        "tip": "手順を三行で書き、一緒に進める人に見せましょう。"
+      },
+      "VAGUE.MID": {
+        "label": "ときどき止まる",
+        "observation": "慣れたことは進みますが、大きいことや新しいことは少し長く考えるようです。",
+        "condition": "小さく分ければ、たいてい動き出せます。",
+        "tip": "いま一番大きな用事について、10分で終わる作業をひとつ書きましょう。"
+      },
+      "VAGUE.HIGH": {
+        "label": "始めで止まりやすい",
+        "observation": "用事が大きかったり、求められていることがあいまいだったりすると、そのまま止まりやすいようです。",
+        "condition": "止まるのは、やりたくないからとは限りません。最初の一歩がまだ見えていないだけかもしれません。",
+        "tip": "いま分からないことをひとつ聞くか、最初の一歩を書きましょう。"
+      },
+      "TIRED.LOW": {
+        "label": "力は足りている",
+        "observation": "疲れは、先延ばしの主な理由ではないようです。",
+        "condition": "安定しているときは、よく進みます。こなせるからといって、予定を増やし続けないようにしましょう。",
+        "tip": "予定の中に、何も入れない時間をひとつ残しましょう。"
+      },
+      "TIRED.MID": {
+        "label": "疲れると遅くなる",
+        "observation": "忙しいときやよく眠れなかったときは、後回しにするようです。",
+        "condition": "たまに1日延ばすのは問題ありません。続くときは、予定を減らす合図です。",
+        "tip": "一番難しいことを、頭がさえている時間に移しましょう。"
+      },
+      "TIRED.HIGH": {
+        "label": "力が残っていないことが多い",
+        "observation": "大事なことに取りかかるころには疲れきっていて、何度も延びてしまうようです。",
+        "condition": "自分を追い立てるより、先に休むほうが役立ちます。強い疲れや落ち込みが2週間以上続き、生活に影響しているなら、専門家に相談することも考えてください。",
+        "tip": "今日しなくてもいいことを、ひとつ消しましょう。"
+      }
+    },
+    "tie": {
+      "observation": "影響が大きいのは{labels}で、同じくらいです。",
+      "condition": "理由はいくつか重なることがよくあります。一番変えやすいものから始めましょう。",
+      "tip": "ひとつ選び、下の小さな行動を今日一度試しましょう。"
+    },
+    "balanced": {
+      "observation": "四つの理由のうち、特に目立つものはありませんでした。",
+      "condition": "あまり先延ばしをしないのかもしれませんし、毎回理由が違うのかもしれません。",
+      "tip": "最近先延ばしにしたことをひとつ思い出し、そのとき最初に浮かんだことを書きましょう。"
     }
   }
 ]

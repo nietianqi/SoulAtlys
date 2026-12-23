@@ -12,6 +12,7 @@ import com.soulatlys.quiz.QuizService.Recommendation;
 import com.soulatlys.usage.DailyUsageService;
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
@@ -21,9 +22,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class LenormandService {
 
-    public record Card(int number, String name, String nameEn, String topic) {
+    public record Card(int number, String name, String nameEn, String topic, List<String> keywords, String symbol, String love, String work) {
         static Card of(LenormandCardDef d) {
-            return new Card(d.number(), d.name(), d.nameEn(), d.topic());
+            return new Card(d.number(), d.name(), d.nameEn(), d.topic(), d.keywords(), d.symbol(), d.love(), d.work());
         }
     }
 

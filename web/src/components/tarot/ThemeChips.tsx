@@ -25,7 +25,7 @@ export function ThemeChips({ value, onChange, labelId }: { value: ThemeKey | nul
             role="radio"
             aria-checked={on}
             onClick={() => onChange(on ? null : key)}
-            className={`glass flex min-h-20 min-w-0 px-0.5 py-2 [overflow-wrap:anywhere] flex-col items-center justify-center gap-1.5 rounded-[22px] text-[11px] min-[360px]:text-[13px] transition ${
+            className={`glass flex min-h-20 min-w-0 px-0.5 py-2 [overflow-wrap:anywhere] flex-col items-center justify-center gap-1.5 rounded-[22px] text-[12px] min-[360px]:text-[13px] transition ${
               on ? "!bg-[var(--chip-on)] font-semibold ring-2 ring-[var(--tab-active)]" : "border-white/35 bg-indigo-950/30 text-white"
             }`}
           >

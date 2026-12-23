@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { monthCells, shiftMonth } from "./records.ts";
 import { test } from "node:test";
+import { notes } from "../i18n/notes.ts";
+import { stars } from "../i18n/stars.ts";
 import { forecastChoice, aspect, lesson, rollAstro, selectedShare, charCount, hitsCrisis, isValidBirthday, isValidMonthDay, lifePathNumber, lifePathSteps, randomIndex, signFor, displayWidth, fitFontSize, isSameName } from "./divination.ts";
 
 test("生命灵数按 PRD T04-8 计算，中途得到 11、22、33 时保留", () => {
@@ -82,11 +84,11 @@ test("三骰独立，允许同点，首尾均可取", () => {
   const draws = [0, 11, 11];
   assert.deepEqual(rollAstro(n => { assert.equal(n, 12); return draws.shift()!; }), [0, 11, 11]);
 });
-test("认牌不重复，每题三个不同选项且仅有一个正确答案", () => {
+test("认牌不限题数：整副牌各出一次，每题三个不同选项且仅有一个正确答案", () => {
   const cards = ["a","b","c","a","d"].map(keyword => ({ keyword }));
   for (const pick of [() => 0, (n: number) => n - 1, randomIndex]) {
     const round = lesson(cards, pick);
-    assert.equal(new Set(round.map(q => q.index)).size, 3);
+    assert.deepEqual(round.map(q => q.index).sort(), [0, 1, 2, 3, 4]);
     for (const q of round) {
       assert.equal(new Set(q.choices).size, 3);
       assert.ok(q.choices.includes(cards[q.index].keyword));
@@ -125,4 +127,16 @@ test("星座运势优先使用详情页选择，其次是本标签页最近选�
   assert.equal(forecastChoice(signs,"invalid","leo"),"leo");
   assert.equal(forecastChoice(signs,"invalid","bad"),"aries");
   assert.equal(forecastChoice([],null,"leo"),undefined);
+});
+
+test("四种语言的牌组说明和占星骰子说明齐全，并和骰面一一对应", () => {
+  for (const locale of ["zh-Hans", "ja", "en", "ko"] as const) {
+    const n = notes[locale];
+    assert.equal(n.suits.length, 5);
+    assert.equal(n.houses.length, 12);
+    stars[locale].bodies.forEach((name, i) => assert.ok(n.bodies[i].includes(name), `${locale} ${name}`));
+    stars[locale].signs.forEach((name, i) => assert.ok(n.signs[i].includes(name), `${locale} ${name}`));
+    n.houses.forEach((text, i) => assert.match(text, new RegExp(`(^|\\D)${i + 1}(\\D|$)`)));
+    for (const list of Object.values(n)) for (const text of list) assert.ok(text.trim());
+  }
 });

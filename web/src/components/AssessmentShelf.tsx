@@ -37,7 +37,7 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
   const matches=(id:number,...words:string[])=>(group===-1||group===id)&&
     [c.groups[id],...words].join(" ").normalize("NFKC").toLowerCase().includes(term);
   const sets=mode===0||mode===3 ? multi.sets.filter(s=>matches(s.group,s.title,...s.axes.map(x=>x.name))) : [];
-  const full=mode===2||mode===3?[]:quizzes.filter(q=>matches(areas[q.area],q.direction,q.topic,q.title));
+  const full=mode===2?[]:quizzes.filter(q=>(mode===0||(mode===3)===(q.kind==="SCALE"))&&matches(areas[q.area],q.direction,q.topic,q.title));
   const quick=mode===1||mode===3?[]:c.items.filter(i=>matches(i.group,i.topic,i.prompt));
   const setsForItem=(id:number)=>multi.sets.find(s=>s.group===id);
   const first=[c.rare,c.sometimes,c.often];
@@ -82,27 +82,27 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
     </section>
     <div className="glass flex rounded-[22px] p-1">
       {[c.all,c.quiz,c.check,multi.mode].map((v,i)=><button key={v} aria-pressed={mode===i} onClick={()=>setMode(i)}
-        className="min-h-11 flex-1 rounded-[19px] px-1 text-sm aria-pressed:bg-[var(--chip-on)] aria-pressed:font-semibold aria-pressed:text-tab">{v}</button>)}
+        className="mode-tab min-h-11 flex-1 rounded-[19px] px-1 text-sm aria-pressed:bg-[var(--chip-on)] aria-pressed:font-semibold aria-pressed:text-tab">{v}</button>)}
     </div>
     <p className="px-1 text-sm leading-6 text-muted">{quizFlow[locale].guide[mode]}</p>
     <h2 aria-live="polite" className="px-1 text-lg font-semibold">{c.groups[group]??c.all} · {full.length+quick.length+sets.length}</h2>
-    {mode<2&&loading&&<p>{t.common.loading}</p>}
-    {mode<2&&error&&<button className="glass min-h-12 rounded-xl" onClick={retry}>{t.common.error} · {t.common.retry}</button>}
+    {mode!==2&&loading&&<p>{t.common.loading}</p>}
+    {mode!==2&&error&&<button className="glass min-h-12 rounded-xl" onClick={retry}>{t.common.error} · {t.common.retry}</button>}
     {active!==null&&<PatternDialog group={active} close={()=>activate(null)}/>}
-    {sets.map(s=><button key={s.group} onClick={()=>activate(s.group)} className="glass flex items-center gap-3 rounded-[22px] p-4 text-left">
-      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--chip-on)] text-tab"><Icon name={icons[s.group]}/></span>
-      <span className="grid flex-1 gap-1">
-        <small className="text-tab">{multi.mode} · {fmt(t.common.questions,{n:9})} · {t.common.free}</small>
-        <b>{s.title}</b><small className="text-muted">{s.axes.map(x=>x.name).join(" · ")}</small>
-      </span><Icon name="chevronRight" size={16}/>
-    </button>)}
     {full.map(q=><Link key={q.slug} href={href('/quiz/'+q.slug)} className="glass flex items-center gap-3 rounded-[22px] p-4">
       <span className="serif grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--chip-on)] text-xl text-tab">{q.glyph}</span>
       <span className="flex flex-1 flex-col gap-1">
-        <small className="text-tab">{c.quiz} · {q.topic}</small><b>{q.title}</b>
+        <small className="text-tab">{q.kind==="SCALE"?multi.mode:c.quiz} · {q.topic}</small><b>{q.title}</b>
         <small className="text-muted">{fmt(t.common.questions,{n:q.questionCount})} · {fmt(t.common.minutes,{n:q.minutes})} · {t.common.free}</small>
       </span><Icon name="chevronRight" size={16}/>
     </Link>)}
+    {sets.map(s=><button key={s.group} onClick={()=>activate(s.group)} className="glass flex items-center gap-3 rounded-[22px] p-4 text-left">
+      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--chip-on)] text-tab"><Icon name={icons[s.group]}/></span>
+      <span className="grid flex-1 gap-1">
+        <small className="text-tab">{multi.mode} · {fmt(t.common.questions,{n:s.axes.reduce((n,x)=>n+x.items.length,0)})} · {t.common.free}</small>
+        <b>{s.title}</b><small className="text-muted">{s.axes.map(x=>x.name).join(" · ")}</small>
+      </span><Icon name="chevronRight" size={16}/>
+    </button>)}
     <div className="quick-grid grid grid-cols-2 gap-3">
       {quick.map(i=><button key={i.topic} onClick={()=>start(i)} className="glass flex flex-col gap-2 rounded-[22px] p-4 text-left">
         <span className="flex items-center gap-1 text-xs text-tab"><Icon name={icons[i.group]} size={16}/>{c.groups[i.group]}</span>
@@ -110,7 +110,7 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
         <small className="mt-auto pt-1 text-tab">{c.check} · {fmt(t.common.questions,{n:2})} ›</small>
       </button>)}
     </div>
-    {!sets.length&&!quick.length&&!full.length&&(mode>=2||(!loading&&!error))&&<button className="glass rounded-2xl p-5" onClick={reset}>{c.none} · {c.reset}</button>}
+    {!sets.length&&!quick.length&&!full.length&&(mode===2||(!loading&&!error))&&<button className="glass rounded-2xl p-5" onClick={reset}>{c.none} · {c.reset}</button>}
     <p className="text-xs text-muted">{t.explore.assessNote}</p>
     <dialog ref={dialog} onClose={()=>{setFrequency(-1);setAnswer(-1)}} aria-labelledby="check-title"
       className="fixed inset-0 m-auto max-h-[90dvh] w-[min(90vw,390px)] rounded-[28px] bg-[var(--bg)] p-6 text-ink backdrop:bg-black/45 backdrop:backdrop-blur-sm">
@@ -132,7 +132,7 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
             </>}
             {quizzes.filter(q=>areas[q.area]===item.group && q.area!=="JAPAN_LIFE").map(q=>
               <Link key={q.slug} className="glass rounded-2xl p-3 text-center text-sm text-tab" href={href("/quiz/"+q.slug)}
-                onClick={()=>dialog.current?.close()}>{c.quiz} · {q.title} ›</Link>)}
+                onClick={()=>dialog.current?.close()}>{q.kind==="SCALE"?multi.mode:c.quiz} · {q.title} ›</Link>)}
             {setsForItem(item.group)&&<button className="btn-primary" onClick={()=>{dialog.current?.close();activate(item.group)}}>{multi.mode} · {setsForItem(item.group)?.title}</button>}
             <button className="btn-primary px-2 text-sm" onClick={()=>dialog.current?.close()}>{quizFlow[locale].end}</button>
             <button className="min-h-11 text-tab" onClick={()=>{setAnswer(-1);focus()}}>{t.common.back}</button>

@@ -62,13 +62,22 @@ export default function QuizIntroPage() {
           </Link>}
           <section className="rounded-[20px] bg-[var(--chip-on)] px-4 py-3 text-sm leading-6">
             <h3 className="font-semibold">{c.how}</h3>
-            <p>{c.scenario}</p><p className="mt-1 text-xs leading-5 text-muted">{c.draft}</p>
+            <p>{quiz.kind==="SCALE"?c.scaleHow:c.scenario}</p><p className="mt-1 text-xs leading-5 text-muted">{c.draft}</p>
           </section>
+          {quiz.dimensions.length>0 && <section aria-labelledby="dims" className="flex flex-col gap-2">
+            <h3 id="dims" className="text-[15px] font-semibold">{c.dims}</h3>
+            <dl className="glass divide-y divide-line rounded-[20px] px-4">
+              {quiz.dimensions.map(d=><div key={d.label} className="py-3">
+                <dt className="text-[15px] font-semibold">{d.label}</dt>
+                <dd className="text-[13px] leading-6 text-muted">{d.about}</dd>
+              </div>)}
+            </dl>
+          </section>}
           <section aria-labelledby="get" className="flex flex-col gap-1.5">
             <h3 id="get" className="text-[15px] font-semibold">
               {t.quiz.youGet}
             </h3>
-            {[t.quiz.get1, t.quiz.get2, t.quiz.get3].map((line) => (
+            {(quiz.kind==="SCALE" ? c.scaleGet : [t.quiz.get1, t.quiz.get2, t.quiz.get3]).map((line) => (
               <p key={line} className="flex gap-2 text-[14px] leading-6 text-muted">
                 <Icon name="check" size={16} className="mt-1 shrink-0 text-accent" />
                 {line}
@@ -94,6 +103,7 @@ export default function QuizIntroPage() {
             {care[locale].retention}
           </p>
           <p className="text-[13px] leading-6 text-soft">{t.quiz.notDiagnosis}</p>
+          {quiz.source && <p className="text-[13px] leading-6 text-soft"><strong className="font-semibold">{c.source}</strong> · {quiz.source}</p>}
 
           {quiz.lastAttemptAt && (
             <Link href={href(`/quiz/${slug}/history`)} className="glass flex min-h-13 items-center justify-between rounded-[18px] px-4 text-[14px]">

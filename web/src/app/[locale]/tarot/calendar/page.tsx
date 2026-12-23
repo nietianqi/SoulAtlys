@@ -76,7 +76,7 @@ function Calendar() {
             return card ? <button key={day} aria-label={day + " " + card.name} disabled={busy} aria-pressed={day === focus?.date}
               onClick={() => { setDate(day); setFailed(false); }}
               className="flex min-h-12 flex-col items-center justify-center rounded-xl font-semibold text-tab aria-pressed:bg-[var(--chip-on)]">
-              {Number(day.slice(-2))}<span className="serif text-[10px] text-accent">{card.roman}</span>
+              {Number(day.slice(-2))}<span className="serif text-[12px] text-accent">{card.roman}</span>
             </button> : <span key={day} className="min-h-12 pt-2 opacity-50">{Number(day.slice(-2))}</span>;
           })}
         </div>

@@ -21,8 +21,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 专业测评（M1 首批三套，每套 6 题）。结果只说“六次选择里每种做法出现几次”，
- * 不给分数、不贴标签；并列就如实显示并列（BRD B03）。
+ * 专业测评，题数不限，分两种：
+ * 情境测评说“每种做法选了几次”，并列就如实显示并列（BRD B03）。
+ * 维度测评按同意度计分，结果说每个维度落在 1–5 的哪个位置，不和别人比较，也不归成类型。
  * 题目和结果文案按请求的语言给出；记录里只存选项序号和各做法次数，换语言后仍能对比。
  */
 @Service
@@ -31,7 +32,7 @@ public class QuizService {
     public static final Set<String> FEEDBACK = Set.of("HELPFUL", "NEUTRAL", "NOT_HELPFUL");
 
     public record Summary(
-            String slug, String title, String direction, String area, String topic, int questionCount, int minutes, String version, String glyph, boolean open) {}
+            String slug, String title, String direction, String area, String topic, int questionCount, int minutes, String version, String glyph, boolean open, String kind) {}
 
     /** 分享到社区的测评结果卡：只有标题和各做法的次数，不含答题记录（PRD T07-6） */
     public record SharedQuiz(String slug, String title, List<Count> counts, List<String> top) {}
@@ -41,6 +42,8 @@ public class QuizService {
     public record Question(String id, String prompt, List<Option> options) {}
 
     public record ReviewerDto(String name, String qualification, String reviewedOn) {}
+
+    public record Dimension(String label, String about) {}
 
     public record Detail(
             String slug,
@@ -56,11 +59,24 @@ public class QuizService {
             String intro,
             ReviewerDto reviewer,
             List<Question> questions,
-            String lastAttemptAt) {}
+            String lastAttemptAt,
+            String kind,
+            /** 维度测评看哪几个方面；情境测评为空 */
+            List<Dimension> dimensions,
+            String source) {}
 
-    public record Count(String key, String label, int count) {}
+    /** score 是维度测评的平均分（1–5，一位小数），情境测评为 null */
+    public record Count(String key, String label, int count, Double score) {}
 
     public record Basis(String question, String choice, String behavior) {}
+
+    /**
+     * 每一项的解读。情境测评按次数从多到少列出每种做法，只说什么时候合适，不写 observation（没选过的做法不能说“你更常”）；
+     * 维度测评按维度列出，只看高分的测评（focus=HIGH）从高到低排；low、high 是两端的说法，position 是这次所在的一档。
+     */
+    public record Reading(
+            String key, String label, String about, int count, Double score, String low, String high, String position,
+            String observation, String condition, String tip) {}
 
     public record Result(
             long attemptId,
@@ -75,17 +91,22 @@ public class QuizService {
             String tip,
             List<Basis> basis,
             boolean saved,
-            String feedback, String feedbackReason, long feedbackVersion) {}
+            String feedback, String feedbackReason, long feedbackVersion,
+            String kind,
+            List<Reading> readings,
+            String source,
+            /** 同方向还可以做的另一套测评，最多一项（PRD F04 推荐关系） */
+            Recommendation next) {}
 
     public record Feedback(String value, String reason, long version) {}
 
     public record HistoryAttempt(long id, String createdAt, String version, List<Count> counts, boolean comparable) {}
 
-    public record Row(String label, int before, int after, int diff) {}
+    public record Row(String label, int before, int after, int diff, Double beforeScore, Double afterScore) {}
 
     public record Comparison(String previousAt, String currentAt, List<Row> rows) {}
 
-    public record History(List<HistoryAttempt> attempts, Comparison comparison) {}
+    public record History(List<HistoryAttempt> attempts, Comparison comparison, String kind) {}
 
     public record Recommendation(String slug, String title, int questionCount, String note) {}
 
@@ -119,7 +140,8 @@ public class QuizService {
         var r = q.reviewer();
         return new Detail(
                 q.slug(), q.title(), q.direction(), q.area(), q.topic(), q.questions().size(), q.minutes(), q.version(), q.glyph(), true,
-                q.intro(), r == null ? null : new ReviewerDto(r.name(), r.qualification(), r.reviewedOn()), questions, last);
+                q.intro(), r == null ? null : new ReviewerDto(r.name(), r.qualification(), r.reviewedOn()), questions, last,
+                kind(q), q.scaled() ? q.behaviors().stream().map(b -> new Dimension(b.label(), b.about())).toList() : List.of(), q.source());
     }
 
     public Result submit(String slug, Viewer viewer, List<Integer> answers, String version, Lang lang) {
@@ -145,7 +167,7 @@ public class QuizService {
         if (!viewer.loggedIn()) viewer.subjectKey(); // 游客必须带设备编号
 
         String key = attemptKey == null ? null : attemptKey.toString();
-        String counts = encode(count(q, answers));
+        String counts = encode(q, count(q, answers));
         String choices = viewer.loggedIn() ? answers.stream().map(String::valueOf).collect(Collectors.joining(",")) : null;
         String client = viewer.loggedIn() ? null : viewer.clientId();
         QuizAttempt attempt = key == null ? null : attempts.findByAttemptKey(key).orElse(null);
@@ -167,14 +189,13 @@ public class QuizService {
         return result(q, attempt, answers, viewer.loggedIn(), lang);
     }
 
-    /** 用某次结果的次数渲染社区结果卡（按读者的语言） */
-    public java.util.Optional<SharedQuiz> sharedCard(String slug, Map<String, Integer> counts, Lang lang) {
-        return content.quiz(slug, lang).map(q -> {
-            List<Count> list = q.behaviors().stream()
-                    .map(b -> new Count(b.key(), b.label(), counts.getOrDefault(b.key(), 0))).toList();
-            int max = list.stream().mapToInt(Count::count).max().orElse(0);
-            return new SharedQuiz(q.slug(), q.title(), list, list.stream().filter(c -> c.count() == max).map(Count::key).toList());
-        });
+    /** 用某次结果渲染社区结果卡（按读者的语言）。scores 和 top 是分享当时算好的，之后加减题目也不会变；旧卡片没存就现算 */
+    public java.util.Optional<SharedQuiz> sharedCard(
+            String slug, Map<String, Integer> counts, Map<String, Double> scores, List<String> top, Lang lang) {
+        return content.quiz(slug, lang).map(q -> new SharedQuiz(q.slug(), q.title(),
+                scores == null ? counts(q, counts, Map.of()) : q.behaviors().stream()
+                        .map(b -> new Count(b.key(), b.label(), counts.getOrDefault(b.key(), 0), scores.get(b.key()))).toList(),
+                top == null ? top(q, counts) : top));
     }
 
     /** 登录用户重新打开自己的某次结果 */
@@ -183,7 +204,7 @@ public class QuizService {
         QuizAttempt a = owned(id, viewer);
         if (a.getAnswers() == null) throw ApiException.notFound("ATTEMPT_NOT_FOUND", "找不到这次测评");
         QuizDef q = content.quiz(a.getQuizSlug(), lang).orElseThrow(() -> ApiException.notFound("QUIZ_NOT_FOUND", "测评不存在"));
-        if (!q.version().equals(a.getQuizVersion())) {
+        if (!sameQuestions(q, a)) {
             throw ApiException.conflict("QUIZ_VERSION_CHANGED", "题目已经更新，旧版本的结果只保留次数");
         }
         List<Integer> answers = Arrays.stream(a.getAnswers().split(",")).map(Integer::valueOf).toList();
@@ -219,9 +240,9 @@ public class QuizService {
         List<HistoryAttempt> items = new ArrayList<>();
         List<QuizAttempt> comparable = new ArrayList<>();
         for (QuizAttempt a : list) {
-            boolean same = q.version().equals(a.getQuizVersion());
+            boolean same = sameQuestions(q, a);
             if (same) comparable.add(a);
-            items.add(new HistoryAttempt(a.getId(), Times.iso(a.getCreatedAt()), a.getQuizVersion(), counts(q, decode(a.getCounts())), same));
+            items.add(new HistoryAttempt(a.getId(), Times.iso(a.getCreatedAt()), a.getQuizVersion(), counts(q, decode(a.getCounts()), sizes(a.getCounts())), same));
         }
         Comparison comparison = null;
         if (comparable.size() >= 2) {
@@ -231,22 +252,24 @@ public class QuizService {
             List<Row> rows = q.behaviors().stream().map(b -> {
                 int before = previous.getOrDefault(b.key(), 0);
                 int after = current.getOrDefault(b.key(), 0);
-                return new Row(b.label(), before, after, after - before);
+                return new Row(b.label(), before, after, after - before, score(q, b.key(), before), score(q, b.key(), after));
             }).toList();
             comparison = new Comparison(
                     Times.iso(comparable.get(1).getCreatedAt()), Times.iso(comparable.get(0).getCreatedAt()), rows);
         }
-        return new History(items, comparison);
+        return new History(items, comparison, kind(q));
     }
 
     /**
-     * 占卜结果页推荐的测评。学业职业、自我认知方向的测评还在准备，先推荐第一套开放的测评。
+     * 占卜结果页推荐的测评。对应方向的测评还没开放时，先推荐第一套开放的测评。
      * 标题和提示语按语言给出。
      */
     public Recommendation recommend(String theme, Lang lang) {
         String slug = theme == null ? null : switch (theme) {
             case "LOVE" -> "intimacy";
             case "PEOPLE" -> "boundaries";
+            case "WORK" -> "work-rhythm";
+            case "SELF" -> "others-opinions";
             default -> null;
         };
         QuizDef q = slug == null ? null : content.quiz(slug, lang).filter(this::isOpen).orElse(null);
@@ -260,16 +283,21 @@ public class QuizService {
         return new Recommendation(q.slug(), q.title(), q.questions().size(), note);
     }
 
+    /** 记录和现在的题目能否对上。加减题目时忘了升级版本，题数也会对不上，不能按现在的题目重算 */
+    private static boolean sameQuestions(QuizDef q, QuizAttempt a) {
+        return q.version().equals(a.getQuizVersion())
+                && (a.getAnswers() == null || a.getAnswers().split(",").length == q.questions().size());
+    }
+
     private Result result(QuizDef q, QuizAttempt attempt, List<Integer> answers, boolean saved, Lang lang) {
         Map<String, Integer> counts = count(q, answers);
-        int max = counts.values().stream().max(Integer::compare).orElse(0);
-        List<String> top = counts.entrySet().stream().filter(e -> e.getValue() == max).map(Map.Entry::getKey).toList();
+        List<String> top = top(q, counts);
 
         String observation;
         String condition;
         String tip;
-        if (top.size() == 1) {
-            ResultText text = q.results().get(top.get(0));
+        if (top.size() <= 1) {
+            ResultText text = top.isEmpty() ? q.balanced() : text(q, top.get(0), counts);
             observation = text.observation();
             condition = text.condition();
             tip = text.tip();
@@ -287,8 +315,77 @@ public class QuizService {
             basis.add(new Basis(question.prompt(), option.label(), q.behavior(option.behavior()).label()));
         }
         return new Result(
-                attempt.getId(), q.slug(), q.title(), q.version(), Times.iso(attempt.getCreatedAt()), counts(q, counts), top,
-                observation, condition, tip, basis, saved, attempt.getFeedback(), attempt.getFeedbackReason(), attempt.getFeedbackVersion());
+                attempt.getId(), q.slug(), q.title(), q.version(), Times.iso(attempt.getCreatedAt()), counts(q, counts, Map.of()), top,
+                observation, condition, tip, basis, saved, attempt.getFeedback(), attempt.getFeedbackReason(), attempt.getFeedbackVersion(),
+                kind(q), readings(q, counts), q.source(), sameArea(q, lang));
+    }
+
+    private static String kind(QuizDef q) {
+        return q.scaled() ? "SCALE" : "CHOICE";
+    }
+
+    private static Double score(QuizDef q, String key, int sum) {
+        return score(q, sum, q.items(key));
+    }
+
+    private static Double score(QuizDef q, int sum, int items) {
+        return q.scaled() ? Math.round(sum * 10.0 / items) / 10.0 : null;
+    }
+
+    private static ResultText text(QuizDef q, String key, Map<String, Integer> counts) {
+        return q.results().get(q.scaled() ? key + "." + q.level(key, counts.getOrDefault(key, 0)) : key);
+    }
+
+    /**
+     * 情境测评取次数最多的做法。维度测评取离中点最远的维度，都居中时为空；
+     * 只看高分的测评取分数最高的几项，没有一项偏高时为空。
+     * 相同就一起列出，不随机挑一个。
+     */
+    static List<String> top(QuizDef q, Map<String, Integer> counts) {
+        // 各维度题数可以不同，所以比平均分。乘上各题数的最小公倍数，用整数比，避免小数误差漏掉并列
+        long common = q.scaled() ? q.behaviors().stream().mapToLong(b -> q.items(b.key())).reduce(1, QuizService::lcm) : 1;
+        java.util.function.ToLongFunction<String> weight = key -> {
+            long n = counts.getOrDefault(key, 0);
+            if (!q.scaled()) return n;
+            long k = q.items(key);
+            return (q.highest() ? n : Math.abs(n - 3 * k)) * (common / k);
+        };
+        List<String> keys = q.behaviors().stream().map(Behavior::key)
+                .filter(k -> {
+                    if (!q.scaled()) return true;
+                    String level = q.level(k, counts.getOrDefault(k, 0));
+                    return q.highest() ? "HIGH".equals(level) : !"MID".equals(level);
+                }).toList();
+        long max = keys.stream().mapToLong(weight).max().orElse(0);
+        return keys.stream().filter(k -> weight.applyAsLong(k) == max).toList();
+    }
+
+    private static long lcm(long a, long b) {
+        return java.math.BigInteger.valueOf(a).divide(java.math.BigInteger.valueOf(a).gcd(java.math.BigInteger.valueOf(b))).longValue() * b;
+    }
+
+    private static List<Reading> readings(QuizDef q, Map<String, Integer> counts) {
+        var list = q.behaviors().stream().map(b -> {
+            int n = counts.getOrDefault(b.key(), 0);
+            ResultText t = text(q, b.key(), counts);
+            boolean s = q.scaled();
+            return new Reading(b.key(), b.label(), b.about(), n, score(q, b.key(), n),
+                    s ? q.results().get(b.key() + ".LOW").label() : null, s ? q.results().get(b.key() + ".HIGH").label() : null,
+                    t.label(), s ? t.observation() : null, t.condition(), t.tip());
+        });
+        if (q.scaled() && !q.highest()) return list.toList();
+        return list.sorted(java.util.Comparator.comparingDouble(
+                (Reading r) -> q.scaled() ? (double) r.count() / q.items(r.key()) : r.count()).reversed()).toList();
+    }
+
+    /** 同方向的下一套，最后一套之后回到第一套，这样每一套都推荐得到 */
+    private Recommendation sameArea(QuizDef q, Lang lang) {
+        var same = content.quizzes(lang).stream()
+                .filter(x -> x.area().equals(q.area()) && (x.slug().equals(q.slug()) || isOpen(x))).toList();
+        int at = same.stream().map(QuizDef::slug).toList().indexOf(q.slug());
+        if (same.size() < 2 || at < 0) return null;
+        var next = same.get((at + 1) % same.size());
+        return new Recommendation(next.slug(), next.title(), next.questions().size(), null);
     }
 
     private QuizAttempt owned(long id, Viewer viewer) {
@@ -322,32 +419,49 @@ public class QuizService {
     }
 
     private Summary summary(QuizDef q) {
-        return new Summary(q.slug(), q.title(), q.direction(), q.area(), q.topic(), q.questions().size(), q.minutes(), q.version(), q.glyph(), isOpen(q));
+        return new Summary(q.slug(), q.title(), q.direction(), q.area(), q.topic(), q.questions().size(), q.minutes(), q.version(), q.glyph(), isOpen(q), kind(q));
     }
 
     private static Map<String, Integer> count(QuizDef q, List<Integer> answers) {
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (Behavior b : q.behaviors()) counts.put(b.key(), 0);
         for (int i = 0; i < answers.size(); i++) {
-            String key = q.questions().get(i).options().get(answers.get(i)).behavior();
-            counts.merge(key, 1, Integer::sum);
+            var option = q.questions().get(i).options().get(answers.get(i));
+            counts.merge(option.behavior(), option.value(), Integer::sum);
         }
         return counts;
     }
 
-    private static List<Count> counts(QuizDef q, Map<String, Integer> counts) {
-        return q.behaviors().stream().map(b -> new Count(b.key(), b.label(), counts.getOrDefault(b.key(), 0))).toList();
+    /** sizes 是作答当时各维度的题数，没有的按现在的题数算 */
+    private static List<Count> counts(QuizDef q, Map<String, Integer> counts, Map<String, Integer> sizes) {
+        return q.behaviors().stream().map(b -> {
+            int n = counts.getOrDefault(b.key(), 0);
+            return new Count(b.key(), b.label(), n, score(q, n, sizes.getOrDefault(b.key(), q.items(b.key()))));
+        }).toList();
     }
 
-    private static String encode(Map<String, Integer> counts) {
-        return counts.entrySet().stream().map(e -> e.getKey() + ":" + e.getValue()).collect(Collectors.joining(","));
+    /** 情境测评存“做法:次数”；维度测评存“维度:总分/题数”，以后加减题目时旧记录的平均分不变 */
+    private static String encode(QuizDef q, Map<String, Integer> counts) {
+        return counts.entrySet().stream()
+                .map(e -> e.getKey() + ":" + e.getValue() + (q.scaled() ? "/" + q.items(e.getKey()) : ""))
+                .collect(Collectors.joining(","));
     }
 
     private static Map<String, Integer> decode(String text) {
+        return numbers(text, 0);
+    }
+
+    private static Map<String, Integer> sizes(String text) {
+        return numbers(text, 1);
+    }
+
+    private static Map<String, Integer> numbers(String text, int at) {
         Map<String, Integer> map = new LinkedHashMap<>();
         for (String part : text.split(",")) {
             String[] kv = part.split(":");
-            if (kv.length == 2) map.put(kv[0], Integer.parseInt(kv[1]));
+            if (kv.length != 2) continue;
+            String[] n = kv[1].split("/");
+            if (n.length > at) map.put(kv[0], Integer.parseInt(n[at]));
         }
         return map;
     }

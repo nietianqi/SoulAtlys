@@ -165,7 +165,12 @@ class RecordsFlowTest {
         mvc.perform(post("/api/entries/" + ended + "/end").header("Authorization", me))
                 .andExpect(jsonPath("$.remindAt").doesNotExist());
 
-        clock.advance(Duration.ofDays(3).plusMinutes(1));
+        // 还差一小时，不能提前发
+        clock.advance(Duration.ofDays(3).minusHours(1));
+        journal.sendDueReminders();
+        mvc.perform(get("/api/entries/" + kept).header("Authorization", me)).andExpect(jsonPath("$.entry.remindAt").value(inThreeDays));
+
+        clock.advance(Duration.ofMinutes(61));
         journal.sendDueReminders();
         journal.sendDueReminders();
 

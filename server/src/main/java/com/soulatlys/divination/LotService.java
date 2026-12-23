@@ -52,12 +52,18 @@ public class LotService {
         return build(number, date, lang);
     }
 
-    /** 签号由“人 + 东京日期”决定，1–24 */
+    /** 签号由“人 + 东京日期”决定，从 1 到签的总数 */
     int numberFor(String subject, LocalDate date) {
-        return Hashes.pick(subject + "|" + date + "|lot", ContentService.LOT_COUNT) + 1;
+        return Hashes.pick(subject + "|" + date + "|lot", content.lots(Lang.DEFAULT).size()) + 1;
+    }
+
+    /** 当天换过签文、签变少时，已抽的签号可能超出范围，绕回去取 */
+    private LotDef lot(int number, Lang lang) {
+        var lots = content.lots(lang);
+        return lots.get((number - 1) % lots.size());
     }
 
     private DailyLot build(int number, LocalDate date, Lang lang) {
-        return new DailyLot(date.toString(), content.lots(lang).get(number - 1), quizzes.recommend(null, lang));
+        return new DailyLot(date.toString(), lot(number, lang), quizzes.recommend(null, lang));
     }
 }

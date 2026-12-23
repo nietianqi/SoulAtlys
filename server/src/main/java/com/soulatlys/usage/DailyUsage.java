@@ -34,12 +34,6 @@ public class DailyUsage {
 
     protected DailyUsage() {}
 
-    public DailyUsage(String subjectKey, String kind, LocalDate tokyoDate) {
-        this.subjectKey = subjectKey;
-        this.kind = kind;
-        this.tokyoDate = tokyoDate;
-    }
-
     public String getKind() {
         return kind;
     }

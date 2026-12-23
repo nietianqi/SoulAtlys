@@ -58,6 +58,11 @@ public class CommunityController {
         return community.detail(viewer, id, lang);
     }
 
+    @GetMapping("/card")
+    public CommunityService.CardView card(Viewer viewer, CommunityService.NewCard card, Lang lang) {
+        return community.previewCard(viewer, card, lang);
+    }
+
     @PostMapping("/posts")
     public CommunityService.Created create(Viewer viewer, @RequestBody CommunityService.NewPost req, Lang lang) {
         return community.create(viewer, req, lang);

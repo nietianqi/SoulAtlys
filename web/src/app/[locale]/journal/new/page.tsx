@@ -9,7 +9,7 @@ import { emptyText, EntryFields, hasContent, ReminderField, reminderBody, remind
 import { TopBar } from "@/components/shell/TopBar";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
-import { parse, scratch, useBrowserValue } from "@/lib/hooks";
+import { parse, scratch, useBrowserValue, useFormRound } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { errorText } from "@/lib/talk";
 import type { JournalSaved, JournalSource } from "@/lib/types";
@@ -24,12 +24,15 @@ const DRAFT = "journalDraft";
 export default function JournalNewPage() {
   const source = useBrowserValue(() => scratch.raw("journalSource"));
   const draft = useBrowserValue(() => scratch.raw(DRAFT));
-  if (source === undefined || draft === undefined) return <main className="min-h-dvh" />;
+  const { user, ready } = useSession();
+  const [round, done] = useFormRound();
+  if (source === undefined || draft === undefined || !ready) return <main className="min-h-dvh" />;
   const d = parse<Draft>(draft);
-  return <JournalEditor source={parse<Source>(source)} draft={d?.text ? d : null} />;
+  // 换了账号或带来新的草稿时也重新开始，不显示上一个人写的内容
+  return <JournalEditor key={[user?.id, round, d?.clientKey].join()} source={parse<Source>(source)} draft={d?.text ? d : null} onSaved={done} />;
 }
 
-function JournalEditor({ source, draft }: { source: Source | null; draft: Draft | null }) {
+function JournalEditor({ source, draft, onSaved }: { source: Source | null; draft: Draft | null; onSaved: () => void }) {
   const { t, href } = useI18n();
   const router = useRouter();
   const { user, ready } = useSession();
@@ -60,6 +63,7 @@ function JournalEditor({ source, draft }: { source: Source | null; draft: Draft 
         method: "POST",
         body: { clientKey, ...textBody(text), ...remind, sourceKind: source?.kind ?? null, sourceLabel: source?.label ?? null },
       });
+      onSaved();
       scratch.remove(DRAFT);
       scratch.remove("journalSource");
       if (r.crisis) {

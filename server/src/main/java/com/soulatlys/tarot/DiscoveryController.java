@@ -36,8 +36,10 @@ public class DiscoveryController {
         this.usage = usage;
     }
 
-    public record Spread(String day, boolean sample, boolean eligible, List<TarotService.Card> cards) {}
-    public record Outlook(String start, String end, String sign, String focus, String love, String work, String step) {}
+    /** notes 和 cards 一一对应：现状写要留意的地方，感受写和自己的关系，下一步写今天可以做的事 */
+    public record Spread(String day, boolean sample, boolean eligible, List<TarotService.Card> cards, List<String> notes) {}
+    /** theme、overview、love、work、step 来自本期主题；focus 是这个星座的相处提示 */
+    public record Outlook(String start, String end, String sign, String theme, String overview, String focus, String love, String work, String step) {}
 
     private boolean allowed(Viewer viewer) {
         return props.stage() >= 4 && viewer.loggedIn() && db.sql("""
@@ -47,8 +49,9 @@ public class DiscoveryController {
 
     private Spread spread(LocalDate day, String detail, boolean eligible, Lang lang) {
         var indexes = detail == null ? List.of(17, 6, 14) : Arrays.stream(detail.split(",")).map(Integer::parseInt).toList();
-        return new Spread(day.toString(), detail == null, eligible,
-                indexes.stream().map(i -> TarotService.Card.of(content.tarot(lang).get(i))).toList());
+        var cards = indexes.stream().map(content.tarot(lang)::get).toList();
+        return new Spread(day.toString(), detail == null, eligible, cards.stream().map(TarotService.Card::of).toList(),
+                List.of(cards.get(0).watch(), cards.get(1).themes().get("SELF"), cards.get(2).act()));
     }
 
     @GetMapping("/tarot/spread")
@@ -93,9 +96,11 @@ public class DiscoveryController {
         };
         var end = period.equals("week") ? start.plusDays(6) : start.with(TemporalAdjusters.lastDayOfMonth());
         long cycle = period.equals("week") ? start.toEpochDay() / 7 : start.getYear() * 12L + start.getMonthValue();
-        int index = Math.floorMod(cycle + content.zodiac(lang).indexOf(z) * 5, 24);
-        var text = content.lots(lang).get(index);
-        return new Outlook(start.toString(), end.toString(), z.name(), z.profile().tip(),
+        var texts = content.outlook(lang);
+        // 十二星座错开取，段数不限。段数是 5 的倍数时每次错开 5 段会撞上，改成错开 1 段
+        int step = texts.size() % 5 == 0 ? 1 : 5;
+        var text = texts.get(Math.floorMod(cycle + content.zodiac(lang).indexOf(z) * step, texts.size()));
+        return new Outlook(start.toString(), end.toString(), z.name(), text.theme(), text.overview(), z.profile().tip(),
                 text.people(), text.work(), text.step());
     }
 }

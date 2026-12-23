@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Orb, RollingNumber } from "@/components/divination/fx/Orb";
 import { ProfileSections } from "@/components/divination/ProfileSections";
 import { ResultExits } from "@/components/divination/ResultExits";
 import { Icon } from "@/components/icons";
@@ -84,7 +85,7 @@ export default function NumerologyPage() {
   );
 
   return (
-    <main className="relative flex min-h-dvh flex-col">
+    <main className="relative flex min-h-dvh flex-col overflow-x-clip">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[360px] bg-[radial-gradient(70%_60%_at_50%_20%,rgba(120,136,230,0.26),transparent_70%)] night:bg-[radial-gradient(60%_50%_at_50%_20%,rgba(220,182,117,0.14),transparent_70%)]" />
       <TopBar title={t.numerology.title} backHref={href("/explore#tarot")} onBack={result ? () => show(null) : undefined} />
 
@@ -164,9 +165,9 @@ export default function NumerologyPage() {
           </span>
           <div className="flex flex-col items-center gap-1">
             <span className="text-[13px] text-muted">{t.numerology.yourNumber}</span>
-            <span className="serif flex size-[112px] items-center justify-center rounded-full bg-[linear-gradient(160deg,var(--hero-from),var(--hero-to))] text-[52px] font-bold text-[#f3dfaa] shadow-[0_14px_36px_rgba(40,50,120,0.3)] ring-2 ring-[#d9b878]/60">
-              {result.number}
-            </span>
+            <Orb className="size-[112px] font-bold">
+              <RollingNumber value={result.number} />
+            </Orb>
             {profile.data && (
               <h2
                 className="serif mt-2 text-center font-bold tracking-[0.12em]"
@@ -188,7 +189,7 @@ export default function NumerologyPage() {
           )}
           {profile.data && (
             <>
-              <ProfileSections profile={profile.data.profile} />
+              <ProfileSections profile={profile.data.profile} detail={profile.data.detail} />
               <ResultExits
                 recommendation={profile.data.recommendation}
                 journal={{

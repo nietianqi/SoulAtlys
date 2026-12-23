@@ -5,11 +5,11 @@
     "direction": "情感关系",
     "area": "LOVE",
     "topic": "亲密关系",
-    "minutes": 3,
-    "version": "v1",
+    "minutes": 7,
+    "version": "v3",
     "glyph": "亲",
     "open": true,
-    "intro": "六个关于联系和等待的日常场景。看看在关系里感到不确定时，你更常怎么做。",
+    "intro": "一些关于联系和等待的日常场景。看看在关系里感到不确定时，你更常怎么做。",
     "reviewer": null,
     "behaviors": [
       {
@@ -133,6 +133,186 @@
             "behavior": "WAIT"
           }
         ]
+      },
+      {
+        "id": "q7",
+        "prompt": "你发了一段很长的心里话，对方只回了一个表情：",
+        "options": [
+          {
+            "label": "接着问对方看完是怎么想的",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "说想听听对方的想法，问什么时候方便",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "先放着，看对方之后会不会提起",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "纪念日快到了，对方一直没提：",
+        "options": [
+          {
+            "label": "直接问对方是不是忘了",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "提议一起定那天怎么过",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "先不说，看对方记不记得",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "通话时，对方听起来有点心不在焉：",
+        "options": [
+          {
+            "label": "当场问对方怎么了",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "问要不要换个时间再打",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "早点挂电话，让对方休息",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "对方更新了动态，却没回你的消息：",
+        "options": [
+          {
+            "label": "马上问对方为什么不回",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "和对方说好，忙的时候怎么简单报个信",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "不提这件事，等对方回复",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "约好晚上通话，过了时间电话还没来：",
+        "options": [
+          {
+            "label": "马上打过去，问在忙什么",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "发消息问改到几点合适",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "先做别的，等对方打来",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "对方说最近压力很大，想少聊一点：",
+        "options": [
+          {
+            "label": "追问到底发生了什么",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "商量这段时间怎么联系比较轻松",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "让对方安静几天，等对方来找你",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "你想让关系更进一步，对方说“还没想好”：",
+        "options": [
+          {
+            "label": "问清楚对方在犹豫什么",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "约个时间，到时候再一起谈",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "不再提，等对方想清楚",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "同一次见面，对方已经改了两次时间：",
+        "options": [
+          {
+            "label": "问对方是不是不太想见",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "请对方挑一个确定能来的日子",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "说等对方有空再约",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "对方提到一位你不认识的朋友，之后没再多说：",
+        "options": [
+          {
+            "label": "接着问那是谁、怎么认识的",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "提议下次一起见个面",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "先不问，等对方自己说",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "每天都有的晚安消息，今天没有来：",
+        "options": [
+          {
+            "label": "再发一条，问对方睡了没有",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "第二天商量，太累的时候怎么说一声",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "想着对方大概睡着了，明天再聊",
+            "behavior": "WAIT"
+          }
+        ]
       }
     ],
     "results": {
@@ -164,11 +344,11 @@
     "direction": "人际关系",
     "area": "PEOPLE",
     "topic": "边界感",
-    "minutes": 3,
-    "version": "v1",
+    "minutes": 7,
+    "version": "v3",
     "glyph": "界",
     "open": true,
-    "intro": "六个关于请求和拒绝的场景，大多发生在职场、朋友和家人之间。看看遇到为难的事，你更常怎么回应。",
+    "intro": "一些关于请求和拒绝的场景，大多发生在职场、朋友和家人之间。看看遇到为难的事，你更常怎么回应。",
     "reviewer": null,
     "behaviors": [
       {
@@ -292,6 +472,186 @@
             "behavior": "ACCEPT"
           }
         ]
+      },
+      {
+        "id": "q7",
+        "prompt": "朋友第三次临时取消了约会：",
+        "options": [
+          {
+            "label": "告诉对方这样让你为难",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "问问对方最近是不是有什么情况",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "说没关系，再约下一次",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "同事问起你不想聊的私事：",
+        "options": [
+          {
+            "label": "说这个你不太想聊",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先问对方为什么想知道",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "不好不答，简单说一点",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "朋友请你帮忙介绍工作，你没什么把握：",
+        "options": [
+          {
+            "label": "说这次帮不上忙",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先问清对方的条件和期待",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "先答应帮着问问",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "合住的人常常用你的东西：",
+        "options": [
+          {
+            "label": "说清楚哪些东西不方便共用",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先问对方知不知道那是你的",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "算了，多买一点放着",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "休息日，上司发消息请你改一份文件：",
+        "options": [
+          {
+            "label": "回复说上班后再处理",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先问清楚有多急、要改多少",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "打开电脑，先改了再说",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "朋友想把你说过的心事讲给别人听：",
+        "options": [
+          {
+            "label": "说这件事不希望传出去",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先问对方想告诉谁、为什么",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "有点介意，还是说没关系",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "理发时，店员一直推荐更贵的套餐：",
+        "options": [
+          {
+            "label": "说今天只做原来定好的",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先问清楚差在哪里",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "不好意思拒绝，就换成贵的",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "亲戚请你从日本带一大堆东西回去：",
+        "options": [
+          {
+            "label": "说这次带不了",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先问清楚有多少、什么时候要",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "先答应，再想怎么带",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "活动的组织者想让你当下一届负责人：",
+        "options": [
+          {
+            "label": "说这次不接",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先问清楚要做哪些事、花多少时间",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "大家都看着你，就先接下来",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "刚认识的人想加你的私人账号：",
+        "options": [
+          {
+            "label": "说这个账号只加熟人",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "先问对方想聊哪方面的事",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "觉得拒绝不礼貌，就加了",
+            "behavior": "ACCEPT"
+          }
+        ]
       }
     ],
     "results": {
@@ -323,11 +683,11 @@
     "direction": "在日生活",
     "area": "JAPAN_LIFE",
     "topic": "生活节奏",
-    "minutes": 3,
-    "version": "v1",
+    "minutes": 7,
+    "version": "v3",
     "glyph": "律",
     "open": true,
-    "intro": "六个在日本生活的日常场景，从休息日到长假。看看你更常用什么方式安顿自己。",
+    "intro": "一些在日本生活的日常场景，从休息日到长假。看看你更常用什么方式安顿自己。",
     "reviewer": null,
     "behaviors": [
       {
@@ -451,6 +811,186 @@
             "behavior": "FAMILIAR"
           }
         ]
+      },
+      {
+        "id": "q7",
+        "prompt": "换季的时候，你更想：",
+        "options": [
+          {
+            "label": "去看看当季的祭典或花火大会",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "换好被子和衣服，把家里收拾一遍",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "煮一道从小吃惯的菜",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "在超市看到没见过的食材：",
+        "options": [
+          {
+            "label": "买回去试着做做看",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "照购物清单买，买完就走",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "还是拿平时买的那些",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "附近的公民馆贴出了体验课的通知：",
+        "options": [
+          {
+            "label": "挑一个没接触过的去试试",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "时间固定、能排进日程的就去",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "有认识的人一起才会去",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "下班或放学路上，还有一点时间：",
+        "options": [
+          {
+            "label": "提前一站下车，走走没走过的路",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "按平时的路线回家，把该做的事做完",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "去常去的那家店坐一会儿",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "突然下雨，原来的出门计划取消了：",
+        "options": [
+          {
+            "label": "改去一家没去过的美术馆",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "在家把要洗的、要整理的做完",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "窝在家里看常看的节目",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "邻居在走廊里和你打招呼：",
+        "options": [
+          {
+            "label": "停下来多聊几句，问问附近的事",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "礼貌回应，然后照常出门",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "点点头，还是和熟人聊天更自在",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "想把日语学得更好时，你更常：",
+        "options": [
+          {
+            "label": "去语言交流会找人说话",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "每天固定学一会儿",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "重看喜欢的剧，跟着学",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "有一天可以提早下班或下课：",
+        "options": [
+          {
+            "label": "临时起意，搭车去没去过的站",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "去超市和药妆店，把要买的买齐",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "约老朋友在老地方吃饭",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "年底街上很热闹的时候：",
+        "options": [
+          {
+            "label": "去看灯饰，逛逛市集",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "做大扫除，把一年的事情理一遍",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "和家人视频，或者做一顿家乡菜",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "常去的店突然关门了：",
+        "options": [
+          {
+            "label": "趁机找找附近的新店",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "查好替代的店，记进常用清单",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "有点失落，去另一家熟悉的店",
+            "behavior": "FAMILIAR"
+          }
+        ]
       }
     ],
     "results": {
@@ -474,6 +1014,3510 @@
       "observation": "你在{labels}上选的次数一样多，生活节奏会随状态变化。",
       "condition": "并列说明你会根据精力和环境，换着用不同的方式安顿自己。",
       "tip": "回看每一题的依据，想想精力好和累的时候，你分别会怎么选。"
+    }
+  },
+  {
+    "slug": "others-opinions",
+    "title": "我有多在意别人的评价",
+    "direction": "自我认知",
+    "area": "SELF",
+    "topic": "自我评价",
+    "minutes": 7,
+    "version": "v3",
+    "glyph": "评",
+    "open": true,
+    "intro": "一些听到评价、或者猜别人怎么想的场景。看看这些时候，你更常先做什么。",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "CHECK",
+        "label": "先问清对方的意思"
+      },
+      {
+        "key": "OWN",
+        "label": "先看自己的标准"
+      },
+      {
+        "key": "ADJUST",
+        "label": "先照对方的想法改"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "你穿了一件新衣服，朋友说“这个颜色好像不太适合你”：",
+        "options": [
+          {
+            "label": "问朋友觉得哪里不搭",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "自己喜欢，就继续穿",
+            "behavior": "OWN"
+          },
+          {
+            "label": "之后不太穿这件了",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "会议上，你的提案只得到一句“再想想”：",
+        "options": [
+          {
+            "label": "会后问对方具体担心哪一点",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "对照最初的目标，看看还缺什么",
+            "behavior": "OWN"
+          },
+          {
+            "label": "猜对方想要的方向，马上重写一版",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "发在社交平台的照片没什么人点赞：",
+        "options": [
+          {
+            "label": "问问熟悉的朋友怎么看",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "想起拍照时的心情，留着它",
+            "behavior": "OWN"
+          },
+          {
+            "label": "删掉，或者换一张更受欢迎的",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "有人当面夸你某件事做得好：",
+        "options": [
+          {
+            "label": "问对方最喜欢哪个部分",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "说声谢谢，自己也清楚做得怎么样",
+            "behavior": "OWN"
+          },
+          {
+            "label": "开始担心下次达不到对方的期待",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "你想换一个方向发展，身边的人说“不太稳定吧”：",
+        "options": [
+          {
+            "label": "请对方说说具体担心什么",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "把自己看重的几条写下来再比较",
+            "behavior": "OWN"
+          },
+          {
+            "label": "先把这个想法放下",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "聚会结束后，你觉得有句话说得不太合适：",
+        "options": [
+          {
+            "label": "找当时在场的人确认一下",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "回想自己本来想表达什么，然后放下",
+            "behavior": "OWN"
+          },
+          {
+            "label": "下次聚会尽量少说一点",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q7",
+        "prompt": "面试没通过，对方没有说明理由：",
+        "options": [
+          {
+            "label": "写信问问能不能告诉你原因",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "回头看看自己准备得怎么样",
+            "behavior": "OWN"
+          },
+          {
+            "label": "猜对方不喜欢哪里，把简历大改一遍",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "你做的菜，对方只吃了几口：",
+        "options": [
+          {
+            "label": "问问是不是不合口味",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "自己尝一尝，觉得好吃就行",
+            "behavior": "OWN"
+          },
+          {
+            "label": "下次换成对方爱吃的",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "朋友说你最近“变了”：",
+        "options": [
+          {
+            "label": "问对方指的是哪方面",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "想想这些变化是不是自己想要的",
+            "behavior": "OWN"
+          },
+          {
+            "label": "试着变回以前的样子",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "你写的文章下面有一条批评：",
+        "options": [
+          {
+            "label": "回复问对方具体指哪一段",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "看看说得有没有道理，再决定改不改",
+            "behavior": "OWN"
+          },
+          {
+            "label": "先按那条意见改掉",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "上司看完你的报告，只说了声“嗯”：",
+        "options": [
+          {
+            "label": "问有没有需要改的地方",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "对照要求，确认自己都做到了",
+            "behavior": "OWN"
+          },
+          {
+            "label": "觉得对方不满意，赶紧再改一遍",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "朋友都说某部电影很无聊，你却很喜欢：",
+        "options": [
+          {
+            "label": "问他们觉得哪里无聊",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "说自己很喜欢，也说说理由",
+            "behavior": "OWN"
+          },
+          {
+            "label": "跟着说确实一般",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "你说话时，对方一直在看手机：",
+        "options": [
+          {
+            "label": "问对方现在方不方便听",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "把想说的重点说完就好",
+            "behavior": "OWN"
+          },
+          {
+            "label": "觉得自己讲得无趣，很快停下来",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "家人说你的房间布置得“怪怪的”：",
+        "options": [
+          {
+            "label": "问他们觉得哪里怪",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "自己住着舒服，就保持原样",
+            "behavior": "OWN"
+          },
+          {
+            "label": "照他们说的重新摆",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "同事的意见和你的做法正好相反：",
+        "options": [
+          {
+            "label": "请对方举个具体的例子",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "两种做法都想一遍，再自己决定",
+            "behavior": "OWN"
+          },
+          {
+            "label": "改成同事说的做法",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "你在群里发言以后，没有人接话：",
+        "options": [
+          {
+            "label": "私下问一个朋友，是不是没说清楚",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "觉得大家在忙，说出来了就好",
+            "behavior": "OWN"
+          },
+          {
+            "label": "之后先看别人说什么，再开口",
+            "behavior": "ADJUST"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "CHECK": {
+        "observation": "听到评价时，你更常先弄清楚对方到底在说什么。",
+        "condition": "对方愿意细说时，你能拿到有用的信息；如果每一句都要确认，自己也会累。",
+        "tip": "下次想追问前，先挑一条你真的打算用上的意见，只问这一条。"
+      },
+      "OWN": {
+        "observation": "听到评价时，你更常先回到自己的目标和感受。",
+        "condition": "这能让你不被一句话带着走；对方提到你没看见的事实时，值得多停一会儿。",
+        "tip": "下次听到不同意见，先写一句“对方说的里面，哪一点是事实”。"
+      },
+      "ADJUST": {
+        "observation": "听到评价时，你更常先调整自己，让对方满意。",
+        "condition": "这会让合作变得顺畅；改得太快时，你可能还没想清楚自己要什么。",
+        "tip": "这周遇到一个小评价，先等一天，再决定要不要改。"
+      }
+    },
+    "tie": {
+      "observation": "你在{labels}上选的次数一样多，怎么对待评价要看是谁说的、说的是什么。",
+      "condition": "并列说明你会按关系远近和事情轻重换着用不同的办法。",
+      "tip": "回看每一题的依据，想想谁的评价最容易让你马上改变主意。"
+    }
+  },
+  {
+    "slug": "stress-sources",
+    "title": "我的压力来源",
+    "direction": "情绪状态",
+    "area": "EMOTION",
+    "topic": "压力与应对",
+    "minutes": 7,
+    "version": "v3",
+    "glyph": "压",
+    "open": true,
+    "intro": "一些有点累、有点紧的日常时刻。看看压力更常从哪里来。这是自我观察，不是健康检查。",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "TASKS",
+        "label": "事情太多"
+      },
+      {
+        "key": "PEOPLE",
+        "label": "和人相处"
+      },
+      {
+        "key": "UNKNOWN",
+        "label": "结果不确定"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "睡前脑子停不下来时，你更常在想：",
+        "options": [
+          {
+            "label": "明天还有哪些事没做完",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "今天说过的话，对方会怎么想",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "还没有结果的事会往哪边走",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "周日晚上提不起劲，多半是因为：",
+        "options": [
+          {
+            "label": "下周的安排已经排满了",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "要见到让你紧张的人",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "不知道下周又会冒出什么事",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "手机突然响起工作或学校的消息，你先想到：",
+        "options": [
+          {
+            "label": "又多了一件要赶的事",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "是不是自己哪里让人不满意",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "是不是有什么变动",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "收到一封看不太懂的日文信，你先觉得：",
+        "options": [
+          {
+            "label": "又要腾出时间去办手续",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "得麻烦别人帮忙看，有点不好意思",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "不知道会有什么影响，心里没底",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "朋友约你周末见面，你有点犹豫，是因为：",
+        "options": [
+          {
+            "label": "本来想用周末补上没做完的事",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "见面时要一直顾着对方的心情",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "还没定去哪里、几点结束",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "如果这周能拿掉一件事，你最想拿掉：",
+        "options": [
+          {
+            "label": "一项快到截止时间的任务",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "一场不得不去的应酬",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "一个一直等不到的答复",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q7",
+        "prompt": "早上醒来觉得身体很沉，你先想到：",
+        "options": [
+          {
+            "label": "今天要做的事排得很满",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "今天要见谁、该怎么应对",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "今天会不会又有突然的变化",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "出门旅行的前一天，你最放不下的是：",
+        "options": [
+          {
+            "label": "行李和手续还没弄完",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "怕同行的人玩得不开心",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "担心天气或车次出问题",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "等一个重要结果时，最难受的是：",
+        "options": [
+          {
+            "label": "等的时候，别的事也得照常做",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "不知道怎么回应别人的关心",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "一直在想会是哪种结果",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "让你觉得“终于能松口气”的，通常是：",
+        "options": [
+          {
+            "label": "待办的事都做完了",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "不用再顾着别人的反应了",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "一直悬着的事有了答案",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "假期最后一天，你最惦记的是：",
+        "options": [
+          {
+            "label": "积了几天的事要补",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "又要回到那些人际关系里",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "不知道回去后会有什么变动",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "开会前觉得紧张，多半是因为：",
+        "options": [
+          {
+            "label": "资料还没准备完",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "怕被人当场追问",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "不知道会谈成什么样",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "日历上写着明天有一场面谈，你先想到：",
+        "options": [
+          {
+            "label": "又要挤出半天时间",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "要和不熟的人说自己的事",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "不知道对方会给什么答复",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "搬家或换工作时，最累的是：",
+        "options": [
+          {
+            "label": "手续一件接一件",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "要重新认识一圈人",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "不知道新环境适不适合自己",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "和家人通完电话，心里有点沉，通常是因为：",
+        "options": [
+          {
+            "label": "又多了几件要帮忙办的事",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "担心自己说的话让他们难过",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "家里的事还没有定下来",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "有人问你“最近忙吗”，你脑子里先冒出的是：",
+        "options": [
+          {
+            "label": "一长串还没做的事",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "最近要应付的几个人",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "几件还在等消息的事",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "TASKS": {
+        "observation": "让你绷紧的，更常是要做的事太多、时间不够。",
+        "condition": "把事情写下来、排先后，通常能松一点；如果总量本来就超了，排得再好也会累。",
+        "tip": "今晚只写三件明天要做的事，再划掉其中一件，或者改到后天。"
+      },
+      "PEOPLE": {
+        "observation": "让你绷紧的，更常是和人相处时的顾虑和期待。",
+        "condition": "在意别人说明你重视关系；一直猜对方怎么想，会让自己很难休息。",
+        "tip": "选一个你常常猜的人，把猜测改成一句能直接问出口的话。"
+      },
+      "UNKNOWN": {
+        "observation": "让你绷紧的，更常是还没有结果、说不准的事。",
+        "condition": "能打听到的信息先打听，会踏实一些；有些事只能等，这时把注意力放回今天更有用。",
+        "tip": "把担心的事分成两栏：“我能做的”和“只能等的”，今天只做第一栏里的一件。"
+      }
+    },
+    "tie": {
+      "observation": "你在{labels}上选的次数一样多，压力不只从一个地方来。",
+      "condition": "并列说明不同的日子里，让你绷紧的事不一样。",
+      "tip": "这周每天睡前记一个词：今天的压力来自事情、人，还是不确定。"
+    }
+  },
+  {
+    "slug": "parents-distance",
+    "title": "我和父母之间的距离",
+    "direction": "家庭亲子",
+    "area": "FAMILY",
+    "topic": "家庭边界",
+    "minutes": 7,
+    "version": "v3",
+    "glyph": "家",
+    "open": true,
+    "intro": "一些和父母相处的场景，只看你自己的做法，不评价父母。如果是其他家人把你带大，可以想着他们作答。面向成年人。",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "SHARE",
+        "label": "主动说近况"
+      },
+      {
+        "key": "SCOPE",
+        "label": "说清自己决定的部分"
+      },
+      {
+        "key": "KEEP",
+        "label": "先不提"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "父母问起你的工作或收入：",
+        "options": [
+          {
+            "label": "把大致情况讲给他们听",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "说目前挺稳定，具体数字想自己留着",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "用一句“还行”带过去",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "你打算做一个他们可能不赞成的决定：",
+        "options": [
+          {
+            "label": "早早告诉他们，一起聊聊",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "告诉他们已经决定了，也说明理由",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "等事情定了再说，或者先不提",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "视频通话时，父母说起别人家的孩子：",
+        "options": [
+          {
+            "label": "接着说说自己最近在忙什么",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "说不太想被拿来比较，换个话题",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "听着，等他们说完",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "你最近过得不太顺：",
+        "options": [
+          {
+            "label": "打电话说说自己的心情",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "说遇到点事，想先自己处理，需要时再开口",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "说一切都好，免得他们担心",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "父母想来你住的地方待一阵子：",
+        "options": [
+          {
+            "label": "一起商量日期，安排想去的地方",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "说清能住几天、哪些时间自己要工作",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "先含糊答应，之后再慢慢想",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "长假要不要回家，你们的想法不一样：",
+        "options": [
+          {
+            "label": "说出自己的为难，也问问他们的期待",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "提出自己做得到的安排，比如回去三天",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "拖到最后再决定",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q7",
+        "prompt": "父母问你有没有在交往的人：",
+        "options": [
+          {
+            "label": "把现在的情况说给他们听",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "说有进展会告诉他们，现在想自己慢慢来",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "笑一笑，把话题带过去",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "父母寄来一大箱你用不上的东西：",
+        "options": [
+          {
+            "label": "打电话道谢，也聊聊平时都用些什么",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "道谢，并请他们下次寄之前先问一声",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "道谢，东西先收着，不多说",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "父母把你的照片发到了家族群里：",
+        "options": [
+          {
+            "label": "顺着聊聊照片里的事",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "说以后发之前先问你一下",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "有点在意，不过没有说",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "你身体不舒服，去了一趟医院：",
+        "options": [
+          {
+            "label": "看完就告诉他们情况",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "说已经处理好了，需要帮忙时会开口",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "等好了再说，或者不说",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "父母劝你早点存钱买房：",
+        "options": [
+          {
+            "label": "说说自己现在的打算",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "说这件事自己会安排，需要时再请教",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "答应一声，不往下聊",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "你换了新工作，或者换了学校：",
+        "options": [
+          {
+            "label": "马上告诉他们，讲讲新环境",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "告诉他们结果，说细节想以后慢慢讲",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "等他们问起再说",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "父母在电话里说身体有点不舒服，你很担心：",
+        "options": [
+          {
+            "label": "说出自己的担心，多问几句",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "说清自己能帮的，比如陪着预约",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "只说一句多休息，担心留在心里",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "父母对你的发型或穿着有意见：",
+        "options": [
+          {
+            "label": "讲讲自己为什么喜欢",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "说这个想按自己的喜好来",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "嗯一声，不接这个话题",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "和父母吵了几句之后：",
+        "options": [
+          {
+            "label": "过后打电话，说说自己当时的心情",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "说清哪些事可以谈，哪些事想自己决定",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "过几天照常联系，不提那件事",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "父母问你打算在日本待多久：",
+        "options": [
+          {
+            "label": "把想法和不确定的地方都告诉他们",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "说这两年先在这边，之后的事自己会考虑",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "说“再看看”，换个话题",
+            "behavior": "KEEP"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "SHARE": {
+        "observation": "和父母相处时，你更常主动把近况和心情说出来。",
+        "condition": "他们愿意听的时候，这会让彼此更近；说完觉得被评判时，可以只说到自己舒服的程度。",
+        "tip": "下次通话前，先想好一件想分享的事，和一件今天不想聊的事。"
+      },
+      "SCOPE": {
+        "observation": "和父母相处时，你更常说清哪些事由自己决定。",
+        "condition": "界线清楚能减少反复争执；语气太硬时，他们可能只听到拒绝，没听到理由。",
+        "tip": "下次说“我自己决定”时，再加一句“决定好了会告诉你们”。"
+      },
+      "KEEP": {
+        "observation": "和父母相处时，你更常先把事情放在自己这里。",
+        "condition": "这能避开眼前的争执，也免得他们担心；放得太久，彼此会越来越不了解。",
+        "tip": "这周挑一件不太重要的小事告诉他们，看看说完是什么感觉。"
+      }
+    },
+    "tie": {
+      "observation": "你在{labels}上选的次数一样多，和父母的距离会随事情变化。",
+      "condition": "并列说明你会按话题轻重，决定说多少。",
+      "tip": "回看每一题的依据，想想哪类话题你最愿意说，哪类最想留给自己。"
+    }
+  },
+  {
+    "slug": "work-rhythm",
+    "title": "我的工作节奏",
+    "direction": "学业职业",
+    "area": "WORK",
+    "topic": "工作生活平衡",
+    "minutes": 7,
+    "version": "v3",
+    "glyph": "工",
+    "open": true,
+    "intro": "一些忙起来时的场景，上学的人可以按学习的情况作答。看看你更常怎么安排力气。",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "PLAN",
+        "label": "先排好顺序"
+      },
+      {
+        "key": "PUSH",
+        "label": "一口气做完"
+      },
+      {
+        "key": "PAUSE",
+        "label": "先留出休息"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "下班前突然来了一件不算急的事：",
+        "options": [
+          {
+            "label": "排进明天的计划，回复预计完成的时间",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "留下来做完再走",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "先下班，明天再看",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "一天里有三件事都要交：",
+        "options": [
+          {
+            "label": "先排好先后，一件一件来",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "三件一起推进，加快速度",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "先停五分钟，缓一缓再开始",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "午休时间到了，手上的事还差一点：",
+        "options": [
+          {
+            "label": "记下做到哪里，吃完再继续",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "做完再吃，晚一点也没关系",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "放下，准时去休息",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "休息日收到工作消息：",
+        "options": [
+          {
+            "label": "看一眼急不急，约好上班后处理",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "顺手处理掉，心里才踏实",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "不点开，等上班再看",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "连续忙了两周，终于空下来一天：",
+        "options": [
+          {
+            "label": "把接下来的安排理一理",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "趁有空把积压的事补上",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "什么都不排，好好休息",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "发现这周的事做不完了：",
+        "options": [
+          {
+            "label": "和对方商量哪些可以延后",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "晚上和周末加点时间赶出来",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "先保证睡够，剩下的下周再说",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q7",
+        "prompt": "早上开始工作时，你会先：",
+        "options": [
+          {
+            "label": "列出今天要做的几件事",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "直接从最急的那件开始赶",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "喝杯东西，慢慢进入状态",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "做到一半，怎么也没有进展：",
+        "options": [
+          {
+            "label": "拆成几小步，重新排一下",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "再坚持一会儿，做出来为止",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "起身走走，晚点再看",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "截止时间突然提前了两天：",
+        "options": [
+          {
+            "label": "重新排时间，先定交哪一部分",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "这两天加把劲赶完",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "先睡一觉，精神好了再开始",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "一个大任务终于交出去了：",
+        "options": [
+          {
+            "label": "整理一下，下次可以怎么安排",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "趁着有劲，马上开始下一件",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "给自己放半天假",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "开了一上午的会，自己的事还没动：",
+        "options": [
+          {
+            "label": "看看剩下的时间够做哪几件",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "马上坐下来，一口气赶回来",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "先吃午饭，歇一会儿再说",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "同事都走了，你手上的事还能再做一点：",
+        "options": [
+          {
+            "label": "记下明天从哪里接着做，然后收工",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "趁安静，多做一会儿",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "到点就走，剩下的明天再想",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "感冒刚好，回来发现积了一堆事：",
+        "options": [
+          {
+            "label": "挑出这两天必须做的",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "加快速度，尽快补上",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "先做一半的量，让身体缓过来",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "要学一样新工具或新课程：",
+        "options": [
+          {
+            "label": "定好每天学哪一段",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "找一个周末，一次学完",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "等手头松一点再开始",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "下午三点，开始犯困：",
+        "options": [
+          {
+            "label": "换成不太费脑的事，难的排到明早",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "喝杯咖啡，继续做",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "闭上眼休息十分钟",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "一年里最忙的那个月到了：",
+        "options": [
+          {
+            "label": "提前把日程和分工定好",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "咬咬牙，先冲过去",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "先把休息的日子空出来",
+            "behavior": "PAUSE"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "PLAN": {
+        "observation": "忙起来时，你更常先排顺序，再动手。",
+        "condition": "事情多、期限不同时，这样最稳；计划排得太满，一个变动就会打乱全部。",
+        "tip": "明天的计划里留出三十分钟空白，专门给临时的事。"
+      },
+      "PUSH": {
+        "observation": "忙起来时，你更常一口气做完，再停下来。",
+        "condition": "短期冲刺很有效；连着几周都这样，疲劳会比进度积得更快。",
+        "tip": "这周选一天定好收工时间，到点先写下明天的第一步，再离开。"
+      },
+      "PAUSE": {
+        "observation": "忙起来时，你更常先护住休息，再处理事情。",
+        "condition": "这能让你撑得更久；如果对方在等你，先说一声预计时间会更安心。",
+        "tip": "下次准时下班前，花一分钟告诉对方“这件我明天上午回复”。"
+      }
+    },
+    "tie": {
+      "observation": "你在{labels}上选的次数一样多，节奏会随忙的程度变化。",
+      "condition": "并列说明你会看期限和体力，换着用不同的办法。",
+      "tip": "回看每一题的依据，想想哪种情况下你最容易忘了休息。"
+    }
+  },
+  {
+    "slug": "big-five",
+    "title": "大五性格特质",
+    "direction": "自我认知",
+    "area": "SELF",
+    "topic": "性格特质",
+    "minutes": 8,
+    "version": "v1",
+    "glyph": "五",
+    "open": true,
+    "intro": "50 个简短的描述，从外向性、亲和性、责任心、情绪稳定性和开放性五个方面看看平时的自己。凭第一感觉选，不用反复想。",
+    "reviewer": null,
+    "source": "题目译自国际人格题库（IPIP）的 50 题大五因子标记，原题属于公有领域。中文译文还没有经过样本验证，所以只显示你这次作答的位置，不给百分位，也不和别人比较。",
+    "scale": [
+      "非常不符合",
+      "不太符合",
+      "说不准",
+      "比较符合",
+      "非常符合"
+    ],
+    "behaviors": [
+      {
+        "key": "E",
+        "label": "外向性",
+        "about": "和人相处时，力气往外走还是往里收"
+      },
+      {
+        "key": "A",
+        "label": "亲和性",
+        "about": "在自己的立场和别人的感受之间怎么取舍"
+      },
+      {
+        "key": "C",
+        "label": "责任心",
+        "about": "做事有多依靠计划、条理和收尾"
+      },
+      {
+        "key": "S",
+        "label": "情绪稳定性",
+        "about": "遇到事情时，心情起伏有多大、多久能平复"
+      },
+      {
+        "key": "O",
+        "label": "开放性",
+        "about": "对想象、抽象概念和新点子有多大兴趣"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "我是聚会上带动气氛的人。",
+        "behavior": "E"
+      },
+      {
+        "id": "q2",
+        "prompt": "我不太关心别人过得怎么样。",
+        "behavior": "A",
+        "reverse": true
+      },
+      {
+        "id": "q3",
+        "prompt": "我总是提前做好准备。",
+        "behavior": "C"
+      },
+      {
+        "id": "q4",
+        "prompt": "我很容易感到压力。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q5",
+        "prompt": "我的词汇量很丰富。",
+        "behavior": "O"
+      },
+      {
+        "id": "q6",
+        "prompt": "我话不多。",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q7",
+        "prompt": "我对人感兴趣。",
+        "behavior": "A"
+      },
+      {
+        "id": "q8",
+        "prompt": "我的东西常常随手乱放。",
+        "behavior": "C",
+        "reverse": true
+      },
+      {
+        "id": "q9",
+        "prompt": "大多数时候我很放松。",
+        "behavior": "S"
+      },
+      {
+        "id": "q10",
+        "prompt": "抽象的概念对我来说很难理解。",
+        "behavior": "O",
+        "reverse": true
+      },
+      {
+        "id": "q11",
+        "prompt": "和人待在一起时我很自在。",
+        "behavior": "E"
+      },
+      {
+        "id": "q12",
+        "prompt": "我会说伤人的话。",
+        "behavior": "A",
+        "reverse": true
+      },
+      {
+        "id": "q13",
+        "prompt": "我会留意细节。",
+        "behavior": "C"
+      },
+      {
+        "id": "q14",
+        "prompt": "我常为各种事担心。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q15",
+        "prompt": "我的想象力很生动。",
+        "behavior": "O"
+      },
+      {
+        "id": "q16",
+        "prompt": "我习惯待在不起眼的位置。",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q17",
+        "prompt": "我能体谅别人的感受。",
+        "behavior": "A"
+      },
+      {
+        "id": "q18",
+        "prompt": "我常把事情弄得一团糟。",
+        "behavior": "C",
+        "reverse": true
+      },
+      {
+        "id": "q19",
+        "prompt": "我很少感到低落。",
+        "behavior": "S"
+      },
+      {
+        "id": "q20",
+        "prompt": "我对抽象的概念没有兴趣。",
+        "behavior": "O",
+        "reverse": true
+      },
+      {
+        "id": "q21",
+        "prompt": "我会主动开口和人聊天。",
+        "behavior": "E"
+      },
+      {
+        "id": "q22",
+        "prompt": "我对别人遇到的问题不感兴趣。",
+        "behavior": "A",
+        "reverse": true
+      },
+      {
+        "id": "q23",
+        "prompt": "家务杂事我会马上做完。",
+        "behavior": "C"
+      },
+      {
+        "id": "q24",
+        "prompt": "我很容易受到干扰。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q25",
+        "prompt": "我常有很好的点子。",
+        "behavior": "O"
+      },
+      {
+        "id": "q26",
+        "prompt": "我没什么话想说。",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q27",
+        "prompt": "我心肠很软。",
+        "behavior": "A"
+      },
+      {
+        "id": "q28",
+        "prompt": "我常忘记把东西放回原处。",
+        "behavior": "C",
+        "reverse": true
+      },
+      {
+        "id": "q29",
+        "prompt": "我很容易心烦意乱。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q30",
+        "prompt": "我的想象力不太好。",
+        "behavior": "O",
+        "reverse": true
+      },
+      {
+        "id": "q31",
+        "prompt": "聚会时我会和很多不同的人聊天。",
+        "behavior": "E"
+      },
+      {
+        "id": "q32",
+        "prompt": "我对别人其实不太感兴趣。",
+        "behavior": "A",
+        "reverse": true
+      },
+      {
+        "id": "q33",
+        "prompt": "我喜欢井井有条。",
+        "behavior": "C"
+      },
+      {
+        "id": "q34",
+        "prompt": "我的心情经常变化。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q35",
+        "prompt": "我理解事情很快。",
+        "behavior": "O"
+      },
+      {
+        "id": "q36",
+        "prompt": "我不喜欢引起别人注意。",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q37",
+        "prompt": "我愿意为别人花时间。",
+        "behavior": "A"
+      },
+      {
+        "id": "q38",
+        "prompt": "我会逃避自己该做的事。",
+        "behavior": "C",
+        "reverse": true
+      },
+      {
+        "id": "q39",
+        "prompt": "我的情绪常常大起大落。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q40",
+        "prompt": "我会用比较难的词。",
+        "behavior": "O"
+      },
+      {
+        "id": "q41",
+        "prompt": "成为大家关注的中心，我也不介意。",
+        "behavior": "E"
+      },
+      {
+        "id": "q42",
+        "prompt": "我能感受到别人的情绪。",
+        "behavior": "A"
+      },
+      {
+        "id": "q43",
+        "prompt": "我会按计划做事。",
+        "behavior": "C"
+      },
+      {
+        "id": "q44",
+        "prompt": "我很容易烦躁。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q45",
+        "prompt": "我会花时间反复思考一些事情。",
+        "behavior": "O"
+      },
+      {
+        "id": "q46",
+        "prompt": "在陌生人面前我很安静。",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q47",
+        "prompt": "我能让别人感到放松。",
+        "behavior": "A"
+      },
+      {
+        "id": "q48",
+        "prompt": "我对自己的工作要求很严格。",
+        "behavior": "C"
+      },
+      {
+        "id": "q49",
+        "prompt": "我常常感到低落。",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q50",
+        "prompt": "我脑子里总有很多想法。",
+        "behavior": "O"
+      }
+    ],
+    "results": {
+      "E.LOW": {
+        "label": "偏安静",
+        "observation": "你更习惯安静的相处，话不多，也不急着被注意到。",
+        "condition": "一对一或小范围聊天时最自在；人多又需要马上表态时，别人可能不知道你在想什么。",
+        "tip": "下次开会或聚会前，先想好一句想说的话，在前十分钟说出来。"
+      },
+      "E.MID": {
+        "label": "动静都行",
+        "observation": "你可以热闹，也可以安静，多半看对象和场合。",
+        "condition": "这让你在不同场合都能适应；连着社交几天后，也要留意自己是不是累了。",
+        "tip": "这周记一次聊完更有精神的场合，和一次聊完很累的场合，比较差别在哪里。"
+      },
+      "E.HIGH": {
+        "label": "偏外向",
+        "observation": "和人在一起时，你更常主动开口，也不介意被注意到。",
+        "condition": "需要认识新人、带动讨论时很有用；对方慢热时，多留一点空白会更好。",
+        "tip": "下次聊天时，问完一个问题后默数三秒，等对方先说完。"
+      },
+      "A.LOW": {
+        "label": "更看重自己的判断",
+        "observation": "你更常从事情本身出发，不会先照顾每个人的感受。",
+        "condition": "需要直说问题、做取舍时很有用；对方正难过时，可能会觉得你有点冷淡。",
+        "tip": "下次指出问题前，先说一句你看到对方做到了什么。"
+      },
+      "A.MID": {
+        "label": "看情况取舍",
+        "observation": "你会体谅别人，也会守住自己的看法，看事情轻重来定。",
+        "condition": "这让你不容易一味迁就；两边都重要时，可能会犹豫比较久。",
+        "tip": "下次左右为难时，先写下“这件事里我最不想让步的是哪一点”。"
+      },
+      "A.HIGH": {
+        "label": "更体贴别人",
+        "observation": "你很容易留意到别人的感受，也愿意花时间帮忙。",
+        "condition": "这会让身边的人感到安心；总是先顾别人时，自己的需要容易排到最后。",
+        "tip": "这周答应帮忙之前，先看一眼自己的日程，再回复对方。"
+      },
+      "C.LOW": {
+        "label": "更随性",
+        "observation": "你做事比较随性，不太靠计划和条理来推动。",
+        "condition": "变化多、需要临场应对时很灵活；期限叠在一起时，容易手忙脚乱。",
+        "tip": "选一样总是找不到的东西，给它定一个固定位置，先试一周。"
+      },
+      "C.MID": {
+        "label": "松紧之间",
+        "observation": "你有时按计划来，有时看状态，两种方式都会用。",
+        "condition": "这让你不会太紧绷；重要的事如果没写下来，可能会拖到最后。",
+        "tip": "每天早上只写一件今天一定要收尾的事，做完再看其他的。"
+      },
+      "C.HIGH": {
+        "label": "更有条理",
+        "observation": "你习惯提前准备、按计划推进，也在意把事情做完整。",
+        "condition": "需要长期坚持和交付时很可靠；计划被打乱时，可能比别人更难受。",
+        "tip": "这周留一件小事做到“够用就好”，看看结果差多少。"
+      },
+      "S.LOW": {
+        "label": "更敏感",
+        "observation": "你的心情比较容易受事情影响，也更早察觉到压力。",
+        "condition": "这份敏感能提醒你哪里不对；事情一多，恢复会需要更长时间。如果低落或担心持续两周以上、影响睡眠和日常，可以找专业人士聊聊。",
+        "tip": "下次心情突然变化时，先写下刚才发生了什么，再决定要不要马上回应。"
+      },
+      "S.MID": {
+        "label": "有起有伏",
+        "observation": "你会有心情起伏，多数时候也能慢慢平复。",
+        "condition": "知道什么能让自己缓过来会很有帮助；特别累的时候，起伏可能会变大。",
+        "tip": "列出三件能让你平静下来的小事，存在手机里，需要时照着做一件。"
+      },
+      "S.HIGH": {
+        "label": "更平稳",
+        "observation": "遇到事情时，你多半能保持平静，不太会一直担心。",
+        "condition": "在忙乱的场合能让大家安心；别人着急时，可能会觉得你没当回事。",
+        "tip": "下次有人着急地找你时，先说“我知道这件事对你很重要”，再谈办法。"
+      },
+      "O.LOW": {
+        "label": "更务实",
+        "observation": "你更喜欢具体、用得上的东西，对抽象的讨论兴趣不大。",
+        "condition": "需要落地执行时很有优势；面对全新的做法，可能会比较早说“不需要”。",
+        "tip": "这周试一个没用过的小方法，只试一次，再决定要不要留下。"
+      },
+      "O.MID": {
+        "label": "想象和务实之间",
+        "observation": "你喜欢新点子，也会想它能不能用得上。",
+        "condition": "这让想法更容易落地；太早考虑可行性时，有些点子会提前被放弃。",
+        "tip": "下次有新点子时，先写满五分钟，写完再判断行不行。"
+      },
+      "O.HIGH": {
+        "label": "更爱想象",
+        "observation": "你喜欢琢磨概念和新点子，脑子里常常同时有好几个想法。",
+        "condition": "需要创意和学习新东西时很有用；想法太多时，可能每个都只开了头。",
+        "tip": "从现在的想法里挑一个，写下这周能做完的第一步，其他的先放进清单。"
+      }
+    },
+    "tie": {
+      "observation": "你在{labels}上的倾向最明显，程度差不多。",
+      "condition": "几项同样突出时，它们常常会一起影响你的选择。",
+      "tip": "挑其中一项，看看下面的解读，试一次里面的小做法。"
+    },
+    "balanced": {
+      "observation": "你的五个维度都比较居中，没有特别突出的一项。",
+      "condition": "居中表示你的做法更看场合，也可能是这次有不少题选了“说不准”。",
+      "tip": "看看下面每个维度的解读，挑一项最像你的，想一个最近的例子。"
+    }
+  },
+  {
+    "slug": "career-interest",
+    "title": "我的职业兴趣",
+    "direction": "学业职业",
+    "area": "WORK",
+    "topic": "职业兴趣",
+    "minutes": 8,
+    "version": "v1",
+    "glyph": "职",
+    "open": true,
+    "intro": "48 件可能在工作或生活里做的事，看看你对哪一类最有兴趣。只想“想不想做”，不用管会不会做、收入多少。",
+    "reviewer": null,
+    "source": "题目选自国际人格题库（IPIP）里的俄勒冈职业兴趣量表（ORVIS），原题属于公有领域。原量表有 92 题，这里每类选 6 题。中文译文和删减后的版本还没有经过样本验证，只能帮你找方向，不能判断你适合或不适合哪份工作。",
+    "focus": "HIGH",
+    "scale": [
+      "很不想做",
+      "不太想做",
+      "无所谓",
+      "有点想做",
+      "很想做"
+    ],
+    "behaviors": [
+      {
+        "key": "LEAD",
+        "label": "影响和带领",
+        "about": "想不想带动别人、推动决定"
+      },
+      {
+        "key": "ORG",
+        "label": "条理和管理",
+        "about": "想不想管计划、账目和记录"
+      },
+      {
+        "key": "CARE",
+        "label": "助人和教导",
+        "about": "想不想照顾、教导和支持别人"
+      },
+      {
+        "key": "ART",
+        "label": "创作和表达",
+        "about": "想不想写、画、演或设计东西"
+      },
+      {
+        "key": "ANA",
+        "label": "研究和分析",
+        "about": "想不想弄懂原理、解决难题"
+      },
+      {
+        "key": "MAKE",
+        "label": "动手和制作",
+        "about": "想不想用工具、种植或制作东西"
+      },
+      {
+        "key": "ADV",
+        "label": "冒险和体能",
+        "about": "想不想挑战体力、去户外或面对刺激"
+      },
+      {
+        "key": "WORD",
+        "label": "语言和知识",
+        "about": "想不想阅读、学语言或处理文字"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "带领别人做事",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q2",
+        "prompt": "管理一间办公室的日常事务",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q3",
+        "prompt": "帮别人学会新的想法",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q4",
+        "prompt": "创作艺术作品",
+        "behavior": "ART"
+      },
+      {
+        "id": "q5",
+        "prompt": "设计一个实验",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q6",
+        "prompt": "建造新房子",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q7",
+        "prompt": "参加刺激的冒险",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q8",
+        "prompt": "当一名笔译或口译",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q9",
+        "prompt": "主持一场会议或活动",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q10",
+        "prompt": "做预算",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q11",
+        "prompt": "照顾生病的人",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q12",
+        "prompt": "写短篇小说或长篇小说",
+        "behavior": "ART"
+      },
+      {
+        "id": "q13",
+        "prompt": "给别人讲解科学概念",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q14",
+        "prompt": "栽培植物",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q15",
+        "prompt": "在野外生存",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q16",
+        "prompt": "会说好几种语言",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q17",
+        "prompt": "策划一次广告宣传",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q18",
+        "prompt": "准备财务合同",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q19",
+        "prompt": "当一名社工",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q20",
+        "prompt": "演一出戏",
+        "behavior": "ART"
+      },
+      {
+        "id": "q21",
+        "prompt": "做医学研究",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q22",
+        "prompt": "做木工",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q23",
+        "prompt": "参加体育比赛",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q24",
+        "prompt": "编辑一份报纸",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q25",
+        "prompt": "在公开会议上辩论",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q26",
+        "prompt": "安排时间表",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q27",
+        "prompt": "安慰和支持别人",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q28",
+        "prompt": "重新布置家里",
+        "behavior": "ART"
+      },
+      {
+        "id": "q29",
+        "prompt": "解开复杂的谜题",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q30",
+        "prompt": "修理汽车",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q31",
+        "prompt": "当一名职业运动员",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q32",
+        "prompt": "读很多书",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q33",
+        "prompt": "说服别人改变看法",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q34",
+        "prompt": "清点和管理公司的库存",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q35",
+        "prompt": "参加慈善活动",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q36",
+        "prompt": "设计网页",
+        "behavior": "ART"
+      },
+      {
+        "id": "q37",
+        "prompt": "开发一个电脑程序",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q38",
+        "prompt": "使用工具和机器",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q39",
+        "prompt": "当一名警察",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q40",
+        "prompt": "什么话题都能侃侃而谈",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q41",
+        "prompt": "做会影响很多人的决定",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q42",
+        "prompt": "做详细的记录",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q43",
+        "prompt": "帮别人做职业选择",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q44",
+        "prompt": "写歌",
+        "behavior": "ART"
+      },
+      {
+        "id": "q45",
+        "prompt": "当一名统计师",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q46",
+        "prompt": "经营一座农场",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q47",
+        "prompt": "当一名长途自行车手",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q48",
+        "prompt": "写日记或随笔",
+        "behavior": "WORD"
+      }
+    ],
+    "results": {
+      "LEAD.LOW": {
+        "label": "更愿意在幕后",
+        "observation": "带队、演讲和说服别人，不太吸引你。",
+        "condition": "你可能更喜欢把手上的事做好，由别人出面。需要表态时，提前写好要点会轻松一些。",
+        "tip": "下次开会，试着只说一句自己的建议。"
+      },
+      "LEAD.MID": {
+        "label": "看场合",
+        "observation": "你不排斥带头，多半看事情值不值得。",
+        "condition": "熟悉的主题更容易让你站出来；不熟的场合，做副手也很合适。",
+        "tip": "找一件小事，主动负责把大家约齐。"
+      },
+      "LEAD.HIGH": {
+        "label": "喜欢带动别人",
+        "observation": "你对带领、说服和做决定很感兴趣。",
+        "condition": "这类兴趣常见于项目管理、市场和公共事务等工作。喜欢做决定，也要留时间听不同意见。",
+        "tip": "这周主持一次小讨论，结束前确认谁做什么。"
+      },
+      "ORG.LOW": {
+        "label": "不爱琐碎",
+        "observation": "账目、排期和整理资料，不太吸引你。",
+        "condition": "你可能更喜欢变化多的事。少不了的手续，固定一个时间一起做会省力。",
+        "tip": "选一件总拖着的手续，定十分钟做完。"
+      },
+      "ORG.MID": {
+        "label": "需要时会做",
+        "observation": "整理和安排你做得来，但不会特别期待。",
+        "condition": "任务清楚时你能做得稳；全天都是表格，可能会觉得闷。",
+        "tip": "给手上的一件事列出三个步骤和日期。"
+      },
+      "ORG.HIGH": {
+        "label": "喜欢理清楚",
+        "observation": "你对预算、排期和记录这类事很感兴趣。",
+        "condition": "这类兴趣常见于行政、财务、运营和物流等工作。计划有变时，留一点余地会更轻松。",
+        "tip": "帮自己或朋友，把一件乱的事整理成一页表。"
+      },
+      "CARE.LOW": {
+        "label": "更关注事情",
+        "observation": "照顾和开导别人，不是你最想花时间的事。",
+        "condition": "这不代表你不关心人，只是你更愿意用别的方式出力。",
+        "tip": "想一想你最自然的帮忙方式：动手、出主意，还是给时间。"
+      },
+      "CARE.MID": {
+        "label": "愿意搭把手",
+        "observation": "你愿意帮忙，也不想整天都在照顾人。",
+        "condition": "对象和时间明确时，你会更投入。",
+        "tip": "教别人一件你会的小事，看看自己喜不喜欢。"
+      },
+      "CARE.HIGH": {
+        "label": "喜欢帮到别人",
+        "observation": "你对教导、照顾和支持别人很感兴趣。",
+        "condition": "这类兴趣常见于教育、护理、社工和人力资源等工作。帮别人的同时，也要留出休息时间。",
+        "tip": "参加一次短时间的志愿活动，结束后记下感受。"
+      },
+      "ART.LOW": {
+        "label": "更看重实用",
+        "observation": "创作和表演不太吸引你。",
+        "condition": "你可能更喜欢有明确标准的事。需要创意时，从现成的例子改起会容易些。",
+        "tip": "挑一件常用的东西，想一个让它更顺手的改动。"
+      },
+      "ART.MID": {
+        "label": "偶尔想创作",
+        "observation": "你有时会想动手创作，多半看心情和主题。",
+        "condition": "当作爱好很轻松，变成每天的任务可能会有压力。",
+        "tip": "留半小时，做一件不用给别人看的小作品。"
+      },
+      "ART.HIGH": {
+        "label": "喜欢创作",
+        "observation": "你对写作、设计和表演这类事很感兴趣。",
+        "condition": "这类兴趣常见于设计、文字、影视和音乐等工作。灵感和期限常会冲突，分段交稿会有帮助。",
+        "tip": "把一个想法做成最小的成品，给一个人看。"
+      },
+      "ANA.LOW": {
+        "label": "更喜欢直接上手",
+        "observation": "实验、数据和推理不太吸引你。",
+        "condition": "你可能更想先做了再说。遇到要看数据的事，可以请人先讲结论。",
+        "tip": "看到一个数字时，问一句“它是怎么来的”。"
+      },
+      "ANA.MID": {
+        "label": "有兴趣就会钻",
+        "observation": "遇到感兴趣的问题，你会愿意弄清楚。",
+        "condition": "主题合适时很投入；太抽象时，配上实际例子会更好懂。",
+        "tip": "挑一个一直好奇的问题，查二十分钟。"
+      },
+      "ANA.HIGH": {
+        "label": "喜欢弄明白",
+        "observation": "你对研究、推理和解决难题很感兴趣。",
+        "condition": "这类兴趣常见于科研、编程、数据和医学等工作。想得很深时，也要定一个先得出结论的时间。",
+        "tip": "选一个问题，写下你的猜测和一种验证方法。"
+      },
+      "MAKE.LOW": {
+        "label": "不太爱动手",
+        "observation": "修理、木工和种植不太吸引你。",
+        "condition": "你可能更喜欢和人或信息打交道。需要动手时，找人带着做会顺一些。",
+        "tip": "学会处理一件家里常坏的小东西。"
+      },
+      "MAKE.MID": {
+        "label": "偶尔动手",
+        "observation": "你愿意动手做点东西，不一定要做得多专业。",
+        "condition": "做得出看得见的成果时，你会更有劲。",
+        "tip": "周末完成一件两小时内能做完的小制作。"
+      },
+      "MAKE.HIGH": {
+        "label": "喜欢动手做",
+        "observation": "你对工具、制作和种植很感兴趣。",
+        "condition": "这类兴趣常见于建筑、维修、农业和工艺等工作。体力和安全也要一起考虑。",
+        "tip": "参加一次手作体验，或者修好一件搁置的东西。"
+      },
+      "ADV.LOW": {
+        "label": "更喜欢安稳",
+        "observation": "比赛、野外和高强度的挑战不太吸引你。",
+        "condition": "稳定的环境更适合你发挥。想活动时，轻松的方式就够了。",
+        "tip": "选一条舒服的路线，散步二十分钟。"
+      },
+      "ADV.MID": {
+        "label": "偶尔想试试",
+        "observation": "你有时会想挑战一下，也会先看安不安全。",
+        "condition": "有同伴和准备时，你会更愿意尝试。",
+        "tip": "试一项没做过的轻度运动。"
+      },
+      "ADV.HIGH": {
+        "label": "喜欢挑战",
+        "observation": "你对体能、户外和刺激的事很感兴趣。",
+        "condition": "这类兴趣常见于体育、安保、救援和户外向导等工作。喜欢挑战，也要先看清风险。",
+        "tip": "定一个四周能完成的体能小目标。"
+      },
+      "WORD.LOW": {
+        "label": "不爱埋头读写",
+        "observation": "长篇阅读和文字工作不太吸引你。",
+        "condition": "你可能更习惯通过交谈或动手来学。",
+        "tip": "想学的东西，先找一段十分钟的视频或音频。"
+      },
+      "WORD.MID": {
+        "label": "看内容",
+        "observation": "碰到喜欢的主题，你会愿意读和写。",
+        "condition": "内容对胃口时很投入；大量校对可能会觉得累。",
+        "tip": "读一篇平时不会看的文章，写下一句收获。"
+      },
+      "WORD.HIGH": {
+        "label": "喜欢语言和知识",
+        "observation": "你对阅读、语言和文字很感兴趣。",
+        "condition": "这类兴趣常见于翻译、编辑、教学和图书馆等工作。积累很多时，也要找机会用出来。",
+        "tip": "用学到的一个新词或新知识，写三句话。"
+      }
+    },
+    "tie": {
+      "observation": "你对{labels}的兴趣最高，程度差不多。",
+      "condition": "几项同样高时，可以找同时用得上它们的事，比如又要分析又要动手的工作。",
+      "tip": "挑其中两项，找一个两边都沾边的职业，看看平时在做什么。"
+    },
+    "balanced": {
+      "observation": "这次没有哪一项的兴趣特别高。",
+      "condition": "可能是你接触过的还不多，也可能是题目里的活动刚好都不合口味。兴趣会随经历变化。",
+      "tip": "从下面分数最高的一项里，挑一件这周能试的小事。"
+    }
+  },
+  {
+    "slug": "emotion-habits",
+    "title": "我和情绪的相处方式",
+    "direction": "情绪状态",
+    "area": "EMOTION",
+    "topic": "情绪觉察与表达",
+    "minutes": 8,
+    "version": "v1",
+    "glyph": "情",
+    "open": true,
+    "intro": "45 个简短的描述，看你怎样留意和表达情绪，又怎样受它影响。这不是情商分数，也不是健康检查。",
+    "reviewer": null,
+    "source": "题目选自国际人格题库（IPIP）里 Barchard（2001）的情绪量表，原题属于公有领域。原来有七个量表，这里用其中五个，每个 9 题。中文译文还没有经过样本验证，所以只显示你这次作答的位置，不给百分位，也不和别人比较。",
+    "scale": [
+      "非常不符合",
+      "不太符合",
+      "说不准",
+      "比较符合",
+      "非常符合"
+    ],
+    "behaviors": [
+      {
+        "key": "NOTICE",
+        "label": "觉察情绪",
+        "about": "有多常留意自己的感受和原因"
+      },
+      {
+        "key": "JOY",
+        "label": "表达开心和喜欢",
+        "about": "高兴或喜欢一个人时，会不会表现出来"
+      },
+      {
+        "key": "PAIN",
+        "label": "表达难过和生气",
+        "about": "难受时，会不会让别人看出来"
+      },
+      {
+        "key": "SHARE",
+        "label": "被快乐感染",
+        "about": "身边的人高兴时，会不会跟着高兴"
+      },
+      {
+        "key": "HEART",
+        "label": "跟着感受做决定",
+        "about": "做选择时，更听感受还是更看道理"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "我会想自己为什么有这种情绪。",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q2",
+        "prompt": "我会用身体接触表达亲近。",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q3",
+        "prompt": "生气时，我会大喊大叫。",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q4",
+        "prompt": "我喜欢看孩子们拆礼物。",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q5",
+        "prompt": "做重要决定时，我会听从自己的感受。",
+        "behavior": "HEART"
+      },
+      {
+        "id": "q6",
+        "prompt": "我很少想自己是什么感受。",
+        "behavior": "NOTICE",
+        "reverse": true
+      },
+      {
+        "id": "q7",
+        "prompt": "我很难让别人知道我在乎他们。",
+        "behavior": "JOY",
+        "reverse": true
+      },
+      {
+        "id": "q8",
+        "prompt": "不管多不开心，我都不会说出来。",
+        "behavior": "PAIN",
+        "reverse": true
+      },
+      {
+        "id": "q9",
+        "prompt": "难过时，我不喜欢待在开心的人旁边。",
+        "behavior": "SHARE",
+        "reverse": true
+      },
+      {
+        "id": "q10",
+        "prompt": "我会理性地规划生活。",
+        "behavior": "HEART",
+        "reverse": true
+      },
+      {
+        "id": "q11",
+        "prompt": "我很关注自己的感受。",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q12",
+        "prompt": "遇到好笑的事，我会笑出声。",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q13",
+        "prompt": "遇到不好的事，我的脸上藏不住。",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q14",
+        "prompt": "身边的人在笑，我通常也会跟着笑。",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q15",
+        "prompt": "我的人生目标更多来自灵感，而不是逻辑。",
+        "behavior": "HEART"
+      },
+      {
+        "id": "q16",
+        "prompt": "我很少分析自己的情绪。",
+        "behavior": "NOTICE",
+        "reverse": true
+      },
+      {
+        "id": "q17",
+        "prompt": "我开心起来像个孩子。",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q18",
+        "prompt": "生别人的气时，我很难让对方知道。",
+        "behavior": "PAIN",
+        "reverse": true
+      },
+      {
+        "id": "q19",
+        "prompt": "我能感受到别人的快乐。",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q20",
+        "prompt": "我认为重要的决定应该靠逻辑推理。",
+        "behavior": "HEART",
+        "reverse": true
+      },
+      {
+        "id": "q21",
+        "prompt": "我通常知道自己当下是什么感受。",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q22",
+        "prompt": "我不太会表达喜爱。",
+        "behavior": "JOY",
+        "reverse": true
+      },
+      {
+        "id": "q23",
+        "prompt": "害怕的时候，我会表现出来。",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q24",
+        "prompt": "别人的快乐影响不到我。",
+        "behavior": "SHARE",
+        "reverse": true
+      },
+      {
+        "id": "q25",
+        "prompt": "我按自己的感受来规划生活。",
+        "behavior": "HEART"
+      },
+      {
+        "id": "q26",
+        "prompt": "我常忽略自己的感受。",
+        "behavior": "NOTICE",
+        "reverse": true
+      },
+      {
+        "id": "q27",
+        "prompt": "看书或看电视时，我有时会笑出声。",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q28",
+        "prompt": "不管多害怕，我都不会说出来。",
+        "behavior": "PAIN",
+        "reverse": true
+      },
+      {
+        "id": "q29",
+        "prompt": "大家庆祝时，我也会兴奋起来。",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q30",
+        "prompt": "我更听从头脑，而不是内心。",
+        "behavior": "HEART",
+        "reverse": true
+      },
+      {
+        "id": "q31",
+        "prompt": "我会注意到自己的情绪。",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q32",
+        "prompt": "我会拥抱亲近的朋友。",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q33",
+        "prompt": "难过时，我觉得别人能从表情看出来。",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q34",
+        "prompt": "别人心情好，我很容易受影响。",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q35",
+        "prompt": "我相信情绪会给生活指出方向。",
+        "behavior": "HEART"
+      },
+      {
+        "id": "q36",
+        "prompt": "我很少注意到自己的情绪反应。",
+        "behavior": "NOTICE",
+        "reverse": true
+      },
+      {
+        "id": "q37",
+        "prompt": "开心的感受，我会留在自己心里。",
+        "behavior": "JOY",
+        "reverse": true
+      },
+      {
+        "id": "q38",
+        "prompt": "我很少表现出生气。",
+        "behavior": "PAIN",
+        "reverse": true
+      },
+      {
+        "id": "q39",
+        "prompt": "我很少被热闹的气氛带动。",
+        "behavior": "SHARE",
+        "reverse": true
+      },
+      {
+        "id": "q40",
+        "prompt": "我根据事实做决定，不靠感觉。",
+        "behavior": "HEART",
+        "reverse": true
+      },
+      {
+        "id": "q41",
+        "prompt": "我常停下来分析自己的感受。",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q42",
+        "prompt": "开心的时候，我会表现出来。",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q43",
+        "prompt": "难过的时候，我会表现出来。",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q44",
+        "prompt": "身边的人都开心时，我很难一直心情不好。",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q45",
+        "prompt": "我更听从内心，而不是头脑。",
+        "behavior": "HEART"
+      }
+    ],
+    "results": {
+      "NOTICE.LOW": {
+        "label": "较少留意",
+        "observation": "你不太会停下来想自己是什么感受。",
+        "condition": "忙的时候这样能专心做事；不舒服积久了，可能会突然爆发。",
+        "tip": "今晚用一个词写下今天的心情。"
+      },
+      "NOTICE.MID": {
+        "label": "有时会留意",
+        "observation": "你有时会留意自己的感受，不会一直想。",
+        "condition": "平时够用；事情多时，感受容易被忽略。",
+        "tip": "下次烦躁时，先问自己是累、气还是委屈。"
+      },
+      "NOTICE.HIGH": {
+        "label": "常常留意",
+        "observation": "你很容易察觉自己的感受，也会去想原因。",
+        "condition": "这有助于说清需要；想得太久时，也可能越想越难受。",
+        "tip": "想了十分钟还没答案，就先起身活动一下。"
+      },
+      "JOY.LOW": {
+        "label": "比较含蓄",
+        "observation": "开心和喜欢，你更常放在心里。",
+        "condition": "熟悉你的人能看懂；别人可能不知道你其实很高兴。",
+        "tip": "今天对一个人说一句具体的谢谢。"
+      },
+      "JOY.MID": {
+        "label": "看对象",
+        "observation": "对有些人，你会更自然地把开心表现出来。",
+        "condition": "这样自在又有分寸；新认识的人可能要多一点时间了解你。",
+        "tip": "下次开心时，告诉身边的人是因为什么。"
+      },
+      "JOY.HIGH": {
+        "label": "开心就会表现",
+        "observation": "你高兴时会表现出来，也愿意表达亲近。",
+        "condition": "这会让气氛变轻松；有些人不习惯身体接触，先看对方的反应。",
+        "tip": "想拥抱对方时，先问一句“可以吗”。"
+      },
+      "PAIN.LOW": {
+        "label": "多半忍着",
+        "observation": "难过或生气时，你更常自己收着。",
+        "condition": "场面能保持平静；身边的人可能不知道你需要帮忙。",
+        "tip": "找一个信得过的人，说一句“我今天有点难过”。"
+      },
+      "PAIN.MID": {
+        "label": "看情况说",
+        "observation": "难受时，你有时会说，有时会忍一忍。",
+        "condition": "能分场合是好事；忍得多了，记得找个时间说出来。",
+        "tip": "写下这周没说出口的一件事，再决定要不要说。"
+      },
+      "PAIN.HIGH": {
+        "label": "会直接表现",
+        "observation": "难过、害怕或生气时，你的反应别人看得出来。",
+        "condition": "别人更容易知道你怎么了；正在气头上说的话，可能会伤到人。",
+        "tip": "火气上来时，先说“我需要五分钟”，再回来谈。"
+      },
+      "SHARE.LOW": {
+        "label": "不太受影响",
+        "observation": "别人高兴时，你多半保持自己的节奏。",
+        "condition": "你不容易被气氛带着走；对方可能希望你多一点回应。",
+        "tip": "朋友分享好消息时，多问一句细节。"
+      },
+      "SHARE.MID": {
+        "label": "有时会被带动",
+        "observation": "气氛合适时，你会跟着开心起来。",
+        "condition": "状态好时更容易投入；累的时候，先休息也没关系。",
+        "tip": "记下最近一次被别人逗笑的时刻。"
+      },
+      "SHARE.HIGH": {
+        "label": "容易一起开心",
+        "observation": "身边的人高兴时，你也会跟着高兴。",
+        "condition": "别人会喜欢和你分享好事；自己低落时，不用勉强配合气氛。",
+        "tip": "问一个朋友最近有什么好事，好好听完。"
+      },
+      "HEART.LOW": {
+        "label": "更看道理",
+        "observation": "做决定时，你更依靠事实和逻辑。",
+        "condition": "复杂的事能理得清楚；和人有关的决定，感受也是一种信息。",
+        "tip": "下次做决定时，多写一行“我对它的感觉是”。"
+      },
+      "HEART.MID": {
+        "label": "两边都看",
+        "observation": "你会听听感受，也会看道理。",
+        "condition": "多数时候两边能互相提醒；不一致时，可能会犹豫。",
+        "tip": "给正在犹豫的事写两列：感受怎么说，事实怎么说。"
+      },
+      "HEART.HIGH": {
+        "label": "更听内心",
+        "observation": "做重要决定时，你更相信自己的感受。",
+        "condition": "这能帮你选到真正在意的事；情绪很强时，先放一晚更稳妥。",
+        "tip": "做大一点的决定前，先找一个事实来核对。"
+      }
+    },
+    "tie": {
+      "observation": "你在{labels}上最明显，程度差不多。",
+      "condition": "几项同样明显时，它们常会一起出现。",
+      "tip": "挑一项，照下面的小做法试一次。"
+    },
+    "balanced": {
+      "observation": "五个方面都比较居中，没有特别明显的一项。",
+      "condition": "这可能说明你会看情况，也可能是这次有不少题选了“说不准”。",
+      "tip": "从下面挑一项最想了解的，想一个最近的例子。"
+    }
+  },
+  {
+    "slug": "attachment",
+    "title": "亲密关系里的靠近与距离",
+    "direction": "情感关系",
+    "area": "LOVE",
+    "topic": "依恋倾向",
+    "minutes": 5,
+    "version": "v2",
+    "glyph": "依",
+    "open": true,
+    "intro": "一些关于联系、分歧和依靠的描述。常说的“依恋类型”主要看这两个方面，这里只描述你的倾向，不把人归成类型。现在没有伴侣的话，可以想着最亲近的人作答。",
+    "reviewer": null,
+    "source": "原创题目。参考了依恋研究常看的两个方面，没有使用任何现成量表的题目。还没有经过样本验证，只描述你这次作答的倾向。",
+    "scale": [
+      "非常不符合",
+      "不太符合",
+      "说不准",
+      "比较符合",
+      "非常符合"
+    ],
+    "behaviors": [
+      {
+        "key": "WORRY",
+        "label": "对关系的担心",
+        "about": "联系变少或有分歧时，会不会担心失去对方"
+      },
+      {
+        "key": "DISTANCE",
+        "label": "靠近时的距离",
+        "about": "在亲近、依靠和说心事时，会不会想往后退"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "对方回复变慢时，我会担心是不是自己做错了什么。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q2",
+        "prompt": "心里难受时，我会先说“没事”。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q3",
+        "prompt": "对方有一阵子没联系，我也能安心做自己的事。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q4",
+        "prompt": "遇到难事，我愿意告诉对方。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q5",
+        "prompt": "我常想确认对方还像以前一样在意我。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q6",
+        "prompt": "对方想多了解我时，我会想往后退一点。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q7",
+        "prompt": "就算意见不合，我也相信关系不会因此断掉。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q8",
+        "prompt": "让对方看到我脆弱的一面，我觉得没关系。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q9",
+        "prompt": "对方和别人玩得开心时，我会担心自己没那么重要。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q10",
+        "prompt": "关系变得很亲近时，我会想多留些自己的空间。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q11",
+        "prompt": "对方没说出口，我也相信自己是被在意的。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q12",
+        "prompt": "需要帮忙时，我会直接向对方开口。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q13",
+        "prompt": "吵架以后，我会担心这段关系就这样结束。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q14",
+        "prompt": "我不太习惯依靠对方。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q15",
+        "prompt": "对方有自己的安排时，我不会多想。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q16",
+        "prompt": "和对方更亲近时，我会觉得安心。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q17",
+        "prompt": "对方想独处时，我会觉得是在躲我。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q18",
+        "prompt": "聊到感受时，我会把话题转到别的事上。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q19",
+        "prompt": "对方心情不好时，我不会马上觉得是因为我。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q20",
+        "prompt": "说起心里的遗憾，我能讲给对方听。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q21",
+        "prompt": "没收到回应时，我会反复看之前的聊天记录。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q22",
+        "prompt": "对方对我很好时，我反而有点不自在。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q23",
+        "prompt": "说出自己的不满后，我不担心对方会离开。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q24",
+        "prompt": "生病或累倒时，我愿意让对方照顾。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q25",
+        "prompt": "对方语气冷淡一点，我就会想很久。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q26",
+        "prompt": "遇到烦心事，我习惯处理完了才告诉对方。",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q27",
+        "prompt": "分开几天，我也觉得两个人的关系很稳。",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q28",
+        "prompt": "说起以后的打算时，我会很自然地把对方算进去。",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q29",
+        "prompt": "关系很顺利的时候，我也会担心好景不长。",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q30",
+        "prompt": "对方问我在想什么时，我常说“没什么”。",
+        "behavior": "DISTANCE"
+      }
+    ],
+    "results": {
+      "WORRY.LOW": {
+        "label": "比较安心",
+        "observation": "对方忙或意见不合时，你多半相信关系还在。",
+        "condition": "这让彼此都有空间；对方不安时，可能需要你多说一句。",
+        "tip": "今天主动告诉对方一件你在意的小事。"
+      },
+      "WORRY.MID": {
+        "label": "有时会担心",
+        "observation": "你平时还算安心，遇到变化时会多想一点。",
+        "condition": "多数时候能自己缓过来；连着几次没说清楚，担心会变大。",
+        "tip": "下次多想时，先写下事实，再写下自己的猜测。"
+      },
+      "WORRY.HIGH": {
+        "label": "容易担心",
+        "observation": "联系变少或吵架后，你很容易担心对方不在意了。",
+        "condition": "这说明你很看重这段关系，直接说出需要会比反复确认更有用。如果对方在威胁、控制或伤害你，请先保证安全并求助。",
+        "tip": "把“你是不是不在乎我”换成“今晚能不能打个电话”。"
+      },
+      "DISTANCE.LOW": {
+        "label": "愿意靠近",
+        "observation": "你愿意说心事，也能向对方开口求助。",
+        "condition": "这会让关系更近；对方慢热时，给一点时间会更好。",
+        "tip": "说心事前，先问一句“你现在方便听吗”。"
+      },
+      "DISTANCE.MID": {
+        "label": "看情况靠近",
+        "observation": "有些事你愿意说，有些会先自己处理。",
+        "condition": "有分寸也有空间；重要的事一直没说，对方可能会误会。",
+        "tip": "选一件平时会说“没事”的小事，这次说出来。"
+      },
+      "DISTANCE.HIGH": {
+        "label": "习惯留距离",
+        "observation": "关系变近或聊到感受时，你更常往后退一步。",
+        "condition": "独立能保护自己的节奏；对方可能以为你不在意。",
+        "tip": "需要独处时，加一句“我晚点会找你”。"
+      }
+    },
+    "tie": {
+      "observation": "你在{labels}上同样明显。",
+      "condition": "两边都高时，可能会想靠近又想退开；两边都低时，多半相处得比较放松。先看看下面各自的位置。",
+      "tip": "从下面挑一项，先试一个小做法。"
+    },
+    "balanced": {
+      "observation": "两个方面都比较居中。",
+      "condition": "你的反应多半看对方是谁、当时发生了什么。",
+      "tip": "想一段相处得最自在的关系，写下它和别的关系有什么不同。"
+    }
+  },
+  {
+    "slug": "conflict-style",
+    "title": "意见不合时的我",
+    "direction": "人际关系",
+    "area": "PEOPLE",
+    "topic": "冲突应对",
+    "minutes": 6,
+    "version": "v2",
+    "glyph": "和",
+    "open": true,
+    "intro": "一些关于分歧的描述，看你更常坚持、商量、折中、让步，还是先放一放。每种方式都有合适的时候。可以想着朋友、家人或同事作答。",
+    "reviewer": null,
+    "source": "原创题目。参考了冲突研究里常见的五种应对方式，没有使用任何现成量表的题目。还没有经过样本验证，只描述你这次作答的倾向。",
+    "focus": "HIGH",
+    "scale": [
+      "非常不符合",
+      "不太符合",
+      "说不准",
+      "比较符合",
+      "非常符合"
+    ],
+    "behaviors": [
+      {
+        "key": "HOLD",
+        "label": "坚持立场",
+        "about": "有分歧时，多大程度会守住自己的看法"
+      },
+      {
+        "key": "SOLVE",
+        "label": "一起找办法",
+        "about": "会不会花时间找两边都满意的做法"
+      },
+      {
+        "key": "MIDDLE",
+        "label": "各让一步",
+        "about": "会不会用折中来结束分歧"
+      },
+      {
+        "key": "YIELD",
+        "label": "先让对方",
+        "about": "会不会先照对方的意思来"
+      },
+      {
+        "key": "PAUSE",
+        "label": "先放一放",
+        "about": "会不会先避开，等一等再说"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "觉得自己有道理时，我会坚持把话说完。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q2",
+        "prompt": "意见不同时，我会先问清对方真正在意什么。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q3",
+        "prompt": "谈不拢时，我会提议各让一步。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q4",
+        "prompt": "对方很在意时，我会照对方的意思来。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q5",
+        "prompt": "气氛变僵时，我会先换个话题。",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q6",
+        "prompt": "讨论时，我会拿出理由说服对方。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q7",
+        "prompt": "我会把两个人的需要都摆出来，再一起想办法。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q8",
+        "prompt": "我会用“这次按你的，下次按我的”来解决分歧。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q9",
+        "prompt": "为了不伤和气，我会先放下自己的想法。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q10",
+        "prompt": "不重要的分歧，我会当作没看见。",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q11",
+        "prompt": "对我重要的事，我不会轻易松口。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q12",
+        "prompt": "我愿意多花时间，找一个两边都满意的做法。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q13",
+        "prompt": "只要能接受一半，我就愿意先定下来。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q14",
+        "prompt": "发现对方更着急时，我会先满足对方。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q15",
+        "prompt": "快吵起来时，我会先离开一会儿。",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q16",
+        "prompt": "对方催我让步时，我会再说明一次自己的立场。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q17",
+        "prompt": "讨论卡住时，我会提出一个之前没想过的方案。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q18",
+        "prompt": "时间不够时，我会找一个大家都能接受的折中办法。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q19",
+        "prompt": "争到一半，我常会说“那就听你的吧”。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q20",
+        "prompt": "有不满时，我会先放在心里，过几天再看。",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q21",
+        "prompt": "意见被否定时，我会再争取一次。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q22",
+        "prompt": "谈分歧时，我会先找出我们都同意的部分。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q23",
+        "prompt": "价钱、时间这类事，我常会提议取个中间。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q24",
+        "prompt": "看到对方不高兴，我会很快改口。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q25",
+        "prompt": "觉得现在谈不出结果时，我会说改天再聊。",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q26",
+        "prompt": "大家都同意时，我也会说出不同的看法。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q27",
+        "prompt": "我会把分歧写下来，和对方一条一条商量。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q28",
+        "prompt": "对方退一步时，我也会跟着退一步。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q29",
+        "prompt": "选餐厅、选电影时，我多半让对方决定。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q30",
+        "prompt": "收到让人生气的消息，我会先不回。",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q31",
+        "prompt": "涉及原则的事，我会说到对方明白为止。",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q32",
+        "prompt": "定下办法以后，我会再问对方行不行得通。",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q33",
+        "prompt": "想去的地方不一样时，我会提议各选一个。",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q34",
+        "prompt": "还没分清谁对谁错，我常常已经先道歉了。",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q35",
+        "prompt": "知道对方在气头上，我会等几天再提。",
+        "behavior": "PAUSE"
+      }
+    ],
+    "results": {
+      "HOLD.LOW": {
+        "label": "较少坚持",
+        "observation": "有分歧时，你不常一直守着自己的看法。",
+        "condition": "小事上相处轻松；重要的事没说清，过后可能会委屈。",
+        "tip": "下次先说一句“这件事对我很重要”。"
+      },
+      "HOLD.MID": {
+        "label": "看事情轻重",
+        "observation": "你会挑重要的事来坚持。",
+        "condition": "这样省力也有重点；对方可能分不清哪件你真的在意。",
+        "tip": "讨论前，先告诉对方你最不能让的是哪一点。"
+      },
+      "HOLD.HIGH": {
+        "label": "会坚持到底",
+        "observation": "觉得有道理时，你会把立场说清楚。",
+        "condition": "紧急或关乎原则时很有用；对方还没说完时，先听完再回应。",
+        "tip": "说完理由后，加一句“你怎么看”。"
+      },
+      "SOLVE.LOW": {
+        "label": "较少深谈",
+        "observation": "有分歧时，你不常花时间一起想新办法。",
+        "condition": "小事这样很快；反复出现的问题，谈一次会更省力。",
+        "tip": "挑一件常吵的事，约二十分钟专门聊。"
+      },
+      "SOLVE.MID": {
+        "label": "有时会深谈",
+        "observation": "时间和心情合适时，你愿意一起想办法。",
+        "condition": "重要的事很值得；小事不必每次都谈到底。",
+        "tip": "下次先问“你最在意的是哪一点”。"
+      },
+      "SOLVE.HIGH": {
+        "label": "愿意一起解决",
+        "observation": "你会先弄清两边的需要，再找办法。",
+        "condition": "长期相处和合作时很有帮助；对方很累时，可以改天再谈。",
+        "tip": "谈完后，各说一句自己接下来要做的事。"
+      },
+      "MIDDLE.LOW": {
+        "label": "不太折中",
+        "observation": "你不常用各让一步来结束分歧。",
+        "condition": "有些事确实不适合对半分；拖得久时，先定一个临时办法也可以。",
+        "tip": "提一个“先试一周”的办法。"
+      },
+      "MIDDLE.MID": {
+        "label": "有时会折中",
+        "observation": "时间紧或差别不大时，你愿意折中。",
+        "condition": "能让事情往前走；重要的需要别在折中时漏掉。",
+        "tip": "折中前，先写下自己一定要留住的一点。"
+      },
+      "MIDDLE.HIGH": {
+        "label": "常常折中",
+        "observation": "谈不拢时，你常会提议各让一步。",
+        "condition": "公平又省时间；每次都折中，两边可能都不太满意。",
+        "tip": "下次先多问一个问题，再提折中办法。"
+      },
+      "YIELD.LOW": {
+        "label": "较少让步",
+        "observation": "有分歧时，你不常先照对方的意思来。",
+        "condition": "你的想法不容易被忽略；对方更在意的事，让一次也是一种表达。",
+        "tip": "这周选一件小事，让对方决定。"
+      },
+      "YIELD.MID": {
+        "label": "有时会让",
+        "observation": "对方很在意时，你愿意让一让。",
+        "condition": "能照顾到关系；让了以后心里不舒服，说明这件事你也在意。",
+        "tip": "让步时说清楚“这次我愿意按你的来”。"
+      },
+      "YIELD.HIGH": {
+        "label": "常先让步",
+        "observation": "为了相处顺利，你常会先放下自己的想法。",
+        "condition": "能让气氛缓下来；总是你在让，自己的需要会被忽略。如果是因为害怕对方才让步，请找信得过的人或专业机构聊聊。",
+        "tip": "下次先说出自己的想法，再决定让不让。"
+      },
+      "PAUSE.LOW": {
+        "label": "倾向当场说",
+        "observation": "有分歧时，你更愿意当场处理。",
+        "condition": "事情不容易积下来；对方需要缓一缓时，给一点时间。",
+        "tip": "先问一句“现在谈，还是晚点谈”。"
+      },
+      "PAUSE.MID": {
+        "label": "看气氛",
+        "observation": "气氛太僵时，你会先停一停。",
+        "condition": "冷静后更好谈；停下来时，最好说好什么时候继续。",
+        "tip": "暂停时，约一个具体的时间。"
+      },
+      "PAUSE.HIGH": {
+        "label": "常先避开",
+        "observation": "遇到分歧时，你更常先放着不谈。",
+        "condition": "情绪很满时，停一下很有用；一直不谈，小事会积成大事。",
+        "tip": "挑一件放了很久的小事，用一句话开个头。"
+      }
+    },
+    "tie": {
+      "observation": "你最常用的是{labels}，程度差不多。",
+      "condition": "会用几种方式，说明你会看场合。",
+      "tip": "想一次最近的分歧，看看你先用了哪一种。"
+    },
+    "balanced": {
+      "observation": "五种方式里，没有哪一种特别常用。",
+      "condition": "这多半要看对方是谁、事情有多重要。",
+      "tip": "想一次最近的分歧，写下当时你最先做了什么。"
+    }
+  },
+  {
+    "slug": "procrastination",
+    "title": "我为什么会拖延",
+    "direction": "学业职业",
+    "area": "WORK",
+    "topic": "拖延与行动",
+    "minutes": 5,
+    "version": "v2",
+    "glyph": "拖",
+    "open": true,
+    "intro": "一些描述，看看拖着不做的时候更常卡在哪里：怕做不好、提不起劲、不知从哪开始，还是力气不够。上学的人可以按学习的情况作答。",
+    "reviewer": null,
+    "source": "原创题目。参考了拖延研究里常见的几类原因，没有使用任何现成量表的题目。还没有经过样本验证，只描述你这次作答的倾向。",
+    "focus": "HIGH",
+    "scale": [
+      "非常不符合",
+      "不太符合",
+      "说不准",
+      "比较符合",
+      "非常符合"
+    ],
+    "behaviors": [
+      {
+        "key": "FEAR",
+        "label": "怕做不好",
+        "about": "对结果和评价的担心，会不会让你晚开始"
+      },
+      {
+        "key": "BORED",
+        "label": "提不起劲",
+        "about": "觉得没意思或没意义时，会不会一直往后放"
+      },
+      {
+        "key": "VAGUE",
+        "label": "不知从哪开始",
+        "about": "任务大、要求不清或时间估不准时，会不会卡住"
+      },
+      {
+        "key": "TIRED",
+        "label": "力气不够",
+        "about": "累、睡不好或有心事时，会不会把事情推后"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "担心做得不够好时，我会迟迟不开始。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q2",
+        "prompt": "觉得事情没意思时，我会先去做别的。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q3",
+        "prompt": "事情太大时，我不知道第一步做什么。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q4",
+        "prompt": "一天忙下来，我已经没力气做重要的事了。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q5",
+        "prompt": "想到别人会怎么评价，我就不太想动手。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q6",
+        "prompt": "看不出这件事有什么用，我就会一直往后放。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q7",
+        "prompt": "我常低估一件事要花的时间。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q8",
+        "prompt": "睡不好的时候，我会把事情推到明天。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q9",
+        "prompt": "没想好完整的做法前，我不愿意先做一点。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q10",
+        "prompt": "做重复的工作时，我很快会去看手机。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q11",
+        "prompt": "同时有几件事时，我会想半天先做哪件。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q12",
+        "prompt": "心里有事时，我很难坐下来开始。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q13",
+        "prompt": "快做完时，我会反复修改，舍不得交出去。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q14",
+        "prompt": "别人安排的事，我比自己选的事更容易拖。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q15",
+        "prompt": "要求不清楚时，我会先放着，不去问。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q16",
+        "prompt": "我常把难的事留到最累的时候。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q17",
+        "prompt": "上次没做好的事，这次我会更晚开始。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q18",
+        "prompt": "没有人催，我就很难开始。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q19",
+        "prompt": "计划写好了，我还是常常不知道现在该做哪一条。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q20",
+        "prompt": "连着忙几天后，小事我也会拖。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q21",
+        "prompt": "越重要的事，我越不敢开始。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q22",
+        "prompt": "流程性的手续，我总拖到最后一天。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q23",
+        "prompt": "我常花很多时间查资料，却一直没有动手。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q24",
+        "prompt": "下班或下课回家后，我只想躺着。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q25",
+        "prompt": "交出去之前，我会一直想象被挑错的样子。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q26",
+        "prompt": "有更有趣的事出现时，我会把手上的放下。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q27",
+        "prompt": "被打断以后，我想不起刚才做到哪里。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q28",
+        "prompt": "会议或课多的日子，剩下的事我基本没力气碰。",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q29",
+        "prompt": "看到别人做得很好，我会更不想动手。",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q30",
+        "prompt": "结果要很久以后才看得到，我就提不起劲。",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q31",
+        "prompt": "没有明确的截止时间，我就不知道该排在什么时候。",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q32",
+        "prompt": "想到还要先收拾、准备东西，我就不想动了。",
+        "behavior": "TIRED"
+      }
+    ],
+    "results": {
+      "FEAR.LOW": {
+        "label": "不太怕出错",
+        "observation": "担心做不好，不是你拖延的主要原因。",
+        "condition": "你能先动手再调整；重要的事，交之前多检查一遍。",
+        "tip": "交出去之前，花五分钟看一遍重点。"
+      },
+      "FEAR.MID": {
+        "label": "有时会担心",
+        "observation": "比较重要的事，你会因为担心而晚一点开始。",
+        "condition": "适度的担心能让你认真；要求太高时，开头会变难。",
+        "tip": "先做一个只给自己看的草稿，不求好看。"
+      },
+      "FEAR.HIGH": {
+        "label": "常怕做不好",
+        "observation": "你常因为担心结果或评价，迟迟没有开始。",
+        "condition": "这说明你很在意质量；等到有把握才动手，时间会更紧。",
+        "tip": "定十五分钟，写一个“很差也没关系”的第一版。"
+      },
+      "BORED.LOW": {
+        "label": "没兴趣也能做",
+        "observation": "就算事情没意思，你多半也能做下去。",
+        "condition": "这让你很可靠；做久了，也要留一点自己喜欢的事。",
+        "tip": "今天留二十分钟，做一件纯粹喜欢的事。"
+      },
+      "BORED.MID": {
+        "label": "看有没有意思",
+        "observation": "有意思的事你动得快，没意思的会慢一点。",
+        "condition": "把它和喜欢的事搭着做，会更顺一些。",
+        "tip": "放一段喜欢的音乐，做完一件无聊的小事。"
+      },
+      "BORED.HIGH": {
+        "label": "没兴趣就会拖",
+        "observation": "看不到意义或觉得无聊时，你很容易往后放。",
+        "condition": "有兴趣时你会很投入；非做不可的事，等不来兴趣。",
+        "tip": "写一句“做完它，我能得到什么”，再做十分钟。"
+      },
+      "VAGUE.LOW": {
+        "label": "步骤清楚",
+        "observation": "你多半知道先做什么、要花多久。",
+        "condition": "安排事情很顺；别人没跟上时，把步骤说出来会有帮助。",
+        "tip": "把你的步骤写成三行，分享给一起做的人。"
+      },
+      "VAGUE.MID": {
+        "label": "有时会卡住",
+        "observation": "熟悉的事很顺，大的或新的事会想比较久。",
+        "condition": "拆小以后，你通常能动起来。",
+        "tip": "给手上最大的事，写出一个十分钟能做完的动作。"
+      },
+      "VAGUE.HIGH": {
+        "label": "常卡在开头",
+        "observation": "任务一大或要求不清，你就容易停在原地。",
+        "condition": "卡住不等于不想做，可能只是还没看到第一步。",
+        "tip": "现在就问清一个不明白的地方，或者写下第一步。"
+      },
+      "TIRED.LOW": {
+        "label": "精力跟得上",
+        "observation": "疲劳不是你拖延的主要原因。",
+        "condition": "状态稳定时效率很好；别因为撑得住，就一直加事情。",
+        "tip": "在日程里留一段不安排事的时间。"
+      },
+      "TIRED.MID": {
+        "label": "累了会慢",
+        "observation": "忙或没睡好时，你会把事情往后推。",
+        "condition": "偶尔推一天没关系；连着推，就该减一点安排了。",
+        "tip": "把最难的一件事，放到自己最清醒的时段。"
+      },
+      "TIRED.HIGH": {
+        "label": "常常没力气",
+        "observation": "轮到重要的事时，你常常已经很累，于是一推再推。",
+        "condition": "这时候先休息，比逼自己更有用。如果疲惫或低落持续两周以上、影响日常，可以找专业人士聊聊。",
+        "tip": "今天先划掉一件可以不做的事。"
+      }
+    },
+    "tie": {
+      "observation": "{labels}对你的影响最大，程度差不多。",
+      "condition": "几个原因常常一起出现，先处理最容易改的那个。",
+      "tip": "挑一项，今天就试一次下面的小做法。"
+    },
+    "balanced": {
+      "observation": "这四个原因里，没有哪一个特别明显。",
+      "condition": "可能你不太拖延，也可能每次的原因都不同。",
+      "tip": "想一件最近拖过的事，写下当时的第一个念头。"
     }
   }
 ]

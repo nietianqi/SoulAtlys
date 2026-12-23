@@ -7,16 +7,16 @@ import { care } from "@/i18n/care";
 import { SmallStep } from "@/components/SmallStep";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
-import { useI18n } from "@/i18n/provider";
+import { fmt, useI18n } from "@/i18n/provider";
 import { api, ApiError } from "@/lib/api";
 import { parse, scratch, useApi, useBrowserValue } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { features } from "@/lib/stage";
 import type { ShareDraft } from "@/lib/talk";
-import type { Feedback, FeedbackReason, QuizDetail, QuizResult } from "@/lib/types";
+import type { Feedback, FeedbackReason, QuizDetail, QuizReading, QuizResult } from "@/lib/types";
 
 const feedbackKeys: Feedback[] = ["HELPFUL", "NEUTRAL", "NOT_HELPFUL"];
 
@@ -37,6 +37,8 @@ export default function QuizResultPage() {
   const [failed, setFailed] = useState<Vote | null>(null);
   const [conflict, setConflict] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [tip, setTip] = useState<string | null>(null);
+  const action = useRef<HTMLDivElement>(null);
   const feedback = confirmed?.value ?? result?.feedback ?? null;
   const reason = confirmed ? confirmed.reason : result?.feedbackReason;
   if (!ready || result === undefined || fresh.loading) return null;
@@ -60,6 +62,15 @@ export default function QuizResultPage() {
 
   const max = Math.max(1, result.basis.length);
   const tied = result.top.length > 1;
+  const scaled = result.kind === "SCALE";
+  const readings = result.readings ?? [];
+  // 情境测评的首选做法已经写在“一个具体观察”里，这里只补其他做法；并列时全部列出
+  const approaches = scaled ? [] : readings.filter(r => tied || !result.top.includes(r.key));
+  const standout = scaled && result.top.length === 1 ? readings.find(r => r.key === result.top[0]) : undefined;
+  const takeTip = (text: string) => {
+    setTip(text);
+    action.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  };
 
   const sendFeedback = async (value: Feedback, reason: FeedbackReason | null = null) => {
     if (busy) return;
@@ -90,11 +101,13 @@ export default function QuizResultPage() {
 
         <section aria-labelledby="counts" className="glass rounded-[24px] px-5 py-4">
           <h3 id="counts" className="text-[13px] text-muted">
-            {t.quiz.counts}
-            {tied && <span className="ml-2 rounded-full bg-[var(--chip-on)] px-2 py-0.5 text-[11px]">{t.quiz.tie}</span>}
+            {scaled ? flow.profile : t.quiz.counts}
+            {tied && !scaled && <span className="ml-2 rounded-full bg-[var(--chip-on)] px-2 py-0.5 text-[12px]">{t.quiz.tie}</span>}
           </h3>
           {/* 一个网格放所有行：做法名那列按最长的名字定宽（最多 55%），各语言的进度条都对齐 */}
-          <ul className="mt-3 grid grid-cols-[fit-content(55%)_1fr_auto] items-center gap-3 text-[15px]">
+          {scaled ? <ul className="mt-3 flex flex-col gap-4">
+            {readings.map(r => <ScaleRow key={r.key} reading={r} strong={result.top.includes(r.key)}/>)}
+          </ul> : <ul className="mt-3 grid grid-cols-[fit-content(55%)_1fr_auto] items-center gap-3 text-[15px]">
             {result.counts.map((c) => (
               <li key={c.key} className="contents">
                 <span className={result.top.includes(c.key) ? "font-semibold" : ""}>{c.label}</span>
@@ -107,8 +120,8 @@ export default function QuizResultPage() {
                 <span className="text-right font-semibold tabular-nums">{c.count}</span>
               </li>
             ))}
-          </ul>
-          <p className="mt-4 text-[13px] leading-6 text-muted">{flow.explain}</p>
+          </ul>}
+          <p className="mt-4 text-[13px] leading-6 text-muted">{scaled ? flow.scaleExplain : flow.explain}</p>
           <details className="mt-3 text-[14px]">
             <summary className="min-h-11 cursor-pointer content-center text-tab">{t.quiz.basis}</summary>
             <ol className="mt-1 flex flex-col gap-2 text-[13px] leading-6 text-muted">
@@ -124,15 +137,44 @@ export default function QuizResultPage() {
         <section className="glass-strong rounded-[24px] px-5 py-4">
           <h3 className="flex items-center gap-2 text-[13px] text-muted">
             <Icon name="sparkle" size={12} className="text-accent" />
-            {t.quiz.observation}
+            {standout ? `${flow.standout} · ${standout.label}` : t.quiz.observation}
           </h3>
           <p className="serif mt-1 text-[18px] font-semibold leading-8">{result.observation}</p>
           <h3 className="mt-3 text-[13px] text-muted">{t.quiz.condition}</h3>
           <p className="mt-1 text-[14px] leading-6">{result.condition}</p>
         </section>
+
+        {scaled && <section aria-labelledby="readings" className="flex flex-col gap-3">
+          <h3 id="readings" className="px-1 text-[17px] font-semibold">{flow.readings}</h3>
+          {readings.filter(r => r !== standout).map(r => <article key={r.key} className="glass rounded-[22px] px-5 py-4">
+            <h4 className="flex flex-wrap items-baseline gap-x-2 text-[16px] font-semibold">{r.label}
+              <span className="text-[13px] font-medium text-tab">{r.position}</span></h4>
+            <p className="mt-2 text-[15px] leading-7">{r.observation}</p>
+            <Advice reading={r} take={takeTip}/>
+          </article>)}
+        </section>}
+        {approaches.length > 0 && <section aria-labelledby="approaches" className="glass rounded-[24px] px-5 pt-4 pb-1">
+          <h3 id="approaches" className="text-[15px] font-semibold">{tied ? flow.each : flow.others}</h3>
+          <div className="divide-y divide-line">
+            {approaches.map(r => <article key={r.key} className="py-3">
+              <h4 className="flex justify-between gap-3 text-[15px] font-semibold">{r.label}
+                <span className="shrink-0 text-[13px] font-medium tabular-nums text-muted">{r.count} / {max}</span></h4>
+              <Advice reading={r} take={takeTip}/>
+            </article>)}
+          </div>
+        </section>}
         <p className="text-[13px] leading-6 text-soft">{t.quiz.notDiagnosis}</p>
-        <p className="text-sm leading-6 text-muted">{flow.suggestion}</p>
-        <SmallStep key={result.attemptId} tip={result.tip} />
+        {result.source && <p className="text-[13px] leading-6 text-soft"><strong className="font-semibold">{flow.source}</strong> · {result.source}</p>}
+        <div ref={action} className="flex flex-col gap-4">
+          <p className="text-sm leading-6 text-muted">{flow.suggestion}</p>
+          <SmallStep key={result.attemptId + (tip ?? "")} tip={tip ?? result.tip} />
+        </div>
+        {result.next && <Link href={href(`/quiz/${result.next.slug}`)} className="glass flex min-h-14 items-center gap-3 rounded-[18px] px-4 py-2 text-[14px]">
+          <Icon name="compass" size={18} className="shrink-0 text-tab"/>
+          <span className="flex-1"><small className="block text-muted">{flow.next}</small>
+            {result.next.title} · {fmt(t.common.questions, { n: result.next.questionCount })}</span>
+          <Icon name="chevronRight" size={16}/>
+        </Link>}
 
         {(features.services || (features.community && result.saved)) && (
           <div className="flex flex-col gap-2">
@@ -223,4 +265,32 @@ export default function QuizResultPage() {
       </div>
     </main>
   );
+}
+
+/** 一个维度在 1–5 上的位置。中间的色带是“居中”的范围（2.5–3.5） */
+function ScaleRow({ reading: r, strong }: { reading: QuizReading; strong: boolean }) {
+  const score = r.score ?? 3;
+  return <li>
+    <div className="flex items-baseline justify-between gap-3 text-[15px]">
+      <span className={strong ? "font-semibold" : ""}>{r.label}
+        <span className="ml-2 text-[13px] text-tab">{r.position}</span></span>
+      <span className="shrink-0 font-semibold tabular-nums">{score.toFixed(1)}<small className="font-normal text-muted"> / 5</small></span>
+    </div>
+    <div aria-hidden className="relative mx-2 my-2.5 h-2 rounded-full bg-[var(--line)]">
+      <span className="absolute inset-y-0 left-[37.5%] w-1/4 bg-[var(--chip-on)]"/>
+      <span className="absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-tab ring-2 ring-bg"
+        style={{ left: `${((score - 1) / 4) * 100}%` }}/>
+    </div>
+    <div aria-hidden className="flex justify-between gap-4 text-[12px] text-muted"><span>{r.low}</span><span className="text-right">{r.high}</span></div>
+  </li>;
+}
+
+/** 什么时候合适，以及一个可以带到“小行动”里的做法 */
+function Advice({ reading: r, take }: { reading: QuizReading; take: (tip: string) => void }) {
+  const { t, locale } = useI18n();
+  return <>
+    <p className="mt-1 text-[14px] leading-6 text-muted">{r.condition}</p>
+    <p className="mt-2 text-[14px] leading-6"><strong className="font-semibold">{t.quiz.tip}</strong> · {r.tip}</p>
+    <button type="button" className="min-h-11 text-[13px] font-semibold text-tab" onClick={() => take(r.tip)}>{quizFlow[locale].use} ›</button>
+  </>;
 }

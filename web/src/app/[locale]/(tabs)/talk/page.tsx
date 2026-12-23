@@ -91,6 +91,14 @@ function TalkSearch({ query }: { query: URLSearchParams }) {
       row.direction === direction && row.fromDate === fromDate && row.toDate === toDate && row.status === "WAITING";
   const waitlist = useApi<WaitlistEntry[]>(user ? "/talk/waitlist" : null, locale);
 
+  // 筛选收起时显示的当前条件
+  const chosen = [
+    t.langs[lang],
+    kind === "LISTENER" && pref ? t.modes[pref] : null,
+    direction ? t.directions[direction] : null,
+    day ? formatDay(tokyoStartIso(day), locale) : c.week,
+  ].filter(Boolean);
+
   const days = now === null ? [] : Array.from({ length: 14 }, (_, i) => tokyoDate(now + i * 86_400_000));
 
   const pick = (providerId: number) => scratch.set("talkPick", { providerId, lang, mode, direction, source, day });
@@ -184,58 +192,65 @@ function TalkSearch({ query }: { query: URLSearchParams }) {
       {kind === "LISTENER" && <Notice>{t.talk.notTherapy}</Notice>}
       {source === "QUIZ" && <Notice tone="accent">{t.talk.fromQuiz}</Notice>}
 
-      <section className="service-filters glass flex flex-col gap-2 rounded-[22px] px-3 py-3">
-        <div className="flex items-center gap-3 px-1 text-[14px]">
-          <span className="w-16 shrink-0 text-muted">{t.talk.region}</span>
-          <span className="font-medium">{t.talk.japan}</span>
-        </div>
-        {kind === "LISTENER" && (
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-muted">{t.provider.modes}</span>
-            {([null, "TEXT", "VOICE"] as const).map(m => (
-              <Chip key={m ?? "any"} active={pref === m} onClick={() => { setPref(m); setWaitNote(null); }}>
-                {m ? t.modes[m] : c.anyMode}
+      <details className="service-filters glass rounded-[22px]">
+        <summary className="flex min-h-13 cursor-pointer items-center gap-3 px-4 py-2 text-[14px]">
+          <strong className="shrink-0 text-[15px]">{c.filter}</strong>
+          <span className="min-w-0 flex-1 text-right leading-5 text-muted">{chosen.join(" · ")}</span>
+          <Icon name="chevronRight" size={16} className="shrink-0 text-tab" />
+        </summary>
+        <div className="flex flex-col gap-2 px-3 py-3">
+          <div className="flex items-center gap-3 px-1 text-[14px]">
+            <span className="w-16 shrink-0 text-muted">{t.talk.region}</span>
+            <span className="font-medium">{t.talk.japan}</span>
+          </div>
+          {kind === "LISTENER" && (
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="text-muted">{t.provider.modes}</span>
+              {([null, "TEXT", "VOICE"] as const).map(m => (
+                <Chip key={m ?? "any"} active={pref === m} onClick={() => { setPref(m); setWaitNote(null); }}>
+                  {m ? t.modes[m] : c.anyMode}
+                </Chip>
+              ))}
+            </div>
+          )}
+          <label className="flex items-center gap-3 px-1 text-[14px]">
+            <span className="w-16 shrink-0 text-muted">{t.talk.sessionLang}</span>
+            <select value={lang} onChange={(e) => setLang(e.target.value as SessionLang)} className="field !min-h-10 !py-1.5">
+              {SESSION_LANGS.map((l) => (
+                <option key={l} value={l}>
+                  {t.langs[l]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="-mt-1 px-1 pl-[5.75rem] text-[12px] leading-5 text-soft">{t.talk.sessionLangHint}</p>
+
+          <div className="flex items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
+            <span className="w-16 shrink-0 text-[14px] text-muted">{t.talk.direction}</span>
+            <Chip active={direction === null} onClick={() => { setDirection(null); setWaitNote(null); }}>
+              {t.talk.anyDirection}
+            </Chip>
+            {DIRECTIONS.map((d) => (
+              <Chip key={d} active={direction === d} onClick={() => { setDirection(d); setWaitNote(null); }}>
+                {t.directions[d]}
               </Chip>
             ))}
           </div>
-        )}
-        {exclude && <button type="button" onClick={() => setExclude(null)} className="min-h-11 text-sm text-tab">{c.restore}</button>}
-        <label className="flex items-center gap-3 px-1 text-[14px]">
-          <span className="w-16 shrink-0 text-muted">{t.talk.sessionLang}</span>
-          <select value={lang} onChange={(e) => setLang(e.target.value as SessionLang)} className="field !min-h-10 !py-1.5">
-            {SESSION_LANGS.map((l) => (
-              <option key={l} value={l}>
-                {t.langs[l]}
-              </option>
+
+          <div className="flex items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
+            <span className="w-16 shrink-0 text-[14px] text-muted">{t.talk.when}</span>
+            <Chip active={day === null} onClick={() => { setDay(null); setWaitNote(null); }}>
+              {c.week}
+            </Chip>
+            {days.map((d) => (
+              <Chip key={d} active={day === d} onClick={() => { setDay(d); setWaitNote(null); }}>
+                {formatDay(tokyoStartIso(d), locale)}
+              </Chip>
             ))}
-          </select>
-        </label>
-        <p className="-mt-1 px-1 pl-[5.75rem] text-[12px] leading-5 text-soft">{t.talk.sessionLangHint}</p>
-
-        <div className="flex items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
-          <span className="w-16 shrink-0 text-[14px] text-muted">{t.talk.direction}</span>
-          <Chip active={direction === null} onClick={() => { setDirection(null); setWaitNote(null); }}>
-            {t.talk.anyDirection}
-          </Chip>
-          {DIRECTIONS.map((d) => (
-            <Chip key={d} active={direction === d} onClick={() => { setDirection(d); setWaitNote(null); }}>
-              {t.directions[d]}
-            </Chip>
-          ))}
+          </div>
         </div>
-
-        <div className="flex items-center gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
-          <span className="w-16 shrink-0 text-[14px] text-muted">{t.talk.when}</span>
-          <Chip active={day === null} onClick={() => { setDay(null); setWaitNote(null); }}>
-            {c.week}
-          </Chip>
-          {days.map((d) => (
-            <Chip key={d} active={day === d} onClick={() => { setDay(d); setWaitNote(null); }}>
-              {formatDay(tokyoStartIso(d), locale)}
-            </Chip>
-          ))}
-        </div>
-      </section>
+      </details>
+      {exclude && <button type="button" onClick={() => setExclude(null)} className="min-h-11 text-sm text-tab">{c.restore}</button>}
 
       {matches.loading && <p className="py-10 text-center text-muted">{t.common.loading}</p>}
       {!matches.loading && matches.error && (

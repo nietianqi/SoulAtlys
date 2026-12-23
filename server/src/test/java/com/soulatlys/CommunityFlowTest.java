@@ -173,7 +173,7 @@ class CommunityFlowTest {
     void sharedQuizCardHasCountsButNoAnswersAndFollowsTheReadersLanguage() throws Exception {
         var author = member();
         var detail = quizzes.detail("intimacy", author, Lang.ZH_HANS);
-        var result = quizzes.submit("intimacy", author, List.of(0, 1, 2, 0, 1, 2), detail.version(), Lang.ZH_HANS);
+        var result = quizzes.submit("intimacy", author, java.util.Collections.nCopies(detail.questions().size(), 1), detail.version(), Lang.ZH_HANS);
         var req = newPost(UUID.randomUUID().toString(), "LOVE", "SHARE", null, "zh-Hans", "测完亲密关系的小测试",
                 "原来我遇到分歧时最常做的是先了解再决定。", List.of("PARTNERSHIP"), new NewCard("QUIZ", null, result.attemptId()));
         long id = community.create(author, req, Lang.ZH_HANS).id();
@@ -192,6 +192,24 @@ class CommunityFlowTest {
         var stolen = newPost(UUID.randomUUID().toString(), "LOVE", "SHARE", null, "zh-Hans", "借用一下结果卡",
                 "看看别人测出来是什么样子的结果。", List.of("PARTNERSHIP"), new NewCard("QUIZ", null, result.attemptId()));
         assertThat(err(() -> community.create(other, stolen, Lang.ZH_HANS))).isNotNull();
+        assertThat(err(() -> community.previewCard(other, stolen.card(), Lang.ZH_HANS))).isEqualTo("ATTEMPT_NOT_FOUND");
+        assertThat(err(() -> community.previewCard(author, new NewCard("TAROT", "NOPE", null), Lang.ZH_HANS))).isEqualTo("CARD_INVALID");
+        mvc.perform(get("/api/community/card").param("kind", "QUIZ").param("attemptId", String.valueOf(result.attemptId())))
+                .andExpect(status().isUnauthorized());
+
+        // 维度测评的卡片连同当时的平均分一起存，以后加题也不变
+        var scale = quizzes.detail("attachment", author, Lang.ZH_HANS);
+        var scaled = quizzes.submit("attachment", author, java.util.Collections.nCopies(scale.questions().size(), 2), scale.version(), Lang.ZH_HANS);
+        long second = community.create(author, newPost(UUID.randomUUID().toString(), "LOVE", "SHARE", null, "zh-Hans", "测了关系里的远和近",
+                "结果两项都在中间，和我平时的感觉差不多。", List.of("PARTNERSHIP"), new NewCard("QUIZ", null, scaled.attemptId())), Lang.ZH_HANS).id();
+        assertThat(db.sql("select card from post where id = :id").param("id", second).query(String.class).single()).contains("\"scores\":{\"WORRY\":3.0");
+        assertThat(community.detail(member(), second, Lang.EN).card().quiz().counts()).allMatch(c -> c.score() == 3.0);
+
+        // 发布前的预览和公开后看到的完全一样
+        for (var posted : Map.of(id, result.attemptId(), second, scaled.attemptId()).entrySet()) {
+            assertThat(community.previewCard(author, new NewCard("QUIZ", null, posted.getValue()), Lang.EN))
+                    .isEqualTo(community.detail(member(), posted.getKey(), Lang.EN).card());
+        }
     }
 
     @Test
@@ -205,6 +223,22 @@ class CommunityFlowTest {
         var card = community.detail(member(), id, Lang.EN).card();
         assertThat(card.kind()).isEqualTo("TAROT");
         assertThat(card.tarot().card().code()).isEqualTo(drawn.card().code());
+        assertThat(community.previewCard(author, req.card(), Lang.EN)).isEqualTo(card);
+    }
+
+    /** 加减题目时忘了升级版本：旧记录的答案和现在的题目对不上，不能按现在的题目重算 */
+    @Test
+    void anAttemptWithADifferentNumberOfAnswersIsNotRecalculated() {
+        var user = member();
+        var quiz = quizzes.detail("attachment", user, Lang.ZH_HANS);
+        var old = quizzes.submit(quiz.slug(), user, java.util.Collections.nCopies(quiz.questions().size(), 4), quiz.version(), Lang.ZH_HANS);
+        db.sql("update quiz_attempt set answers = '4,4', counts = 'WORRY:5/1' where id = :id").param("id", old.attemptId()).update();
+        quizzes.submit(quiz.slug(), user, java.util.Collections.nCopies(quiz.questions().size(), 2), quiz.version(), Lang.ZH_HANS);
+
+        assertThat(err(() -> quizzes.attempt(old.attemptId(), user, Lang.ZH_HANS))).isEqualTo("QUIZ_VERSION_CHANGED");
+        var history = quizzes.history(quiz.slug(), user, Lang.ZH_HANS);
+        assertThat(history.attempts()).extracting(a -> a.comparable()).containsExactly(true, false);
+        assertThat(history.comparison()).isNull();
     }
 
     @Test

@@ -13,19 +13,33 @@ public final class Content {
 
     private Content() {}
 
+    /**
+     * 塔罗牌。scene 说明传统牌面上画了什么、各代表什么；act 是今天可以做的一小步。
+     * watch（用过头时要留意的地方）和 themes（四个主题各一句解读）只有 22 张大牌有，因为每日一牌和三张牌阵只抽大牌。
+     */
     public record TarotCardDef(
-            String code, int number, String roman, String name, String nameEn, String keyword, String meaning, String question) {}
+            String code, int number, String roman, String name, String nameEn, String keyword, List<String> keywords,
+            String meaning, String question, String scene, String watch, String act, Map<String, String> themes) {}
 
     public record AnswerDef(String answer, String followUp) {}
 
-    /** 雷诺曼 36 张。topic 接在“说的是”后面，hint 接在“提醒你：”后面 */
-    public record LenormandCardDef(int number, String name, String nameEn, String topic, String hint, String question) {}
+    /**
+     * 雷诺曼 36 张。topic 接在“说的是”后面，hint 接在“提醒你：”后面。
+     * symbol 说明这个图案为什么有这层意思；love、work 是放到关系和工作学习里怎么看。
+     */
+    public record LenormandCardDef(
+            int number, String name, String nameEn, String topic, String hint, String question,
+            List<String> keywords, String symbol, String love, String work) {}
 
     /** 星座和生命灵数共用的四段档案 */
     public record Profile(String traits, String communication, String stress, String tip) {}
 
-    /** from、to 为 MM-dd，按固定日期表对应，不做精确换算（PRD F04） */
-    public record ZodiacSignDef(String code, String name, String nameEn, String glyph, String from, String to, Profile profile) {
+    /** 档案的展开部分，星座和生命灵数共用：三个关键词，感情、朋友、工作学习里的样子，以及怎样恢复精神 */
+    public record Detail(List<String> keywords, String love, String friends, String work, String recharge) {}
+
+    /** from、to 为 MM-dd，按固定日期表对应，不做精确换算（PRD F04）。ruler 是现代西洋占星的守护星 */
+    public record ZodiacSignDef(
+            String code, String name, String nameEn, String glyph, String from, String to, String ruler, Profile profile, Detail detail) {
 
         public boolean covers(MonthDay day) {
             MonthDay start = MonthDay.parse("--" + from);
@@ -37,35 +51,53 @@ public final class Content {
         }
     }
 
-    public record NumerologyDef(int number, String title, Profile profile) {}
+    public record NumerologyDef(int number, String title, Profile profile, Detail detail) {}
 
     /**
      * 星座配对（第二批·缘分类）。按两个星座的元素（火、土、风、水）组合给文案，共 10 组，不逐对编写。
      * elements 是四个元素的名称；pairs 的键为 FIRE-EARTH 这样的组合，按 FIRE、EARTH、AIR、WATER 的顺序排列。
+     * 同样是火与水，白羊和巨蟹、狮子和天蝎的节奏也有差别，所以再按星座模式（开创、固定、变动）给一段，共 6 组。
      */
-    public record MatchContent(Map<String, String> elements, Map<String, PairText> pairs) {}
-
-    /** 不打分、不推测对方的想法：只写相处节奏、容易卡住的地方和一个可以试试的做法 */
-    public record PairText(String title, String rhythm, String friction, String tip) {}
+    public record MatchContent(
+            Map<String, String> elements, Map<String, String> modes, Map<String, PairText> pairs, Map<String, ModeText> modePairs) {}
 
     /**
-     * 原创签文（第二批·抽签类）。24 支，各借一个节气的景物，不分吉凶，不用神佛名号，不承诺效果。
-     * verse 两行，用换行分隔。
+     * 不打分、不推测对方的想法：只写相处节奏、互相带来的东西、容易卡住的地方和可以试试的做法。
+     * together 是适合一起做的事，opener 是一句可以直接说出口的开场白。
      */
-    public record LotDef(int number, String term, String verse, String wish, String people, String work, String step) {}
+    public record PairText(String title, String rhythm, String friction, String tip, String spark, String together, String opener) {}
+
+    public record ModeText(String title, String body) {}
 
     /**
-     * 拼接用的句式。tarotThemes 按主题，{kw} 换成牌的关键词；
+     * 原创签文（第二批·抽签类）。48 支：前 24 支各借一个节气的景物，后 24 支从七十二候里每个节气取一候，不分吉凶，不用神佛名号，不承诺效果。
+     * verse 两行，用换行分隔；reading 用白话解释签诗。love、outing、lost 是感情、出行和找东西，写成提醒，不作预言。
+     */
+    public record LotDef(
+            int number, String term, String verse, String reading, String wish, String people, String work,
+            String love, String outing, String lost, String step) {}
+
+    /** 星座周期主题，48 段，按周或月轮换。编辑写的主题，不是天体位置的预测 */
+    public record OutlookDef(String theme, String overview, String people, String work, String step) {}
+
+    /**
+     * 拼接用的句式。tarotThemes 每个主题 20 句提问，按牌的编号取一句，{kw} 换成牌的关键词；
      * lenormandReading 里的 {topicName}{topic}{hintName}{hint} 换成两张牌的名字和牌义。
      * 测评并列时，每个做法按 quizLabel 加引号（{label}），之间用 listSeparator，最后两个之间用 listLastSeparator。
      */
     public record Phrases(
-            Map<String, String> tarotThemes,
+            Map<String, List<String>> tarotThemes,
             String lenormandReading,
             String quizPreparing,
             String quizLabel,
             String listSeparator,
             String listLastSeparator) {
+
+        /** 同一张牌、同一个主题总是同一句，分享到社区后别人看到的提问才不会变 */
+        public String tarotQuestion(String theme, TarotCardDef card) {
+            List<String> questions = tarotThemes.get(theme);
+            return questions.get(card.number() % questions.size()).replace("{kw}", card.keyword());
+        }
 
         /** 把几个做法连成一句里的列举，如「先追问」、「先等待」和「商量联系时间」 */
         public String labels(List<String> labels) {
@@ -91,20 +123,73 @@ public final class Content {
             List<Behavior> behaviors,
             List<Question> questions,
             Map<String, ResultText> results,
-            ResultText tie) {
+            ResultText tie,
+            /** 维度测评共用的五个同意度选项，从“非常不符合”到“非常符合”；情境测评为 null */
+            List<String> scale,
+            /** 维度测评各项都居中时的文案 */
+            ResultText balanced,
+            /** 维度测评的题目来源和局限，介绍页和结果页都要显示 */
+            String source,
+            /** HIGH：看哪几项最高（兴趣、常用方式、原因），解读按分数从高到低排。null：看离中点最远的维度，两端都有意义 */
+            String focus) {
+
+        /** 维度测评按同意度计分（每题 1–5 分）；情境测评按做法计次 */
+        public boolean scaled() {
+            return scale != null;
+        }
+
+        /** 把维度测评的共用选项展开到每一题，反向题倒着计分。展开后两种测评用同一套累加逻辑 */
+        QuizDef expanded() {
+            if (!scaled()) return this;
+            List<Question> list = questions.stream().map(q -> {
+                List<Option> options = new java.util.ArrayList<>();
+                for (int i = 0; i < scale.size(); i++) {
+                    int points = Boolean.TRUE.equals(q.reverse()) ? scale.size() - i : i + 1;
+                    options.add(new Option(scale.get(i), q.behavior(), points));
+                }
+                return new Question(q.id(), q.prompt(), List.copyOf(options), q.behavior(), q.reverse());
+            }).toList();
+            return new QuizDef(slug, title, direction, area, topic, minutes, version, glyph, open, intro, reviewer,
+                    behaviors, list, results, tie, scale, balanced, source, focus);
+        }
 
         public Behavior behavior(String key) {
             return behaviors.stream().filter(b -> b.key().equals(key)).findFirst().orElseThrow();
+        }
+
+        /** 只看高分的测评：低分表示少用或不感兴趣，不算“突出” */
+        public boolean highest() {
+            return "HIGH".equals(focus);
+        }
+
+        /** 某个维度的题数 */
+        public int items(String key) {
+            return (int) questions.stream().filter(q -> key.equals(q.behavior())).count();
+        }
+
+        /** 平均分低于 2.5 为 LOW，高于 3.5 为 HIGH，其余为 MID。只描述本人作答的位置，不和别人比较 */
+        public String level(String key, int sum) {
+            int n = items(key);
+            return sum * 2 < n * 5 ? "LOW" : sum * 2 > n * 7 ? "HIGH" : "MID";
         }
     }
 
     public record Reviewer(String name, String qualification, String reviewedOn) {}
 
-    public record Behavior(String key, String label) {}
+    /** about 说明维度看的是什么，只有维度测评填写 */
+    public record Behavior(String key, String label, String about) {}
 
-    public record Question(String id, String prompt, List<Option> options) {}
+    /** 情境测评写 options；维度测评写 behavior（所属维度）和 reverse（反向计分），选项由 scale 展开 */
+    public record Question(String id, String prompt, List<Option> options, String behavior, Boolean reverse) {}
 
-    public record Option(String label, String behavior) {}
+    /** points 只有维度测评有，情境测评每选一次计 1 */
+    public record Option(String label, String behavior, Integer points) {
 
-    public record ResultText(String observation, String condition, String tip) {}
+        public int value() {
+            return points == null ? 1 : points;
+        }
+    }
+
+    /** 维度测评的结果键为 维度.LOW / .MID / .HIGH，label 是这一档的说法 */
+    public record ResultText(String observation, String condition, String tip, String label) {}
 }

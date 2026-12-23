@@ -48,10 +48,10 @@ export function PostTile({ post: p }: { post: PostCard }) {
       <div className="flex flex-col gap-1.5 px-2.5 pb-2.5 pt-2">
         {p.title && <h3 className="line-clamp-2 text-[14px] font-semibold leading-5">{p.title}</h3>}
         {p.tags.length > 0 && (
-          <p className="truncate text-[11px] text-tab">{p.tags.map((g) => `#${(t.tags as Record<string, string>)[g] ?? g}`).join(" ")}</p>
+          <p className="truncate text-[12px] text-tab">{p.tags.map((g) => `#${(t.tags as Record<string, string>)[g] ?? g}`).join(" ")}</p>
         )}
-        {p.kind === "HELP" && p.replies === 0 && <span className="text-[11px] text-accent">{t.community.noReply}</span>}
-        <div className="flex items-center gap-1.5 text-[11px] text-muted">
+        {p.kind === "HELP" && p.replies === 0 && <span className="text-[12px] text-accent">{t.community.noReply}</span>}
+        <div className="flex items-center gap-1.5 text-[12px] text-muted">
           <Avatar name={p.avatar} size={18} />
           <span className="min-w-0 flex-1 truncate">{shownName(t, p)}</span>
           <span className="flex items-center gap-0.5" aria-label={fmt(t.community.replies, { n: p.replies })}>
@@ -73,7 +73,7 @@ function TextCover({ post: p }: { post: PostCard }) {
   return (
     <div className={`post-gradient flex min-h-28 flex-col gap-2 bg-gradient-to-br ${cover[p.board]} px-3 pb-2.5 pt-2.5 text-white`}>
       {/* 窄卡片上两个标签放不下时换行，不叠在一起 */}
-      <div className="flex flex-wrap gap-1 text-[11px] leading-4">
+      <div className="flex flex-wrap gap-1 text-[12px] leading-4 break-keep">
         <span className="rounded-full bg-black/20 px-2 py-0.5 backdrop-blur">
           {t.community.kinds[p.kind]}
           {p.want && ` · ${t.community.wants[p.want]}`}
@@ -83,7 +83,7 @@ function TextCover({ post: p }: { post: PostCard }) {
         )}
       </div>
       <p className="mt-auto line-clamp-4 text-[14px] leading-[1.6] opacity-95">{p.excerpt}</p>
-      <span className="self-end rounded bg-black/15 px-1 text-[10px]">{t.langs[p.lang]}</span>
+      <span className="self-end rounded bg-black/15 px-1 text-[12px]">{t.langs[p.lang]}</span>
     </div>
   );
 }
@@ -93,7 +93,7 @@ function HoleCover({ post: p }: { post: PostCard }) {
   const c = holeColor(p.mood, p.lateNight);
   return (
     <div style={{ background: c.bg, color: c.fg }} className="flex min-h-32 flex-col gap-2 px-3 pb-2.5 pt-2.5">
-      <div className="flex flex-wrap gap-1 text-[11px] leading-4">
+      <div className="flex flex-wrap gap-1 text-[12px] leading-4 break-keep">
         <span className="rounded-full bg-white/40 px-2 py-0.5">
           {t.community.kinds.HOLE}
           {p.mood && ` · ${t.community.moods[p.mood]}`}
@@ -106,7 +106,7 @@ function HoleCover({ post: p }: { post: PostCard }) {
         )}
       </div>
       <p className="serif line-clamp-6 text-[14px] leading-[1.7]">{p.excerpt}</p>
-      <span className="mt-auto self-end rounded bg-black/10 px-1 text-[10px]">{t.langs[p.lang]}</span>
+      <span className="mt-auto self-end rounded bg-black/10 px-1 text-[12px]">{t.langs[p.lang]}</span>
     </div>
   );
 }

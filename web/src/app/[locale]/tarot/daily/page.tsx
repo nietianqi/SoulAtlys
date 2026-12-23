@@ -2,10 +2,11 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { StarField } from "@/components/art/StarField";
 import { ThemedArt } from "@/components/art/ThemedArt";
 import { TopBar } from "@/components/shell/TopBar";
+import { Ritual, SHUFFLE } from "@/components/divination/fx/Shuffle";
 import { ThemeChips } from "@/components/tarot/ThemeChips";
 import { ReadingSteps } from "@/components/tarot/ReadingSteps";
 import { useI18n } from "@/i18n/provider";
@@ -13,6 +14,7 @@ import { choices } from "@/i18n/choices";
 import { reading } from "@/i18n/reading";
 import { api } from "@/lib/api";
 import { useDayApi } from "@/lib/dayApi";
+import { loadCard, markFresh, sleep } from "@/lib/fresh";
 import { parse, scratch, useBrowserValue } from "@/lib/hooks";
 import { readingTheme } from "@/lib/reading";
 import type { DailyCard, ThemeKey } from "@/lib/types";
@@ -31,6 +33,14 @@ export default function DailyDrawPage() {
   const [busy,wait]=useState(false);
   const [error,fail]=useState(false);
   const locked=useRef(false);
+  // 离开后页面可能只是被隐藏，状态还在；隐藏和卸载都会执行清理
+  const here=useRef(false);
+  useEffect(()=>{
+    here.current=true;
+    return ()=>{here.current=false};
+  },[]);
+  const [casting,cast]=useState(false);
+  const [,move]=useTransition();
   const retry=today.error && today.error.code!=="NOT_DRAWN";
   const drawn=!!today.data;
   const [compare,setCompare]=useState(false);
@@ -48,14 +58,29 @@ export default function DailyDrawPage() {
     locked.current=true;
     wait(true);
     fail(false);
+    const ritual=!drawn&&!reduce;
+    cast(ritual);
     try {
       // Browsing questions never spends a draw. The server owns the daily card.
-      const data=today.data??await api<DailyCard>("/tarot/daily",{method:"POST",body:{theme},locale});
+      const request=today.data??api<DailyCard>("/tarot/daily",{method:"POST",body:{theme},locale});
+      const [data]=await Promise.all([request,ritual&&sleep(SHUFFLE)]);
+      if(ritual)await loadCard(data.card.number);
       if(!drawn)today.setData(data);
       scratch.set("dailyTheme",theme);
       scratch.set("readingFocus",{date:data.date,code:data.card.code,theme,angle:focus,compare:focus!==null&&compare});
-      router.push(href("/tarot/daily/result"));
+      // 洗牌途中已经离开就不再跳转，牌留着，下次进来直接看
+      if(!here.current){
+        cast(false);
+        return;
+      }
+      if(ritual)markFresh(data.date);
+      // The ritual screen leaves in the same commit that shows the result.
+      move(()=>{
+        router.push(href("/tarot/daily/result"));
+        cast(false);
+      });
     } catch {
+      cast(false);
       fail(true);
       today.reload();
     } finally {
@@ -65,7 +90,7 @@ export default function DailyDrawPage() {
   }
 
   return <main className="relative flex min-h-dvh flex-col overflow-hidden">
-    <div className="absolute inset-x-0 top-0 h-[480px] bg-[linear-gradient(180deg,var(--hero-from),var(--hero-to)_72%,transparent)]"/>
+    <div className="sky-band absolute inset-x-0 top-0 h-[480px] bg-[linear-gradient(180deg,var(--hero-from),var(--hero-to)_72%,transparent)]"/>
     <StarField count={145} className="h-[420px]"/>
     <TopBar title={t.draw.title} backHref={href("/explore#tarot")} onDark onBack={guided?()=>{if(!busy)stage(false)}:undefined}/>
     <div className="relative z-10 flex flex-1 flex-col px-5 pt-3 pb-[max(22px,env(safe-area-inset-bottom))]">
@@ -113,5 +138,6 @@ export default function DailyDrawPage() {
         <p className="text-center text-xs leading-5 text-muted">{t.draw.footer} · {t.draw.onePerDay}</p>
       </div>
     </div>
+    {casting&&<Ritual label={t.lenormand.drawing}/>}
   </main>;
 }

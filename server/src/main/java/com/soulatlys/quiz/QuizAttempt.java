@@ -10,7 +10,8 @@ import java.time.LocalDateTime;
 
 /**
  * 一次测评。登录用户保存每题的选择（用于记录与对比）；
- * 游客只保存各做法的次数和设备编号（用于完成率、有帮助率等质量指标），不保存逐题答案。
+ * 游客保存设备编号、时间、各做法的次数（维度测评是各维度的总分和题数）和反馈，用于完成率、有帮助率等质量指标，不保存逐题答案。
+ * 这里多存一项，就要同步改页面上的说明（web/src/i18n/care.ts 的 retention，四种语言）。
  */
 @Entity
 @Table(name = "quiz_attempt")
@@ -38,7 +39,7 @@ public class QuizAttempt {
     @Column(name = "attempt_key", length = 36)
     private String attemptKey;
 
-    /** 各做法次数，如 "PURSUE:2,NEGOTIATE:3,WAIT:1" */
+    /** 各做法次数，如 "PURSUE:2,NEGOTIATE:3,WAIT:1"；维度测评是 维度:总分/题数，如 "WORRY:45/15" */
     @Column(nullable = false)
     private String counts;
 

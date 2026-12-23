@@ -1,7 +1,10 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
+import { Halo } from "@/components/divination/fx/Halo";
+import { Sparks } from "@/components/divination/fx/Sparks";
 import { ResultExits } from "@/components/divination/ResultExits";
 import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
@@ -75,7 +78,7 @@ export default function MatchPage() {
   };
 
   return (
-    <main className="relative flex min-h-dvh flex-col">
+    <main className="relative flex min-h-dvh flex-col overflow-x-clip">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[360px] bg-[radial-gradient(70%_60%_at_50%_20%,rgba(230,120,160,0.22),transparent_70%)] night:bg-[radial-gradient(60%_50%_at_50%_20%,rgba(220,182,117,0.14),transparent_70%)]" />
       <TopBar title={t.match.title} backHref={href("/explore#tarot")} onBack={query ? back : undefined} />
 
@@ -166,18 +169,24 @@ export default function MatchPage() {
               <span className="rounded-full bg-[var(--chip-on)] px-3 py-1 text-[12px] text-muted ring-1 ring-[var(--glass-border)]">
                 {t.common.entertainment}
               </span>
-              <div className="flex items-start justify-center gap-3">
-                <SideBadge side={result.data.me} />
+              <div className="relative isolate mt-9 flex items-start justify-center gap-3">
+                <Halo className="!top-[42px] !w-[180px]" />
+                <Sparks delay={0.5} className="!top-[42px]" />
+                <SideBadge side={result.data.me} from={-150} />
                 <span aria-hidden="true" className="serif mt-8 text-[26px] text-soft">
                   ×
                 </span>
-                <SideBadge side={result.data.other} />
+                <SideBadge side={result.data.other} from={150} />
               </div>
               <h2 className="serif text-center text-[22px] font-bold leading-8">{result.data.pair.title}</h2>
 
               <Section title={t.match.rhythm} body={result.data.pair.rhythm} strong />
+              <Section title={t.match.spark} body={result.data.pair.spark} />
               <Section title={t.match.friction} body={result.data.pair.friction} />
+              <Section title={result.data.mode.title} body={result.data.mode.body} />
               <Section title={t.match.tip} body={result.data.pair.tip} icon />
+              <Section title={t.match.together} body={result.data.pair.together} />
+              <Section title={t.match.opener} body={result.data.pair.opener} />
               <Section title={fmt(t.match.communication, { sign: result.data.me.sign.name })} body={result.data.me.communication} />
               <Section title={fmt(t.match.communication, { sign: result.data.other.sign.name })} body={result.data.other.communication} />
 
@@ -200,9 +209,11 @@ export default function MatchPage() {
   );
 }
 
-function SideBadge({ side }: { side: MatchSide }) {
+/** 两边的星座从两侧靠拢，碰到一起时迸出星屑 */
+function SideBadge({ side, from }: { side: MatchSide; from: number }) {
+  const reduce = useReducedMotion();
   return (
-    <div className="flex w-[120px] flex-col items-center gap-1">
+    <motion.div initial={reduce ? false : { x: from, opacity: 0 }} animate={{ x: [from, from * -0.1, 0], opacity: 1 }} transition={{ duration: reduce ? 0 : 0.85, ease: "easeInOut", x: { duration: reduce ? 0 : 0.85, times: [0, 0.62, 1], ease: "easeInOut" } }} className="flex w-[120px] flex-col items-center gap-1">
       <span
         aria-hidden="true"
         className="serif flex size-[84px] items-center justify-center rounded-full bg-[linear-gradient(160deg,var(--hero-from),var(--hero-to))] text-[40px] text-[#f3dfaa] shadow-[0_12px_30px_rgba(40,50,120,0.28)] ring-2 ring-[#d9b878]/60 [font-variant-emoji:text]"
@@ -211,8 +222,12 @@ function SideBadge({ side }: { side: MatchSide }) {
         {"\uFE0E"}
       </span>
       <span className="text-center text-[16px] font-semibold">{side.sign.name}</span>
-      <span className="text-center text-[12px] text-soft">{side.elementName}</span>
-    </div>
+      <span className="text-center text-[12px] leading-5 text-soft">
+        {side.elementName}
+        <br />
+        {side.modeName}
+      </span>
+    </motion.div>
   );
 }
 

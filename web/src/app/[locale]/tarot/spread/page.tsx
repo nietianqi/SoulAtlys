@@ -2,20 +2,27 @@
 import { useDayApi } from "@/lib/dayApi";
 
 import { growth } from "@/i18n/growth";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
+import { FlipCard } from "@/components/divination/fx/FlipCard";
+import { Curtain, Ritual, SHUFFLE } from "@/components/divination/fx/Shuffle";
+import { Sparks } from "@/components/divination/fx/Sparks";
+import fx from "@/components/divination/fx/fx.module.css";
 import { reading } from "@/i18n/reading";
 import { discovery } from "@/i18n/discovery";
-import { useI18n } from "@/i18n/provider";
+import { fmt, useI18n } from "@/i18n/provider";
 import { TopBar } from "@/components/shell/TopBar";
 import { ResultExits } from "@/components/divination/ResultExits";
+import { DetailRows, Keywords } from "@/components/divination/Detail";
 
 import { api } from "@/lib/api";
-import { TarotCardFace } from "@/components/tarot/TarotCardFace";
+import { TarotCardBack, TarotCardFace } from "@/components/tarot/TarotCardFace";
+import { loadCard, sleep } from "@/lib/fresh";
 import { features } from "@/lib/stage";
 import type { TarotCard } from "@/lib/types";
 
-type Spread = {day:string; sample:boolean; eligible:boolean; cards:TarotCard[]};
+type Spread = {day:string; sample:boolean; eligible:boolean; cards:TarotCard[]; notes:string[]};
 
 export default function Page() {
   const {locale,href,t} = useI18n();
@@ -25,6 +32,8 @@ export default function Page() {
   const [index,select] = useState(0);
   const [busy,wait] = useState(false);
   const [failed,fail] = useState(false);
+  const [round,next] = useState(0);
+  const reduce = useReducedMotion();
   const s = result.data;
   const card = s?.cards[index];
   const summary = s?.cards.map((c,i) => d.positions[i]+" · "+c.name+" — "+c.keyword).join("\n");
@@ -42,11 +51,15 @@ export default function Page() {
   async function draw(){
     wait(true); fail(false);
     try {
-      result.setData(await api<Spread>("/tarot/spread",{method:"POST",locale}));
-      reveal(0); select(0);
+      const [drawn] = await Promise.all([api<Spread>("/tarot/spread",{method:"POST",locale}),!reduce&&sleep(SHUFFLE)]);
+      if (!reduce) await Promise.all(drawn.cards.map(c=>loadCard(c.number)));
+      result.setData(drawn);
+      reveal(0); select(0); next(round+1);
     } catch { fail(true); result.reload(); } finally { wait(false); }
   }
-  return <main className="min-h-dvh pb-10">
+  return <main className="relative min-h-dvh overflow-x-clip pb-10">
+    {busy && !reduce && <Ritual label={t.lenormand.drawing}/>}
+    {round>0 && !busy && !reduce && <Curtain key={round}/>}
     <TopBar title={d.spread} backHref={href("/explore#tarot")}/>
     <div className="flex flex-col gap-4 px-4">
       {failed && <p role="alert">{t.common.error}</p>}
@@ -54,19 +67,29 @@ export default function Page() {
         <h2 className="serif text-center text-xl text-accent">{s.sample ? d.sample : s.day}</h2>
         {s.sample && s.eligible && <button disabled={busy} className="btn-primary" onClick={draw}>{d.draw}</button>}
         <p className="text-center text-sm text-muted">{d.choose}</p>
-        <div className="grid grid-cols-3 gap-2">{s.cards.map((c,i)=>
-          <button key={i} disabled={i>open || busy} aria-pressed={open>0 && index===i} aria-current={i===open?"step":undefined}
+        <div className="relative grid grid-cols-3 gap-2">{s.cards.map((c,i)=>
+          <motion.button key={round+"-"+i} initial={reduce?false:{x:(1-i)*110,y:-24,scale:.8}} animate={{x:0,y:0,scale:1}} transition={{duration:.55,delay:i*.12+(round?.3:0),ease:[.2,.8,.2,1]}} disabled={i>open || busy} aria-pressed={open>0 && index===i} aria-current={i===open?"step":undefined}
             className="glass flex min-w-0 flex-col items-center gap-2 rounded-2xl py-3 text-sm [overflow-wrap:anywhere] disabled:opacity-55 aria-pressed:text-accent aria-[current=step]:ring-2 aria-[current=step]:ring-tab"
             onClick={()=>turnCard(i)}>
             <span>{d.positions[i]}</span>
-            {i<open ? <TarotCardFace card={c} width={68}/> : <span className="grid h-28 w-16 place-items-center rounded-lg border border-amber-200 bg-linear-to-br from-indigo-950 to-indigo-700 text-xl text-amber-100">✧</span>}
-            {i<open ? c.name : "·"}
-          </button>)}</div>
-        {open>0 && card && <section className="glass rounded-[26px] p-5" aria-live="polite">
+            <span className="relative">
+              {i===open && !busy && <span aria-hidden className={fx.beckon}/>}
+              <FlipCard open={i<open} front={<TarotCardFace card={c} width={76}/>} back={<TarotCardBack width={76}/>} sparks="!w-[210px]"/>
+            </span>
+            {i<open ? <motion.span initial={reduce?false:{opacity:0}} animate={{opacity:1}} transition={{delay:.6}}>{c.name}</motion.span> : "·"}
+          </motion.button>)}
+          {open===3 && <Sparks delay={1.1}/>}</div>
+        {open>0 && card && <motion.section key={index} initial={reduce?false:{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{duration:.45,delay:.55}} className="glass rounded-[26px] p-5" aria-live="polite">
           <div className="flex items-center gap-4"><TarotCardFace card={card} width={76}/>
             <div><p className="text-sm text-accent">{d.positions[index]}</p><h2 className="serif text-xl">{card.name}</h2>{card.keyword}</div></div>
-          <p className="mt-4 leading-7">{card.meaning}</p><p className="mt-2 text-accent">{d.reflect[[3,0,1][index]]}</p>
-        </section>}
+          <p className="my-4 leading-7">{card.meaning}</p>
+          <Keywords words={card.keywords}/>
+          <div className="mt-4"><DetailRows rows={[
+            [[t.divination.card.watch, fmt(t.divination.card.theme,{theme:t.themes.SELF}), t.divination.card.act][index], s.notes[index]],
+            [t.divination.card.scene, card.scene],
+          ]}/></div>
+          <p className="mt-3 text-accent">{d.reflect[[3,0,1][index]]}</p>
+        </motion.section>}
         {open<3 && <button className="glass-strong rounded-3xl p-4 text-center" disabled={busy} onClick={()=>turnCard(open)}>
           <span className="block text-sm font-semibold text-tab" aria-live="polite">{open+1} / 3 · {d.positions[open]} →</span>
           <span className="serif mt-2 block text-lg">{reading[locale].prompts.ANY[open].ask}</span>

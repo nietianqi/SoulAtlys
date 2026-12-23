@@ -7,6 +7,7 @@ import { HelpResources } from "@/components/HelpResources";
 import { care } from "@/i18n/care";
 import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
+import { useFormRound } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import type { JournalSaved } from "@/lib/types";
 import { uuid } from "@/lib/uuid";
@@ -15,10 +16,11 @@ type Props = { area?: string | null; tip?: string; quick?: boolean };
 
 export function SmallStep(props: Props) {
   const { user } = useSession();
-  return <Editor key={user?.id ?? "guest"} {...props} />;
+  const [round, done] = useFormRound();
+  return <Editor key={`${user?.id ?? "guest"}-${round}`} onSaved={done} {...props} />;
 }
 
-function Editor({ area, tip, quick }: Props) {
+function Editor({ area, tip, quick, onSaved }: Props & { onSaved: () => void }) {
   const { user } = useSession();
   const { t, href, locale } = useI18n();
   const c = care[locale];
@@ -36,6 +38,7 @@ function Editor({ area, tip, quick }: Props) {
       const saved = await api<JournalSaved>("/entries", {
         method: "POST", body: { clientKey, nextStep: step.trim() },
       });
+      onSaved();
       if (saved.crisis) setStatus("crisis");
       else router.push(href(`/journal/${saved.entry.id}`));
     } catch { setStatus("failed"); }

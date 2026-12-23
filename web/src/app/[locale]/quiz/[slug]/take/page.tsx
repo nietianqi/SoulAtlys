@@ -43,6 +43,7 @@ function Session({ quiz, owner }: { quiz: QuizDetail; owner: number | null }) {
   const [failure, fail] = useState<"save" | "send" | "changed" | null>(null);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const advancedAt = useRef(-Infinity);
   const heading = useRef<HTMLHeadingElement>(null);
   const exit = useRef<HTMLDialogElement>(null);
   const index = draft?.index;
@@ -77,6 +78,7 @@ function Session({ quiz, owner }: { quiz: QuizDetail; owner: number | null }) {
   const complete = answers.length === total;
   const doingReview = complete && current < total-1;
   const picked = answers[current];
+  const scaled = quiz.kind === "SCALE";
   function update(changes: Partial<QuizDraft>) {
     if (!draft || lock.current) return;
     const next = { ...draft, ...changes };
@@ -86,10 +88,13 @@ function Session({ quiz, owner }: { quiz: QuizDetail; owner: number | null }) {
       fail(null);
     } catch { fail("save"); }
   }
-  function choose(i: number) {
+  function choose(i: number, at: number) {
+    // 选完直接到下一题。忽略紧接着的第二次点击，免得双击替下一题作答。
+    if (at - advancedAt.current < 300) return;
+    advancedAt.current = at;
     const copy = answers.slice();
     copy[current] = i;
-    update({ answers: copy });
+    update({ answers: copy, index: copy.length === total ? total : current + 1 });
   }
   async function finish() {
     if (lock.current || !complete || !reviewing) return;
@@ -112,7 +117,7 @@ function Session({ quiz, owner }: { quiz: QuizDetail; owner: number | null }) {
 
   return <main className="flex min-h-dvh flex-col">
     <TopBar title={quiz.title} onBack={leave}/>
-    <div className="flex flex-1 flex-col gap-5 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
+    <div className={"flex flex-1 flex-col gap-5 px-5"+(reviewing?"":" pb-[max(24px,env(safe-area-inset-bottom))]")}>
       <QuizSteps step={reviewing?1:0}/>
       {reviewing ? <>
         <h2 ref={heading} tabIndex={-1} className="serif text-2xl font-semibold outline-none">{c.review}</h2>
@@ -129,23 +134,24 @@ function Session({ quiz, owner }: { quiz: QuizDetail; owner: number | null }) {
             </button>
           </div>
           <div role="progressbar" aria-label={fmt(c.done,{n:answers.length,total})} aria-valuemin={0} aria-valuemax={total}
-            aria-valuenow={answers.length} className="flex gap-1.5">
-            {quiz.questions.map((q,i)=><span key={q.id} className={"h-1.5 flex-1 rounded-full "+(i<answers.length?"bg-tab":i===current?"bg-tab/40":"bg-line")}/>)}
+            aria-valuenow={answers.length} className={"flex "+(total>12?"gap-0 overflow-hidden rounded-full":"gap-1.5")}>
+            {quiz.questions.map((q,i)=><span key={q.id} className={"h-1.5 flex-1 "+(total>12?"":"rounded-full ")+(i<answers.length?"bg-tab":i===current?"bg-tab/40":"bg-line")}/>)}
           </div>
         </div>
-        <h2 ref={heading} tabIndex={-1} className="serif text-[22px] font-bold leading-9 outline-none">{question.prompt}</h2>
-        <div role="group" aria-label={question.prompt} className="grid gap-3">
-          {question.options.map((opt,i)=><button key={question.id+i} aria-pressed={picked===i} onClick={()=>choose(i)}
-            className="glass flex min-h-16 items-center gap-3 rounded-[20px] px-4 py-3 text-left leading-6 aria-pressed:bg-[var(--chip-on)] aria-pressed:font-semibold aria-pressed:ring-2 aria-pressed:ring-tab">
+        <h2 ref={heading} tabIndex={-1} className={"serif text-[22px] font-bold leading-9 outline-none"+(scaled?" min-h-[72px]":"")}>{question.prompt}</h2>
+        <div role="group" aria-label={question.prompt} className={"grid "+(scaled?"gap-2.5":"gap-3")}>
+          {question.options.map((opt,i)=><button key={question.id+i} aria-pressed={picked===i} onClick={e=>choose(i, e.timeStamp)}
+            className={(scaled?"min-h-13":"min-h-16")+" glass flex items-center gap-3 rounded-[20px] px-4 py-3 text-left leading-6 aria-pressed:bg-[var(--chip-on)] aria-pressed:font-semibold aria-pressed:ring-2 aria-pressed:ring-tab"}>
             <span className={"grid size-7 shrink-0 place-items-center rounded-full text-sm "+(picked===i?"bg-tab text-bg":"bg-[var(--chip-on)] text-tab")}>
-              {picked===i?<Icon name="check" size={17}/>:String.fromCharCode(65+i)}
+              {picked===i?<Icon name="check" size={17}/>:scaled?i+1:String.fromCharCode(65+i)}
             </span>{opt.label}
           </button>)}
         </div>
         {(answers.length>0 || flags.some(Boolean)) && <button className="min-h-11 text-sm text-muted" onClick={()=>router.replace(intro)}>{c.pause}</button>}
       </>}
-      {failure && <p role="alert" className="text-sm text-danger">{failure==="save"?c.failed:t.common.error}</p>}
-      <div className="mt-auto flex gap-2">
+      {/* 题多时核对页很长，提交按钮和报错固定在屏幕底部 */}
+      <div className={"mt-auto flex flex-wrap gap-2"+(reviewing?" sticky bottom-0 z-10 -mx-5 bg-gradient-to-t from-bg via-bg/90 to-transparent px-5 pt-6 pb-[max(16px,env(safe-area-inset-bottom))]":"")}>
+        {failure && <p role="alert" className="w-full rounded-xl bg-bg text-sm text-danger">{failure==="save"?c.failed:t.common.error}</p>}
         <button className="btn-ghost glass flex-1 px-2 text-sm" disabled={busy || current===0}
           onClick={()=>update({index:current-1})}>{t.quiz.prev}</button>
         {reviewing ? <button disabled={busy} className="btn-primary flex-[2] px-3 py-2 text-base tracking-normal" onClick={finish}>

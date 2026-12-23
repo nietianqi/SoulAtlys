@@ -1,12 +1,16 @@
 "use client";
 
+import { useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { FlipCard } from "@/components/divination/fx/FlipCard";
+import { Curtain, Ritual, SHUFFLE } from "@/components/divination/fx/Shuffle";
 import { discovery } from "@/i18n/discovery";
 import { useI18n } from "@/i18n/provider";
 import { TopBar } from "@/components/shell/TopBar";
 import { ResultExits } from "@/components/divination/ResultExits";
-import { TarotCardFace } from "@/components/tarot/TarotCardFace";
+import { TarotCardBack, TarotCardFace } from "@/components/tarot/TarotCardFace";
+import { loadCard, markFresh, sleep, useFresh } from "@/lib/fresh";
 import { features } from "@/lib/stage";
 import { scratch } from "@/lib/hooks";
 import { api } from "@/lib/api";
@@ -30,6 +34,8 @@ export default function Page() {
   const [failed,setFailed] = useState(false);
   const prompt = useRef<HTMLHeadingElement>(null);
   const today = useDayApi<DailyCard>(features.divinationBatch2 ? "/tarot/daily?theme=LOVE" : null,locale);
+  const reduce = useReducedMotion();
+  const fresh = useFresh(today.data?.date);
   if (!features.divinationBatch2) return <Link href={href("/explore#tarot")}>{t.draw.title}</Link>;
   const card = today.data?.card;
   const question = card ? words[scene+1].replace("@",card.keyword) : d.questions[scene];
@@ -39,7 +45,8 @@ export default function Page() {
     setStatus("");
     setFailed(false);
     try {
-      const result = await api<DailyCard>("/tarot/daily",{method:"POST",body:{theme:"LOVE"},locale});
+      const [result] = await Promise.all([api<DailyCard>("/tarot/daily",{method:"POST",body:{theme:"LOVE"},locale}),!reduce&&sleep(SHUFFLE)]);
+      if (!reduce) { await loadCard(result.card.number); markFresh(result.date); }
       today.setData(result);
     } catch {
       setFailed(true);
@@ -55,7 +62,9 @@ export default function Page() {
       setStatus(words[5]);
     }
   }
-  return <main className="min-h-dvh pb-10">
+  return <main className="relative min-h-dvh overflow-x-clip pb-10">
+    {busy && !reduce && <Ritual label={t.lenormand.drawing}/>}
+    {fresh && <Curtain/>}
     <TopBar title={d.love} backHref={href("/explore#tarot")}/>
     <div className="flex flex-col gap-4 px-4">
       <div className="grid grid-cols-2 gap-2">{d.scenes.map((name,i)=>
@@ -63,10 +72,11 @@ export default function Page() {
       <section className="glass rounded-[28px] p-5" aria-live="polite">
         <p className="text-xs leading-5 text-muted">{words[0]}</p>
         {card && <div className="my-4 flex items-center gap-4">
-          <TarotCardFace card={card} width={92}/>
+          <FlipCard key={today.data?.date} open live={fresh} delay={.45} sparks="!w-[250px]" front={<TarotCardFace card={card} width={92}/>} back={<TarotCardBack width={92}/>}/>
           <div><p className="text-sm text-tab">{today.data?.date} · {card.keyword}</p>
             <h2 className="serif my-1 text-xl">{card.name}</h2><p className="text-sm leading-6">{card.meaning}</p></div>
         </div>}
+        {today.data?.reading && <p className="leading-7">{today.data.reading}</p>}
         <h2 ref={prompt} className="serif my-4 select-text text-xl leading-relaxed">{question}</h2>
         <p className="mb-4 leading-7">{d.steps[scene]}</p>
         {today.loading || busy ? <p>{t.common.loading}</p> : today.error?.code==="NOT_DRAWN" ?

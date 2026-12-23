@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api, ApiError } from "./api";
 
 type ApiState<T> = { key: string | null; data: T | null; error: ApiError | null };
@@ -81,6 +81,36 @@ export function parse<T>(raw: string | null | undefined): T | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * 离开页面时执行一次。换页后旧页面只是被隐藏，状态还在；
+ * “正在提交”“转动中”这类状态要在离开时复原，否则回来时按钮一直点不动。
+ */
+export function useOnLeave(reset: () => void) {
+  const latest = useRef(reset);
+  useLayoutEffect(() => {
+    latest.current = reset;
+  });
+  useLayoutEffect(() => () => latest.current(), []);
+}
+
+/**
+ * 表单的 key。没写完的内容离开再回来时还在；保存成功并调用 done 之后，离开时换一个 key，下次从空白开始。
+ * 不换的话下次打开还是上一条，并且沿用同一个提交编号，新写的内容会被服务端当成重复提交丢掉。
+ */
+export function useFormRound(): [round: number, done: () => void] {
+  const [round, setRound] = useState(0);
+  const finished = useRef(false);
+  useOnLeave(() => {
+    if (!finished.current) return;
+    finished.current = false;
+    setRound((n) => n + 1);
+  });
+  const done = useCallback(() => {
+    finished.current = true;
+  }, []);
+  return [round, done];
 }
 
 /** Next Activity 隐藏路由时会保留状态。重新显示时让私密表单重新挂载。 */

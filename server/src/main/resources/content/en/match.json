@@ -5,66 +5,127 @@
     "AIR": "Air sign",
     "WATER": "Water sign"
   },
+  "modes": {
+    "CARDINAL": "Cardinal sign",
+    "FIXED": "Fixed sign",
+    "MUTABLE": "Mutable sign"
+  },
   "pairs": {
     "FIRE-FIRE": {
       "title": "Fire and Fire: quick to start, quick to heat up",
       "rhythm": "You both tend to act first and think later. You click often, and you're at your best trying something new together.",
       "friction": "When you both want to lead, words speed up and neither of you wants to be the one who stops first.",
-      "tip": "Agree on a pause word. When either of you says it, both take a sip of water before carrying on."
+      "tip": "Agree on a pause word. When either of you says it, both take a sip of water before carrying on.",
+      "spark": "You both bring heat and quickly spark each other's drive.",
+      "together": "Sport, a short trip, or entering a competition together.",
+      "opener": "\"You lead the way this time. I'll take the photos.\""
     },
     "FIRE-EARTH": {
       "title": "Fire and Earth: one sparks, one steadies",
       "rhythm": "One brings energy and fresh ideas; the other turns them into workable steps. When you team up, you clearly complement each other.",
       "friction": "One finds the other too slow, the other finds them too hasty, and a difference in pace gets mistaken for a difference in caring.",
-      "tip": "Before starting something, agree on how long you'll try it and at what point you'll look at it together."
+      "tip": "Before starting something, agree on how long you'll try it and at what point you'll look at it together.",
+      "spark": "One brings courage and one brings measure, so your plans are daring and doable.",
+      "together": "Arrange a room, or finish a small hands-on project.",
+      "opener": "\"I'd like to try it. What should I watch out for?\""
     },
     "FIRE-AIR": {
       "title": "Fire and Air: the more you talk, the brighter it gets",
       "rhythm": "Ideas and action feed each other. Conversations jump around in a fun way, and new plans come easily.",
       "friction": "Lots of plans, few finishes. When things get busy, neither of you checks in on how the other feels.",
-      "tip": "Whenever a new plan comes up, put a date on one of them and keep the rest on a list."
+      "tip": "Whenever a new plan comes up, put a date on one of them and keep the rest on a list.",
+      "spark": "One idea follows another, and there's always something new to talk about.",
+      "together": "Go to an exhibition, hear live music, or explore an area new to you both.",
+      "opener": "\"I just thought of something fun. Listen to this.\""
     },
     "FIRE-WATER": {
       "title": "Fire and Water: boldness meets sensitivity",
       "rhythm": "One speaks directly, the other feels things keenly. At your best, one offers courage and the other offers warmth.",
       "friction": "Blunt words can sting, and quiet can be read as coldness.",
-      "tip": "Before an important talk, ask: \"Do you want advice right now, or do you want to be heard?\""
+      "tip": "Before an important talk, ask: \"Do you want advice right now, or do you want to be heard?\"",
+      "spark": "One helps the other dare to go on, one helps the other stop and feel.",
+      "together": "Watch a film that makes you want to talk, or walk by the water.",
+      "opener": "\"I said that too fast. I'm saying it because I care.\""
     },
     "EARTH-EARTH": {
       "title": "Earth and Earth: steady, with room for something new",
       "rhythm": "You both value commitment and a calm routine, and you do what you say. Being together feels safe.",
       "friction": "Neither of you rushes to talk about feelings, so small frictions get buried under everyday life.",
-      "tip": "Set aside ten minutes a week for each of you to share one small thing that's been on your mind."
+      "tip": "Set aside ten minutes a week for each of you to share one small thing that's been on your mind.",
+      "spark": "You both value daily life, and trust grows thicker day by day.",
+      "together": "Cook, grow plants, or save for a small goal together.",
+      "opener": "\"Is there anything you'd like to do differently this week?\""
     },
     "EARTH-AIR": {
       "title": "Earth and Air: practical meets flexible",
       "rhythm": "One is good at getting things done; the other is good at connecting people and information. With clear roles, you work well together.",
       "friction": "One sees the other as flighty, the other sees them as rigid. You mean different things by \"a plan.\"",
-      "tip": "List what must be decided and what can change anytime separately, and let each of you own the column you're good at."
+      "tip": "List what must be decided and what can change anytime separately, and let each of you own the column you're good at.",
+      "spark": "One helps ideas land, one brings fresh air to the everyday.",
+      "together": "Learn something new together, then make something with it.",
+      "opener": "\"You tell me the idea, and I'll think about how to do it.\""
     },
     "EARTH-WATER": {
       "title": "Earth and Water: secure and caring",
       "rhythm": "One offers dependable support, the other offers attentive care, so you both tend to feel looked after.",
       "friction": "You both tend to put up with things, so discomfort can build for a long time before it's said.",
-      "tip": "Agree to raise small things on the same day, talk only about your own feelings, and leave old issues out of it."
+      "tip": "Agree to raise small things on the same day, talk only about your own feelings, and leave old issues out of it.",
+      "spark": "One gives support and one gives warmth, and being together feels secure.",
+      "together": "Cook at home, or walk slowly somewhere familiar.",
+      "opener": "\"I've been a bit tired. I'd like to spend some time with you.\""
     },
     "AIR-AIR": {
       "title": "Air and Air: easy to talk to, harder to land",
       "rhythm": "You think alike, conversation is easy, there's lots to talk about, and you give each other space.",
       "friction": "You talk a lot but can skirt around real feelings, and decisions tend to drift.",
-      "tip": "Give decisions a deadline, and when it arrives, pick one option."
+      "tip": "Give decisions a deadline, and when it arrives, pick one option.",
+      "spark": "You give each other lots of room to think, and it's hard to stop talking.",
+      "together": "Play board games, go to a talk, or swap what you've been reading.",
+      "opener": "\"We've talked about so much. Which one shall we settle first?\""
     },
     "AIR-WATER": {
       "title": "Air and Water: one reasons, one feels",
       "rhythm": "One helps sort out thoughts, the other helps notice feelings, so you fill in what the other might miss.",
       "friction": "One wants to analyze first, the other wants to be understood first, and one topic splits into two conversations.",
-      "tip": "Spend two minutes just reflecting back the other person's feelings before discussing what to do."
+      "tip": "Spend two minutes just reflecting back the other person's feelings before discussing what to do.",
+      "spark": "One brings a new angle, one brings fine-tuned feeling.",
+      "together": "Listen to music, then each describe one picture it gave you.",
+      "opener": "\"I'd like to hear how you feel first, then tell you what I think.\""
     },
     "WATER-WATER": {
       "title": "Water and Water: deeply in tune, easily low together",
       "rhythm": "You're both sensitive, much goes unsaid but understood, and things feel gentle between you.",
       "friction": "Moods spread easily, and when one of you feels down, the other can sink too.",
-      "tip": "On hard days, besides keeping each other company, do one small thing that gets you moving, like a walk."
+      "tip": "On hard days, besides keeping each other company, do one small thing that gets you moving, like a walk.",
+      "spark": "You read each other's moods easily and know how to answer gently.",
+      "together": "Make crafts, visit a hot spring, or quietly read side by side.",
+      "opener": "\"Is this mood yours, or did you catch it from me?\""
+    }
+  },
+  "modePairs": {
+    "CARDINAL-CARDINAL": {
+      "title": "Cardinal and cardinal: both want to begin",
+      "body": "You both have ideas and like to move first. Taking turns works well: you choose the place this time, they choose next time."
+    },
+    "CARDINAL-FIXED": {
+      "title": "Cardinal and fixed: one starts, one keeps it going",
+      "body": "One gets things moving and the other makes them last. Give notice before changing a plan, and the steady one will join in more easily."
+    },
+    "CARDINAL-MUTABLE": {
+      "title": "Cardinal and mutable: one sets a course, one can turn",
+      "body": "One offers the goal and the other adapts the method. Agree on the one point that can't change, and stay flexible on the rest."
+    },
+    "FIXED-FIXED": {
+      "title": "Fixed and fixed: both can hold on",
+      "body": "Neither of you drops things easily, and lasting is your strength. When you disagree, each give a small step and try it for a while."
+    },
+    "FIXED-MUTABLE": {
+      "title": "Fixed and mutable: one steady, one lively",
+      "body": "One brings calm and the other brings freshness. Keep fixed plans and open time separate, and both of you will be comfortable."
+    },
+    "MUTABLE-MUTABLE": {
+      "title": "Mutable and mutable: both adapt well",
+      "body": "You can both change with the situation, so being together feels easy. Set a date for important things so they don't stay at \"we'll see.\""
     }
   }
 }

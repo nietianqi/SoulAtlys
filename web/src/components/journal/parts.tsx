@@ -159,7 +159,7 @@ export function MoodButtons({ value, onPick, disabled }: { value: number | null;
           disabled={disabled}
           aria-pressed={value === i}
           onClick={() => onPick(i)}
-          className={`glass flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[11px] leading-4 ${value === i ? "!bg-[var(--chip-on)] font-semibold ring-2 ring-[var(--tab-active)]" : "text-muted"}`}
+          className={`glass flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-0 text-[12px] leading-4 break-keep ${value === i ? "!bg-[var(--chip-on)] font-semibold ring-2 ring-[var(--tab-active)]" : "text-muted"}`}
         >
           <MoodDot level={i} />
           {label}

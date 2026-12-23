@@ -119,11 +119,12 @@ export function rollAstro(pick = randomIndex): [number, number, number] {
   return [pick(12), pick(12), pick(12)];
 }
 
+/** One question per card, the whole deck in random order. The learner can stop at any point. */
 export function lesson(cards: { keyword: string }[], pick = randomIndex) {
   const remaining = cards.map((_, i) => i);
   const keywords = [...new Set(cards.map(c => c.keyword))];
   if (keywords.length < 3) return [];
-  return Array.from({ length: 3 }, () => {
+  return cards.map(() => {
     const index = remaining.splice(pick(remaining.length), 1)[0];
     const correct = cards[index].keyword;
     const others = keywords.filter(k => k !== correct);

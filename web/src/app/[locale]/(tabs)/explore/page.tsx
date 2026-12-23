@@ -109,7 +109,7 @@ export default function ExplorePage() {
   return (
     <main className="explore-view flex flex-col gap-4 px-4 pt-[max(20px,env(safe-area-inset-top))]">
       <h1 className="serif px-1 text-[30px] font-bold">{t.explore.title}</h1>
-      <div role="tablist" aria-label={t.explore.title} className="glass grid grid-cols-3 rounded-full p-1">
+      <div role="tablist" aria-label={t.explore.title} className="glass grid grid-cols-[repeat(3,auto)] rounded-full p-1">
         {tabs.map((key) => (
           <button
             key={key}
@@ -189,7 +189,7 @@ export default function ExplorePage() {
                       </span>
                       <span className="flex min-w-0 flex-col">
                         <span className="line-clamp-2 text-[14px] font-semibold leading-5">{g.title}</span>
-                        <span className="text-[11px] text-soft">{g.freq}</span>
+                        <span className="text-[12px] text-soft">{g.freq}</span>
                       </span>
                     </Link>
                   </li>

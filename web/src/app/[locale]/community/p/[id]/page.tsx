@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultCard } from "@/components/community/ResultCard";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -11,7 +12,7 @@ import { fmt, useI18n } from "@/i18n/provider";
 import { ApiError, api } from "@/lib/api";
 import { formatDate, scratch, useApi } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
-import { REACTIONS, errorText, reasonText, shownName, type CommentView, type PostView, type ReactionKind, type SharedCard } from "@/lib/talk";
+import { REACTIONS, errorText, reasonText, shownName, type CommentView, type PostView, type ReactionKind } from "@/lib/talk";
 
 const REASONS = ["PRIVACY", "HARASSMENT", "IMPERSONATION", "FORTUNE_SERVICE", "OFF_PLATFORM", "SPAM", "DANGER", "OTHER"] as const;
 
@@ -267,52 +268,11 @@ function ReactionBar({ post: p, onReact }: { post: PostView; onReact: (k: Reacti
           );
         })}
       </div>
-      <p className="text-[11px] text-soft">
+      <p className="text-[12px] text-soft">
         {t.community.post.reactionHint}
         {p.mine && p.hideCounts && ` ${t.community.post.countsHidden}`}
       </p>
     </section>
-  );
-}
-
-function ResultCard({ card }: { card: SharedCard }) {
-  const { t, href } = useI18n();
-  if (card.kind === "TAROT") {
-    return (
-      <div className="glass flex flex-col gap-2 rounded-[20px] p-4">
-        <span className="text-[12px] text-muted">{t.community.card.tarot}</span>
-        <p className="serif text-[18px] font-semibold">
-          {card.tarot.card.roman} · {card.tarot.card.name}
-          <span className="ml-2 text-[13px] font-normal text-muted">{card.tarot.card.keyword}</span>
-        </p>
-        <p className="text-[14px] leading-6">{card.tarot.question}</p>
-        <Link href={href("/tarot/daily")} className="self-start text-[13px] font-semibold text-tab">
-          {t.community.card.tryTarot} →
-        </Link>
-      </div>
-    );
-  }
-  const max = Math.max(1, ...card.quiz.counts.map((c) => c.count));
-  return (
-    <div className="glass flex flex-col gap-2 rounded-[20px] p-4">
-      <span className="text-[12px] text-muted">
-        {t.community.card.quiz} · {card.quiz.title}
-      </span>
-      <ul className="grid grid-cols-[fit-content(55%)_1fr_auto] items-center gap-x-2 gap-y-1.5 text-[13px]">
-        {card.quiz.counts.map((c) => (
-          <li key={c.key} className="contents">
-            <span className={card.quiz.top.includes(c.key) ? "font-semibold" : "text-muted"}>{c.label}</span>
-            <span className="h-2 rounded-full bg-[var(--line)]">
-              <span className="block h-2 rounded-full bg-[var(--tab-active)]" style={{ width: `${(c.count / max) * 100}%` }} />
-            </span>
-            <span className="tabular-nums">{c.count}</span>
-          </li>
-        ))}
-      </ul>
-      <Link href={href(`/quiz/${card.quiz.slug}`)} className="self-start text-[13px] font-semibold text-tab">
-        {t.community.card.tryQuiz} →
-      </Link>
-    </div>
   );
 }
 
@@ -360,13 +320,13 @@ function Comments({
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
                 <span className="text-muted">{shownName(t, c)}</span>
-                {c.byAuthor && <span className="rounded-full bg-[var(--chip-on)] px-1.5 text-[11px] text-tab ring-1 ring-[var(--line)]">{t.community.post.author}</span>}
+                {c.byAuthor && <span className="rounded-full bg-[var(--chip-on)] px-1.5 text-[12px] text-tab ring-1 ring-[var(--line)]">{t.community.post.author}</span>}
                 {c.role !== "USER" && (
-                  <span className={`rounded-full bg-[var(--chip-on)] px-1.5 py-0.5 text-[11px] ${c.role === "COUNSELOR" ? "text-accent" : "text-tab"}`}>
+                  <span className={`rounded-full bg-[var(--chip-on)] px-1.5 py-0.5 text-[12px] ${c.role === "COUNSELOR" ? "text-accent" : "text-tab"}`}>
                     {t.community.detail.roles[c.role]}
                   </span>
                 )}
-                {c.status === "PENDING" && <span className="text-[11px] text-accent">{t.community.detail.pendingComment}</span>}
+                {c.status === "PENDING" && <span className="text-[12px] text-accent">{t.community.detail.pendingComment}</span>}
               </div>
               {c.replyTo && (
                 <p className="border-l-2 border-line pl-2 text-[12px] text-soft">
@@ -376,7 +336,7 @@ function Comments({
               {c.replyToRemoved && <p className="border-l-2 border-line pl-2 text-[12px] text-soft">{t.community.detail.removedQuote}</p>}
               <p className="whitespace-pre-wrap text-[14px] leading-6">{c.body}</p>
               {c.helpful && (
-                <span className="flex items-center gap-1 self-start rounded-full bg-[var(--chip-on)] px-2 py-0.5 text-[11px] text-accent ring-1 ring-[var(--line)]">
+                <span className="flex items-center gap-1 self-start rounded-full bg-[var(--chip-on)] px-2 py-0.5 text-[12px] text-accent ring-1 ring-[var(--line)]">
                   <Icon name="check" size={12} />
                   {t.community.post.helpful}
                 </span>

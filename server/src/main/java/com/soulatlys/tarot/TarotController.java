@@ -33,7 +33,7 @@ public class TarotController {
     }
 
     @GetMapping("/guide")
-    public List<TarotService.SharedCard> guide(Lang lang) {
+    public List<TarotService.GuideCard> guide(Lang lang) {
         return tarot.guide(lang);
     }
 

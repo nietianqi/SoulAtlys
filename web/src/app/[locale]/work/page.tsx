@@ -101,7 +101,7 @@ function Bookings() {
             <span className="flex-1 font-semibold">
               {formatSlot(b.startsAt, locale)} – {formatClock(b.endsAt, locale)}
             </span>
-            <span className="rounded-full bg-[var(--chip-on)] px-2 py-0.5 text-[11px] text-muted">{t.bookings.status[b.status]}</span>
+            <span className="rounded-full bg-[var(--chip-on)] px-2 py-0.5 text-[12px] text-muted">{t.bookings.status[b.status]}</span>
           </div>
           <span className="text-[13px] text-muted">
             {t.langs[b.lang]} · {t.modes[b.mode]}

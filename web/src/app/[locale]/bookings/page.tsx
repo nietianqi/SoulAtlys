@@ -68,7 +68,7 @@ export default function BookingsPage() {
                 <span className="flex flex-1 flex-col gap-0.5">
                   <span className="flex items-center gap-2">
                     <span className="font-semibold">{b.provider.name}</span>
-                    <span className="rounded-full bg-[var(--chip-on)] px-2 py-0.5 text-[11px] text-muted">{t.bookings.status[b.status]}</span>
+                    <span className="rounded-full bg-[var(--chip-on)] px-2 py-0.5 text-[12px] text-muted">{t.bookings.status[b.status]}</span>
                   </span>
                   <span className="text-[13px]">{formatSlot(b.startsAt, locale)}</span>
                   <span className="text-[12px] text-soft">

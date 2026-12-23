@@ -1,6 +1,8 @@
 "use client";
 
-import { motion, type MotionValue } from "motion/react";
+import { motion, useTransform, type MotionValue } from "motion/react";
+import fx from "./fx/fx.module.css";
+import { Sparks } from "./fx/Sparks";
 
 const R = 100;
 
@@ -18,19 +20,25 @@ function point(angle: number, radius: number): [number, number] {
 /**
  * 命运转盘的盘面。第 i 格从正上方顺时针占 [i, i+1) × 360/n 度；rotate 顺时针转动，
  * 指针固定在正上方。颜色跟随月白、夜空两套主题。
+ * 转动时边上的灯闪烁、指针被每一格拨动；won 是停下的那一格，会亮起来。
  */
-export function Wheel({ labels, rotate, size = 280 }: { labels: string[]; rotate: MotionValue<number>; size?: number }) {
+export function Wheel({ labels, rotate, size = 280, spinning = false, won = null }: { labels: string[]; rotate: MotionValue<number>; size?: number; spinning?: boolean; won?: number | null }) {
   const n = Math.max(labels.length, 2);
   const seg = 360 / n;
+  const tick = useTransform(rotate, (r) => {
+    const near = (((r % seg) + seg) % seg) / seg;
+    return near > 0.86 ? (near - 0.86) * -170 : 0;
+  });
   const fontSize = n <= 3 ? 15 : n <= 4 ? 13 : 11.5;
 
   return (
     <div className="relative" style={{ width: size, height: size + 14 }}>
       {/* 指针 */}
-      <svg aria-hidden="true" viewBox="0 0 24 28" width="26" height="30" className="absolute left-1/2 top-0 z-10 -translate-x-1/2 drop-shadow-md">
+      <motion.svg aria-hidden="true" viewBox="0 0 24 28" width="26" height="30" style={{ rotate: tick, x: "-50%", originY: 0.25 }} className="absolute left-1/2 top-0 z-10 drop-shadow-md">
         <path d="M12 27 2 6a10 10 0 0 1 20 0z" className="fill-[var(--primary-to)] night:fill-[#e7c78d]" />
         <circle cx="12" cy="8" r="3.5" className="fill-white night:fill-[#1c150a]" />
-      </svg>
+      </motion.svg>
+      {won !== null && <Sparks />}
 
       <motion.div className="absolute inset-x-0 bottom-0" style={{ rotate, width: size, height: size }}>
         <svg aria-hidden="true" viewBox="-110 -110 220 220" width={size} height={size} className="drop-shadow-[0_18px_40px_rgba(40,50,120,0.25)] night:drop-shadow-[0_18px_40px_rgba(0,0,0,0.6)]">
@@ -43,6 +51,12 @@ export function Wheel({ labels, rotate, size = 280 }: { labels: string[]; rotate
           </defs>
           <circle r={R + 7} fill="url(#wheel-gold)" />
           <circle r={R + 2} className="fill-[#f4f2fb] night:fill-[#0b0b0e]" />
+          <g className={`${fx.bulbs} ${spinning ? fx.running : ""}`}>
+            {Array.from({ length: 24 }, (_, i) => {
+              const [x, y] = point(i * 15 + 7.5, R + 4.5);
+              return <circle key={i} cx={x.toFixed(2)} cy={y.toFixed(2)} r="1.9" />;
+            })}
+          </g>
           {Array.from({ length: n }, (_, i) => {
             const [x1, y1] = point(i * seg, R);
             const [x2, y2] = point((i + 1) * seg, R);
@@ -63,6 +77,7 @@ export function Wheel({ labels, rotate, size = 280 }: { labels: string[]; rotate
                   stroke="url(#wheel-gold)"
                   strokeWidth="1.2"
                 />
+                {won === i && <path d={`M0 0L${x1} ${y1}A${R} ${R} 0 ${seg > 180 ? 1 : 0} 1 ${x2} ${y2}Z`} className={fx.won} fill="#ffd98a" fillOpacity=".6" />}
                 <text
                   x={lx}
                   y={ly}

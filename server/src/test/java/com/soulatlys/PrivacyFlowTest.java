@@ -96,6 +96,14 @@ class PrivacyFlowTest {
                 .andExpect(jsonPath("$.start").value("2028-02-28")).andExpect(jsonPath("$.end").value("2028-03-05"));
         mvc.perform(get("/api/zodiac/ARIES/outlook?period=month"))
                 .andExpect(jsonPath("$.end").value("2028-02-29"));
+        // 同一周里十二星座的主题各不相同
+        var themes = new java.util.HashSet<String>();
+        for (var sign : cards.zodiac(com.soulatlys.content.Lang.ZH_HANS)) {
+            var o = read(mvc.perform(get("/api/zodiac/" + sign.code() + "/outlook?period=week")).andExpect(status().isOk()));
+            assertThat(o.at("/overview").asString()).isNotBlank();
+            themes.add(o.at("/theme").asString());
+        }
+        assertThat(themes).hasSize(12);
         mvc.perform(get("/api/zodiac/ARIES/outlook?period=day")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/zodiac/INVALID/outlook?period=week")).andExpect(status().isNotFound());
     }
@@ -116,6 +124,8 @@ class PrivacyFlowTest {
         var one = m4.draw(v,zh);
         assertThat(one.sample()).isFalse();
         assertThat(one.cards()).extracting(c -> c.code()).hasSize(3).doesNotHaveDuplicates();
+        var first = cards.tarot(zh).get(one.cards().getFirst().number());
+        assertThat(one.notes()).hasSize(3).doesNotContainNull().first().isEqualTo(first.watch());
         assertThat(m4.draw(v, com.soulatlys.content.Lang.JA).cards().stream().map(c -> c.code()).toList())
                 .isEqualTo(one.cards().stream().map(c -> c.code()).toList());
         assertThat(m4.view(v,zh)).isEqualTo(one);
@@ -301,7 +311,11 @@ class PrivacyFlowTest {
         for (String lang : List.of("zh-Hans", "ja", "en", "ko")) {
             mvc.perform(get("/api/tarot/guide").header("Accept-Language", lang))
                     .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(78))
-                    .andExpect(jsonPath("$[0].card.code").value("fool"));
+                    .andExpect(jsonPath("$[0].card.code").value("fool"))
+                    .andExpect(jsonPath("$[0].themes.SELF").isNotEmpty())
+                    .andExpect(jsonPath("$[77].card.scene").isNotEmpty())
+                    .andExpect(jsonPath("$[77].card.watch").isEmpty())
+                    .andExpect(jsonPath("$[77].themes").isEmpty());
         }
         mvc.perform(get("/api/tarot/calendar")).andExpect(status().isUnauthorized());
         String url = "/api/tarot/calendar/" + times.today();

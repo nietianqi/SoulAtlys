@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { currentTheme, applyTheme, subscribeTheme } from "@/lib/theme";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
 import { useI18n } from "@/i18n/provider";
@@ -18,7 +18,25 @@ const all: Tab[] = [
   { key: "me", path: "/me", icon: "user" },
 ];
 
-/** 底部导航。M1 只有首页、探索、我的；倾诉咨询 M2 显示，社区 M3 显示。 */
+/** 二级页属于哪个标签。倾诉、社区的二级页路径本来就带前缀，不用列 */
+const sections: Partial<Record<Tab["key"], RegExp>> = {
+  explore: /^\/(tarot|lenormand|lot|answer-book|wheel|zodiac|numerology|match|love|outlook|astro-dice|chart|reader|quiz)(\/|$)/,
+  me: /^\/(journal|bookings|notifications|privacy|growth)(\/|$)/,
+};
+
+/** 正在填写或进行中的页面不显示导航，免得误点离开丢了内容 */
+const focused = /^\/(login|ops|work|journal\/new|community\/new|quiz\/[^/]+\/take|talk\/(book|pay|room)|privacy\/close)(\/|$)/;
+
+/** 点下去还没换页时，先把高亮移到点的标签上（样式见 globals.css 的 data-pending） */
+function Pending() {
+  const { pending } = useLinkStatus();
+  return pending ? <span data-pending hidden /> : null;
+}
+
+/**
+ * 全站导航。手机上是底栏，只在五个主页面显示；电脑端是左侧栏，二级页也保留（样式见 globals.css 的 app-nav）。
+ * M1 只有首页、探索、我的；倾诉咨询 M2 显示，社区 M3 显示。
+ */
 export function TabBar() {
   const { t, href, locale } = useI18n();
   const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => "moon" as const);
@@ -27,25 +45,25 @@ export function TabBar() {
   const rest = pathname.replace(`/${locale}`, "") || "/";
   const tabs = all.filter((tab) => (tab.key === "talk" ? features.services : tab.key === "community" ? features.community : true));
 
+  if (focused.test(rest)) return null;
+
   return (
-    <nav
-      aria-label="SoulAtlys"
-      className="app-nav"
-    >
+    <nav aria-label="SoulAtlys" className="app-nav" data-main={all.some((tab) => tab.path === rest) || undefined}>
       <Link href={href("/")} className="rail-brand serif"><Icon name="sparkle" size={21}/>SoulAtlys</Link>
       {tabs.map((tab) => {
-        const active = tab.path === "/" ? rest === "/" : rest.startsWith(tab.path);
+        const active = rest === tab.path || (tab.path !== "/" && rest.startsWith(tab.path + "/")) || !!sections[tab.key]?.test(rest);
         return (
           <Link
             key={tab.key}
             href={href(tab.path)}
-            aria-current={active ? "page" : undefined}
+            aria-current={active ? (rest === tab.path ? "page" : "true") : undefined}
             className={`app-destination ${
               active ? "font-semibold text-tab" : "text-muted"
             }`}
           >
             <Icon name={tab.icon} size={23} fill={active && tab.key === "home" ? "currentColor" : "none"} />
             {t.tabs[tab.key]}
+            <Pending />
           </Link>
         );
       })}

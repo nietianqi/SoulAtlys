@@ -241,6 +241,9 @@ body {
     #030304;
 }
 .app-shell {max-width:540px}
+/* 夜空背景铺满窗口，内容仍是中间一栏。隐藏的旧页面还留在 DOM 里，要排除 */
+.app-shell:has(>main:not([style*="display: none"])>.sky-band) {max-width:none}
+main:has(>.sky-band) {padding-inline:max(0px,calc(50% - 270px))}
 .tab-body {padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .tab-body main>h1,.talk-view>header h1 {font-size:27px;line-height:1.38;letter-spacing:.01em}
 .tab-body main>h1,.talk-view>header h1,.detail-bar h1 {font-family:var(--font-sans)}
@@ -257,8 +260,11 @@ body {
   border-radius:29px;box-shadow:0 8px 35px #15236120,0 1px 5px #1523610a;
   -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
 }
-.app-destination {flex:1;display:flex;align-items:center;justify-content:center;gap:3px;flex-direction:column;min-width:0;min-height:54px;text-align:center;line-height:1.2;font-size:11px;border-radius:23px;overflow-wrap:anywhere}
+.app-nav:not([data-main]) {display:none}
+.app-destination {flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:3px;flex-direction:column;min-width:0;min-height:54px;text-align:center;line-height:1.2;font-size:12px;border-radius:23px;overflow-wrap:anywhere}
 .app-destination[aria-current] {background:var(--chip-on);color:var(--tab-active)}
+.app-destination:active,.app-destination:has([data-pending]) {background:var(--chip-on);color:var(--tab-active)}
+.app-nav:has([data-pending]) .app-destination[aria-current]:not(:has([data-pending])) {background:transparent;color:var(--muted)}
 .app-destination svg {width:21px;height:21px}
 .rail-brand,.rail-actions {display:none}
 .home-sky {border-radius:0 0 30px 30px}
@@ -266,12 +272,14 @@ body {
 .home-greeting {max-width:65%;text-shadow:0 2px 12px #0d164a50}
 .home-lake {mask-image:linear-gradient(transparent,#000 25%);min-height:90px;object-fit:cover}
 .home-shortcuts {padding:10px 4px;background:var(--glass);border:1px solid var(--glass-border);border-radius:24px;box-shadow:var(--glass-shadow)}
-.home-shortcuts a {min-width:0;text-align:center;line-height:1.35;overflow-wrap:anywhere;isolation:isolate}
+.home-shortcuts a {min-width:0;text-align:center;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;isolation:isolate}
 .home-shortcuts img {max-width:100%;object-fit:contain}
-.service-summary summary::-webkit-details-marker {display:none}
+.service-summary summary::-webkit-details-marker,.service-filters summary::-webkit-details-marker {display:none}
+.service-filters[open] summary {border-bottom:1px solid var(--line)}
+.service-filters[open] summary>svg {transform:rotate(90deg)}
 .service-summary[open] summary {border-bottom:1px solid var(--line)}
 .service-summary[open] summary>span:last-child svg {transform:rotate(90deg)}
-.service-filters > * {min-width:0}
+.service-filters>div>* {min-width:0}
 .service-filters select {min-width:0;flex:1}
 .community-view>header {padding-bottom:5px;border-bottom:1px solid var(--line)}
 .community-view>header>div:nth-child(2) button {padding:0 10px;border-radius:16px;font-size:13px}
@@ -290,6 +298,8 @@ body {
 .btn-primary {font-family:var(--font-sans);font-size:16px;background-image:linear-gradient(145deg,var(--primary-from),var(--primary-to))}
 .field:focus-visible {outline-offset:1px}
 button:enabled,summary,select {cursor:pointer}
+/* 手机没有悬停效果，Tailwind 又去掉了系统的点击高亮，按下时要自己给反馈 */
+:where(a,button:enabled,summary):active {opacity:.6}
 :where(button,a,input,select,textarea) {scroll-margin-block:80px 120px}
 @media (max-width:360px) {
   .home-greeting h1 {font-size:26px}
@@ -334,6 +344,7 @@ button:enabled,summary,select {cursor:pointer}
 }
 @media (min-width:1024px) {
   .app-shell:has(>.tab-frame:not([style*="display: none"])) {max-width:1060px;padding:12px 0 0 236px}
+  .app-nav,.app-nav:not([data-main]) {display:flex}
   .app-nav {top:30px;bottom:auto;left:max(20px,calc(50% - 510px));transform:none;width:202px;flex-direction:column;gap:6px;padding:14px;border-radius:26px;max-height:calc(100dvh - 56px);overflow:auto;box-shadow:var(--glass-shadow)}
   .app-destination,.rail-actions>* {display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;padding:10px 15px;border-radius:15px;text-align:left;font-size:15px;min-height:50px;flex:none}
   .rail-brand {display:flex;align-items:center;gap:8px;padding:9px 6px 22px;font-size:23px;font-weight:600}
@@ -347,15 +358,21 @@ button:enabled,summary,select {cursor:pointer}
 .rec-heading {display:flex;align-items:center;justify-content:space-between;padding-inline:4px;margin-top:6px}
 .rec-heading h2 {font-weight:650;font-size:19px}
 .rec-heading button {display:flex;align-items:center;gap:5px;min-height:44px;color:var(--tab-active);font-size:14px}
-.home-greeting h1 {font-size:clamp(26px,7.5vw,34px);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.home-greeting h1 {font-size:clamp(26px,7.5vw,34px);word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .me-view>section:first-of-type>span:first-child,.talk-view>ul>li>a>span:first-child {background:linear-gradient(145deg,var(--primary-from),var(--primary-to));color:var(--on-primary)}
 @media(min-width:720px) {
   .rec-tools {grid-template-columns:repeat(3,minmax(0,1fr))}
-  .service-filters>div:has(button) {flex-wrap:wrap}
+  .service-filters>div>div:has(button) {flex-wrap:wrap}
 }
 @media(min-width:1024px){
   .home-brand {visibility:hidden}
   .home-greeting {margin-top:15px}
+}
+/* 日文入口名称长短不一，按文字分配宽度，不在词中间断开（“話を聞いてもらう”的断点写在文案里） */
+@media(max-width:480px) {
+  :lang(ja) .home-shortcuts {grid-template-columns:repeat(4,auto);gap:2px;padding-inline:4px}
+  :lang(ja) .home-shortcuts a {overflow-wrap:normal}
+  :lang(ja) .mode-tab,:lang(en) .mode-tab {flex:1 1 auto}
 }
 @media(max-width:405px) {
   .home-brand {font-size:19px}
@@ -369,12 +386,9 @@ button:enabled,summary,select {cursor:pointer}
 [data-panel=rec]>a:first-child>span:last-child,.home-feed>a[href*="/tarot/daily"]>div:last-child {width:min(51%,230px)}
 [data-panel=rec]>a:first-child img,.home-feed>a[href*="/tarot/daily"] img {height:100%;object-fit:cover;object-position:left}
 @media(max-width:385px) {
-  :lang(en).app-destination {font-size:10.5px;flex-grow:1}
-  :lang(en).app-destination[href$="/community"] {flex-grow:1.4}
   :lang(en) .home-shortcuts {gap:1px;padding-inline:1px}
-  :lang(en) .home-shortcuts a {font-size:11px}
-  :lang(en) .assessment-view>section>div:last-child {grid-template-columns:repeat(3,minmax(0,1fr))}
   :lang(en) #home-mood {font-size:15px}
+  :lang(en) .assessment-view>section>div:last-child {grid-template-columns:repeat(3,minmax(0,1fr))}
   .rec-tools a {flex-direction:column;text-align:center;padding:12px 5px}
   .rec-tools a>span:last-child>span:first-child {font-size:13px}
   .service-summary summary {padding:12px;gap:8px}

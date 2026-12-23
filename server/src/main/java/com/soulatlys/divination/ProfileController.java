@@ -1,6 +1,7 @@
 package com.soulatlys.divination;
 
 import com.soulatlys.common.ApiException;
+import com.soulatlys.content.Content.Detail;
 import com.soulatlys.content.Content.Profile;
 import com.soulatlys.content.Content.ZodiacSignDef;
 import com.soulatlys.content.ContentService;
@@ -27,9 +28,12 @@ public class ProfileController {
         }
     }
 
-    public record SignProfile(Sign sign, Profile profile, Recommendation recommendation) {}
+    /** 星座的基本资料：元素、模式和守护星的名称 */
+    public record Facts(String element, String mode, String ruler) {}
 
-    public record LifePathProfile(int number, String title, Profile profile, Recommendation recommendation) {}
+    public record SignProfile(Sign sign, Facts facts, Profile profile, Detail detail, Recommendation recommendation) {}
+
+    public record LifePathProfile(int number, String title, Profile profile, Detail detail, Recommendation recommendation) {}
 
     private final ContentService content;
     private final QuizService quizzes;
@@ -48,12 +52,15 @@ public class ProfileController {
     @GetMapping("/zodiac/{code}")
     public SignProfile sign(@PathVariable String code, Lang lang) {
         ZodiacSignDef z = content.sign(code, lang).orElseThrow(() -> ApiException.notFound("SIGN_NOT_FOUND", "没有这个星座"));
-        return new SignProfile(Sign.of(z), z.profile(), quizzes.recommend(null, lang));
+        var names = content.match(lang);
+        var facts = new Facts(names.elements().get(ContentService.SIGN_ELEMENTS.get(z.code())),
+                names.modes().get(ContentService.SIGN_MODES.get(z.code())), z.ruler());
+        return new SignProfile(Sign.of(z), facts, z.profile(), z.detail(), quizzes.recommend(null, lang));
     }
 
     @GetMapping("/numerology/{number}")
     public LifePathProfile lifePath(@PathVariable int number, Lang lang) {
         var n = content.lifePath(number, lang).orElseThrow(() -> ApiException.notFound("NUMBER_NOT_FOUND", "生命灵数只有 1–9、11、22、33"));
-        return new LifePathProfile(n.number(), n.title(), n.profile(), quizzes.recommend(null, lang));
+        return new LifePathProfile(n.number(), n.title(), n.profile(), n.detail(), quizzes.recommend(null, lang));
     }
 }

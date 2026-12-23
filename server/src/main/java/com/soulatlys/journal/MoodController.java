@@ -98,12 +98,10 @@ public class MoodController {
         var day = day(date);
         String note = JournalController.clean(req.note());
         var now = times.nowUtc();
-        int n = db.sql("update mood_day set mood = :m, note = :n, updated_at = :t where user_id = :u and mood_date = :d")
-                .param("m", req.mood()).param("n", note).param("t", now).param("u", userId).param("d", day).update();
-        if (n == 0) {
-            db.sql("insert into mood_day (user_id, mood_date, mood, note, updated_at) values (:u, :d, :m, :n, :t)")
-                    .param("u", userId).param("d", day).param("m", req.mood()).param("n", note).param("t", now).update();
-        }
+        db.sql("""
+                        insert into mood_day (user_id, mood_date, mood, note, updated_at) values (:u, :d, :m, :n, :t)
+                        on duplicate key update mood = :m, note = :n, updated_at = :t""")
+                .param("u", userId).param("d", day).param("m", req.mood()).param("n", note).param("t", now).update();
         return new Saved(new MoodDay(day.toString(), req.mood(), note), note != null && safety.crisis(note));
     }
 

@@ -9,7 +9,7 @@ import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { fmt, useI18n } from "@/i18n/provider";
 import { charCount, hitsCrisis, randomIndex } from "@/lib/divination";
-import { useApi } from "@/lib/hooks";
+import { useApi, usePrivateVisit } from "@/lib/hooks";
 import type { QuizRecommendation } from "@/lib/types";
 
 const MIN = 2;
@@ -23,6 +23,11 @@ type Problem = "tooFew" | "tooLong" | "checkFailed" | null;
  * 危机检查用服务端提供的词表在设备上完成；命中时不转动，只显示求助资源。
  */
 export default function WheelPage() {
+  // 离开时停掉没转完的转盘，并清空选项
+  return <WheelGame key={usePrivateVisit()} />;
+}
+
+function WheelGame() {
   const { t, href, locale } = useI18n();
   const reduceMotion = useReducedMotion();
   const terms = useApi<{ terms: string[] }>("/safety/terms");
@@ -31,6 +36,7 @@ export default function WheelPage() {
   const [problem, setProblem] = useState<Problem>(null);
   const [spinning, setSpinning] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
+  const [won, land] = useState(0);
   const [crisis, setCrisis] = useState(false);
   const rotate = useMotionValue(0);
 
@@ -58,6 +64,7 @@ export default function WheelPage() {
     const target = targetRotation(rotate.get(), index, filled.length, reduceMotion ? 1 : 6, Math.random() * 2 - 1);
     await animate(rotate, target, { duration: reduceMotion ? 0.6 : 3.4, ease: [0.12, 0.8, 0.2, 1] });
     setSpinning(false);
+    land(index);
     setPicked(filled[index]);
   };
 
@@ -76,13 +83,13 @@ export default function WheelPage() {
   }
 
   return (
-    <main className="relative flex min-h-dvh flex-col">
+    <main className="relative flex min-h-dvh flex-col overflow-x-clip">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(70%_60%_at_50%_35%,rgba(120,136,230,0.28),transparent_70%)] night:bg-[radial-gradient(60%_50%_at_50%_35%,rgba(220,182,117,0.14),transparent_70%)]" />
       <TopBar title={t.wheel.title} backHref={href("/explore#tarot")} />
 
       <div className="relative flex flex-col items-center gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
         <p className="text-center text-[14px] leading-6 text-muted">{t.wheel.lead}</p>
-        <Wheel labels={labels} rotate={rotate} />
+        <Wheel labels={labels} rotate={rotate} spinning={spinning} won={picked ? won : null} />
 
         <div aria-live="polite" className="w-full">
           {picked && (

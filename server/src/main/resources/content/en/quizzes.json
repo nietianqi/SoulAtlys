@@ -5,11 +5,11 @@
     "direction": "Love & partners",
     "area": "LOVE",
     "topic": "Closeness",
-    "minutes": 3,
-    "version": "v1",
+    "minutes": 7,
+    "version": "v3",
     "glyph": "C",
     "open": true,
-    "intro": "Six everyday moments about keeping in touch and waiting. See what you tend to do when you feel unsure in a relationship.",
+    "intro": "Everyday moments about keeping in touch and waiting. See what you tend to do when you feel unsure in a relationship.",
     "reviewer": null,
     "behaviors": [
       {
@@ -133,6 +133,186 @@
             "behavior": "WAIT"
           }
         ]
+      },
+      {
+        "id": "q7",
+        "prompt": "You sent a long, heartfelt message and got one emoji back:",
+        "options": [
+          {
+            "label": "Ask right away what they thought of it",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Say you'd like to hear their thoughts and ask when would be good",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Leave it and see if they bring it up later",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "Your anniversary is coming up and they haven't mentioned it:",
+        "options": [
+          {
+            "label": "Ask directly whether they've forgotten",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Suggest deciding together how to spend the day",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Say nothing and see whether they remember",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "On the phone, they sound a little distracted:",
+        "options": [
+          {
+            "label": "Ask on the spot what's wrong",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Ask if another time would be better",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "End the call early so they can rest",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "They've posted something online but haven't answered you:",
+        "options": [
+          {
+            "label": "Ask right away why they haven't replied",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Agree on a simple way to check in when one of you is busy",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Don't mention it and wait for a reply",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "You agreed to talk tonight, but the time has passed and there's no call:",
+        "options": [
+          {
+            "label": "Call right away and ask what they're doing",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Send a message asking what time would work instead",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Do something else until they call",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "Your partner says they're stressed and would like to talk less for a while:",
+        "options": [
+          {
+            "label": "Keep asking what happened",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Work out an easier way to stay in touch for now",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Give them a few quiet days and wait for them to reach out",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "You want to take the next step, but your partner says \"I'm not sure yet\":",
+        "options": [
+          {
+            "label": "Ask exactly what's holding them back",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Pick a time to talk about it again together",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Leave it alone until they've made up their mind",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "Your partner has rescheduled the same date twice:",
+        "options": [
+          {
+            "label": "Ask if they don't really want to meet",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Ask them to pick a day they can definitely make",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Say you can meet whenever they're free",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "Your partner mentions a friend you don't know and says nothing more:",
+        "options": [
+          {
+            "label": "Ask who it is and how they met",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Suggest that you all meet sometime",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Don't ask, and wait for them to bring it up",
+            "behavior": "WAIT"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "The goodnight message you get every day doesn't come tonight:",
+        "options": [
+          {
+            "label": "Send another message asking if they're asleep",
+            "behavior": "PURSUE"
+          },
+          {
+            "label": "Talk the next day about a quick way to say \"too tired\"",
+            "behavior": "NEGOTIATE"
+          },
+          {
+            "label": "Assume they fell asleep and talk tomorrow",
+            "behavior": "WAIT"
+          }
+        ]
       }
     ],
     "results": {
@@ -164,11 +344,11 @@
     "direction": "Social life",
     "area": "PEOPLE",
     "topic": "Boundaries",
-    "minutes": 3,
-    "version": "v1",
+    "minutes": 7,
+    "version": "v3",
     "glyph": "B",
     "open": true,
-    "intro": "Six moments about requests and saying no, mostly at work, with friends and with family. See how you tend to respond when you're asked for something difficult.",
+    "intro": "Moments about requests and saying no, mostly at work, with friends and with family. See how you tend to respond when you're asked for something difficult.",
     "reviewer": null,
     "behaviors": [
       {
@@ -292,6 +472,186 @@
             "behavior": "ACCEPT"
           }
         ]
+      },
+      {
+        "id": "q7",
+        "prompt": "A friend cancels at the last minute for the third time:",
+        "options": [
+          {
+            "label": "Tell them this is hard on you",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "Ask whether something has been going on lately",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Say it's fine and plan another day",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "A coworker asks about something personal you'd rather not discuss:",
+        "options": [
+          {
+            "label": "Say you'd rather not talk about it",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "Ask why they'd like to know",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Say a little, since not answering feels rude",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "A friend asks you to help them find a job, and you're not sure you can:",
+        "options": [
+          {
+            "label": "Say you can't help this time",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "First ask what they're looking for and what they expect",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Agree to ask around for now",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "Someone you live with often uses your things:",
+        "options": [
+          {
+            "label": "Say clearly which things you'd rather not share",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "First ask whether they know those are yours",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Let it go and buy a bit extra",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "On your day off, your boss messages you to fix a document:",
+        "options": [
+          {
+            "label": "Reply that you'll do it when you're back at work",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "First ask how urgent it is and how much needs changing",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Open your laptop and just do it",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "A friend wants to tell someone else something you shared in confidence:",
+        "options": [
+          {
+            "label": "Say you don't want it passed on",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "First ask who they want to tell, and why",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Say it's fine, though it bothers you a little",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "At the hair salon, they keep recommending a more expensive option:",
+        "options": [
+          {
+            "label": "Say you'll stick with what you booked",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "First ask what the difference is",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Switch to it because it's awkward to refuse",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "A relative asks you to bring back a lot of things from Japan:",
+        "options": [
+          {
+            "label": "Say you can't bring them this time",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "First ask how much there is and when they need it",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Say yes, then work out how to carry it all",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "The organizer of an event wants you to run the next one:",
+        "options": [
+          {
+            "label": "Say you won't take it on this time",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "First ask what it involves and how much time it takes",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Accept for now because everyone is looking at you",
+            "behavior": "ACCEPT"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "Someone you just met wants to follow your private account:",
+        "options": [
+          {
+            "label": "Say it's only for people you know well",
+            "behavior": "DIRECT"
+          },
+          {
+            "label": "First ask what they'd like to talk about",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Accept because saying no seems rude",
+            "behavior": "ACCEPT"
+          }
+        ]
       }
     ],
     "results": {
@@ -323,11 +683,11 @@
     "direction": "Life in Japan",
     "area": "JAPAN_LIFE",
     "topic": "Daily rhythm",
-    "minutes": 3,
-    "version": "v1",
+    "minutes": 7,
+    "version": "v3",
     "glyph": "R",
     "open": true,
-    "intro": "Six everyday moments of life in Japan, from days off to long holidays. See how you tend to settle yourself.",
+    "intro": "Everyday moments of life in Japan, from days off to long holidays. See how you tend to settle yourself.",
     "reviewer": null,
     "behaviors": [
       {
@@ -451,6 +811,186 @@
             "behavior": "FAMILIAR"
           }
         ]
+      },
+      {
+        "id": "q7",
+        "prompt": "When the season changes, you'd rather:",
+        "options": [
+          {
+            "label": "Go to a seasonal festival or fireworks",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Swap the bedding and clothes and tidy the house",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Cook a dish you grew up with",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "You see an ingredient at the supermarket you've never tried:",
+        "options": [
+          {
+            "label": "Buy it and try cooking it",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Stick to your shopping list and leave",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Pick up the things you always buy",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "The community center nearby is advertising trial classes:",
+        "options": [
+          {
+            "label": "Pick one you've never tried",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Go if the time is fixed and fits your schedule",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Go only if someone you know is going",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "You have a little time on the way home from work or school:",
+        "options": [
+          {
+            "label": "Get off one stop early and walk a new street",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Take the usual way home and finish your chores",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Sit for a while at your usual place",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "It suddenly rains and your plans to go out are off:",
+        "options": [
+          {
+            "label": "Go to a museum you've never been to instead",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Stay in and finish the laundry and tidying",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Curl up at home with a show you always watch",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "A neighbor says hello in the hallway:",
+        "options": [
+          {
+            "label": "Stop for a chat and ask about the area",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Say a polite hello and head out as usual",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Nod, since chatting is easier with people you know",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "When you want to improve your Japanese, you usually:",
+        "options": [
+          {
+            "label": "Go to a language exchange and talk to people",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Study for a set time every day",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Rewatch a drama you love and learn from it",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "One day you can leave work or class early:",
+        "options": [
+          {
+            "label": "Take a train to a station you've never been to",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Go to the supermarket and drugstore and get what you need",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Meet an old friend at your usual place",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "When the streets are busy at the end of the year:",
+        "options": [
+          {
+            "label": "Go and see the lights and the markets",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Do a big clean and sort out the year",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Video call your family or cook a dish from home",
+            "behavior": "FAMILIAR"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "A place you often go to has suddenly closed:",
+        "options": [
+          {
+            "label": "Use the chance to find somewhere new nearby",
+            "behavior": "EXPLORE"
+          },
+          {
+            "label": "Look up a replacement and add it to your list",
+            "behavior": "ROUTINE"
+          },
+          {
+            "label": "Feel a little sad and go to another familiar place",
+            "behavior": "FAMILIAR"
+          }
+        ]
       }
     ],
     "results": {
@@ -474,6 +1014,3510 @@
       "observation": "You chose {labels} the same number of times. Your rhythm changes with how you're doing.",
       "condition": "A tie means you switch between different ways of settling yourself depending on your energy and surroundings.",
       "tip": "Look back at the basis for each question, and think about how you choose when you have energy and when you're tired."
+    }
+  },
+  {
+    "slug": "others-opinions",
+    "title": "How Much Others' Opinions Matter",
+    "direction": "Self",
+    "area": "SELF",
+    "topic": "Self-image",
+    "minutes": 7,
+    "version": "v3",
+    "glyph": "O",
+    "open": true,
+    "intro": "Moments when you hear an opinion, or guess at one. See what you tend to do first.",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "CHECK",
+        "label": "Ask what they mean"
+      },
+      {
+        "key": "OWN",
+        "label": "Check my own standards"
+      },
+      {
+        "key": "ADJUST",
+        "label": "Adjust to their view"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "You're wearing something new and a friend says, \"I'm not sure that color suits you\":",
+        "options": [
+          {
+            "label": "Ask what doesn't work for them",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Keep wearing it because you like it",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Wear it less from then on",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "In a meeting, the only response to your proposal is \"Think it over again\":",
+        "options": [
+          {
+            "label": "Ask afterwards what exactly worries them",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Compare it with your original goal and see what's missing",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Guess what they want and rewrite it right away",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "A photo you posted gets very few likes:",
+        "options": [
+          {
+            "label": "Ask a close friend what they think of it",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Remember how you felt when you took it, and keep it",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Delete it, or post something more popular",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "Someone praises your work to your face:",
+        "options": [
+          {
+            "label": "Ask which part they liked most",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Say thanks, knowing for yourself how it went",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Start worrying you won't meet their expectations next time",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "You want to change direction and someone close says, \"Isn't that a bit unstable?\":",
+        "options": [
+          {
+            "label": "Ask what specifically worries them",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Write down what matters to you, then compare",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Put the idea aside for now",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "After a get-together, you feel something you said came out wrong:",
+        "options": [
+          {
+            "label": "Check with someone who was there",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Recall what you meant to say, then let it go",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Try to say less next time",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q7",
+        "prompt": "You didn't pass an interview, and no reason was given:",
+        "options": [
+          {
+            "label": "Write and ask whether they can tell you why",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Look back at how well you prepared",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Guess what they didn't like and rewrite most of your résumé",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "Someone only ate a few bites of the dish you made:",
+        "options": [
+          {
+            "label": "Ask whether it's not to their taste",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Taste it yourself, and if you like it, that's fine",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Make something they like next time",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "A friend says you've \"changed\" lately:",
+        "options": [
+          {
+            "label": "Ask what they mean",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Think about whether these are changes you wanted",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Try to go back to how you were",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "Someone left a critical comment on something you wrote:",
+        "options": [
+          {
+            "label": "Reply and ask which part they mean",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "See whether they have a point, then decide",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Change it the way they said",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "Your boss reads your report and only says \"Mm-hm\":",
+        "options": [
+          {
+            "label": "Ask if anything needs changing",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Check it against the brief and confirm it's all there",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Take it as disappointment and quickly redo it",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "Your friends all found a film boring, but you loved it:",
+        "options": [
+          {
+            "label": "Ask what they found boring",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Say you loved it, and why",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Agree that it wasn't that good",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "The other person keeps looking at their phone while you talk:",
+        "options": [
+          {
+            "label": "Ask if this is a good time",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Finish the main point you wanted to make",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Decide you're being boring and stop early",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "Your family says the way you arranged your room is \"a bit odd\":",
+        "options": [
+          {
+            "label": "Ask what seems odd to them",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Leave it, because it's comfortable for you",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Rearrange it the way they say",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "A coworker's opinion is the opposite of how you do things:",
+        "options": [
+          {
+            "label": "Ask for a specific example",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Think both ways through and decide for yourself",
+            "behavior": "OWN"
+          },
+          {
+            "label": "Change to your coworker's way",
+            "behavior": "ADJUST"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "You write something in a group chat and nobody responds:",
+        "options": [
+          {
+            "label": "Ask a friend privately if it was unclear",
+            "behavior": "CHECK"
+          },
+          {
+            "label": "Figure people are busy, and it's enough that you said it",
+            "behavior": "OWN"
+          },
+          {
+            "label": "From then on, see what others say before you write",
+            "behavior": "ADJUST"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "CHECK": {
+        "observation": "When you hear an opinion, you tend to find out what the person really means first.",
+        "condition": "If they're happy to explain, you get useful information. Checking every remark can wear you out.",
+        "tip": "Before you ask next time, pick the one comment you might actually use, and ask only about that."
+      },
+      "OWN": {
+        "observation": "When you hear an opinion, you tend to go back to your own goals and feelings first.",
+        "condition": "This keeps one remark from steering you. When someone points out a fact you missed, it's worth staying with it a little longer.",
+        "tip": "Next time you hear a different view, write one line: \"Which part of this is a fact?\""
+      },
+      "ADJUST": {
+        "observation": "When you hear an opinion, you tend to adjust first so the other person is satisfied.",
+        "condition": "This makes working together smooth. If you change too quickly, you may not know yet what you want.",
+        "tip": "When you get a small comment this week, wait a day before deciding whether to change anything."
+      }
+    },
+    "tie": {
+      "observation": "You chose {labels} the same number of times. How you take an opinion depends on who says it and what it's about.",
+      "condition": "A tie means you switch approaches depending on how close you are and how much is at stake.",
+      "tip": "Look back at the basis for each question, and think about whose opinion changes your mind fastest."
+    }
+  },
+  {
+    "slug": "stress-sources",
+    "title": "Where My Stress Comes From",
+    "direction": "Feelings & stress",
+    "area": "EMOTION",
+    "topic": "Stress & coping",
+    "minutes": 7,
+    "version": "v3",
+    "glyph": "S",
+    "open": true,
+    "intro": "Everyday moments when you feel a bit tired or tense. See where the pressure tends to come from. This is self-reflection, not a health check.",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "TASKS",
+        "label": "Too much to do"
+      },
+      {
+        "key": "PEOPLE",
+        "label": "Dealing with people"
+      },
+      {
+        "key": "UNKNOWN",
+        "label": "Not knowing what will happen"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "When your mind won't settle at bedtime, you're usually thinking about:",
+        "options": [
+          {
+            "label": "What's still unfinished for tomorrow",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "Something you said today and how it came across",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "How something still undecided will turn out",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "On a Sunday night when you feel low on energy, it's mostly because:",
+        "options": [
+          {
+            "label": "Next week is already full",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "You'll be seeing someone who makes you tense",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "You don't know what next week will throw at you",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "A work or school message pops up. Your first thought is:",
+        "options": [
+          {
+            "label": "One more thing to rush through",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "Did I do something they didn't like?",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "Has something changed?",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "You receive a letter in Japanese that you can't quite read. You first feel:",
+        "options": [
+          {
+            "label": "Now I have to find time for the paperwork",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "I'll have to bother someone to read it for me",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "Uneasy, because I can't tell what it will mean for me",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "A friend asks to meet this weekend and you hesitate, because:",
+        "options": [
+          {
+            "label": "You planned to catch up on unfinished things",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "You'd have to look after their mood the whole time",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "There's no plan yet for where to go or when it ends",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "If you could remove one thing from this week, it would be:",
+        "options": [
+          {
+            "label": "A task that's almost due",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "A social event you can't get out of",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "A reply that never seems to come",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q7",
+        "prompt": "You wake up feeling heavy. Your first thought is:",
+        "options": [
+          {
+            "label": "Today is packed with things to do",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "Who you have to see today and how to handle it",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "Whether something will suddenly change again",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "The day before a trip, you can't stop thinking about:",
+        "options": [
+          {
+            "label": "Packing and arrangements you haven't finished",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "Whether the people you're going with will enjoy it",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "Whether the weather or trains will go wrong",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "When you're waiting for an important result, the hardest part is:",
+        "options": [
+          {
+            "label": "Having to keep up with everything else meanwhile",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "Not knowing what to say when people ask about it",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "Going over what the result might be",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "You usually feel \"I can finally relax\" when:",
+        "options": [
+          {
+            "label": "Everything on your list is done",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "You no longer have to watch how others react",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "Something that was up in the air gets settled",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "On the last day of a holiday, what's most on your mind is:",
+        "options": [
+          {
+            "label": "Catching up on everything that piled up",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "Going back to the same people and tensions",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "Not knowing what will have changed",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "When you're nervous before a meeting, it's mostly because:",
+        "options": [
+          {
+            "label": "Your materials aren't finished",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "Someone might put you on the spot",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "You don't know how the discussion will go",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "You see an interview on tomorrow's calendar. You first think:",
+        "options": [
+          {
+            "label": "There goes another half day",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "I'll have to talk about myself to someone I hardly know",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "I don't know what answer I'll get",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "When you move house or change jobs, the most tiring part is:",
+        "options": [
+          {
+            "label": "One piece of paperwork after another",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "Getting to know a whole new set of people",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "Not knowing if the new place will suit you",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "After a call with your family you feel a little heavy. It's usually because:",
+        "options": [
+          {
+            "label": "You have a few more errands to do for them",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "You worry that something you said hurt them",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "Something at home still isn't settled",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "Someone asks, \"Busy lately?\" The first thing that comes to mind is:",
+        "options": [
+          {
+            "label": "A long list of things not done yet",
+            "behavior": "TASKS"
+          },
+          {
+            "label": "A few people you have to deal with",
+            "behavior": "PEOPLE"
+          },
+          {
+            "label": "A few things you're still waiting to hear about",
+            "behavior": "UNKNOWN"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "TASKS": {
+        "observation": "What tightens you up is more often having too much to do and too little time.",
+        "condition": "Writing things down and ordering them usually helps. If there's simply too much, even a good plan will leave you tired.",
+        "tip": "Tonight, write down just three things for tomorrow, then cross one out or move it a day."
+      },
+      "PEOPLE": {
+        "observation": "What tightens you up is more often worry about people and what they expect.",
+        "condition": "Caring about others shows the relationship matters. Constantly guessing what they think makes it hard to rest.",
+        "tip": "Choose one person you often second-guess, and turn the guess into a question you could ask them."
+      },
+      "UNKNOWN": {
+        "observation": "What tightens you up is more often things that are undecided or unclear.",
+        "condition": "Finding out what you can will steady you. Some things you can only wait for, and then it helps to come back to today.",
+        "tip": "Split your worries into \"I can act on\" and \"I can only wait\". Do one thing from the first list today."
+      }
+    },
+    "tie": {
+      "observation": "You chose {labels} the same number of times. Your stress comes from more than one place.",
+      "condition": "A tie means different days bring different kinds of pressure.",
+      "tip": "Each night this week, note one word: did today's pressure come from tasks, people or not knowing?"
+    }
+  },
+  {
+    "slug": "parents-distance",
+    "title": "The Distance Between Me and My Parents",
+    "direction": "Family",
+    "area": "FAMILY",
+    "topic": "Family boundaries",
+    "minutes": 7,
+    "version": "v3",
+    "glyph": "F",
+    "open": true,
+    "intro": "Moments with your parents. This only looks at what you do and doesn't judge them. If someone else raised you, answer with them in mind. For adults.",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "SHARE",
+        "label": "Share what's going on"
+      },
+      {
+        "key": "SCOPE",
+        "label": "Say what's mine to decide"
+      },
+      {
+        "key": "KEEP",
+        "label": "Leave it unsaid for now"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "Your parents ask about your work or income:",
+        "options": [
+          {
+            "label": "Tell them roughly how things are",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Say it's steady, and that you'd rather keep the numbers to yourself",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Get past it with \"It's fine\"",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "You're about to make a decision they may not agree with:",
+        "options": [
+          {
+            "label": "Tell them early and talk it over",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Tell them you've decided, and explain why",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Wait until it's settled, or don't bring it up",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "On a video call, they start talking about someone else's successful child:",
+        "options": [
+          {
+            "label": "Go on to tell them what you've been busy with",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Say you'd rather not be compared, and change the subject",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Listen until they've finished",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "Things haven't been going well for you lately:",
+        "options": [
+          {
+            "label": "Call and tell them how you feel",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Say something came up, that you'll handle it first and ask if you need to",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Say everything's fine so they won't worry",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "Your parents want to come and stay with you for a while:",
+        "options": [
+          {
+            "label": "Pick the dates and plan outings together",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Say how many days work and when you'll be busy",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Agree vaguely and think about it later",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "You disagree about whether you'll visit over the long holiday:",
+        "options": [
+          {
+            "label": "Tell them why it's hard, and ask what they're hoping for",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Offer what you can manage, such as three days",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Put off deciding until the last minute",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q7",
+        "prompt": "Your parents ask whether you're seeing anyone:",
+        "options": [
+          {
+            "label": "Tell them how things are at the moment",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Say you'll tell them when there's news and want to go at your own pace",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Smile and change the subject",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "Your parents send a big box of things you won't use:",
+        "options": [
+          {
+            "label": "Call to thank them and talk about what you do use",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Thank them and ask them to check with you before the next one",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Thank them, put the box away and leave it at that",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "Your parents post a photo of you in the family group chat:",
+        "options": [
+          {
+            "label": "Join in and talk about the photo",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Ask them to check with you before posting next time",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Feel a bit bothered but say nothing",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "You weren't feeling well and went to a doctor:",
+        "options": [
+          {
+            "label": "Tell them how it went right afterward",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Say it's been taken care of and you'll ask if you need help",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Tell them once you're better, or not at all",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "Your parents urge you to save up and buy a home soon:",
+        "options": [
+          {
+            "label": "Tell them what you're planning for now",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Say you'll handle it and ask for advice when you need it",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Say \"okay\" and leave it there",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "You've changed jobs or schools:",
+        "options": [
+          {
+            "label": "Tell them right away and describe the new place",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Tell them the news and say you'll share details over time",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Wait until they ask",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "On the phone your parents say they're not feeling well, and you're worried:",
+        "options": [
+          {
+            "label": "Tell them you're worried and ask more",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Say what you can do, such as helping with an appointment",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Just say \"get some rest\" and keep the worry to yourself",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "Your parents comment on your hair or clothes:",
+        "options": [
+          {
+            "label": "Tell them why you like it",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Say this is something you'd like to choose yourself",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Say \"mm\" and don't pick up the topic",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "After a few sharp words with your parents:",
+        "options": [
+          {
+            "label": "Call later and tell them how you felt",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Say what's open to discussion and what you'll decide yourself",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Get in touch as usual a few days later without mentioning it",
+            "behavior": "KEEP"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "Your parents ask how long you plan to stay in Japan:",
+        "options": [
+          {
+            "label": "Tell them your thoughts and what you're unsure about",
+            "behavior": "SHARE"
+          },
+          {
+            "label": "Say you'll be here for the next few years and will think about the rest yourself",
+            "behavior": "SCOPE"
+          },
+          {
+            "label": "Say \"we'll see\" and change the subject",
+            "behavior": "KEEP"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "SHARE": {
+        "observation": "With your parents, you tend to tell them how things are and how you feel.",
+        "condition": "When they're ready to listen, this brings you closer. If you end up feeling judged, share only as much as feels comfortable.",
+        "tip": "Before the next call, choose one thing you want to share and one thing you'd rather not discuss today."
+      },
+      "SCOPE": {
+        "observation": "With your parents, you tend to make clear which things are yours to decide.",
+        "condition": "Clear lines mean fewer repeated arguments. If it sounds too firm, they may hear the refusal but not the reason.",
+        "tip": "Next time you say \"I'll decide this myself\", add \"I'll let you know once I have\"."
+      },
+      "KEEP": {
+        "observation": "With your parents, you tend to keep things to yourself at first.",
+        "condition": "This avoids an argument now and saves them worry. If it goes on too long, you may know less and less about each other.",
+        "tip": "This week, tell them one small thing that doesn't matter much, and notice how it feels afterwards."
+      }
+    },
+    "tie": {
+      "observation": "You chose {labels} the same number of times. The distance shifts with the subject.",
+      "condition": "A tie means you decide how much to say by how much is at stake.",
+      "tip": "Look back at the basis for each question. Which topics are easy to share, and which do you want to keep?"
+    }
+  },
+  {
+    "slug": "work-rhythm",
+    "title": "My Work Rhythm",
+    "direction": "Work & study",
+    "area": "WORK",
+    "topic": "Work-life balance",
+    "minutes": 7,
+    "version": "v3",
+    "glyph": "W",
+    "open": true,
+    "intro": "Moments when things get busy. If you're studying, answer with your studies in mind. See how you tend to spend your energy.",
+    "reviewer": null,
+    "behaviors": [
+      {
+        "key": "PLAN",
+        "label": "Set the order first"
+      },
+      {
+        "key": "PUSH",
+        "label": "Push through to the end"
+      },
+      {
+        "key": "PAUSE",
+        "label": "Protect rest first"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "Just before you finish for the day, something not very urgent comes in:",
+        "options": [
+          {
+            "label": "Add it to tomorrow's plan and say when it'll be done",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Stay until it's finished",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Leave now and look at it tomorrow",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q2",
+        "prompt": "Three things are due on the same day:",
+        "options": [
+          {
+            "label": "Decide the order and do them one by one",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Move all three along at once and speed up",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Stop for five minutes before you start",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q3",
+        "prompt": "It's lunchtime and you're nearly done with something:",
+        "options": [
+          {
+            "label": "Note where you stopped and continue after lunch",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Finish first, even if lunch is late",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Put it down and take your break on time",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q4",
+        "prompt": "A work message arrives on your day off:",
+        "options": [
+          {
+            "label": "Check if it's urgent and agree to handle it when you're back",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Deal with it so it's off your mind",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Leave it unopened until you're back at work",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q5",
+        "prompt": "After two busy weeks, you finally have a free day:",
+        "options": [
+          {
+            "label": "Sort out what's coming next",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Use the time to clear the backlog",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Plan nothing and rest properly",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q6",
+        "prompt": "You realize you won't finish everything this week:",
+        "options": [
+          {
+            "label": "Discuss what can be postponed",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Use evenings and the weekend to get it done",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Make sure you sleep enough and leave the rest for next week",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q7",
+        "prompt": "When you start work in the morning, you first:",
+        "options": [
+          {
+            "label": "List the few things to do today",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Go straight to the most urgent one",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Have a drink and ease into it",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q8",
+        "prompt": "Halfway through, you just can't make progress:",
+        "options": [
+          {
+            "label": "Break it into small steps and reorder them",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Keep at it until it's done",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Get up, walk around and look again later",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q9",
+        "prompt": "A deadline suddenly moves up by two days:",
+        "options": [
+          {
+            "label": "Rework your schedule and decide which part to hand in first",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Push hard for two days to finish it",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Sleep first and start when you feel fresh",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q10",
+        "prompt": "You've finally handed in a big task:",
+        "options": [
+          {
+            "label": "Note how you could plan it next time",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Start the next one while you have momentum",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Give yourself half a day off",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q11",
+        "prompt": "Meetings took all morning and you haven't touched your own work:",
+        "options": [
+          {
+            "label": "See which tasks fit in the time left",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Sit down at once and catch up in one go",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Have lunch and a short rest first",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q12",
+        "prompt": "Your coworkers have left, and you could still get a bit more done:",
+        "options": [
+          {
+            "label": "Note where to pick up tomorrow, then finish",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Do a little more while it's quiet",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Leave on time and think about the rest tomorrow",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q13",
+        "prompt": "You're back after a cold and work has piled up:",
+        "options": [
+          {
+            "label": "Pick out what must be done in the next two days",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Speed up and catch up as soon as possible",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Do half the usual amount and let your body recover",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q14",
+        "prompt": "You need to learn a new tool or subject:",
+        "options": [
+          {
+            "label": "Decide which part to study each day",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Take a weekend and finish it all at once",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Start when things are a bit less busy",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q15",
+        "prompt": "It's three in the afternoon and you're getting sleepy:",
+        "options": [
+          {
+            "label": "Switch to something easy and leave the hard part for the morning",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Have a coffee and keep going",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Close your eyes for ten minutes",
+            "behavior": "PAUSE"
+          }
+        ]
+      },
+      {
+        "id": "q16",
+        "prompt": "The busiest month of the year has arrived:",
+        "options": [
+          {
+            "label": "Settle the schedule and who does what early on",
+            "behavior": "PLAN"
+          },
+          {
+            "label": "Grit your teeth and get through it",
+            "behavior": "PUSH"
+          },
+          {
+            "label": "Block out your days off first",
+            "behavior": "PAUSE"
+          }
+        ]
+      }
+    ],
+    "results": {
+      "PLAN": {
+        "observation": "When it gets busy, you tend to set the order before you start.",
+        "condition": "This is steadiest when there's a lot to do with different deadlines. If the plan is too full, one change upsets all of it.",
+        "tip": "Leave thirty empty minutes in tomorrow's plan for whatever comes up."
+      },
+      "PUSH": {
+        "observation": "When it gets busy, you tend to push through and stop only when it's done.",
+        "condition": "A short sprint works well. Weeks of it build up tiredness faster than progress.",
+        "tip": "Choose one day this week and set a finishing time. When it comes, write down tomorrow's first step and leave."
+      },
+      "PAUSE": {
+        "observation": "When it gets busy, you tend to protect your rest first and then deal with things.",
+        "condition": "This helps you keep going longer. If someone is waiting, telling them when to expect it puts them at ease.",
+        "tip": "Next time you leave on time, take a minute to say \"I'll get back to you on this tomorrow morning\"."
+      }
+    },
+    "tie": {
+      "observation": "You chose {labels} the same number of times. Your rhythm changes with how busy you are.",
+      "condition": "A tie means you switch approaches depending on deadlines and energy.",
+      "tip": "Look back at the basis for each question. When are you most likely to forget to rest?"
+    }
+  },
+  {
+    "slug": "big-five",
+    "title": "Big Five Traits",
+    "direction": "Self",
+    "area": "SELF",
+    "topic": "Personality traits",
+    "minutes": 8,
+    "version": "v1",
+    "glyph": "5",
+    "open": true,
+    "intro": "Fifty short statements about how you usually are, across five areas: extraversion, agreeableness, conscientiousness, emotional stability and openness. Go with your first impression.",
+    "reviewer": null,
+    "source": "Items come from the 50-item Big-Five Factor Markers in the International Personality Item Pool (IPIP), which is in the public domain. We don't have norms for our users, so you see only where your own answers fall. There are no percentiles and no comparison with other people.",
+    "scale": [
+      "Very inaccurate",
+      "Somewhat inaccurate",
+      "Not sure",
+      "Somewhat accurate",
+      "Very accurate"
+    ],
+    "behaviors": [
+      {
+        "key": "E",
+        "label": "Extraversion",
+        "about": "Whether your energy goes outward or inward around people"
+      },
+      {
+        "key": "A",
+        "label": "Agreeableness",
+        "about": "How you weigh your own view against other people's feelings"
+      },
+      {
+        "key": "C",
+        "label": "Conscientiousness",
+        "about": "How much you rely on planning, order and finishing"
+      },
+      {
+        "key": "S",
+        "label": "Emotional stability",
+        "about": "How much your mood moves, and how long it takes to settle"
+      },
+      {
+        "key": "O",
+        "label": "Openness",
+        "about": "How drawn you are to imagination, abstract ideas and new things"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "I am the life of the party.",
+        "behavior": "E"
+      },
+      {
+        "id": "q2",
+        "prompt": "I feel little concern for others.",
+        "behavior": "A",
+        "reverse": true
+      },
+      {
+        "id": "q3",
+        "prompt": "I am always prepared.",
+        "behavior": "C"
+      },
+      {
+        "id": "q4",
+        "prompt": "I get stressed out easily.",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q5",
+        "prompt": "I have a rich vocabulary.",
+        "behavior": "O"
+      },
+      {
+        "id": "q6",
+        "prompt": "I don't talk a lot.",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q7",
+        "prompt": "I am interested in people.",
+        "behavior": "A"
+      },
+      {
+        "id": "q8",
+        "prompt": "I leave my belongings around.",
+        "behavior": "C",
+        "reverse": true
+      },
+      {
+        "id": "q9",
+        "prompt": "I am relaxed most of the time.",
+        "behavior": "S"
+      },
+      {
+        "id": "q10",
+        "prompt": "I have difficulty understanding abstract ideas.",
+        "behavior": "O",
+        "reverse": true
+      },
+      {
+        "id": "q11",
+        "prompt": "I feel comfortable around people.",
+        "behavior": "E"
+      },
+      {
+        "id": "q12",
+        "prompt": "I insult people.",
+        "behavior": "A",
+        "reverse": true
+      },
+      {
+        "id": "q13",
+        "prompt": "I pay attention to details.",
+        "behavior": "C"
+      },
+      {
+        "id": "q14",
+        "prompt": "I worry about things.",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q15",
+        "prompt": "I have a vivid imagination.",
+        "behavior": "O"
+      },
+      {
+        "id": "q16",
+        "prompt": "I keep in the background.",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q17",
+        "prompt": "I sympathize with others' feelings.",
+        "behavior": "A"
+      },
+      {
+        "id": "q18",
+        "prompt": "I make a mess of things.",
+        "behavior": "C",
+        "reverse": true
+      },
+      {
+        "id": "q19",
+        "prompt": "I seldom feel blue.",
+        "behavior": "S"
+      },
+      {
+        "id": "q20",
+        "prompt": "I am not interested in abstract ideas.",
+        "behavior": "O",
+        "reverse": true
+      },
+      {
+        "id": "q21",
+        "prompt": "I start conversations.",
+        "behavior": "E"
+      },
+      {
+        "id": "q22",
+        "prompt": "I am not interested in other people's problems.",
+        "behavior": "A",
+        "reverse": true
+      },
+      {
+        "id": "q23",
+        "prompt": "I get chores done right away.",
+        "behavior": "C"
+      },
+      {
+        "id": "q24",
+        "prompt": "I am easily disturbed.",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q25",
+        "prompt": "I have excellent ideas.",
+        "behavior": "O"
+      },
+      {
+        "id": "q26",
+        "prompt": "I have little to say.",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q27",
+        "prompt": "I have a soft heart.",
+        "behavior": "A"
+      },
+      {
+        "id": "q28",
+        "prompt": "I often forget to put things back in their proper place.",
+        "behavior": "C",
+        "reverse": true
+      },
+      {
+        "id": "q29",
+        "prompt": "I get upset easily.",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q30",
+        "prompt": "I do not have a good imagination.",
+        "behavior": "O",
+        "reverse": true
+      },
+      {
+        "id": "q31",
+        "prompt": "I talk to a lot of different people at parties.",
+        "behavior": "E"
+      },
+      {
+        "id": "q32",
+        "prompt": "I am not really interested in others.",
+        "behavior": "A",
+        "reverse": true
+      },
+      {
+        "id": "q33",
+        "prompt": "I like order.",
+        "behavior": "C"
+      },
+      {
+        "id": "q34",
+        "prompt": "I change my mood a lot.",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q35",
+        "prompt": "I am quick to understand things.",
+        "behavior": "O"
+      },
+      {
+        "id": "q36",
+        "prompt": "I don't like to draw attention to myself.",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q37",
+        "prompt": "I take time out for others.",
+        "behavior": "A"
+      },
+      {
+        "id": "q38",
+        "prompt": "I shirk my duties.",
+        "behavior": "C",
+        "reverse": true
+      },
+      {
+        "id": "q39",
+        "prompt": "I have frequent mood swings.",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q40",
+        "prompt": "I use difficult words.",
+        "behavior": "O"
+      },
+      {
+        "id": "q41",
+        "prompt": "I don't mind being the center of attention.",
+        "behavior": "E"
+      },
+      {
+        "id": "q42",
+        "prompt": "I feel others' emotions.",
+        "behavior": "A"
+      },
+      {
+        "id": "q43",
+        "prompt": "I follow a schedule.",
+        "behavior": "C"
+      },
+      {
+        "id": "q44",
+        "prompt": "I get irritated easily.",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q45",
+        "prompt": "I spend time reflecting on things.",
+        "behavior": "O"
+      },
+      {
+        "id": "q46",
+        "prompt": "I am quiet around strangers.",
+        "behavior": "E",
+        "reverse": true
+      },
+      {
+        "id": "q47",
+        "prompt": "I make people feel at ease.",
+        "behavior": "A"
+      },
+      {
+        "id": "q48",
+        "prompt": "I am exacting in my work.",
+        "behavior": "C"
+      },
+      {
+        "id": "q49",
+        "prompt": "I often feel blue.",
+        "behavior": "S",
+        "reverse": true
+      },
+      {
+        "id": "q50",
+        "prompt": "I am full of ideas.",
+        "behavior": "O"
+      }
+    ],
+    "results": {
+      "E.LOW": {
+        "label": "Quieter",
+        "observation": "You're more at home in quiet company. You don't talk much and don't rush to be noticed.",
+        "condition": "One-to-one or small groups suit you best. In a big group that needs quick opinions, people may not know what you think.",
+        "tip": "Before your next meeting or get-together, prepare one thing to say and say it in the first ten minutes."
+      },
+      "E.MID": {
+        "label": "Either way",
+        "observation": "You can be lively or quiet, mostly depending on who you're with and where.",
+        "condition": "This helps you fit into different settings. After several social days in a row, check whether you're tired.",
+        "tip": "This week, note one conversation that gave you energy and one that drained you. What was different?"
+      },
+      "E.HIGH": {
+        "label": "More outgoing",
+        "observation": "Around people, you often speak first and don't mind being noticed.",
+        "condition": "This helps when you meet new people or get a discussion going. With people who warm up slowly, leave a bit more space.",
+        "tip": "Next time you ask a question, count to three silently and let the other person finish first."
+      },
+      "A.LOW": {
+        "label": "Own judgment first",
+        "observation": "You tend to start from the matter itself rather than from everyone's feelings.",
+        "condition": "This helps when problems need naming or choices need making. Someone who's upset may find you a little distant.",
+        "tip": "Before you point out a problem next time, say one thing the person did well."
+      },
+      "A.MID": {
+        "label": "Weighing both",
+        "observation": "You consider other people and also hold on to your own view, depending on what's at stake.",
+        "condition": "This keeps you from always giving way. When both sides matter, you may take longer to decide.",
+        "tip": "Next time you're torn, write down the one point you least want to give up."
+      },
+      "A.HIGH": {
+        "label": "More considerate",
+        "observation": "You notice how others feel and are willing to make time for them.",
+        "condition": "People around you feel at ease. If others always come first, your own needs can end up last.",
+        "tip": "This week, look at your own schedule before you say yes to helping."
+      },
+      "C.LOW": {
+        "label": "More spontaneous",
+        "observation": "You go with the flow and don't rely much on plans or order.",
+        "condition": "This makes you flexible when things change. When deadlines pile up, it can get hectic.",
+        "tip": "Pick one thing you're always losing and give it a fixed place for a week."
+      },
+      "C.MID": {
+        "label": "In between",
+        "observation": "Sometimes you follow a plan and sometimes you go by how you feel.",
+        "condition": "This keeps you from being too tense. Important things may slip to the last minute if they aren't written down.",
+        "tip": "Each morning, write down the one thing you'll finish today, and do it before the rest."
+      },
+      "C.HIGH": {
+        "label": "More organized",
+        "observation": "You like to prepare early, follow a plan and finish things properly.",
+        "condition": "You're reliable for long efforts and deadlines. When a plan falls apart, it may bother you more than it bothers others.",
+        "tip": "This week, let one small thing be \"good enough\" and see how much difference it makes."
+      },
+      "S.LOW": {
+        "label": "More sensitive",
+        "observation": "Events affect your mood quite easily, and you notice pressure early.",
+        "condition": "This can tell you early that something is off. When a lot happens at once, you may need longer to recover. If low mood or worry lasts more than two weeks and affects sleep or daily life, consider talking to a professional.",
+        "tip": "Next time your mood shifts suddenly, write down what just happened before you decide whether to respond."
+      },
+      "S.MID": {
+        "label": "Ups and downs",
+        "observation": "Your mood goes up and down, and most of the time it settles again.",
+        "condition": "Knowing what helps you settle is useful. When you're very tired, the swings may get bigger.",
+        "tip": "List three small things that calm you, keep the list on your phone, and do one when you need it."
+      },
+      "S.HIGH": {
+        "label": "Steadier",
+        "observation": "When things happen, you mostly stay calm and don't keep worrying.",
+        "condition": "This reassures people in hectic moments. Someone who's anxious may think you aren't taking it seriously.",
+        "tip": "Next time someone comes to you worried, first say \"I know this matters to you\", then talk about what to do."
+      },
+      "O.LOW": {
+        "label": "More practical",
+        "observation": "You prefer concrete, useful things and care less for abstract discussion.",
+        "condition": "This is a strength when something has to get done. With a brand-new approach, you may say \"no need\" a bit early.",
+        "tip": "This week, try one small method you've never used. Try it just once, then decide whether to keep it."
+      },
+      "O.MID": {
+        "label": "Between ideas and practice",
+        "observation": "You like new ideas and also ask whether they'll work.",
+        "condition": "This makes ideas easier to carry out. If you judge too early, some get dropped before they've had a chance.",
+        "tip": "Next time you have an idea, write for five minutes before you decide if it's possible."
+      },
+      "O.HIGH": {
+        "label": "More imaginative",
+        "observation": "You enjoy turning over concepts and new ideas, often several at once.",
+        "condition": "This helps with creative work and learning. With too many ideas, each may stop at the beginning.",
+        "tip": "Pick one of your current ideas and write down a first step you can finish this week. Put the rest on a list."
+      }
+    },
+    "tie": {
+      "observation": "Your answers stand out most on {labels}, to about the same degree.",
+      "condition": "When several traits stand out equally, they often shape your choices together.",
+      "tip": "Pick one of them, read its section below and try the small step once."
+    },
+    "balanced": {
+      "observation": "All five of your traits are near the middle, and none stands out.",
+      "condition": "Being near the middle means you go more by the situation. It can also happen when you choose \"Not sure\" often.",
+      "tip": "Read each section below, choose the one most like you, and think of a recent example."
+    }
+  },
+  {
+    "slug": "career-interest",
+    "title": "What Kind of Work Interests Me",
+    "direction": "Work & study",
+    "area": "WORK",
+    "topic": "Career interests",
+    "minutes": 8,
+    "version": "v1",
+    "glyph": "I",
+    "open": true,
+    "intro": "Forty-eight things you might do at work or in life. See which kinds appeal to you most. Think only about whether you'd like doing them, not whether you're able to or how well they pay.",
+    "reviewer": null,
+    "source": "Items come from the Oregon Vocational Interest Scales (ORVIS) in the International Personality Item Pool (IPIP), which is in the public domain. The full set has 92 items, and we use 6 from each area. This shorter version hasn't been validated, so use it to look for directions. It can't tell you which job you should or shouldn't do.",
+    "focus": "HIGH",
+    "scale": [
+      "Would hate it",
+      "Would rather not",
+      "Neutral",
+      "Would quite like it",
+      "Would love it"
+    ],
+    "behaviors": [
+      {
+        "key": "LEAD",
+        "label": "Leading and influencing",
+        "about": "Whether you'd like to lead people and push decisions forward"
+      },
+      {
+        "key": "ORG",
+        "label": "Organizing and managing",
+        "about": "Whether you'd like to handle plans, accounts and records"
+      },
+      {
+        "key": "CARE",
+        "label": "Helping and teaching",
+        "about": "Whether you'd like to care for, teach and support people"
+      },
+      {
+        "key": "ART",
+        "label": "Creating and expressing",
+        "about": "Whether you'd like to write, draw, act or design"
+      },
+      {
+        "key": "ANA",
+        "label": "Researching and analyzing",
+        "about": "Whether you'd like to find out how things work and solve problems"
+      },
+      {
+        "key": "MAKE",
+        "label": "Making and building",
+        "about": "Whether you'd like to use tools, grow things or build things"
+      },
+      {
+        "key": "ADV",
+        "label": "Adventure and fitness",
+        "about": "Whether you'd like physical challenge, the outdoors or thrills"
+      },
+      {
+        "key": "WORD",
+        "label": "Language and knowledge",
+        "about": "Whether you'd like to read, learn languages or work with words"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "Lead other people.",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q2",
+        "prompt": "Manage the daily running of an office.",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q3",
+        "prompt": "Help others learn new ideas.",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q4",
+        "prompt": "Create works of art.",
+        "behavior": "ART"
+      },
+      {
+        "id": "q5",
+        "prompt": "Design a laboratory experiment.",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q6",
+        "prompt": "Construct new buildings.",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q7",
+        "prompt": "Engage in exciting adventures.",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q8",
+        "prompt": "Be a translator or interpreter.",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q9",
+        "prompt": "Host a meeting or event.",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q10",
+        "prompt": "Plan budgets.",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q11",
+        "prompt": "Care for sick people.",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q12",
+        "prompt": "Write short stories or novels.",
+        "behavior": "ART"
+      },
+      {
+        "id": "q13",
+        "prompt": "Explain scientific concepts to others.",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q14",
+        "prompt": "Cultivate plants.",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q15",
+        "prompt": "Survive in the wilderness.",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q16",
+        "prompt": "Know many languages.",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q17",
+        "prompt": "Plan an advertising campaign.",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q18",
+        "prompt": "Prepare financial contracts.",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q19",
+        "prompt": "Be a social worker.",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q20",
+        "prompt": "Act in a play.",
+        "behavior": "ART"
+      },
+      {
+        "id": "q21",
+        "prompt": "Carry out medical research.",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q22",
+        "prompt": "Do woodworking.",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q23",
+        "prompt": "Compete in athletic events.",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q24",
+        "prompt": "Edit a newspaper.",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q25",
+        "prompt": "Debate topics in a public meeting.",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q26",
+        "prompt": "Establish time schedules.",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q27",
+        "prompt": "Provide comfort and support to others.",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q28",
+        "prompt": "Redecorate your home.",
+        "behavior": "ART"
+      },
+      {
+        "id": "q29",
+        "prompt": "Solve complex puzzles.",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q30",
+        "prompt": "Repair cars or trucks.",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q31",
+        "prompt": "Be a professional athlete.",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q32",
+        "prompt": "Read many books.",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q33",
+        "prompt": "Persuade others to change their views.",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q34",
+        "prompt": "Keep track of a company's inventory.",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q35",
+        "prompt": "Participate in charity events.",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q36",
+        "prompt": "Design web pages.",
+        "behavior": "ART"
+      },
+      {
+        "id": "q37",
+        "prompt": "Develop a computer program.",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q38",
+        "prompt": "Work with tools and machinery.",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q39",
+        "prompt": "Be a police officer.",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q40",
+        "prompt": "Speak fluently on any subject.",
+        "behavior": "WORD"
+      },
+      {
+        "id": "q41",
+        "prompt": "Make decisions that affect a lot of people.",
+        "behavior": "LEAD"
+      },
+      {
+        "id": "q42",
+        "prompt": "Keep detailed records.",
+        "behavior": "ORG"
+      },
+      {
+        "id": "q43",
+        "prompt": "Help people make career decisions.",
+        "behavior": "CARE"
+      },
+      {
+        "id": "q44",
+        "prompt": "Write songs.",
+        "behavior": "ART"
+      },
+      {
+        "id": "q45",
+        "prompt": "Be a statistician.",
+        "behavior": "ANA"
+      },
+      {
+        "id": "q46",
+        "prompt": "Run a farm.",
+        "behavior": "MAKE"
+      },
+      {
+        "id": "q47",
+        "prompt": "Be a long-distance bicycle rider.",
+        "behavior": "ADV"
+      },
+      {
+        "id": "q48",
+        "prompt": "Keep a diary or journal.",
+        "behavior": "WORD"
+      }
+    ],
+    "results": {
+      "LEAD.LOW": {
+        "label": "Happier behind the scenes",
+        "observation": "Leading a team, speaking in public and persuading people don't appeal to you much.",
+        "condition": "You may prefer to do your part well and let someone else speak for it. When you do need to take a position, writing your points down first helps.",
+        "tip": "At your next meeting, offer just one suggestion of your own."
+      },
+      "LEAD.MID": {
+        "label": "Depends on the occasion",
+        "observation": "You don't mind taking the lead when something seems worth it.",
+        "condition": "You step up more easily on topics you know. Elsewhere, being second in charge suits you too.",
+        "tip": "Pick something small and be the one who gets everyone together."
+      },
+      "LEAD.HIGH": {
+        "label": "Likes to lead",
+        "observation": "You're very interested in leading, persuading and making decisions.",
+        "condition": "This kind of interest is common in project management, marketing and public affairs. If you enjoy deciding, leave time for other views as well.",
+        "tip": "Run one short discussion this week, and confirm who does what before it ends."
+      },
+      "ORG.LOW": {
+        "label": "Not one for details",
+        "observation": "Accounts, schedules and filing don't appeal to you much.",
+        "condition": "You may prefer work with more variety. Doing unavoidable paperwork in one fixed slot saves effort.",
+        "tip": "Choose one form or task you keep putting off and finish it in ten minutes."
+      },
+      "ORG.MID": {
+        "label": "Fine when needed",
+        "observation": "You can organize and schedule things, though you don't look forward to it.",
+        "condition": "You're steady when the task is clear. A whole day of spreadsheets may feel dull.",
+        "tip": "Write three steps with dates for something you're working on."
+      },
+      "ORG.HIGH": {
+        "label": "Likes things in order",
+        "observation": "You're very interested in budgets, schedules and records.",
+        "condition": "This kind of interest is common in administration, finance, operations and logistics. Leaving some slack makes changes easier to handle.",
+        "tip": "Turn one messy matter, yours or a friend's, into a one-page table."
+      },
+      "CARE.LOW": {
+        "label": "More focused on tasks",
+        "observation": "Looking after and advising people isn't where you'd most like to spend your time.",
+        "condition": "That doesn't mean you don't care. You may just prefer to help in other ways.",
+        "tip": "Think about how you help most naturally: with your hands, with ideas, or with your time."
+      },
+      "CARE.MID": {
+        "label": "Happy to lend a hand",
+        "observation": "You like helping, but not all day long.",
+        "condition": "You're more engaged when it's clear who needs help and for how long.",
+        "tip": "Teach someone one small thing you know, and see whether you enjoy it."
+      },
+      "CARE.HIGH": {
+        "label": "Likes helping people",
+        "observation": "You're very interested in teaching, caring for and supporting people.",
+        "condition": "This kind of interest is common in education, nursing, social work and human resources. Keep some time to rest as well.",
+        "tip": "Join one short volunteer activity and note how it felt."
+      },
+      "ART.LOW": {
+        "label": "Prefers the practical",
+        "observation": "Creating and performing don't appeal to you much.",
+        "condition": "You may prefer tasks with clear standards. When you need ideas, adapting an example is easier than starting from nothing.",
+        "tip": "Take something you use often and think of one change that would make it handier."
+      },
+      "ART.MID": {
+        "label": "Creative now and then",
+        "observation": "You sometimes feel like making something, depending on your mood and the subject.",
+        "condition": "It's relaxing as a hobby. As a daily duty it might feel like pressure.",
+        "tip": "Spend half an hour on something small that nobody else needs to see."
+      },
+      "ART.HIGH": {
+        "label": "Likes creating",
+        "observation": "You're very interested in writing, design and performance.",
+        "condition": "This kind of interest is common in design, writing, film and music. Ideas and deadlines often clash, so handing work over in stages helps.",
+        "tip": "Turn one idea into the smallest finished version and show it to one person."
+      },
+      "ANA.LOW": {
+        "label": "Prefers to dive in",
+        "observation": "Experiments, data and reasoning don't appeal to you much.",
+        "condition": "You may prefer to try things first. When data matters, ask someone to start with the conclusion.",
+        "tip": "Next time you see a figure, ask where it came from."
+      },
+      "ANA.MID": {
+        "label": "Digs in when curious",
+        "observation": "When a question interests you, you're willing to get to the bottom of it.",
+        "condition": "You get absorbed in the right topic. Real examples help when things are too abstract.",
+        "tip": "Pick something you've always wondered about and look into it for twenty minutes."
+      },
+      "ANA.HIGH": {
+        "label": "Likes to figure things out",
+        "observation": "You're very interested in research, reasoning and hard problems.",
+        "condition": "This kind of interest is common in science, programming, data and medicine. When you go deep, set a time to reach a first conclusion.",
+        "tip": "Choose one question, then write down your guess and one way to test it."
+      },
+      "MAKE.LOW": {
+        "label": "Not very hands-on",
+        "observation": "Repairs, woodwork and growing things don't appeal to you much.",
+        "condition": "You may prefer working with people or information. When something needs doing by hand, working alongside someone helps.",
+        "tip": "Learn to fix one small thing that often breaks at home."
+      },
+      "MAKE.MID": {
+        "label": "Hands-on now and then",
+        "observation": "You're willing to make things, without needing to be an expert.",
+        "condition": "You have more energy when you can see the result.",
+        "tip": "This weekend, finish one small project that takes under two hours."
+      },
+      "MAKE.HIGH": {
+        "label": "Likes making things",
+        "observation": "You're very interested in tools, making and growing.",
+        "condition": "This kind of interest is common in construction, repair, farming and crafts. Keep physical demands and safety in mind.",
+        "tip": "Try one craft workshop, or fix something you've left broken."
+      },
+      "ADV.LOW": {
+        "label": "Prefers calm",
+        "observation": "Competitions, the wild and intense challenges don't appeal to you much.",
+        "condition": "You do better in a steady setting. When you want to move, something gentle is enough.",
+        "tip": "Choose a pleasant route and walk for twenty minutes."
+      },
+      "ADV.MID": {
+        "label": "Up for it sometimes",
+        "observation": "You sometimes feel like a challenge, and you check that it's safe first.",
+        "condition": "You're more willing with company and some preparation.",
+        "tip": "Try one light activity you've never done."
+      },
+      "ADV.HIGH": {
+        "label": "Likes a challenge",
+        "observation": "You're very interested in fitness, the outdoors and excitement.",
+        "condition": "This kind of interest is common in sports, security, rescue work and outdoor guiding. Enjoy the challenge, but look at the risks first.",
+        "tip": "Set a small fitness goal you can reach in four weeks."
+      },
+      "WORD.LOW": {
+        "label": "Not one for long texts",
+        "observation": "Long reading and working with text don't appeal to you much.",
+        "condition": "You may learn better by talking or doing.",
+        "tip": "For something you want to learn, start with a ten-minute video or podcast."
+      },
+      "WORD.MID": {
+        "label": "Depends on the subject",
+        "observation": "You're willing to read and write when you like the subject.",
+        "condition": "You get absorbed in the right topic. A lot of proofreading may tire you.",
+        "tip": "Read an article you'd normally skip and write down one thing you learned."
+      },
+      "WORD.HIGH": {
+        "label": "Likes words and ideas",
+        "observation": "You're very interested in reading, languages and writing.",
+        "condition": "This kind of interest is common in translation, editing, teaching and libraries. Look for chances to use what you've gathered.",
+        "tip": "Write three sentences using a new word or fact you've learned."
+      }
+    },
+    "tie": {
+      "observation": "You're most interested in {labels}, to about the same degree.",
+      "condition": "When several are equally high, look for something that uses them together, such as work that needs both analysis and your hands.",
+      "tip": "Pick two of them, find a job that touches both, and see what a normal day looks like."
+    },
+    "balanced": {
+      "observation": "No area stands out as a strong interest this time.",
+      "condition": "You may not have tried many of these yet, or the activities listed may just not suit you. Interests change with experience.",
+      "tip": "Take the highest area below and choose one small thing to try this week."
+    }
+  },
+  {
+    "slug": "emotion-habits",
+    "title": "How I Live with My Feelings",
+    "direction": "Feelings & stress",
+    "area": "EMOTION",
+    "topic": "Noticing and showing feelings",
+    "minutes": 8,
+    "version": "v1",
+    "glyph": "E",
+    "open": true,
+    "intro": "Forty-five short statements about how you notice and show your feelings, and how they affect you. This isn't an emotional intelligence score or a health check.",
+    "reviewer": null,
+    "source": "Items come from Barchard's (2001) emotion scales in the International Personality Item Pool (IPIP), which is in the public domain. There are seven scales, and we use five of them with 9 items each. We don't have norms for our users, so you see only where your own answers fall. There are no percentiles and no comparison with other people.",
+    "scale": [
+      "Very inaccurate",
+      "Somewhat inaccurate",
+      "Not sure",
+      "Somewhat accurate",
+      "Very accurate"
+    ],
+    "behaviors": [
+      {
+        "key": "NOTICE",
+        "label": "Noticing feelings",
+        "about": "How often you notice what you feel and why"
+      },
+      {
+        "key": "JOY",
+        "label": "Showing joy and affection",
+        "about": "Whether it shows when you're happy or fond of someone"
+      },
+      {
+        "key": "PAIN",
+        "label": "Showing sadness and anger",
+        "about": "Whether other people can tell when you're upset"
+      },
+      {
+        "key": "SHARE",
+        "label": "Catching other people's joy",
+        "about": "Whether you feel happy when the people around you do"
+      },
+      {
+        "key": "HEART",
+        "label": "Deciding by feeling",
+        "about": "Whether you go more by feelings or by reasons when you choose"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "I think about the causes of my emotions.",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q2",
+        "prompt": "I express my affection physically.",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q3",
+        "prompt": "I shout or scream when I'm angry.",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q4",
+        "prompt": "I like to watch children open presents.",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q5",
+        "prompt": "I listen to my feelings when making important decisions.",
+        "behavior": "HEART"
+      },
+      {
+        "id": "q6",
+        "prompt": "I rarely think about how I feel.",
+        "behavior": "NOTICE",
+        "reverse": true
+      },
+      {
+        "id": "q7",
+        "prompt": "I find it difficult to show people that I care about them.",
+        "behavior": "JOY",
+        "reverse": true
+      },
+      {
+        "id": "q8",
+        "prompt": "I keep my feelings to myself, regardless of how unhappy I am.",
+        "behavior": "PAIN",
+        "reverse": true
+      },
+      {
+        "id": "q9",
+        "prompt": "I dislike being around happy people when I'm feeling sad.",
+        "behavior": "SHARE",
+        "reverse": true
+      },
+      {
+        "id": "q10",
+        "prompt": "I plan my life logically.",
+        "behavior": "HEART",
+        "reverse": true
+      },
+      {
+        "id": "q11",
+        "prompt": "I pay a lot of attention to my feelings.",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q12",
+        "prompt": "I laugh out loud if something is funny.",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q13",
+        "prompt": "I can't help but look upset when something bad happens.",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q14",
+        "prompt": "I usually end up laughing if the people around me are laughing.",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q15",
+        "prompt": "I base my goals in life on inspiration, rather than logic.",
+        "behavior": "HEART"
+      },
+      {
+        "id": "q16",
+        "prompt": "I rarely analyze my emotions.",
+        "behavior": "NOTICE",
+        "reverse": true
+      },
+      {
+        "id": "q17",
+        "prompt": "I express my happiness in a childlike manner.",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q18",
+        "prompt": "I find it difficult to show people that I'm angry with them.",
+        "behavior": "PAIN",
+        "reverse": true
+      },
+      {
+        "id": "q19",
+        "prompt": "I feel other people's joy.",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q20",
+        "prompt": "I believe that important decisions should be based on logical reasoning.",
+        "behavior": "HEART",
+        "reverse": true
+      },
+      {
+        "id": "q21",
+        "prompt": "I'm usually aware of the way I'm feeling.",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q22",
+        "prompt": "I have difficulty showing affection.",
+        "behavior": "JOY",
+        "reverse": true
+      },
+      {
+        "id": "q23",
+        "prompt": "I show my fear.",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q24",
+        "prompt": "I'm unaffected by other people's happiness.",
+        "behavior": "SHARE",
+        "reverse": true
+      },
+      {
+        "id": "q25",
+        "prompt": "I plan my life based on how I feel.",
+        "behavior": "HEART"
+      },
+      {
+        "id": "q26",
+        "prompt": "I often ignore my feelings.",
+        "behavior": "NOTICE",
+        "reverse": true
+      },
+      {
+        "id": "q27",
+        "prompt": "I sometimes laugh out loud when reading or watching TV.",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q28",
+        "prompt": "I keep my feelings to myself, regardless of how scared I am.",
+        "behavior": "PAIN",
+        "reverse": true
+      },
+      {
+        "id": "q29",
+        "prompt": "I get caught up in the excitement when others are celebrating.",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q30",
+        "prompt": "I listen to my brain rather than my heart.",
+        "behavior": "HEART",
+        "reverse": true
+      },
+      {
+        "id": "q31",
+        "prompt": "I notice my emotions.",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q32",
+        "prompt": "I hug my close friends.",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q33",
+        "prompt": "I suspect that my facial expressions give me away when I feel sad.",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q34",
+        "prompt": "I'm strongly influenced by the good moods of others.",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q35",
+        "prompt": "I believe that emotions give direction to life.",
+        "behavior": "HEART"
+      },
+      {
+        "id": "q36",
+        "prompt": "I rarely notice my emotional reactions.",
+        "behavior": "NOTICE",
+        "reverse": true
+      },
+      {
+        "id": "q37",
+        "prompt": "I keep my happy feelings to myself.",
+        "behavior": "JOY",
+        "reverse": true
+      },
+      {
+        "id": "q38",
+        "prompt": "I rarely show my anger.",
+        "behavior": "PAIN",
+        "reverse": true
+      },
+      {
+        "id": "q39",
+        "prompt": "I rarely get caught up in the excitement.",
+        "behavior": "SHARE",
+        "reverse": true
+      },
+      {
+        "id": "q40",
+        "prompt": "I make decisions based on facts, not feelings.",
+        "behavior": "HEART",
+        "reverse": true
+      },
+      {
+        "id": "q41",
+        "prompt": "I often stop to analyze how I'm feeling.",
+        "behavior": "NOTICE"
+      },
+      {
+        "id": "q42",
+        "prompt": "I show my feelings when I'm happy.",
+        "behavior": "JOY"
+      },
+      {
+        "id": "q43",
+        "prompt": "I show my sadness.",
+        "behavior": "PAIN"
+      },
+      {
+        "id": "q44",
+        "prompt": "I find it hard to stay in a bad mood if the people around me are happy.",
+        "behavior": "SHARE"
+      },
+      {
+        "id": "q45",
+        "prompt": "I listen to my heart rather than my brain.",
+        "behavior": "HEART"
+      }
+    ],
+    "results": {
+      "NOTICE.LOW": {
+        "label": "Seldom checks in",
+        "observation": "You don't often stop to ask what you're feeling.",
+        "condition": "This helps you focus when you're busy. If discomfort builds up, it may come out all at once.",
+        "tip": "Tonight, write down today's mood in one word."
+      },
+      "NOTICE.MID": {
+        "label": "Checks in sometimes",
+        "observation": "You notice your feelings at times without dwelling on them.",
+        "condition": "That's usually enough. When a lot is going on, feelings are easy to miss.",
+        "tip": "Next time you're irritable, ask whether you're tired, angry or hurt."
+      },
+      "NOTICE.HIGH": {
+        "label": "Often checks in",
+        "observation": "You pick up on your feelings easily and think about where they come from.",
+        "condition": "This helps you say what you need. Thinking for too long can also make you feel worse.",
+        "tip": "If you've been thinking for ten minutes without an answer, get up and move a little."
+      },
+      "JOY.LOW": {
+        "label": "More reserved",
+        "observation": "You tend to keep happiness and affection to yourself.",
+        "condition": "People who know you can tell. Others may not realize how glad you are.",
+        "tip": "Today, thank someone for something specific."
+      },
+      "JOY.MID": {
+        "label": "Depends who's there",
+        "observation": "With some people, you show your happiness more freely.",
+        "condition": "That's comfortable and considerate. New people may need more time to get to know you.",
+        "tip": "Next time you're happy, tell someone near you why."
+      },
+      "JOY.HIGH": {
+        "label": "Shows it openly",
+        "observation": "When you're happy it shows, and you're willing to express closeness.",
+        "condition": "This lightens the mood. Some people aren't used to physical contact, so check how they react.",
+        "tip": "When you'd like to hug someone, ask first."
+      },
+      "PAIN.LOW": {
+        "label": "Mostly holds it in",
+        "observation": "When you're sad or angry, you usually keep it in.",
+        "condition": "Things stay calm, but people close to you may not know you need help.",
+        "tip": "Tell someone you trust, \"I'm feeling a bit down today.\""
+      },
+      "PAIN.MID": {
+        "label": "Depends on the moment",
+        "observation": "When you're upset, you sometimes say so and sometimes hold back.",
+        "condition": "It's useful to choose your moment. If you've held back a lot, find time to say it.",
+        "tip": "Write down one thing you didn't say this week, then decide whether to say it."
+      },
+      "PAIN.HIGH": {
+        "label": "Shows it directly",
+        "observation": "When you're sad, scared or angry, people can see it.",
+        "condition": "Others know what's wrong more easily. Words said in anger can hurt, though.",
+        "tip": "When you feel your temper rise, say \"I need five minutes,\" then come back to it."
+      },
+      "SHARE.LOW": {
+        "label": "Keeps an even pace",
+        "observation": "When others are happy, you mostly stay at your own pace.",
+        "condition": "The mood doesn't carry you away. Others may hope for a little more response.",
+        "tip": "When a friend shares good news, ask for one more detail."
+      },
+      "SHARE.MID": {
+        "label": "Joins in sometimes",
+        "observation": "When the mood is right, you get happier along with everyone.",
+        "condition": "It's easier when you're feeling well. When you're tired, it's fine to rest first.",
+        "tip": "Write down the last time someone made you laugh."
+      },
+      "SHARE.HIGH": {
+        "label": "Easily shares joy",
+        "observation": "When people around you are happy, you feel it too.",
+        "condition": "People enjoy sharing good things with you. When you're low, you don't have to force yourself to match the mood.",
+        "tip": "Ask a friend about something good that happened lately, and hear them out."
+      },
+      "HEART.LOW": {
+        "label": "Goes by reasons",
+        "observation": "You rely more on facts and logic when you decide.",
+        "condition": "You can sort out complicated matters. When people are involved, feelings are information too.",
+        "tip": "Next time you decide something, add one line: \"How I feel about it is...\""
+      },
+      "HEART.MID": {
+        "label": "Weighs both",
+        "observation": "You listen to your feelings and look at the reasons.",
+        "condition": "Each side usually keeps the other in check. When they disagree, you may hesitate.",
+        "tip": "For something you're unsure about, write two columns: what I feel and what I know."
+      },
+      "HEART.HIGH": {
+        "label": "Follows the heart",
+        "observation": "You trust your feelings more when something important is at stake.",
+        "condition": "This helps you choose what really matters to you. When emotions run high, waiting a night is safer.",
+        "tip": "Before a bigger decision, check it against one fact."
+      }
+    },
+    "tie": {
+      "observation": "Your answers stand out most on {labels}, to about the same degree.",
+      "condition": "When several stand out equally, they often show up together.",
+      "tip": "Pick one of them and try its small step below once."
+    },
+    "balanced": {
+      "observation": "All five areas are near the middle, and none stands out.",
+      "condition": "You may go more by the situation, or you may have chosen \"Not sure\" often this time.",
+      "tip": "Pick the area below you're most curious about and think of a recent example."
+    }
+  },
+  {
+    "slug": "attachment",
+    "title": "Closeness and Distance in Love",
+    "direction": "Love & partners",
+    "area": "LOVE",
+    "topic": "Attachment tendencies",
+    "minutes": 5,
+    "version": "v2",
+    "glyph": "A",
+    "open": true,
+    "intro": "Statements about contact, disagreements and leaning on someone. What people call \"attachment styles\" mostly comes down to these two sides. We describe your tendencies and don't sort you into a type. If you don't have a partner now, think of the person closest to you.",
+    "reviewer": null,
+    "source": "Original items. They look at the two sides often studied in attachment research, and none are taken from an existing scale. They haven't been validated yet, so they only describe how you answered this time.",
+    "scale": [
+      "Very inaccurate",
+      "Somewhat inaccurate",
+      "Not sure",
+      "Somewhat accurate",
+      "Very accurate"
+    ],
+    "behaviors": [
+      {
+        "key": "WORRY",
+        "label": "Worry about the relationship",
+        "about": "Whether you fear losing someone when contact drops or you disagree"
+      },
+      {
+        "key": "DISTANCE",
+        "label": "Distance when things get close",
+        "about": "Whether you step back from closeness, support and personal talks"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "When they take longer to reply, I worry that I did something wrong.",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q2",
+        "prompt": "When I'm hurting, I say \"I'm fine\" first.",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q3",
+        "prompt": "When we haven't been in touch for a while, I can still get on with my own things.",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q4",
+        "prompt": "When something is hard, I'm willing to tell them.",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q5",
+        "prompt": "I often want to check that they still care about me as much as before.",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q6",
+        "prompt": "When they want to know me better, I feel like backing off a little.",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q7",
+        "prompt": "Even when we disagree, I trust that it won't break the relationship.",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q8",
+        "prompt": "I'm okay with them seeing my vulnerable side.",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q9",
+        "prompt": "When they have fun with other people, I worry that I matter less.",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q10",
+        "prompt": "When things get very close, I want more space for myself.",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q11",
+        "prompt": "Even when they don't say it, I trust that I'm cared about.",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q12",
+        "prompt": "When I need help, I ask them directly.",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q13",
+        "prompt": "After an argument, I worry that the relationship will end there.",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q14",
+        "prompt": "I'm not used to leaning on them.",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q15",
+        "prompt": "When they have their own plans, I don't read much into it.",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q16",
+        "prompt": "I feel at ease when we grow closer.",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q17",
+        "prompt": "When they want time alone, I feel they're avoiding me.",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q18",
+        "prompt": "When we get to feelings, I change the subject.",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q19",
+        "prompt": "When they're in a bad mood, I don't assume it's because of me.",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q20",
+        "prompt": "I can tell them about things I regret.",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q21",
+        "prompt": "When I don't hear back, I keep rereading our old messages.",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q22",
+        "prompt": "When they're very kind to me, I feel a little uneasy.",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q23",
+        "prompt": "After I say I'm unhappy about something, I don't worry that they'll leave.",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q24",
+        "prompt": "When I'm sick or worn out, I'm willing to let them look after me.",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q25",
+        "prompt": "If their tone is a bit cold, I think about it for a long time.",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q26",
+        "prompt": "When something bothers me, I usually deal with it first and tell them later.",
+        "behavior": "DISTANCE"
+      },
+      {
+        "id": "q27",
+        "prompt": "Even after a few days apart, our relationship feels steady to me.",
+        "behavior": "WORRY",
+        "reverse": true
+      },
+      {
+        "id": "q28",
+        "prompt": "When I talk about the future, I naturally include them.",
+        "behavior": "DISTANCE",
+        "reverse": true
+      },
+      {
+        "id": "q29",
+        "prompt": "Even when things are going well, I worry that it won't last.",
+        "behavior": "WORRY"
+      },
+      {
+        "id": "q30",
+        "prompt": "When they ask what I'm thinking, I often say \"nothing.\"",
+        "behavior": "DISTANCE"
+      }
+    ],
+    "results": {
+      "WORRY.LOW": {
+        "label": "Mostly at ease",
+        "observation": "When the other person is busy or you disagree, you mostly trust that the relationship is still there.",
+        "condition": "This gives you both room. When the other person feels uneasy, a few extra words from you may help.",
+        "tip": "Today, tell them one small thing you appreciate."
+      },
+      "WORRY.MID": {
+        "label": "Worried at times",
+        "observation": "You're usually fine, but changes make you think a bit more.",
+        "condition": "You can mostly settle yourself. If things stay unclear several times in a row, the worry grows.",
+        "tip": "Next time your mind races, write down the facts first, then your guesses."
+      },
+      "WORRY.HIGH": {
+        "label": "Worries easily",
+        "observation": "When contact drops or after an argument, you easily worry that they no longer care.",
+        "condition": "This shows how much the relationship matters to you. Saying what you need works better than checking again and again. If someone is threatening, controlling or hurting you, put your safety first and get help.",
+        "tip": "Instead of \"Don't you care about me?\", try \"Can we talk on the phone tonight?\""
+      },
+      "DISTANCE.LOW": {
+        "label": "Comfortable up close",
+        "observation": "You're willing to share what's on your mind and ask for help.",
+        "condition": "This brings you closer. If the other person warms up slowly, give them time.",
+        "tip": "Before you open up, ask \"Is now a good time to listen?\""
+      },
+      "DISTANCE.MID": {
+        "label": "Close when it feels right",
+        "observation": "You share some things and handle others on your own first.",
+        "condition": "You keep a good balance of closeness and space. If something important stays unsaid, they may misunderstand.",
+        "tip": "Pick a small thing you'd normally call \"nothing\" and say it this time."
+      },
+      "DISTANCE.HIGH": {
+        "label": "Tends to keep a distance",
+        "observation": "When things get close or turn to feelings, you more often take a step back.",
+        "condition": "Independence protects your own pace. The other person may think you don't care.",
+        "tip": "When you need time alone, add \"I'll get in touch later.\""
+      }
+    },
+    "tie": {
+      "observation": "Your answers stand out equally on {labels}.",
+      "condition": "When both are high, you may want to come closer and step back at the same time. When both are low, things are probably fairly relaxed. Check where each one falls below.",
+      "tip": "Pick one of them below and start with one small step."
+    },
+    "balanced": {
+      "observation": "Both sides are near the middle.",
+      "condition": "How you react probably depends on who it is and what happened.",
+      "tip": "Think of the relationship where you feel most at ease, and write down what makes it different."
+    }
+  },
+  {
+    "slug": "conflict-style",
+    "title": "When We Don't Agree",
+    "direction": "Social life",
+    "area": "PEOPLE",
+    "topic": "Handling conflict",
+    "minutes": 6,
+    "version": "v2",
+    "glyph": "D",
+    "open": true,
+    "intro": "Statements about disagreements. See whether you more often stand firm, work it out, meet halfway, give way or let it rest. Each has its time. Think of friends, family or coworkers.",
+    "reviewer": null,
+    "source": "Original items. They look at five ways of handling conflict that are common in research, and none are taken from an existing scale. They haven't been validated yet, so they only describe how you answered this time.",
+    "focus": "HIGH",
+    "scale": [
+      "Very inaccurate",
+      "Somewhat inaccurate",
+      "Not sure",
+      "Somewhat accurate",
+      "Very accurate"
+    ],
+    "behaviors": [
+      {
+        "key": "HOLD",
+        "label": "Standing firm",
+        "about": "How far you hold on to your own view when you disagree"
+      },
+      {
+        "key": "SOLVE",
+        "label": "Working it out together",
+        "about": "Whether you take time to find something that suits both of you"
+      },
+      {
+        "key": "MIDDLE",
+        "label": "Meeting halfway",
+        "about": "Whether you settle disagreements with a compromise"
+      },
+      {
+        "key": "YIELD",
+        "label": "Giving way",
+        "about": "Whether you go along with the other person first"
+      },
+      {
+        "key": "PAUSE",
+        "label": "Letting it rest",
+        "about": "Whether you step away and wait before dealing with it"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "When I think I have a point, I make sure I finish saying it.",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q2",
+        "prompt": "When we disagree, I first ask what the other person really cares about.",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q3",
+        "prompt": "When we can't agree, I suggest we both give a little.",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q4",
+        "prompt": "When it matters a lot to the other person, I go along with them.",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q5",
+        "prompt": "When things get tense, I change the subject.",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q6",
+        "prompt": "In a discussion, I give reasons to win the other person over.",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q7",
+        "prompt": "I lay out what we both need, then we look for a way together.",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q8",
+        "prompt": "I settle things with \"your way this time, my way next time.\"",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q9",
+        "prompt": "I put my own view aside to keep the peace.",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q10",
+        "prompt": "I act as if I didn't notice disagreements that aren't important.",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q11",
+        "prompt": "I don't back down easily on things that matter to me.",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q12",
+        "prompt": "I'm willing to spend more time to find something that suits us both.",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q13",
+        "prompt": "If I can live with half of it, I'm ready to settle.",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q14",
+        "prompt": "When the other person seems more anxious, I take care of what they want first.",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q15",
+        "prompt": "When we're about to argue, I step away for a while.",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q16",
+        "prompt": "When someone pushes me to give in, I explain my position again.",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q17",
+        "prompt": "When a discussion gets stuck, I suggest something we haven't thought of.",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q18",
+        "prompt": "When time is short, I look for a compromise everyone can accept.",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q19",
+        "prompt": "Halfway through an argument, I often say \"Fine, let's do it your way.\"",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q20",
+        "prompt": "When I'm unhappy about something, I keep it to myself for a few days first.",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q21",
+        "prompt": "When my idea is turned down, I make the case once more.",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q22",
+        "prompt": "When we disagree, I first look for what we both agree on.",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q23",
+        "prompt": "For things like price or time, I often suggest something in the middle.",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q24",
+        "prompt": "When the other person looks upset, I quickly take back what I said.",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q25",
+        "prompt": "When I think we won't settle it now, I suggest talking another day.",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q26",
+        "prompt": "Even when everyone else agrees, I say what I see differently.",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q27",
+        "prompt": "I write down where we differ and go through it point by point with them.",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q28",
+        "prompt": "When the other person gives a little, I give a little too.",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q29",
+        "prompt": "When it comes to picking a restaurant or film, I mostly let the other person decide.",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q30",
+        "prompt": "When a message makes me angry, I don't reply right away.",
+        "behavior": "PAUSE"
+      },
+      {
+        "id": "q31",
+        "prompt": "On matters of principle, I keep explaining until the other person understands.",
+        "behavior": "HOLD"
+      },
+      {
+        "id": "q32",
+        "prompt": "Once we settle on a plan, I check again whether it works for them.",
+        "behavior": "SOLVE"
+      },
+      {
+        "id": "q33",
+        "prompt": "When we want to go to different places, I suggest we each pick one.",
+        "behavior": "MIDDLE"
+      },
+      {
+        "id": "q34",
+        "prompt": "I've often apologized before it's clear who was right.",
+        "behavior": "YIELD"
+      },
+      {
+        "id": "q35",
+        "prompt": "When I know someone is angry, I wait a few days before bringing it up.",
+        "behavior": "PAUSE"
+      }
+    ],
+    "results": {
+      "HOLD.LOW": {
+        "label": "Seldom insists",
+        "observation": "When you disagree, you don't often hold on to your view.",
+        "condition": "Small things go smoothly. If something important goes unsaid, you may feel hurt later.",
+        "tip": "Next time, start with \"This matters to me.\""
+      },
+      "HOLD.MID": {
+        "label": "Picks what matters",
+        "observation": "You choose the important things to insist on.",
+        "condition": "It saves energy and keeps your focus. Others may not know which ones you really care about.",
+        "tip": "Before you talk, say which point you can't give up."
+      },
+      "HOLD.HIGH": {
+        "label": "Stands firm",
+        "observation": "When you think you have a point, you make your position clear.",
+        "condition": "This helps in emergencies or on matters of principle. If the other person is still talking, let them finish first.",
+        "tip": "After giving your reasons, add \"What do you think?\""
+      },
+      "SOLVE.LOW": {
+        "label": "Seldom goes deep",
+        "observation": "When you disagree, you don't often take time to look for new options together.",
+        "condition": "That's quick for small things. For problems that keep coming back, one real talk saves effort.",
+        "tip": "Pick something you often argue about and set aside twenty minutes for it."
+      },
+      "SOLVE.MID": {
+        "label": "Goes deep sometimes",
+        "observation": "You're willing to work it out when the time and mood are right.",
+        "condition": "It's worth it for important things. Small ones don't need a full talk every time.",
+        "tip": "Next time, first ask \"Which part matters most to you?\""
+      },
+      "SOLVE.HIGH": {
+        "label": "Works it out together",
+        "observation": "You find out what both sides need, then look for a way.",
+        "condition": "This helps in long relationships and teamwork. If the other person is worn out, talk another day.",
+        "tip": "When you finish, each of you says one thing you'll do next."
+      },
+      "MIDDLE.LOW": {
+        "label": "Seldom splits it",
+        "observation": "You don't often settle things by meeting halfway.",
+        "condition": "Some things really can't be split. If it drags on, a temporary arrangement is fine too.",
+        "tip": "Suggest trying one option for a week."
+      },
+      "MIDDLE.MID": {
+        "label": "Splits it sometimes",
+        "observation": "You're willing to compromise when time is short or the gap is small.",
+        "condition": "It keeps things moving. Don't lose an important need along the way.",
+        "tip": "Before you compromise, write down the one thing you want to keep."
+      },
+      "MIDDLE.HIGH": {
+        "label": "Often meets halfway",
+        "observation": "When you can't agree, you often suggest that both sides give a little.",
+        "condition": "It's fair and saves time. If you do it every time, neither side may be happy.",
+        "tip": "Next time, ask one more question before you offer a compromise."
+      },
+      "YIELD.LOW": {
+        "label": "Seldom gives way",
+        "observation": "When you disagree, you don't often go along with the other person first.",
+        "condition": "Your view isn't easily overlooked. When it matters more to them, giving way once says something too.",
+        "tip": "This week, let someone else decide one small thing."
+      },
+      "YIELD.MID": {
+        "label": "Gives way sometimes",
+        "observation": "You're willing to give way when it matters a lot to the other person.",
+        "condition": "It looks after the relationship. If it still bothers you afterward, you cared about it too.",
+        "tip": "When you give way, say so: \"I'm happy to do it your way this time.\""
+      },
+      "YIELD.HIGH": {
+        "label": "Often gives way first",
+        "observation": "To keep things smooth, you often put your own view aside.",
+        "condition": "It calms things down. If it's always you, your needs get overlooked. If you give way because you're afraid of someone, please talk to a person you trust or a support service.",
+        "tip": "Next time, say what you think first, then decide whether to give way."
+      },
+      "PAUSE.LOW": {
+        "label": "Deals with it now",
+        "observation": "When you disagree, you'd rather handle it on the spot.",
+        "condition": "Things don't pile up. If the other person needs a moment, give them some time.",
+        "tip": "Ask first: \"Now, or a bit later?\""
+      },
+      "PAUSE.MID": {
+        "label": "Reads the room",
+        "observation": "When things get too tense, you stop for a while.",
+        "condition": "It's easier to talk once you're calm. When you stop, agree on when to pick it up again.",
+        "tip": "When you take a break, set a specific time."
+      },
+      "PAUSE.HIGH": {
+        "label": "Often steps around it",
+        "observation": "When you disagree, you more often leave it alone at first.",
+        "condition": "A pause helps when emotions are high. If it never gets discussed, small things add up.",
+        "tip": "Pick a small thing you've left for a long time and open with one sentence."
+      }
+    },
+    "tie": {
+      "observation": "You most often use {labels}, to about the same degree.",
+      "condition": "Using several approaches suggests that you read the situation.",
+      "tip": "Think of a recent disagreement and see which one you used first."
+    },
+    "balanced": {
+      "observation": "None of the five approaches stands out.",
+      "condition": "It probably depends on who it is and how much it matters.",
+      "tip": "Think of a recent disagreement and write down the first thing you did."
+    }
+  },
+  {
+    "slug": "procrastination",
+    "title": "Why I Put Things Off",
+    "direction": "Work & study",
+    "area": "WORK",
+    "topic": "Putting things off",
+    "minutes": 5,
+    "version": "v2",
+    "glyph": "L",
+    "open": true,
+    "intro": "Statements about where you get stuck when you put things off: fear of doing badly, lack of interest, not knowing where to start, or lack of energy. If you're a student, think of your studies.",
+    "reviewer": null,
+    "source": "Original items. They look at reasons that are common in research on procrastination, and none are taken from an existing scale. They haven't been validated yet, so they only describe how you answered this time.",
+    "focus": "HIGH",
+    "scale": [
+      "Very inaccurate",
+      "Somewhat inaccurate",
+      "Not sure",
+      "Somewhat accurate",
+      "Very accurate"
+    ],
+    "behaviors": [
+      {
+        "key": "FEAR",
+        "label": "Fear of doing badly",
+        "about": "Whether worry about results or opinions makes you start late"
+      },
+      {
+        "key": "BORED",
+        "label": "Lack of interest",
+        "about": "Whether you keep postponing things that seem dull or pointless"
+      },
+      {
+        "key": "VAGUE",
+        "label": "Not knowing where to start",
+        "about": "Whether you get stuck on big, unclear or badly timed tasks"
+      },
+      {
+        "key": "TIRED",
+        "label": "Lack of energy",
+        "about": "Whether you postpone things when you're tired, short of sleep or troubled"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "When I worry it won't be good enough, I keep putting off the start.",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q2",
+        "prompt": "When something is boring, I do other things first.",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q3",
+        "prompt": "When something is too big, I don't know what to do first.",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q4",
+        "prompt": "After a busy day, I have no energy left for the important things.",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q5",
+        "prompt": "Thinking about how others will judge it makes me not want to begin.",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q6",
+        "prompt": "If I can't see the point of it, I keep putting it off.",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q7",
+        "prompt": "I often underestimate how long something will take.",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q8",
+        "prompt": "When I sleep badly, I push things to tomorrow.",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q9",
+        "prompt": "I don't like to do even a little until I've worked out the whole approach.",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q10",
+        "prompt": "When the work is repetitive, I soon reach for my phone.",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q11",
+        "prompt": "When I have several things to do, I take ages deciding which comes first.",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q12",
+        "prompt": "When something is on my mind, I find it hard to sit down and start.",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q13",
+        "prompt": "When I'm nearly done, I keep revising and don't want to hand it in.",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q14",
+        "prompt": "I put off things others assign me more than things I choose.",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q15",
+        "prompt": "When the requirements are unclear, I leave it instead of asking.",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q16",
+        "prompt": "I often leave the hard things for when I'm most tired.",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q17",
+        "prompt": "If it went badly last time, I start even later this time.",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q18",
+        "prompt": "I find it hard to start unless someone reminds me.",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q19",
+        "prompt": "Even with a plan written down, I often don't know which part to do now.",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q20",
+        "prompt": "After several busy days, I put off even small things.",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q21",
+        "prompt": "The more important something is, the more afraid I am to start.",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q22",
+        "prompt": "I always leave routine paperwork until the last day.",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q23",
+        "prompt": "I spend a lot of time looking things up and never get going.",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q24",
+        "prompt": "When I get home from work or class, I just want to lie down.",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q25",
+        "prompt": "Before I hand something in, I keep picturing someone finding mistakes.",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q26",
+        "prompt": "When something more fun comes along, I drop what I'm doing.",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q27",
+        "prompt": "After an interruption, I can't remember where I was.",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q28",
+        "prompt": "On days full of meetings or classes, I have no energy for anything else.",
+        "behavior": "TIRED"
+      },
+      {
+        "id": "q29",
+        "prompt": "When I see others doing it well, I want to start even less.",
+        "behavior": "FEAR"
+      },
+      {
+        "id": "q30",
+        "prompt": "If the results are a long way off, I can't get motivated.",
+        "behavior": "BORED"
+      },
+      {
+        "id": "q31",
+        "prompt": "Without a clear deadline, I don't know when to fit something in.",
+        "behavior": "VAGUE"
+      },
+      {
+        "id": "q32",
+        "prompt": "When I think of all the setting up I'd have to do first, I don't want to move.",
+        "behavior": "TIRED"
+      }
+    ],
+    "results": {
+      "FEAR.LOW": {
+        "label": "Not afraid of mistakes",
+        "observation": "Worry about doing badly isn't your main reason for putting things off.",
+        "condition": "You can start first and adjust later. Check important work once more before handing it in.",
+        "tip": "Before you hand it in, spend five minutes on the key points."
+      },
+      "FEAR.MID": {
+        "label": "Worried at times",
+        "observation": "With more important things, worry makes you start a little later.",
+        "condition": "Some worry keeps you careful. When the bar is too high, starting gets harder.",
+        "tip": "Make a rough draft for your eyes only."
+      },
+      "FEAR.HIGH": {
+        "label": "Often afraid of doing badly",
+        "observation": "You often delay because you worry about the result or what people will say.",
+        "condition": "You care about quality. If you wait until you feel sure, you'll have less time.",
+        "tip": "Set fifteen minutes and write a first version that's allowed to be bad."
+      },
+      "BORED.LOW": {
+        "label": "Gets it done anyway",
+        "observation": "Even when something is dull, you can mostly keep going.",
+        "condition": "This makes you reliable. Leave some time for things you enjoy as well.",
+        "tip": "Today, spend twenty minutes on something just because you like it."
+      },
+      "BORED.MID": {
+        "label": "Depends on the task",
+        "observation": "You're quick with things you enjoy and slower with the rest.",
+        "condition": "Pairing a dull task with something you like makes it easier.",
+        "tip": "Put on music you like and finish one boring little task."
+      },
+      "BORED.HIGH": {
+        "label": "Stalls without interest",
+        "observation": "When something seems pointless or boring, you easily postpone it.",
+        "condition": "You get absorbed when you're interested. For things that have to be done, interest may never come.",
+        "tip": "Write one line about what you'll gain by finishing it, then work for ten minutes."
+      },
+      "VAGUE.LOW": {
+        "label": "Clear on the steps",
+        "observation": "You mostly know what to do first and how long it will take.",
+        "condition": "Planning goes smoothly. If others fall behind, saying the steps aloud helps.",
+        "tip": "Write your steps in three lines and share them with the people you work with."
+      },
+      "VAGUE.MID": {
+        "label": "Stuck at times",
+        "observation": "Familiar things go well, but big or new ones take more thought.",
+        "condition": "Once you break it down, you usually get moving.",
+        "tip": "For your biggest task, write one action you can finish in ten minutes."
+      },
+      "VAGUE.HIGH": {
+        "label": "Often stuck at the start",
+        "observation": "When a task is big or unclear, you easily stay where you are.",
+        "condition": "Being stuck doesn't mean you don't want to do it. You may just not see the first step yet.",
+        "tip": "Ask about one thing that isn't clear right now, or write down the first step."
+      },
+      "TIRED.LOW": {
+        "label": "Has the energy",
+        "observation": "Tiredness isn't your main reason for putting things off.",
+        "condition": "You work well when you're steady. Don't keep adding things just because you can cope.",
+        "tip": "Leave one block in your schedule with nothing in it."
+      },
+      "TIRED.MID": {
+        "label": "Slower when tired",
+        "observation": "When you're busy or sleep badly, you push things back.",
+        "condition": "A day's delay now and then is fine. If it keeps happening, cut something from your schedule.",
+        "tip": "Move your hardest task to the time of day when you're most awake."
+      },
+      "TIRED.HIGH": {
+        "label": "Often out of energy",
+        "observation": "By the time you get to the important things, you're often worn out, so they keep slipping.",
+        "condition": "Resting first works better than forcing yourself. If exhaustion or low mood lasts more than two weeks and affects daily life, consider talking to a professional.",
+        "tip": "Cross off one thing today that doesn't have to be done."
+      }
+    },
+    "tie": {
+      "observation": "Your main reasons are {labels}, to about the same degree.",
+      "condition": "Reasons often come together. Start with the one that's easiest to change.",
+      "tip": "Pick one and try its small step below today."
+    },
+    "balanced": {
+      "observation": "None of the four reasons stands out.",
+      "condition": "You may not put things off much, or the reason may differ each time.",
+      "tip": "Think of something you put off recently and write down your first thought at the time."
     }
   }
 ]

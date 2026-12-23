@@ -97,7 +97,8 @@ public class CommunityService {
     public record Reactions(Map<String, Integer> counts, String mine) {}
 
     /** 数据库里的结果卡：只有编号和次数，渲染时按读者语言生成文字 */
-    record StoredCard(String kind, String code, String theme, String slug, Map<String, Integer> counts) {}
+    record StoredCard(String kind, String code, String theme, String slug, Map<String, Integer> counts,
+                      Map<String, Double> scores, List<String> top) {}
 
     record PostRow(long id, long authorId, String requestId, String board, String kind, String want, String lang, String title,
                    String body, String tags, String card, String status, String reviewReason, int version,
@@ -186,15 +187,31 @@ public class CommunityService {
         if (!in(Boards.AVATARS, req.avatar())) throw ApiException.badRequest("AVATAR_INVALID", "头像不正确");
         long taken = db.sql("select count(*) from community_profile where nickname = :n and user_id <> :u")
                 .param("n", nickname).param("u", userId).query(Long.class).single();
-        if (taken > 0) throw ApiException.conflict("NICKNAME_TAKEN", "这个昵称已经有人用了");
-        int n = db.sql("update community_profile set nickname = :n, avatar = :a, notify_replies = :r where user_id = :u")
-                .param("n", nickname).param("a", req.avatar()).param("r", req.notifyReplies()).param("u", userId).update();
-        if (n == 0) {
-            db.sql("insert into community_profile (user_id, nickname, avatar, notify_replies, created_at) values (:u, :n, :a, :r, :t)")
-                    .param("u", userId).param("n", nickname).param("a", req.avatar()).param("r", req.notifyReplies())
-                    .param("t", times.nowUtc()).update();
+        if (taken > 0) throw nicknameTaken();
+        try {
+            if (!updateProfile(userId, nickname, req)) {
+                db.sql("insert into community_profile (user_id, nickname, avatar, notify_replies, created_at) values (:u, :n, :a, :r, :t)")
+                        .param("u", userId).param("n", nickname).param("a", req.avatar()).param("r", req.notifyReplies())
+                        .param("t", times.nowUtc()).update();
+            }
+        } catch (DuplicateKeyException e) {
+            // 查完之后昵称刚好被别人用了；如果是同一人连着保存了两次，按后一次更新
+            try {
+                if (!updateProfile(userId, nickname, req)) throw nicknameTaken();
+            } catch (DuplicateKeyException again) {
+                throw nicknameTaken();
+            }
         }
         return profileOf(userId).orElseThrow();
+    }
+
+    private boolean updateProfile(long userId, String nickname, Profile req) {
+        return db.sql("update community_profile set nickname = :n, avatar = :a, notify_replies = :r where user_id = :u")
+                .param("n", nickname).param("a", req.avatar()).param("r", req.notifyReplies()).param("u", userId).update() > 0;
+    }
+
+    private static ApiException nicknameTaken() {
+        return ApiException.conflict("NICKNAME_TAKEN", "这个昵称已经有人用了");
     }
 
     // ---------- 列表 ----------
@@ -337,7 +354,7 @@ public class CommunityService {
             var theme = c.theme() == null ? null : TarotService.Theme.valueOf(c.theme());
             return tarot.sharedCard(c.code(), theme, lang).map(t -> new CardView("TAROT", t, c.theme(), null)).orElse(null);
         }
-        return quizzes.sharedCard(c.slug(), c.counts(), lang).map(q -> new CardView("QUIZ", null, null, q)).orElse(null);
+        return quizzes.sharedCard(c.slug(), c.counts(), c.scores(), c.top(), lang).map(q -> new CardView("QUIZ", null, null, q)).orElse(null);
     }
 
     // ---------- 发帖与修改 ----------
@@ -412,19 +429,42 @@ public class CommunityService {
         return flags.isEmpty() ? null : flags.getFirst().name();
     }
 
-    /** 结果卡在服务端生成：每日一牌只有牌面和提问，测评只有各做法的次数，不含答题记录和心事 */
+    /** 发布前预览结果卡。生成和显示都与正式发布相同，预览里看到的就是会公开的内容 */
+    @Transactional(readOnly = true)
+    public CardView previewCard(Viewer viewer, NewCard card, Lang lang) {
+        features.requireCommunity();
+        viewer.requireUser();
+        var view = renderCard(storeCard(viewer, card, lang), lang);
+        if (view == null) throw ApiException.badRequest("CARD_INVALID", "结果卡不正确");
+        return view;
+    }
+
+    private static TarotService.Theme theme(String name) {
+        if (name == null) return null;
+        try {
+            return TarotService.Theme.valueOf(name);
+        } catch (IllegalArgumentException e) {
+            throw ApiException.badRequest("CARD_INVALID", "结果卡不正确");
+        }
+    }
+
+    /** 结果卡在服务端生成：每日一牌只有牌面和提问；情境测评有各做法的次数，维度测评有各方面的平均分，都不含答题记录和心事 */
     private String storeCard(Viewer viewer, NewCard card, Lang lang) {
         if (card == null) return null;
         if ("TAROT".equals(card.kind())) {
-            var theme = card.theme() == null ? null : TarotService.Theme.valueOf(card.theme());
-            var today = tarot.today(viewer, theme, lang);
-            return Json.write(new StoredCard("TAROT", today.card().code(), card.theme(), null, null));
+            var today = tarot.today(viewer, theme(card.theme()), lang);
+            return Json.write(new StoredCard("TAROT", today.card().code(), card.theme(), null, null, null, null));
         }
         if ("QUIZ".equals(card.kind()) && card.attemptId() != null) {
             var result = quizzes.attempt(card.attemptId(), viewer, lang);
             Map<String, Integer> counts = new LinkedHashMap<>();
             result.counts().forEach(c -> counts.put(c.key(), c.count()));
-            return Json.write(new StoredCard("QUIZ", null, null, result.slug(), counts));
+            Map<String, Double> scores = null;
+            if ("SCALE".equals(result.kind())) {
+                scores = new LinkedHashMap<>();
+                for (var c : result.counts()) scores.put(c.key(), c.score());
+            }
+            return Json.write(new StoredCard("QUIZ", null, null, result.slug(), counts, scores, result.top()));
         }
         throw ApiException.badRequest("CARD_INVALID", "结果卡不正确");
     }
@@ -695,7 +735,7 @@ public class CommunityService {
         else post(postId).orElseThrow(CommunityService::gone);
         db.sql("delete from post_bookmark where user_id = :u and post_id = :p").param("u", userId).param("p", postId).update();
         if (on) {
-            db.sql("insert into post_bookmark (user_id, post_id, created_at) values (:u, :p, :t)")
+            db.sql("insert into post_bookmark (user_id, post_id, created_at) values (:u, :p, :t) on duplicate key update created_at = :t")
                     .param("u", userId).param("p", postId).param("t", times.nowUtc()).update();
         }
     }
@@ -733,7 +773,7 @@ public class CommunityService {
         db.sql("delete from community_follow where follower_id = :a and followee_id = :b").param("a", userId).param("b", other).update();
         if (on) {
             if (blockedEither(userId, other)) throw ApiException.conflict("BLOCKED", "你们之间不能互动");
-            db.sql("insert into community_follow (follower_id, followee_id, created_at) values (:a, :b, :t)")
+            db.sql("insert into community_follow (follower_id, followee_id, created_at) values (:a, :b, :t) on duplicate key update created_at = :t")
                     .param("a", userId).param("b", other).param("t", times.nowUtc()).update();
         }
     }
@@ -747,7 +787,7 @@ public class CommunityService {
         if (other == userId) throw ApiException.badRequest("SELF", "不能拉黑自己");
         db.sql("delete from community_block where user_id = :a and blocked_id = :b").param("a", userId).param("b", other).update();
         if (on) {
-            db.sql("insert into community_block (user_id, blocked_id, created_at) values (:a, :b, :t)")
+            db.sql("insert into community_block (user_id, blocked_id, created_at) values (:a, :b, :t) on duplicate key update created_at = :t")
                     .param("a", userId).param("b", other).param("t", times.nowUtc()).update();
             db.sql("delete from community_follow where (follower_id = :a and followee_id = :b) or (follower_id = :b and followee_id = :a)")
                     .param("a", userId).param("b", other).update();

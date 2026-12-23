@@ -45,7 +45,7 @@ export function ResultExits({
     <Link
       href={href("/journal/new")}
       onClick={() => scratch.set("journalSource", journal)}
-      className="btn-primary whitespace-nowrap !px-4 !text-base"
+      className="btn-primary grow-[1.4] whitespace-nowrap !px-4 !text-base"
     >
       <Icon name="pen" size={18} />
       {t.divination.writeDown}
@@ -56,8 +56,8 @@ export function ResultExits({
     <div className="flex w-full flex-col gap-3">
       <RelatedQuiz recommendation={recommendation} />
       {secondary ? (
-        <div className="grid grid-cols-[1fr_1.4fr] gap-3">
-          <button type="button" onClick={secondary.onClick} className="btn-ghost glass whitespace-nowrap !px-4">
+        <div className="flex flex-wrap gap-3">
+          <button type="button" onClick={secondary.onClick} className="btn-ghost glass grow whitespace-nowrap !px-4">
             <Icon name={secondary.icon} size={18} />
             {secondary.label}
           </button>

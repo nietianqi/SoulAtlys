@@ -2,15 +2,21 @@
 import { useDayApi } from "@/lib/dayApi";
 
 import { reading } from "@/i18n/reading";
-import { motion, useAnimate, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import { StarField } from "@/components/art/StarField";
 import { LenormandCardFace } from "@/components/divination/LenormandCardFace";
+import { FlipCard } from "@/components/divination/fx/FlipCard";
+import { Halo } from "@/components/divination/fx/Halo";
+import { Shuffle, SHUFFLE } from "@/components/divination/fx/Shuffle";
+import fx from "@/components/divination/fx/fx.module.css";
+import { DetailRows, Keywords } from "@/components/divination/Detail";
 import { ResultExits } from "@/components/divination/ResultExits";
 import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
+import { sleep } from "@/lib/fresh";
 
 import type { LenormandCard, LenormandPair } from "@/lib/types";
 
@@ -23,7 +29,8 @@ export default function LenormandPage() {
   const [sealed,seal] = useState<string|null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [scope, animate] = useAnimate();
+  // 这次进来才抽的牌要翻牌；再次查看直接显示
+  const [live, enliven] = useState(false);
 
   const notDrawn = today.error?.code === "NOT_DRAWN";
 
@@ -32,8 +39,9 @@ export default function LenormandPage() {
     setFailed(false);
     try {
       const request = api<LenormandPair>("/lenormand/daily", { method: "POST", locale });
-      const [pair] = await Promise.all([request, animate(scope.current, { y: [0, -10, 0], scale: [1, 1.04, 1] }, { duration: reduce?0:0.7, ease: "easeInOut" })]);
+      const [pair] = await Promise.all([request, !reduce && sleep(SHUFFLE)]);
       seal(pair.date);
+      enliven(true);
       today.setData(pair);
     } catch {
       setFailed(true);
@@ -46,7 +54,7 @@ export default function LenormandPage() {
 
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden">
-      <div className="absolute inset-x-0 top-0 h-[440px] bg-[linear-gradient(180deg,var(--hero-from)_0%,var(--hero-to)_70%,transparent_100%)]" />
+      <div className="sky-band absolute inset-x-0 top-0 h-[440px] bg-[linear-gradient(180deg,var(--hero-from)_0%,var(--hero-to)_70%,transparent_100%)]" />
       <StarField count={160} className="h-[440px]" />
       <TopBar title={t.lenormand.title} backHref={href("/explore#tarot")} onDark />
 
@@ -64,17 +72,8 @@ export default function LenormandPage() {
       {notDrawn && !pair && (
         <div className="relative z-10 flex flex-1 flex-col px-5">
           <p className="mt-8 whitespace-pre-line text-center text-[15px] leading-7 text-[var(--hero-muted)]">{t.lenormand.lead}</p>
-          <div ref={scope} className="mx-auto mt-10 flex items-end gap-4">
-            {[0, 1].map((i) => (
-              <motion.div
-                key={i}
-                initial={reduce?false:{ opacity: 0, y: 24, rotate: i ? 6 : -6 }}
-                animate={{ opacity: 1, y: 0, rotate: i ? 6 : -6 }}
-                transition={{ duration: 0.6, delay: i * 0.12, ease: "easeOut" }}
-              >
-                <LenormandCardFace faceDown width={128} />
-              </motion.div>
-            ))}
+          <div className="mt-20">
+            <Shuffle back={<LenormandCardFace faceDown width={120} />} width={120} height={180} active={busy} />
           </div>
           <div className="mt-auto flex flex-col items-center gap-3 pb-[max(24px,env(safe-area-inset-bottom))] pt-8">
             {failed && (
@@ -99,19 +98,17 @@ export default function LenormandPage() {
             {t.common.entertainment}
           </span>
 
-          <div className="flex items-start justify-center gap-4" style={{ perspective: 900 }}>
-            <DrawnCard card={pair.topicCard} label={t.lenormand.topicCard} delay={0} />
-            {sealed===pair.date?<button onClick={()=>seal(null)} className="flex flex-col items-center gap-2">
-              <LenormandCardFace faceDown width={128}/>
-              <span className="glass-strong rounded-full px-3 py-1 text-xs font-semibold">{copy.hintCard}</span>
-            </button>:<DrawnCard card={pair.hintCard} label={t.lenormand.hintCard} delay={0} />}
+          <div className="relative isolate flex items-start justify-center gap-4">
+            <Halo className="!w-[250px]" />
+            <DrawnCard card={pair.topicCard} label={t.lenormand.topicCard} live={live} delay={0.2} />
+            <DrawnCard card={pair.hintCard} label={t.lenormand.hintCard} live={live} onOpen={sealed===pair.date?()=>seal(null):undefined} openLabel={copy.hintCard} />
           </div>
 
           {sealed===pair.date?<section className="glass-strong w-full rounded-3xl p-5 text-center">
             <h2 className="serif text-xl">{pair.topicCard.name} · {pair.topicCard.topic}</h2>
             <p className="my-3 leading-6 text-muted">{copy.first}</p>
             <button className="btn-primary w-full" onClick={()=>seal(null)}>{copy.hintCard}</button>
-          </section>:<>
+          </section>:<motion.div className="flex w-full flex-col items-center gap-4" initial={live&&!reduce?{ opacity: 0, y: 14 }:false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.6 }}>
           <section aria-labelledby="reading" className="glass-strong mt-2 w-full rounded-[24px] px-5 py-4">
             <h2 id="reading" className="text-[13px] text-muted">
               {t.lenormand.reading}
@@ -127,6 +124,28 @@ export default function LenormandPage() {
             <p className="mt-1.5 text-[16px] leading-7">{pair.question}</p>
           </section>
 
+          <section aria-labelledby="each" className="flex w-full flex-col gap-3">
+            <h2 id="each" className="px-1 text-[15px] font-semibold">
+              {t.lenormand.each}
+            </h2>
+            {[pair.topicCard, pair.hintCard].map((card, i) => (
+              <article key={card.number} className="glass flex flex-col gap-3 rounded-[24px] px-5 py-4">
+                <div className="text-center">
+                  <p className="text-[12px] text-muted">{i ? t.lenormand.hintCard : t.lenormand.topicCard}</p>
+                  <h3 className="serif text-[19px] font-semibold">{card.name}</h3>
+                </div>
+                <Keywords words={card.keywords} />
+                <DetailRows
+                  rows={[
+                    [t.lenormand.symbol, card.symbol],
+                    [t.lenormand.love, card.love],
+                    [t.lenormand.work, card.work],
+                  ]}
+                />
+              </article>
+            ))}
+          </section>
+
           <p className="text-[12px] text-soft">{t.lenormand.sameToday}</p>
 
           <ResultExits
@@ -137,24 +156,28 @@ export default function LenormandPage() {
               prompt: pair.question,
             }}
           />
-          </>}
+          </motion.div>}
         </div>
       )}
     </main>
   );
 }
 
-function DrawnCard({ card, label, delay }: { card: LenormandCard; label: string; delay: number }) {
+function DrawnCard({ card, label, live, delay = 0, onOpen, openLabel }: { card: LenormandCard; label: string; live: boolean; delay?: number; onOpen?: () => void; openLabel?: string }) {
   const reduce = useReducedMotion();
   return (
     <motion.figure
-      initial={reduce?false:{ rotateY: 90, opacity: 0, y: 12 }}
+      initial={reduce||live?false:{ rotateY: 90, opacity: 0, y: 12 }}
       animate={{ rotateY: 0, opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay, ease: [0.2, 0.8, 0.2, 1] }}
-      className="flex flex-col items-center gap-2"
+      transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
+      className="relative flex flex-col items-center gap-2"
     >
-      <LenormandCardFace card={card} width={128} />
-      <figcaption className="glass-strong rounded-full px-3 py-1 text-[12px] font-semibold tracking-[0.15em]">{label}</figcaption>
+      <div className="relative">
+        {onOpen && <span aria-hidden="true" className={fx.beckon} />}
+        <FlipCard open={!onOpen} live={live} delay={delay} front={<LenormandCardFace card={card} width={128} />} back={<LenormandCardFace faceDown width={128} />} sparks="!w-[290px]" />
+      </div>
+      <figcaption className="glass-strong rounded-full px-3 py-1 text-[12px] font-semibold tracking-[0.15em]">{onOpen ? openLabel : label}</figcaption>
+      {onOpen && <button type="button" onClick={onOpen} aria-label={openLabel} className="absolute inset-0 z-10 rounded-2xl" />}
     </motion.figure>
   );
 }

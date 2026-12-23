@@ -72,7 +72,7 @@ function Calendar({ today }: { today: string }) {
             </button>
             <h1 className="serif text-[18px] font-semibold">
               {monthTitle}
-              {guest && <span className="ml-2 rounded-full bg-[var(--chip-on)] px-2 py-0.5 align-middle text-[11px] font-normal">{t.mood.example}</span>}
+              {guest && <span className="ml-2 rounded-full bg-[var(--chip-on)] px-2 py-0.5 align-middle text-[12px] font-normal">{t.mood.example}</span>}
             </h1>
             <button
               type="button"
@@ -86,7 +86,7 @@ function Calendar({ today }: { today: string }) {
           </div>
           <div className="grid grid-cols-7 gap-1 text-center" role="grid" aria-label={monthTitle}>
             {t.mood.weekdays.map((w, i) => (
-              <span key={i} className="text-[11px] text-soft" role="columnheader">
+              <span key={i} className="text-[12px] text-soft" role="columnheader">
                 {w}
               </span>
             ))}
@@ -116,7 +116,7 @@ function Calendar({ today }: { today: string }) {
               );
             })}
           </div>
-          <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1 px-1 text-[11px] text-muted">
+          <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1 px-1 text-[12px] text-muted">
             {t.mood.levels.map((l, i) => (
               <li key={l} className="flex items-center gap-1">
                 <MoodDot level={i} size={8} />

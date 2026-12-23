@@ -6,6 +6,7 @@ import { useState } from "react";
 import { HelpResources } from "@/components/HelpResources";
 import { holeColor } from "@/components/community/PostTile";
 import { NicknameForm } from "@/components/community/NicknameForm";
+import { ResultCard } from "@/components/community/ResultCard";
 import { Icon } from "@/components/icons";
 import { emptyText, reminderOff } from "@/components/journal/parts";
 import { TopBar } from "@/components/shell/TopBar";
@@ -13,7 +14,7 @@ import { Avatar, Chip, Notice, Segmented } from "@/components/ui";
 import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { selectedShare } from "@/lib/divination";
-import { parse, scratch, useApi, useBrowserValue } from "@/lib/hooks";
+import { parse, scratch, useApi, useBrowserValue, useFormRound, useOnLeave } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import {
   MOODS,
@@ -31,6 +32,7 @@ import {
   type ReplyMode,
   type SessionLang,
   type ShareDraft,
+  type SharedCard,
 } from "@/lib/talk";
 import { uuid } from "@/lib/uuid";
 
@@ -78,6 +80,7 @@ export default function NewPostPage() {
   const editing = useApi<PostView>(editId ? `/community/posts/${editId}` : null, locale);
   const shareRaw = useBrowserValue(() => scratch.raw("communityCard"));
   const [nick, setNick] = useState<CommunityProfile | null>(null);
+  const [round, done] = useFormRound();
 
   const me = nick ?? profile.data ?? null;
   const ready2 = query !== undefined && shareRaw !== undefined && meta.data && (!editId || editing.data);
@@ -97,7 +100,7 @@ export default function NewPostPage() {
           </div>
         )}
         {user && profile.data === undefined && !profile.loading && !nick && <NicknameForm current={null} onSaved={setNick} />}
-        {user && me && ready2 && <Composer key={query?.toString()} meta={meta.data!} profile={me} edit={editing.data ?? null} share={share} initialKind={initialKind} />}
+        {user && me && ready2 && <Composer key={[query, user.id, round, editing.data?.version].join()} onSaved={done} meta={meta.data!} profile={me} edit={editing.data ?? null} share={share} initialKind={initialKind} />}
       </div>
     </main>
   );
@@ -109,12 +112,14 @@ function Composer({
   edit,
   share,
   initialKind,
+  onSaved,
 }: {
   meta: CommunityMeta;
   profile: CommunityProfile;
   edit: PostView | null;
   share: ShareDraft | null;
   initialKind: PostKind;
+  onSaved: () => void;
 }) {
   const { t, href, locale } = useI18n();
   const router = useRouter();
@@ -149,7 +154,10 @@ function Composer({
           visibility: "PUBLIC",
         },
   );
-  const [card, setCard] = useState<ShareDraft | null>(share);
+  // 附上最近一次分享的结果卡。修改帖子时不能换结果卡，原来附的那张保持不变
+  const [removed, removeCard] = useState(false);
+  useOnLeave(() => removeCard(false));
+  const card = edit || removed ? null : share;
   const [requestId] = useState(newRequestId);
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -158,6 +166,10 @@ function Composer({
 
   const hole = draft.kind === "HOLE";
   const board = meta.boards.find((b) => b.code === draft.board);
+  // 预览里的结果卡由服务端按正式发布的方式生成，分数、次数都和公开后看到的一样
+  const attached = !hole && card ? new URLSearchParams(card.kind === "QUIZ" ? { kind: "QUIZ", attemptId: String(card.attemptId) } : { kind: "TAROT", ...(card.theme && { theme: card.theme }) }) : null;
+  const shared = useApi<SharedCard>(preview && attached ? `/community/card?${attached}` : null, locale);
+  const shownCard = edit ? edit.card : shared.data;
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
   const toggleTag = (g: string) =>
     set({ tags: draft.tags.includes(g) ? draft.tags.filter((x) => x !== g) : draft.tags.length < 3 ? [...draft.tags, g] : draft.tags });
@@ -199,6 +211,7 @@ function Composer({
               visibility: hole ? draft.visibility : null,
             },
           });
+      onSaved();
       scratch.remove("communityCard");
       if (res.status === "PUBLISHED" && !res.crisis) router.replace(href(`/community/p/${res.id}`));
       else setResult(res);
@@ -251,10 +264,13 @@ function Composer({
               {t.community.hole.modes[draft.replyMode]} · {t.community.hole.vis[draft.visibility]}
             </p>
           )}
-          {!hole && card && (
-            <p className="rounded-[14px] bg-[var(--chip-on)] px-3 py-2 text-[13px]">
-              {card.kind === "TAROT" ? t.community.card.tarot : t.community.card.quiz} · {card.label}
-            </p>
+          {!hole && shownCard && <ResultCard card={shownCard} preview />}
+          {shared.loading && <p role="status" className="text-[13px] text-muted">{t.common.loading}</p>}
+          {shared.error && (
+            <Notice tone="danger">
+              {errorText(t, shared.error)}
+              <button type="button" onClick={shared.reload} className="min-h-11 px-3 underline">{t.common.retry}</button>
+            </Notice>
           )}
         </article>
         <Notice>{hole && draft.anonymous ? t.community.hole.anonHint : t.community.form.privacy}</Notice>
@@ -263,7 +279,7 @@ function Composer({
           <button type="button" onClick={() => setPreview(false)} className="btn-ghost glass">
             {t.community.form.edit}
           </button>
-          <button type="button" disabled={busy} onClick={publish} className="btn-primary">
+          <button type="button" disabled={busy || (attached !== null && !shared.data)} onClick={publish} className="btn-primary">
             {busy ? t.community.form.publishing : t.community.form.publish}
           </button>
         </div>
@@ -287,7 +303,7 @@ function Composer({
               }`}
             >
               <span className="text-[15px] font-semibold">{t.community.kinds[k]}</span>
-              <span className="text-[11px] leading-4 text-muted">{t.community.compose.kindHints[k]}</span>
+              <span className="text-[12px] leading-4 text-muted">{t.community.compose.kindHints[k]}</span>
             </button>
           ))}
         </div>
@@ -439,7 +455,7 @@ function Composer({
               {card.kind === "TAROT" ? t.community.card.tarot : t.community.card.quiz} · {card.label}
             </span>
           </span>
-          <button type="button" onClick={() => { scratch.remove("communityCard"); setCard(null); }} className="min-h-9 text-[13px] text-soft">
+          <button type="button" onClick={() => { scratch.remove("communityCard"); removeCard(true); }} className="min-h-9 text-[13px] text-soft">
             {t.community.form.removeCard}
           </button>
         </div>

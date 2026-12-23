@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Noto_Serif_SC } from "next/font/google";
 import { notFound } from "next/navigation";
 import Script from "next/script";
+import { Suspense } from "react";
+import { TabBar } from "@/components/shell/TabBar";
 import { ThemeSync } from "@/components/shell/ThemeSync";
 import { isLocale, locales } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
@@ -51,7 +53,13 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <ThemeSync />
         <I18nProvider locale={locale} messages={getMessages(locale)}>
           <SessionProvider>
-            <div className="app-shell relative mx-auto flex min-h-dvh w-full flex-col overflow-x-clip">{children}</div>
+            <div className="app-shell relative mx-auto flex min-h-dvh w-full flex-col overflow-x-clip">
+              {children}
+              {/* 动态路由在构建时还不知道路径，TabBar 里的 usePathname 需要 Suspense 兜底 */}
+              <Suspense fallback={null}>
+                <TabBar />
+              </Suspense>
+            </div>
           </SessionProvider>
         </I18nProvider>
       </body>

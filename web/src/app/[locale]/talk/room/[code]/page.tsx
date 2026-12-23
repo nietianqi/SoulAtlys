@@ -174,7 +174,7 @@ function Chat({ room, onSent, onError }: { room: RoomView; onSent: (m: Msg, cris
             >
               {m.body}
             </p>
-            <span className="mt-0.5 text-[11px] text-soft">{formatClock(m.at, locale)}</span>
+            <span className="mt-0.5 text-[12px] text-soft">{formatClock(m.at, locale)}</span>
           </div>
         ))}
         <div ref={end} />

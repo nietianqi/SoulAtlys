@@ -67,7 +67,9 @@ public class DailyUsageService {
     }
 
     private DailyUsage lockOrCreate(String subject, String kind, LocalDate date) {
-        return repo.findForUpdateBySubjectKeyAndKindAndTokyoDate(subject, kind, date)
-                .orElseGet(() -> repo.save(new DailyUsage(subject, kind, date)));
+        return repo.findForUpdateBySubjectKeyAndKindAndTokyoDate(subject, kind, date).orElseGet(() -> {
+            repo.createIfAbsent(subject, kind, date);
+            return repo.findForUpdateBySubjectKeyAndKindAndTokyoDate(subject, kind, date).orElseThrow();
+        });
     }
 }

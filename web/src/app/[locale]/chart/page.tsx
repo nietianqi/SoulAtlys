@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import fx from "@/components/divination/fx/fx.module.css";
 import { discovery } from "@/i18n/discovery";
 import { useI18n } from "@/i18n/provider";
 import { TopBar } from "@/components/shell/TopBar";
@@ -17,7 +18,7 @@ function Wheel({chart}:{chart:ChartData}){
   function xy(lon:number,r:number){
     return {x:160+r*Math.cos(angle(lon)),y:160+r*Math.sin(angle(lon))};
   }
-  return <svg viewBox="0 0 320 320" className="mx-auto w-full max-w-sm" aria-hidden="true">
+  return <svg viewBox="0 0 320 320" className={`mx-auto w-full max-w-sm ${fx.wheelIn}`} aria-hidden="true">
     <circle cx="160" cy="160" r="158" fill="#121b42"/>
     {[36,109,130,153].map(r=><circle key={r} cx="160" cy="160" r={r} fill="none" stroke="#e8ca8c" opacity=".65"/>)}
     {Array.from({length:12},(_,i)=>{
@@ -25,7 +26,7 @@ function Wheel({chart}:{chart:ChartData}){
       return <g key={i}>
         <path d={`M${a.x} ${a.y}L${b.x} ${b.y}M160 160L${h.x} ${h.y}`} stroke="#f4d59b" strokeOpacity=".4"/>
         <text {...xy(i*30+15,142)} fill="#ffdfac" textAnchor="middle" dy="5">{String.fromCharCode(9800+i)+"\uFE0E"}</text>
-        <text {...xy(chart.asc+i*30+15,48)} fontSize="9" textAnchor="middle" fill="#aaaedc">{i+1}</text>
+        <text {...xy(chart.asc+i*30+15,48)} fontSize="11" textAnchor="middle" fill="#aaaedc">{i+1}</text>
       </g>;
     })}
     {chart.planets.map((lon,i)=>{

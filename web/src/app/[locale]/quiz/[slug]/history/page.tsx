@@ -1,6 +1,7 @@
 "use client";
 
 import { care } from "@/i18n/care";
+import { quizFlow } from "@/i18n/quizFlow";
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -31,7 +32,15 @@ export default function QuizHistoryPage() {
     } catch { setFailed(true); } finally { setRemoving(false); }
   };
 
+  const flow = quizFlow[locale];
+  const scaled = history.data?.kind === "SCALE";
   const change = (diff: number) => (diff > 0 ? fmt(t.quiz.more, { n: diff }) : diff < 0 ? fmt(t.quiz.less, { n: -diff }) : t.quiz.same);
+
+  // 维度测评比较的是一位小数的平均分，按显示出来的数相减，避免四舍五入后对不上
+  const shift = (before: number, after: number) => {
+    const diff = Math.round((after - before) * 10) / 10;
+    return diff ? fmt(diff > 0 ? flow.up : flow.down, { n: Math.abs(diff).toFixed(1) }) : t.quiz.same;
+  };
 
   return (
     <main className="flex min-h-dvh flex-col">
@@ -58,7 +67,7 @@ export default function QuizHistoryPage() {
               <thead>
                 <tr className="text-[12px] text-muted">
                   <th scope="col" className="w-[34%] border-b border-[var(--line)] px-3 py-2.5 text-left font-medium">
-                    {t.quiz.behavior}
+                    {scaled ? flow.dim : t.quiz.behavior}
                   </th>
                   <th scope="col" className="w-[22%] border-b border-[var(--line)] px-2 py-2.5 text-center font-medium">
                     {formatDate(history.data.comparison.previousAt, locale)}
@@ -77,16 +86,16 @@ export default function QuizHistoryPage() {
                     <th scope="row" className="border-b border-[var(--line)] px-3 py-2.5 text-left font-normal">
                       {r.label}
                     </th>
-                    <td className="border-b border-[var(--line)] px-2 py-2.5 text-center tabular-nums text-muted">{r.before}</td>
+                    <td className="border-b border-[var(--line)] px-2 py-2.5 text-center tabular-nums text-muted">{r.beforeScore?.toFixed(1) ?? r.before}</td>
                     <td className="border-b border-[var(--line)] bg-[var(--chip-on)] px-2 py-2.5 text-center font-semibold tabular-nums text-tab">
-                      {r.after}
+                      {r.afterScore?.toFixed(1) ?? r.after}
                     </td>
-                    <td className="border-b border-[var(--line)] px-2 py-2.5">{change(r.diff)}</td>
+                    <td className="border-b border-[var(--line)] px-2 py-2.5">{r.beforeScore !== null && r.afterScore !== null ? shift(r.beforeScore, r.afterScore) : change(r.diff)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="text-[13px] leading-6 text-muted">{t.quiz.compareNote}</p>
+            <p className="text-[13px] leading-6 text-muted">{scaled ? flow.scaleCompare : t.quiz.compareNote}</p>
           </section>
         )}
 
@@ -101,7 +110,7 @@ export default function QuizHistoryPage() {
                 <span className="flex flex-col">
                   <span className="text-[15px] font-medium">{formatDate(a.createdAt, locale)}</span>
                   <span className="text-[12px] text-muted">
-                    {a.version} · {a.counts.map((c) => `${c.label} ${c.count}`).join(" · ")}
+                    {a.version} · {a.counts.map((c) => `${c.label} ${c.score?.toFixed(1) ?? c.count}`).join(" · ")}
                   </span>
                   {a.comparable && (
                     <Link className="min-h-11 content-center text-sm text-tab" href={href(`/quiz/${slug}/result`)}

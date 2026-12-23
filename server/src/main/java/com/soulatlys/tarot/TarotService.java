@@ -11,6 +11,8 @@ import com.soulatlys.quiz.QuizService;
 import com.soulatlys.quiz.QuizService.Recommendation;
 import com.soulatlys.usage.DailyUsageService;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Service;
 
 /**
@@ -22,13 +24,17 @@ public class TarotService {
 
     public enum Theme { LOVE, PEOPLE, WORK, SELF }
 
-    public record Card(String code, int number, String roman, String name, String nameEn, String keyword, String meaning) {
+    /** watch 只有 22 张大牌有，小牌为 null */
+    public record Card(String code, int number, String roman, String name, String nameEn, String keyword, List<String> keywords,
+                       String meaning, String scene, String watch, String act) {
         static Card of(TarotCardDef d) {
-            return new Card(d.code(), d.number(), d.roman(), d.name(), d.nameEn(), d.keyword(), d.meaning());
+            return new Card(d.code(), d.number(), d.roman(), d.name(), d.nameEn(), d.keyword(), d.keywords(),
+                    d.meaning(), d.scene(), d.watch(), d.act());
         }
     }
 
-    public record DailyCard(String date, Theme theme, Card card, String question, Recommendation recommendation) {}
+    /** reading 是这张牌放到所选主题里的解读；没选主题时为 null */
+    public record DailyCard(String date, Theme theme, Card card, String reading, String question, Recommendation recommendation) {}
 
     private final ContentService content;
     private final DailyUsageService usage;
@@ -42,9 +48,12 @@ public class TarotService {
         this.times = times;
     }
 
+    /** 图鉴里的一张牌。themes 是四个主题各一句解读，只有 22 张大牌有，小牌为 null */
+    public record GuideCard(Card card, String question, Map<String, String> themes) {}
+
     /** 图鉴只读取文案，不调用每日用量或创建抽取记录。 */
-    public java.util.List<SharedCard> guide(Lang lang) {
-        return content.deck(lang).stream().map(c -> new SharedCard(Card.of(c), c.question())).toList();
+    public List<GuideCard> guide(Lang lang) {
+        return content.deck(lang).stream().map(c -> new GuideCard(Card.of(c), c.question(), c.themes())).toList();
     }
 
     public DailyCard draw(Viewer viewer, Theme theme, Lang lang) {
@@ -69,8 +78,8 @@ public class TarotService {
     public record SharedCard(Card card, String question) {}
 
     public java.util.Optional<SharedCard> sharedCard(String code, Theme theme, Lang lang) {
-        return content.tarot(lang).stream().filter(c -> c.code().equals(code)).findFirst().map(c -> new SharedCard(Card.of(c),
-                theme == null ? c.question() : content.phrases(lang).tarotThemes().get(theme.name()).replace("{kw}", c.keyword())));
+        return content.tarot(lang).stream().filter(c -> c.code().equals(code)).findFirst()
+                .map(c -> new SharedCard(Card.of(c), question(c, theme, lang)));
     }
 
     TarotCardDef cardFor(String subject, LocalDate date) {
@@ -83,10 +92,12 @@ public class TarotService {
     }
 
     private DailyCard build(TarotCardDef card, LocalDate date, Theme theme, Lang lang) {
-        String question = theme == null
-                ? card.question()
-                : content.phrases(lang).tarotThemes().get(theme.name()).replace("{kw}", card.keyword());
         var recommendation = quizzes.recommend(theme == null ? null : theme.name(), lang);
-        return new DailyCard(date.toString(), theme, Card.of(card), question, recommendation);
+        String reading = theme == null ? null : card.themes().get(theme.name());
+        return new DailyCard(date.toString(), theme, Card.of(card), reading, question(card, theme, lang), recommendation);
+    }
+
+    private String question(TarotCardDef card, Theme theme, Lang lang) {
+        return theme == null ? card.question() : content.phrases(lang).tarotQuestion(theme.name(), card);
     }
 }

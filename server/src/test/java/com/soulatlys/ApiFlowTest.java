@@ -125,13 +125,19 @@ class ApiFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sign.name").value("狮子座"))
                 .andExpect(jsonPath("$.profile.tip").isNotEmpty())
+                .andExpect(jsonPath("$.facts.element").value("火象"))
+                .andExpect(jsonPath("$.facts.mode").value("固定"))
+                .andExpect(jsonPath("$.facts.ruler").value("太阳"))
+                .andExpect(jsonPath("$.detail.keywords.length()").value(3))
+                .andExpect(jsonPath("$.detail.recharge").isNotEmpty())
                 .andExpect(jsonPath("$.recommendation.slug").isNotEmpty());
         mvc.perform(get("/api/zodiac/NOPE")).andExpect(status().isNotFound());
 
         mvc.perform(get("/api/numerology/11"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.number").value(11))
-                .andExpect(jsonPath("$.profile.stress").isNotEmpty());
+                .andExpect(jsonPath("$.profile.stress").isNotEmpty())
+                .andExpect(jsonPath("$.detail.love").isNotEmpty());
         mvc.perform(get("/api/numerology/10"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NUMBER_NOT_FOUND"));
@@ -173,7 +179,11 @@ class ApiFlowTest {
         mvc.perform(post("/api/tarot/daily").header("X-Client-Id", "lang-client-0001").header("Accept-Language", "ko")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"theme\":\"SELF\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.question").value(org.hamcrest.Matchers.startsWith("오늘의 나에게")));
+                .andExpect(jsonPath("$.question").value(org.hamcrest.Matchers.startsWith("오늘의")))
+                .andExpect(jsonPath("$.reading").isNotEmpty())
+                .andExpect(jsonPath("$.card.keywords.length()").value(3))
+                .andExpect(jsonPath("$.card.watch").isNotEmpty())
+                .andExpect(jsonPath("$.card.act").isNotEmpty());
     }
 
     @Test
@@ -185,6 +195,9 @@ class ApiFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.topicCard.number").exists())
                 .andExpect(jsonPath("$.hintCard.number").exists())
+                .andExpect(jsonPath("$.topicCard.symbol").isNotEmpty())
+                .andExpect(jsonPath("$.hintCard.keywords.length()").value(3))
+                .andExpect(jsonPath("$.hintCard.love").isNotEmpty())
                 .andExpect(jsonPath("$.question").isNotEmpty());
         mvc.perform(get("/api/safety/terms"))
                 .andExpect(status().isOk())
@@ -199,6 +212,10 @@ class ApiFlowTest {
                 .andExpect(jsonPath("$.other.element").value("WATER"))
                 .andExpect(jsonPath("$.me.communication").isNotEmpty())
                 .andExpect(jsonPath("$.pair.title").value(org.hamcrest.Matchers.startsWith("火与水")))
+                .andExpect(jsonPath("$.pair.spark").isNotEmpty())
+                .andExpect(jsonPath("$.pair.opener").isNotEmpty())
+                .andExpect(jsonPath("$.me.modeName").value("开创"))
+                .andExpect(jsonPath("$.mode.body").isNotEmpty())
                 .andExpect(jsonPath("$.recommendation.slug").value("intimacy"));
         // 顺序反过来是同一组文案
         mvc.perform(get("/api/match").param("me", "PISCES").param("other", "SAGITTARIUS").header("Accept-Language", "ja"))
@@ -223,6 +240,10 @@ class ApiFlowTest {
                 .andExpect(jsonPath("$.lot.number").exists())
                 .andExpect(jsonPath("$.lot.verse").isNotEmpty())
                 .andExpect(jsonPath("$.lot.step").isNotEmpty())
+                .andExpect(jsonPath("$.lot.reading").isNotEmpty())
+                .andExpect(jsonPath("$.lot.love").isNotEmpty())
+                .andExpect(jsonPath("$.lot.outing").isNotEmpty())
+                .andExpect(jsonPath("$.lot.lost").isNotEmpty())
                 .andReturn().getResponse().getContentAsString();
         String again = mvc.perform(get("/api/lots/daily").header("X-Client-Id", "lot-client-01"))
                 .andExpect(status().isOk())
@@ -245,8 +266,19 @@ class ApiFlowTest {
     void quizListIsPublic() throws Exception {
         mvc.perform(get("/api/quizzes"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(3))
-                .andExpect(jsonPath("$[0].questionCount").value(6));
+                .andExpect(jsonPath("$.length()").value(13))
+                .andExpect(jsonPath("$[0].questionCount").value(16))
+                .andExpect(jsonPath("$[7].slug").value("big-five"))
+                .andExpect(jsonPath("$[7].kind").value("SCALE"));
+        mvc.perform(get("/api/quizzes/big-five").header("Accept-Language", "ja"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.questions.length()").value(50))
+                .andExpect(jsonPath("$.questions[0].options.length()").value(5))
+                .andExpect(jsonPath("$.dimensions.length()").value(5))
+                .andExpect(jsonPath("$.source").isNotEmpty())
+                // 计分方向不下发，避免影响作答
+                .andExpect(jsonPath("$.questions[0].reverse").doesNotExist())
+                .andExpect(jsonPath("$.questions[0].behavior").doesNotExist());
         mvc.perform(get("/api/quizzes/nope")).andExpect(status().isNotFound());
         mvc.perform(get("/api/quizzes").header("Accept-Language", "en"))
                 .andExpect(jsonPath("$[0].title").value("Me in Close Relationships"))

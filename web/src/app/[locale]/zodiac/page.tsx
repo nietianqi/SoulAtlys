@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { discovery } from "@/i18n/discovery";
 import { useState } from "react";
+import { Orb } from "@/components/divination/fx/Orb";
 import { ProfileSections } from "@/components/divination/ProfileSections";
 import { ResultExits } from "@/components/divination/ResultExits";
 import { TopBar } from "@/components/shell/TopBar";
@@ -37,7 +38,7 @@ export default function ZodiacPage() {
   };
 
   return (
-    <main className="relative flex min-h-dvh flex-col">
+    <main className="relative flex min-h-dvh flex-col overflow-x-clip">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[360px] bg-[radial-gradient(70%_60%_at_50%_20%,rgba(120,136,230,0.26),transparent_70%)] night:bg-[radial-gradient(60%_50%_at_50%_20%,rgba(220,182,117,0.14),transparent_70%)]" />
       <TopBar title={t.zodiac.title} backHref={href("/explore#tarot")} onBack={code ? () => open(null) : undefined} />
 
@@ -66,7 +67,7 @@ export default function ZodiacPage() {
                       {"\uFE0E"}
                     </span>
                     <span className="text-[15px] font-semibold">{s.name}</span>
-                    <span className="text-[11px] text-soft">{range(s)}</span>
+                    <span className="text-[12px] text-soft">{range(s)}</span>
                   </button>
                 </li>
               ))}
@@ -148,13 +149,12 @@ export default function ZodiacPage() {
                 {t.common.entertainment}
               </span>
               <div className="flex flex-col items-center gap-1">
-                <span
-                  aria-hidden="true"
-                  className="serif flex size-[104px] items-center justify-center rounded-full bg-[linear-gradient(160deg,var(--hero-from),var(--hero-to))] text-[52px] text-[#f3dfaa] shadow-[0_14px_36px_rgba(40,50,120,0.3)] ring-2 ring-[#d9b878]/60 [font-variant-emoji:text]"
-                >
-                  {profile.data.sign.glyph}
-                  {"\uFE0E"}
-                </span>
+                <div aria-hidden="true">
+                  <Orb key={profile.data.sign.code} className="size-[104px] [font-variant-emoji:text]">
+                    {profile.data.sign.glyph}
+                    {"\uFE0E"}
+                  </Orb>
+                </div>
                 <h2
                   className="serif mt-2 text-center font-bold tracking-[0.12em]"
                   style={{ fontSize: fitFontSize(profile.data.sign.name, 330, 34, 24, 0.12) }}
@@ -169,7 +169,15 @@ export default function ZodiacPage() {
               <Link className="btn-primary" onClick={()=>scratch.set("outlookSign", code)} href={href("/outlook?sign=" + encodeURIComponent(profile.data.sign.code))}>
                 {profile.data.sign.name} · {discovery[locale].forecast}
               </Link>
-              <ProfileSections profile={profile.data.profile} />
+              <dl className="glass grid w-full grid-cols-3 divide-x divide-[var(--glass-border)] rounded-[22px] py-3 text-center">
+                {(["element", "mode", "ruler"] as const).map((key) => (
+                  <div key={key} className="min-w-0 px-1.5">
+                    <dt className="text-[12px] text-muted">{t.divination.facts[key]}</dt>
+                    <dd className="mt-0.5 text-[14px] font-semibold [overflow-wrap:anywhere]">{profile.data?.facts[key]}</dd>
+                  </div>
+                ))}
+              </dl>
+              <ProfileSections profile={profile.data.profile} detail={profile.data.detail} />
               <ResultExits
                 recommendation={profile.data.recommendation}
                 journal={{

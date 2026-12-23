@@ -67,7 +67,8 @@ public class AnswerBookService {
     }
 
     private Page page(int index, Lang lang) {
-        var a = content.answers(lang).get(index);
+        // 当天换过内容、句数变少时，已翻到的序号可能超出范围，绕回去取
+        var a = content.answers(lang).get(index % content.answers(lang).size());
         return new Page(8 + index * 7, a.answer(), a.followUp());
     }
 

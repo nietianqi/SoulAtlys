@@ -2,6 +2,7 @@
 import { useDayApi } from "@/lib/dayApi";
 import { Growth } from "@/components/divination/Growth";
 import { CardReflection } from "@/components/divination/CardReflection";
+import { DetailRows, Keywords } from "@/components/divination/Detail";
 
 import { choices } from "@/i18n/choices";
 import { reading } from "@/i18n/reading";
@@ -14,9 +15,13 @@ import { Icon } from "@/components/icons";
 import { RelatedQuiz } from "@/components/divination/ResultExits";
 import { TopBar } from "@/components/shell/TopBar";
 import { SaveCard } from "@/components/tarot/SaveCard";
-import { TarotCardFace } from "@/components/tarot/TarotCardFace";
-import { useI18n } from "@/i18n/provider";
+import { TarotCardBack, TarotCardFace } from "@/components/tarot/TarotCardFace";
+import { FlipCard } from "@/components/divination/fx/FlipCard";
+import { Halo } from "@/components/divination/fx/Halo";
+import { Curtain } from "@/components/divination/fx/Shuffle";
+import { fmt, useI18n } from "@/i18n/provider";
 import { fitFontSize, isSameName } from "@/lib/divination";
+import { useFresh } from "@/lib/fresh";
 import { parse, scratch, useBrowserValue } from "@/lib/hooks";
 import { features } from "@/lib/stage";
 import type { ShareDraft } from "@/lib/talk";
@@ -35,6 +40,8 @@ export default function DailyResultPage() {
   const path = theme === undefined ? null : `/tarot/daily${theme ? `?theme=${theme}` : ""}`;
   const { data, error, loading } = useDayApi<DailyCard>(path, locale);
 
+  const fresh = useFresh(data?.date);
+  const width = data && readingAngle(focus,data.date,data.card.code,data.theme) !== null ? 158 : 192;
   const angle = data ? readingAngle(focus,data.date,data.card.code,data.theme) : null;
   const compare = angle!==null && typeof focus==="object" && focus!==null && "compare" in focus && focus.compare===true;
   const paths = choices[locale];
@@ -50,7 +57,7 @@ export default function DailyResultPage() {
   };
 
   return (
-    <main className="relative flex min-h-dvh flex-col">
+    <main className="relative flex min-h-dvh flex-col overflow-x-clip">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(70%_60%_at_50%_30%,rgba(120,136,230,0.28),transparent_70%)] night:bg-[radial-gradient(60%_50%_at_50%_30%,rgba(220,182,117,0.14),transparent_70%)]" />
       <TopBar title={t.result.title} backHref={href("/explore#tarot")} />
 
@@ -79,18 +86,22 @@ export default function DailyResultPage() {
             {t.common.entertainment}
           </span>
 
+          {fresh && <Curtain />}
           <motion.div
-            initial={reduce?false:{ rotateY: 90, opacity: 0, y: 16 }}
+            key={"face-" + data.date + data.card.code}
+            className="relative isolate"
+            initial={reduce||fresh?false:{ rotateY: 90, opacity: 0, y: 16 }}
             animate={{ rotateY: 0, opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
             style={{ perspective: 900 }}
           >
+            <Halo className={width < 192 ? "!w-[268px]" : ""} />
             <motion.div animate={reduce?undefined:{ y: [0, -5, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}>
-              <TarotCardFace card={data.card} width={prompt?158:192} />
+              <FlipCard open live={fresh} delay={0.45} front={<TarotCardFace card={data.card} width={width} />} back={<TarotCardBack width={width} />} />
             </motion.div>
           </motion.div>
 
-          <div className="flex flex-col items-center gap-1">
+          <motion.div className="flex flex-col items-center gap-1" initial={fresh&&!reduce?{ opacity: 0, y: 12 }:false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 1.15 }}>
             <h2
               className="serif text-center font-bold leading-tight tracking-[0.12em]"
               style={{ fontSize: fitFontSize(data.card.name, 330, 40, 24, 0.12) }}
@@ -107,12 +118,18 @@ export default function DailyResultPage() {
             <p className="mt-1 text-[12px] text-soft">
               {t.result.upright} · {t.result.sameCard}
             </p>
-          </div>
+          </motion.div>
 
           <section className="w-full text-center">
             <h3 className="text-sm font-semibold text-tab">{copy.meaning} · {data.card.keyword}</h3>
-            <p className="serif mt-1 text-center text-[19px] font-semibold leading-8">{data.card.meaning}</p>
+            <p className="serif mb-3 mt-1 text-center text-[19px] font-semibold leading-8">{data.card.meaning}</p>
+            <Keywords words={data.card.keywords} />
           </section>
+
+          {data.reading && data.theme && <section aria-labelledby="theme-reading" className="glass-strong w-full rounded-[24px] px-5 py-4">
+            <h3 id="theme-reading" className="text-sm font-semibold text-tab">{fmt(t.divination.card.theme, { theme: t.themes[data.theme] })}</h3>
+            <p className="mt-1.5 text-[16px] leading-7">{data.reading}</p>
+          </section>}
 
           <section aria-labelledby="think" className="glass w-full rounded-[24px] px-5 py-4">
             <h3 id="think" className="flex items-center gap-2 text-[15px] font-semibold">
@@ -127,9 +144,17 @@ export default function DailyResultPage() {
             <h3 className="text-sm font-semibold text-tab">{copy.action}</h3>
             <p className="mt-1.5 leading-7">{prompt.act}</p>
           </section>}
+          <section className="glass w-full rounded-[24px] px-5 py-4">
+            <DetailRows rows={[
+              [t.divination.card.scene, data.card.scene],
+              [t.divination.card.watch, data.card.watch],
+              // 选过角度时上面已经有对应的行动，不再给第二个
+              [t.divination.card.act, prompt ? null : data.card.act],
+            ]} />
+          </section>
           <SaveCard key={data.date + data.card.code} draw={data} />
-          {features.membership && <Growth key={data.card.code} card={data.card.code}/>}
-          <CardReflection key={data.card.code} name={data.card.nameEn} />
+          {features.membership && <Growth key={"growth-" + data.card.code} card={data.card.code}/>}
+          <CardReflection key={"reflect-" + data.card.code} name={data.card.nameEn} />
           <RelatedQuiz recommendation={data.recommendation} />
 
           <div className="grid w-full grid-cols-[1fr_1.5fr] gap-3">
