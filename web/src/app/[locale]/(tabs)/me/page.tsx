@@ -26,6 +26,9 @@ export default function MePage() {
   // 服务者和运营人员才显示工作台、运营后台入口（接口对其他人返回 403）
   const work = useApi<unknown>(user && features.services ? "/work/me" : null);
   const ops = useApi<unknown>(user && features.services ? "/ops/me" : null);
+  // 密码入口放在账号卡片里：放进下面的列表时，手机上第一屏正好被底部导航挡住
+  const password = useApi<{ set: boolean }>(user ? "/auth/password" : null);
+  const words = passwordCopy[locale];
   const savedBirthday = user ? birthday.data?.birthday : null;
 
   const deleteBirthday = async () => {
@@ -50,7 +53,6 @@ export default function MePage() {
     ...(features.membership ? [{ icon: "sparkle" as const, label: growth[locale].title, path: "/growth" }] : []),
     ...(features.readerPilot ? [{ icon: "cards" as const, label: discovery[locale].reader, path: "/reader" }] : []),
     ...(ops.data ? [{ icon: "check" as const, label: t.me.ops, path: "/ops" }] : []),
-    ...(user ? [{ icon: "user" as const, label: passwordCopy[locale].row, path: "/password" }] : []),
     { icon: "lock", label: user ? t.privacy.title : t.privacy.ticket, path: user ? "/privacy" : "/privacy/ticket" },
     { icon: "lifebuoy", label: t.common.help, path: "/help" },
   ];
@@ -66,6 +68,12 @@ export default function MePage() {
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[18px] font-semibold">{user ? user.displayName : t.me.guest}</span>
           <span className="text-[13px] leading-5 text-muted [overflow-wrap:anywhere]">{user ? user.email : t.me.loginHint}</span>
+          {user && (
+            <Link href={href("/password")} className="-mb-2 flex min-h-11 items-center gap-1 self-start text-[14px] font-semibold text-tab">
+              {password.data ? (password.data.set ? words.changeTitle : words.setTitle) : words.row}
+              <Icon name="chevronRight" size={15} />
+            </Link>
+          )}
         </div>
         {ready && !user && (
           <Link href={href("/login")} className="btn-primary !min-h-10 !px-5 !text-[15px]">

@@ -17,7 +17,7 @@ export default function PasswordPage() {
   return <Password key={visit} />;
 }
 
-/** 「我的 → 登录密码」：自愿设置，随时可以改用验证码登录 */
+/** 登录密码，从「我的」顶部的账号卡片进入：自愿设置，随时可以改用验证码登录 */
 function Password() {
   const { t, href, locale } = useI18n();
   const copy = passwordCopy[locale];
