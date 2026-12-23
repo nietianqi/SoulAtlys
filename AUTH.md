@@ -16,7 +16,7 @@
 | SMTP_HOST、SMTP_PORT | 默认 smtp.gmail.com 和 465，用 Gmail 时不用填。其他端口（如 587）强制 STARTTLS |
 | RESEND_API_KEY | 具备发送权限的 Resend API 密钥 |
 | AUTH_EMAIL_FROM | 发件人，例如 SoulAtlys <login@example.com>。用 Resend 时必填，须是已验证域名下的邮箱；用 SMTP 时可不填，默认就是 SMTP_USERNAME |
-| AUTH_WEB_ORIGIN | 网页 HTTPS 来源，不带末尾斜杠，例如 https://app.example.com |
+| AUTH_WEB_ORIGIN | 网页 HTTPS 来源，不带末尾斜杠，例如 https://app.example.com。提醒邮件里的链接也用它，没填时邮件不带链接 |
 | GOOGLE_CLIENT_ID | Google OAuth Web 客户端 ID |
 | GOOGLE_CLIENT_SECRET | 对应客户端密钥 |
 | APPLE_SERVICE_ID | 已关联启用 Sign in with Apple 的 App ID 的 Services ID |
@@ -27,7 +27,7 @@
 1. 在 Resend 添加并验证域名，新建只有发送权限的密钥。
 2. 线上：设置 `APP_EXPOSE_DEV_CODE=false`、`RESEND_API_KEY`、`AUTH_EMAIL_FROM`，重启后端。
 3. 本地：把 `server/local.properties.example` 复制成 `server/local.properties`，填上密钥，用 `dev` 配置重启后端。`local.properties` 已被 Git 忽略。
-4. 打开 `/api/auth/social`，应看到 `"demo":false,"mail":true`，再用自己的邮箱登录一次。发不出去时看后端日志里的「验证码没有发出」。
+4. 打开 `/api/auth/social`，应看到 `"demo":false,"mail":true`，再用自己的邮箱登录一次。发不出去时看后端日志里的「邮件没有发出」。
 
 本地改成真实发信后，`@soulatlys.test` 演示账号收不到验证码。要用演示账号时，把 `local.properties` 里的 `app.expose-dev-code` 改回 `true`。
 
@@ -38,7 +38,7 @@
 1. 准备一个专门发信的 Gmail 账号，开启两步验证。
 2. 打开 https://myaccount.google.com/apppasswords 新建应用专用密码，得到 16 位密码。
 3. 后端设置 `APP_EXPOSE_DEV_CODE=false`、`SMTP_USERNAME`、`SMTP_PASSWORD`，重启。
-4. 打开 `/api/auth/social`，应看到 `"demo":false,"mail":true`，再用自己的邮箱登录一次。发不出去时看后端日志里的「验证码没有发出」。
+4. 打开 `/api/auth/social`，应看到 `"demo":false,"mail":true`，再用自己的邮箱登录一次。发不出去时看后端日志里的「邮件没有发出」。
 
 ### 第三方登录
 
@@ -50,6 +50,16 @@ Google 的回调地址必须是 HTTPS 域名，不接受 IP 地址，所以要�
 | --- | --- | --- |
 | Google | `https://app.example.com/api/auth/social/google/callback` | GET |
 | Apple | `https://app.example.com/api/auth/social/apple/callback` | form_post |
+
+### 开通 Google 登录
+
+1. 打开 https://console.cloud.google.com/ 新建项目，再进入 https://console.developers.google.com/auth/branding ，点 Get started，依次填应用名和支持邮箱、受众选 External、填联系邮箱，同意政策后创建。
+2. 在 https://console.developers.google.com/auth/clients 点 Create client，类型选 Web application，在 Authorized redirect URIs 填上表的 Google 回调地址。Authorized JavaScript origins 不用填。
+3. 创建后立即保存客户端 ID 和密钥，密钥关闭窗口后可能无法再次查看。
+4. 后端设置 `GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`，重启。`/api/auth/social` 应显示 `"google":true`。
+5. 后端服务器要能访问 `oauth2.googleapis.com` 和 `www.googleapis.com`，用户的网络要能打开 `accounts.google.com`。
+
+本站只申请 `openid email`。发布状态保持 Testing 时，这类基本权限不用逐个添加测试用户。正式开放前改为 In production；要在授权页显示应用名和图标，还需通过品牌验证，前提是站内有公开的首页、隐私政策，并验证过域名所有权。
 
 ## 账号规则
 
@@ -67,3 +77,15 @@ Google 的回调地址必须是 HTTPS 域名，不接受 IP 地址，所以要�
 - `SocialLoginTest` 覆盖本地签名令牌、过期、受众、nonce、跨浏览器、重复回调、同邮箱验证和无邮件凭据的失败行为。网页以 `/zh-Hans/login` 为例，另有 ja、en、ko。
 
 [Resend](https://resend.com/docs/api-reference/emails/send-email) · [Gmail 应用专用密码](https://support.google.com/mail/answer/185833) · [Google](https://developers.google.com/identity/openid-connect/openid-connect) · [Apple](https://developer.apple.com/documentation/signinwithapple/verifying-a-user)
+
+## 预约运营账号
+
+生产环境关闭演示账号及验证码回显。由受信管理员在核对员工身份后为已验证的独立账号分配角色，按职责分开，离岗及时回收。申请成为服务者不会取得后台权限。
+
+| 角色 | 入口与职责 |
+| --- | --- |
+| `SUPPORT` | `/zh-Hans/ops` 入驻审核、督导期限和咨询师资质到期日更新及客服事项，不可审核本人申请 |
+| `FINANCE` | `/zh-Hans/ops` 异常对账、退款处理、冻结放行及线下打款登记，不能处理本人参与的交易 |
+| 服务者 | `/zh-Hans/work` 提交申请、查看退回原因，获批后管理自己的工作台 |
+
+角色由后端逐项校验。验收时分别用普通用户、客服、财务登录，核对账号切换后不残留上一个账号的数据，跨角色请求应被拒绝。至少配置一个有效财务账号，验证站内异常提醒和邮件送达。支付回调独立验签，不使用员工登录令牌。环境变量和操作说明见 [README](README.md#文字倾诉收款与运营m2)。

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { headline, MoodButtons, useAgo } from "@/components/journal/parts";
 import { fmt, useI18n } from "@/i18n/provider";
@@ -18,7 +18,7 @@ const HIDE = "sa.hidePending";
  * 首页的待回顾（PRD F03“继续行动”）：写了下一步、还没试的记录，最早写下的排在前面。
  * 隐私隐藏模式只显示数量，设置保存在这台设备上。
  */
-export function PendingCard() {
+export function PendingCard({ empty = null }: { /** 没有待回顾时显示什么 */ empty?: ReactNode }) {
   const { t, href, locale } = useI18n();
   const { user } = useSession();
   const pending = useApi<JournalEntry[]>(user ? "/entries/pending" : null, locale);
@@ -26,12 +26,18 @@ export function PendingCard() {
   const [hidden, setHidden] = useState<boolean | null>(null);
   const ago = useAgo();
   const list = pending.data ?? [];
-  if (!user || list.length === 0) return null;
+  if (!user) return null;
+  if (list.length === 0) return pending.data ? empty : null;
   const isHidden = hidden ?? stored === "1";
   const toggle = () => {
     setHidden(!isHidden);
     localStorage.setItem(HIDE, isHidden ? "0" : "1");
   };
+
+  // 只写了一个小行动的，标题就是行动本身；改说它来自哪套测评
+  const origin = (e: JournalEntry) =>
+    e.title ?? (e.sourceKind === "QUIZ" && e.sourceLabel && !e.fact && !e.feeling
+      ? fmt(t.journal.from, { source: e.sourceLabel }) : headline(e, t.journal.untitled));
 
   return (
     <section aria-labelledby="home-pending" className="glass-strong flex flex-col gap-1 rounded-[22px] px-4 py-3">
@@ -58,7 +64,7 @@ export function PendingCard() {
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="truncate text-[15px] font-semibold">{e.nextStep}</span>
                   <span className="truncate text-[12px] text-muted">
-                    {e.title ?? headline(e, t.journal.untitled)} · {ago(e.stepAt)}
+                    {origin(e)} · {ago(e.stepAt)}
                   </span>
                 </span>
                 <span className="shrink-0 text-[13px] font-semibold text-tab">{t.journal.goReview}</span>

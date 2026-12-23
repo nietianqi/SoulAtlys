@@ -435,7 +435,10 @@ class RulesTest {
             assertThat(r.counts()).allMatch(c -> c.score() == null);
         }
         assertThat(quizzes.submit("others-opinions", guest(), List.of(0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0), "v3", ZH).next().slug()).isEqualTo("big-five");
-        assertThat(quizzes.submit("japan-rhythm", guest(), List.of(0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0), "v3", ZH).next()).isNull();
+        // 同方向没有别的，就推荐后面的方向，并说明能多看到什么
+        var other = quizzes.submit("japan-rhythm", guest(), List.of(0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0), "v3", ZH).next();
+        assertThat(other.slug()).isEqualTo("others-opinions");
+        assertThat(other.note()).isEqualTo(content.quiz("others-opinions", ZH).orElseThrow().adds());
         // 同方向有三套时依次往下推荐，最后一套回到第一套
         assertThat(quizzes.submit("work-rhythm", guest(), List.of(0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0), "v3", ZH).next().slug()).isEqualTo("career-interest");
         assertThat(quizzes.submit("career-interest", guest(), all("career-interest", 2), "v1", ZH).next().slug()).isEqualTo("procrastination");

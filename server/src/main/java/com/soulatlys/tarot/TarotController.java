@@ -56,7 +56,9 @@ public class TarotController {
 
     @PostMapping("/daily")
     public DailyCard draw(Viewer viewer, Lang lang, @RequestBody(required = false) DrawRequest req) {
-        return tarot.draw(viewer, req == null ? null : req.theme(), lang);
+        var drawn = tarot.draw(viewer, req == null ? null : req.theme(), lang);
+        calendar.keep(viewer, drawn);
+        return drawn;
     }
 
     @GetMapping("/daily")

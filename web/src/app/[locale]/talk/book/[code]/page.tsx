@@ -7,14 +7,22 @@ import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { Glyph, Notice } from "@/components/ui";
 import { fmt, useI18n } from "@/i18n/provider";
-import { api } from "@/lib/api";
-import { scratch, useApi, useBrowserValue } from "@/lib/hooks";
+import { api, ApiError } from "@/lib/api";
+import { scratch, useApi, usePrivateVisit } from "@/lib/hooks";
 import { countdown, errorText, formatSlot, useNow, yen, type Booking } from "@/lib/talk";
 
-type Method = "CARD" | "APPLE_PAY" | "GOOGLE_PAY";
+import { payment } from "@/i18n/payment";
+import { useSession } from "@/lib/session";
+import type { Sales } from "@/lib/talk";
 
 /** 确认预约并支付（PRD F09）：锁定 10 分钟，倒计时以服务端时间为准；支付结果以服务端通知为准 */
 export default function BookPage() {
+  const {ready,user}=useSession();
+  const visit=usePrivateVisit();
+  return ready ? <PrivateBook key={String(user?.id)+"-"+visit}/> : null;
+}
+
+function PrivateBook() {
   const { code } = useParams<{ code: string }>();
   const { t, href, locale } = useI18n();
   const router = useRouter();
@@ -49,9 +57,11 @@ function Confirm({ booking: b }: { booking: Booking }) {
   const left = now === null ? null : Date.parse(b.lockUntil) - (now + offset);
   const expired = b.status === "LOCK_EXPIRED" || (left !== null && left <= 0);
 
-  const applePay = useBrowserValue(() => "ApplePaySession" in window);
-  const methods: Method[] = applePay ? ["APPLE_PAY", "GOOGLE_PAY", "CARD"] : ["GOOGLE_PAY", "CARD"];
-  const [method, setMethod] = useState<Method>("CARD");
+  const sales=useApi<Sales>("/talk/open",locale);
+  const copy=payment[locale];
+  const disclosure=process.env.NEXT_PUBLIC_BOOKING_DISCLOSURE_URL;
+  const seconds=sales.data?.closeSeconds??0;
+  const closing=left!==null && left<=seconds*1000;
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -60,12 +70,14 @@ function Confirm({ booking: b }: { booking: Booking }) {
     setBusy(true);
     setErr(null);
     try {
-      const res = await api<{ orderNo: string; next: string }>(`/talk/bookings/${b.code}/pay`, { method: "POST", body: { method } });
-      scratch.set("payingCode", b.code);
-      if (res.next.startsWith("http")) window.location.assign(res.next);
-      else router.push(href(res.next));
+      const res = await api<{ orderNo: string; next: string }>(`/talk/bookings/${b.code}/pay`, { method: "POST", locale, body: { method:"CARD" } });
+      if (res.next.startsWith("/talk/pay/sandbox?")) scratch.set("payingCode", b.code);
+      if (res.next.startsWith("https://")) window.location.assign(res.next);
+      else if (res.next.startsWith("/talk/pay/sandbox?")) router.push(href(res.next));
+      else router.replace(href(`/talk/bookings/${b.code}/result`));
     } catch (e) {
-      setErr(errorText(t, e));
+      if (e instanceof ApiError && e.code==="PAYMENT_PENDING") return router.replace(href(`/talk/bookings/${b.code}/result`));
+      setErr(e instanceof ApiError && e.code==="SALES_CLOSED" ? copy.closed : errorText(t, e));
       setBusy(false);
     }
   };
@@ -105,22 +117,13 @@ function Confirm({ booking: b }: { booking: Booking }) {
         <>
           <p className="text-center text-[14px] text-accent">
             <Icon name="lock" size={14} className="mr-1 inline" />
-            {fmt(t.book.lockLeft, { time: left === null ? "10:00" : countdown(left) })}
+            {fmt(seconds ? copy.payLeft : t.book.lockLeft, { time: left === null ? "10:00" : countdown(Math.max(0,left-seconds*1000)) })}
           </p>
 
           {b.kind === "LISTENER" && <Notice>{t.talk.notTherapy}</Notice>}
 
-
-
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-[14px] font-medium">{t.book.payMethod}</legend>
-            {methods.map((m) => (
-              <label key={m} className={`glass flex min-h-12 items-center gap-3 rounded-[16px] px-4 ${method === m ? "ring-2 ring-[var(--tab-active)]" : ""}`}>
-                <input type="radio" name="method" checked={method === m} onChange={() => setMethod(m)} className="accent-[var(--tab-active)]" />
-                {t.book.methods[m]}
-              </label>
-            ))}
-          </fieldset>
+          {sales.data?.sales ? <Notice>{closing ? <Link className="underline" href={href(`/talk/p/${b.provider.id}`)}>{copy.cutoff}</Link> : seconds ? copy.checkout : copy.sandbox}</Notice>
+            : sales.loading ? <p>{t.common.loading}</p> : <Notice>{copy.closed} <button className="underline" onClick={sales.reload}>{t.common.retry}</button></Notice>}
 
           <section className="glass flex flex-col gap-1.5 rounded-[20px] px-4 py-3 text-[13px] leading-6 text-muted">
             <h3 className="font-semibold text-ink">{t.book.rules}</h3>
@@ -128,6 +131,7 @@ function Confirm({ booking: b }: { booking: Booking }) {
             <p>· {t.book.rule2}</p>
             <p>· {t.book.rule3}</p>
             <p>· {t.book.rule4}</p>
+            {disclosure?.startsWith("https://") && <a className="py-2 text-tab underline" target="_blank" rel="noopener noreferrer" href={disclosure}>{copy.disclosure} ↗</a>}
           </section>
           <label className="flex items-start gap-2 text-[14px]">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 size-4 accent-[var(--tab-active)]" />
@@ -135,7 +139,7 @@ function Confirm({ booking: b }: { booking: Booking }) {
           </label>
 
           {err && <Notice tone="danger">{err}</Notice>}
-          <button type="button" disabled={!agree || busy} onClick={pay} className="btn-primary w-full">
+          <button type="button" disabled={!agree || busy || closing || !sales.data?.sales || left===null} onClick={pay} className="btn-primary w-full">
             {busy ? t.book.paying : fmt(t.book.pay, { price: yen(b.price, locale) })}
           </button>
         </>

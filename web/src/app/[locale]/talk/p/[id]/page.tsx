@@ -1,4 +1,6 @@
 "use client";
+import { payment } from "@/i18n/payment";
+import type { Sales } from "@/lib/talk";
 
 import { care } from "@/i18n/care";
 import Link from "next/link";
@@ -6,6 +8,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
+import { WaitFor } from "@/components/talk/People";
 import { Chip, Glyph, Notice, SectionTitle } from "@/components/ui";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
@@ -59,6 +62,7 @@ function Detail({ detail, pick: selected }: { detail: ProviderDetail; pick: Pick
   const pick = selected?.providerId && selected.providerId !== p.id ? null : selected;
   const [lang, setLang] = useState<SessionLang>(pick && p.languages.includes(pick.lang) ? pick.lang : p.languages[0]);
   const [mode, setMode] = useState<Mode>(pick?.mode && p.modes.includes(pick.mode) ? pick.mode : p.modes[0]);
+  const sales=useApi<Sales>("/talk/open",locale);
   const [slotId, setSlotId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -166,7 +170,12 @@ function Detail({ detail, pick: selected }: { detail: ProviderDetail; pick: Pick
 
       <section className="flex flex-col gap-3">
         <SectionTitle right={<span className="text-[12px] text-soft">{t.provider.tokyo}</span>}>{t.provider.pickSlot}</SectionTitle>
-        {detail.slots.length === 0 && <p className="text-[14px] text-muted">{t.provider.noSlots}</p>}
+        {detail.slots.length === 0 && (
+          <>
+            <p className="text-[14px] text-muted">{t.provider.noSlots}</p>
+            <WaitFor providerId={p.id} lang={lang} mode={mode} />
+          </>
+        )}
         {pick?.day && byDay.size > 0 && !byDay.has(pick.day) && <Notice>{pick.day} · {care[locale].noSlot}</Notice>}
         {[...byDay.entries()].sort(([a], [b]) => Number(b === pick?.day) - Number(a === pick?.day)).map(([day, slots]) => (
           <div key={day} className="flex flex-col gap-2">
@@ -195,9 +204,10 @@ function Detail({ detail, pick: selected }: { detail: ProviderDetail; pick: Pick
           {t.provider.local}：{formatSlot(chosen.startsAt, locale, otherZone)}
         </p>
       )}
+      {!sales.loading && !sales.data?.sales && <Notice>{payment[locale].closed}</Notice>}
       {err && <Notice tone="danger">{err}</Notice>}
       <div className="sticky bottom-[max(12px,env(safe-area-inset-bottom))] flex flex-col gap-2">
-        <button type="button" disabled={!chosen || busy} onClick={book} className="btn-primary w-full">
+        <button type="button" disabled={!chosen || busy || !sales.data?.sales} onClick={book} className="btn-primary w-full">
           {chosen ? fmt(t.provider.book, { time: formatSlot(chosen.startsAt, locale) }) : t.provider.pickSlot}
         </button>
         {!user && (

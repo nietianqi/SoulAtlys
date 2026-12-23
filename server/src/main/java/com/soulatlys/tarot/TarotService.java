@@ -82,6 +82,26 @@ public class TarotService {
                 .map(c -> new SharedCard(Card.of(c), question(c, theme, lang)));
     }
 
+    /** 一张牌放到某个主题里的解读和提问，不记次数（问一件事用） */
+    public record Reading(Card card, String reading, String question) {}
+
+    public Reading reading(String code, Theme theme, Lang lang) {
+        var card = byCode(code, lang);
+        return new Reading(Card.of(card), card.themes().get(theme.name()), question(card, theme, lang));
+    }
+
+    public Card card(String code, Lang lang) {
+        return Card.of(byCode(code, lang));
+    }
+
+    /** 由 seed 决定的一张大牌，跳过 seen 里的；22 张都出现过时从头开始 */
+    public String pick(String seed, java.util.Set<String> seen) {
+        var codes = content.tarot(Lang.DEFAULT).stream().map(TarotCardDef::code).toList();
+        var left = codes.stream().filter(c -> !seen.contains(c)).toList();
+        var pool = left.isEmpty() ? codes : left;
+        return pool.get(Hashes.pick(seed, pool.size()));
+    }
+
     TarotCardDef cardFor(String subject, LocalDate date) {
         var cards = content.tarot(Lang.DEFAULT);
         return cards.get(Hashes.pick(subject + "|" + date + "|tarot", cards.size()));

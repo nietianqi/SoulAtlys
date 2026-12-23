@@ -182,7 +182,12 @@ export default function JournalDetailPage() {
                 <Icon name="lock" size={12} className="text-soft" />
                 <SavedLine entry={e} />
               </span>
-              {e.sourceLabel && <span className="text-[12px] text-soft">{fmt(t.journal.from, { source: e.sourceLabel })}</span>}
+              {e.sourceLabel && (e.sourceKind === "QUIZ" ? (
+                <Link href={href("/portrait")} className="flex min-h-11 items-center gap-1 self-start text-[13px] text-tab">
+                  {fmt(t.journal.from, { source: e.sourceLabel })}
+                  <Icon name="chevronRight" size={14} />
+                </Link>
+              ) : <span className="text-[12px] text-soft">{fmt(t.journal.from, { source: e.sourceLabel })}</span>)}
             </header>
 
             {(

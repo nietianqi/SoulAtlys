@@ -5,6 +5,7 @@ import type { Messages } from "@/i18n/messages";
 import { ApiError } from "./api";
 import { uuid } from "./uuid";
 import { useBrowserValue } from "./hooks";
+import type { Outcome } from "./matter";
 
 // 与 server 的 talk、notify、community、ops 接口约定
 
@@ -69,12 +70,14 @@ export type Booking = {
   lockUntil: string;
   serverNow: string;
   provider: { id: number; kind: Kind; name: string; glyph: string; qualification: string | null };
-  order: { orderNo: string; status: string; method: string; amount: number; refunded: number; escalated: boolean } | null;
+  order: { orderNo: string; status: string; method: string; amount: number; refunded: number; pendingRefund: number; refundFailed: boolean; escalated: boolean } | null;
   shareText: string | null;
   shareRevoked: boolean;
   shareVersion: number;
   fit: "GOOD" | "NEUTRAL" | "MISMATCH" | null;
   canReview: boolean;
+  /** 谈完后约好回来看看的日子和最近一次回答，只有本人能看到 */
+  followUp: { askOn: string | null; askMail: boolean; outcome: Outcome | null; answeredAt: string | null } | null;
   canEnter: boolean;
   effectiveMinutes: number | null;
   referral: boolean;
@@ -120,7 +123,24 @@ export type RoomView = {
   crisis: boolean;
 };
 
-export type WaitlistEntry = { id: number; excludeId: number | null; mode: Mode | null; kind: Kind; lang: SessionLang; direction: Direction | null; fromDate: string; toDate: string; status: string };
+export type WaitlistEntry = { id: number; excludeId: number | null; mode: Mode | null; kind: Kind; lang: SessionLang; direction: Direction | null; fromDate: string; toDate: string; status: string; providerId: number | null; providerName: string | null };
+
+/** 我谈过的人。slots 是照上次的语言和方式能直接约的最近几个空档，next 是已经约好的下一场，waitId 有值表示正在等这位的空档 */
+export type Person = {
+  card: ProviderCard;
+  available: boolean;
+  lastAt: string;
+  times: number;
+  lang: SessionLang;
+  mode: Mode;
+  direction: Direction | null;
+  slots: Slot[];
+  next: { code: string; startsAt: string } | null;
+  waitId: number | null;
+};
+
+/** 约好回来看看的日子到了的一场 */
+export type TalkDue = { code: string; startsAt: string };
 
 export type WorkMe = {
   id: number;
@@ -157,7 +177,7 @@ export type Settlements = {
     refunded: number;
     base: number;
     providerAmount: number;
-    settlement: "READY" | "FROZEN" | "PAID_OUT";
+    settlement: "READY" | "REFUNDING" | "FROZEN" | "PAID_OUT";
     period: string;
   }[];
   readyTotal: number;
@@ -179,13 +199,14 @@ export const REACTIONS: ReactionKind[] = ["HUG", "UNDERSTAND", "COMPANY", "BLESS
 export type CommunityMeta = { boards: Board[]; avatars: string[]; reportReasons: string[]; moods: Mood[]; reactions: ReactionKind[] };
 export type CommunityProfile = { nickname: string; avatar: string; notifyReplies: boolean };
 
-/** 列表卡片。匿名树洞 nickname 为空、只有 anonName；reactions 为共鸣总数，作者隐藏数字时为空 */
+/** 列表卡片。匿名树洞 nickname 为空、只有 anonName；reactions 为共鸣总数，作者隐藏数字时为空；replyMode 只有树洞有 */
 export type PostCard = {
   id: number;
   board: Direction;
   kind: PostKind;
   want: "LISTEN" | "ADVICE" | "SIMILAR" | null;
   mood: Mood | null;
+  replyMode: ReplyMode | null;
   lang: SessionLang;
   title: string;
   excerpt: string;
@@ -219,6 +240,8 @@ export type CommentView = {
   replyTo: { id: number; nickname: string | null; anonName: string | null; excerpt: string } | null;
   replyToRemoved: boolean;
   createdAt: string;
+  /** 只在刚发出时可能为 true：命中风险词，给写的人看求助资源 */
+  crisis: boolean;
 };
 
 export type PostStatus = "PENDING" | "PUBLISHED" | "REJECTED" | "SUSPENDED" | "REMOVED";
@@ -247,6 +270,8 @@ export type PostView = {
   version: number;
   card: SharedCard | null;
   mine: boolean;
+  /** 第一条回应要不要发邮件。只有作者本人、还没有人回应过时才有值 */
+  mailReply: boolean | null;
   bookmarked: boolean;
   followingAuthor: boolean;
   canCertifiedReply: boolean;
@@ -387,3 +412,5 @@ export const MODERATION_REASONS = [
 export function newRequestId(): string {
   return uuid();
 }
+
+export type Sales = {sales:boolean; modes:Mode[]; closeSeconds:number};

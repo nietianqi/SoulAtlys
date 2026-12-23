@@ -26,6 +26,7 @@ export function setToken(token: string | null) {
     if (getToken()) {
       sessionStorage.removeItem("sa.journalSource");
       sessionStorage.removeItem("sa.journalDraft");
+      sessionStorage.removeItem("sa.matterDraft");
     }
     for (const key of Object.keys(sessionStorage)) {
       if (key.startsWith("sa.quizDraft.") || key.startsWith("sa.quizResult.") || key === "sa.talkPick" || key === "sa.communityCard") sessionStorage.removeItem(key);

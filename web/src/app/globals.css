@@ -321,7 +321,6 @@ button:enabled,summary,select {cursor:pointer}
   .home-lake {height:128px}
   .home-feed {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-inline:14px}
   .home-feed>* {grid-column:1/-1}
-  .home-feed>a[href$="/pause"],.home-feed>a[href*="/tarot/daily"] {grid-column:span 1}
   .home-feed>a[href$="/pause"] {font-size:17px}
   .assessment-view {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .assessment-view>* {grid-column:1/-1;min-width:0}
@@ -382,9 +381,9 @@ button:enabled,summary,select {cursor:pointer}
   .home-greeting {margin-top:20px}
   .home-greeting p {font-size:14px}
 }
-[data-panel=rec]>a:first-child>span:first-child,.home-feed>a[href*="/tarot/daily"]>div:first-child {width:58%;padding:16px 0 16px 18px}
-[data-panel=rec]>a:first-child>span:last-child,.home-feed>a[href*="/tarot/daily"]>div:last-child {width:min(51%,230px)}
-[data-panel=rec]>a:first-child img,.home-feed>a[href*="/tarot/daily"] img {height:100%;object-fit:cover;object-position:left}
+[data-panel=rec]>a:first-child>span:first-child {width:58%;padding:16px 0 16px 18px}
+[data-panel=rec]>a:first-child>span:last-child {width:min(51%,230px)}
+[data-panel=rec]>a:first-child img {height:100%;object-fit:cover;object-position:left}
 @media(max-width:385px) {
   :lang(en) .home-shortcuts {gap:1px;padding-inline:1px}
   :lang(en) #home-mood {font-size:15px}

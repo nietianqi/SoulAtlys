@@ -24,7 +24,14 @@ public class PaymentService {
 
     public enum Result { SUCCEEDED, FAILED }
 
-    public record Notice(String eventId, String orderNo, Result result, int amount, String currency) {}
+    /**
+     * payRef 是渠道的付款凭证编号，以后退款要用。quiet 用在用户自己没付、收款页被关掉的时候：不算付款失败，不发通知。
+     */
+    public record Notice(String eventId, String orderNo, Result result, int amount, String currency, String payRef, boolean quiet) {
+        public Notice(String eventId, String orderNo, Result result, int amount, String currency) {
+            this(eventId, orderNo, result, amount, currency, null, false);
+        }
+    }
 
     private final TalkStore store;
     private final Times times;
@@ -43,30 +50,47 @@ public class PaymentService {
         this.bookings = bookings;
     }
 
+    /** 持卡人向银行提出争议：还没打给服务者的款先冻结，等财务处理 */
+    @Transactional
+    public void disputed(String payRef) {
+        if (payRef.isBlank()) return;
+        var ref = store.db.sql("select order_no from payment_order where channel_pay = :p").param("p", payRef).query(String.class).optional().orElse(null);
+        if (ref == null) return;
+        var b = store.lockBooking(store.order(ref).orElseThrow().bookingId());
+        var now = times.nowUtc();
+        store.db.sql("update payment_order set disputed = true, escalated = true, finance_alerted = false, updated_at = :t where order_no = :n").param("t", now).param("n", ref).update();
+        store.db.sql("update booking set settlement = 'FROZEN', updated_at = :t where id = :id and settlement in ('READY', 'REFUNDING')")
+                .param("t", now).param("id", b.id()).update();
+        log.error("付款被提出争议，转人工处理：订单 {}", ref);
+    }
+
     @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public void onNotice(Notice n) {
         var now = times.nowUtc();
-        long seen = store.db.sql("select count(*) from payment_event where event_id = :e").param("e", n.eventId()).query(Long.class).single();
+        var ref = store.order(n.orderNo()).orElseThrow(() ->
+                com.soulatlys.common.ApiException.notFound("ORDER_NOT_FOUND", "找不到这个订单"));
+        // 金额异常只记录为异常观察，不能消耗正确付款的幂等标识。
+        boolean mismatch = ref.amount() != n.amount() || !"JPY".equals(n.currency());
+        String eventId = mismatch ? "mismatch-" + ref.orderNo() + "-" + n.amount() + "-" + n.currency() : n.eventId();
+        long seen = store.db.sql("select count(*) from payment_event where event_id = :e").param("e", eventId).query(Long.class).single();
         if (seen > 0) return;
         try {
             store.db.sql("""
                             insert into payment_event (event_id, order_no, result, amount, currency, received_at)
                             values (:e, :o, :r, :a, :c, :t)""")
-                    .param("e", n.eventId()).param("o", n.orderNo()).param("r", n.result().name()).param("a", n.amount())
+                    .param("e", eventId).param("o", n.orderNo()).param("r", n.result().name()).param("a", n.amount())
                     .param("c", n.currency()).param("t", now).update();
         } catch (DuplicateKeyException e) {
             return;
         }
 
         // 与取消、结算使用相同锁顺序。另一笔付款可能在等待预约锁时已提交。
-        var ref = store.order(n.orderNo()).orElseThrow(() ->
-                com.soulatlys.common.ApiException.notFound("ORDER_NOT_FOUND", "找不到这个订单"));
         var b = store.lockBooking(ref.bookingId());
         var order = store.lockOrder(n.orderNo());
         now = times.nowUtc();
-        if (order.amount() != n.amount() || !"JPY".equals(n.currency())) {
+        if (mismatch) {
             // 金额不符：暂停发放并告警，转财务查单
-            store.db.sql("update payment_order set escalated = true, updated_at = :t where id = :id").param("t", now).param("id", order.id()).update();
+            store.db.sql("update payment_order set escalated = true, finance_alerted = false, updated_at = :t where id = :id").param("t", now).param("id", order.id()).update();
             log.warn("支付通知金额或币种不符，暂停发放：订单 {}，通知 {} {}", order.orderNo(), n.amount(), n.currency());
             return;
         }
@@ -86,14 +110,14 @@ public class PaymentService {
                     if (store.releaseSlot(b.slotId(), b.id())) waitlist.onSlotFreed(b.slotId());
                 }
             }
-            notifications.send(b.userId(), "PAYMENT_FAILED", Map.of("code", b.code(), "until", Times.iso(b.lockUntil())),
+            if (!n.quiet()) notifications.send(b.userId(), "PAYMENT_FAILED", Map.of("code", b.code(), "until", Times.iso(b.lockUntil())),
                     "/talk/bookings/" + b.code() + "/result", true);
             return;
         }
 
         if ("PAID".equals(order.status())) return;
-        store.db.sql("update payment_order set status = 'PAID', paid_at = :t, updated_at = :t where id = :id")
-                .param("t", now).param("id", order.id()).update();
+        store.db.sql("update payment_order set status = 'PAID', paid_at = :t, updated_at = :t, channel_pay = :p where id = :id")
+                .param("t", now).param("p", n.payRef()).param("id", order.id()).update();
 
         if (!current) {
             // 被取代的旧付款后来到账：全额退回，不动预约，也不替换正在确认或已生效的付款

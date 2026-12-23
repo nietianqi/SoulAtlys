@@ -54,6 +54,9 @@ public class DemoData {
         tx.executeWithoutResult(s -> {
             var staff = user("staff@soulatlys.test", "staff", "zh-Hans");
             staff.setRoles("MODERATOR,SUPPORT");
+            var finance = user("finance@soulatlys.test", "finance", "zh-Hans");
+            finance.setRoles("FINANCE");
+            users.save(finance);
             users.save(staff);
             for (var d : demos()) seedProvider(d);
             seedCommunity();

@@ -1,4 +1,6 @@
 "use client";
+import { Apply } from "@/components/talk/Operations";
+import { usePrivateVisit } from "@/lib/hooks";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -28,7 +30,9 @@ type Tab = "bookings" | "slots" | "settlements";
 export default function WorkPage() {
   const { t, href, locale } = useI18n();
   const { user, ready } = useSession();
-  const me = useApi<WorkMe>(user ? "/work/me" : null, locale);
+  const visit=usePrivateVisit();
+  const scope=[user?.id,visit].join("-");
+  const me = useApi<WorkMe>(ready && user ? "/work/me" : null, locale,scope);
   const [tab, setTab] = useState<Tab>("bookings");
 
   return (
@@ -40,7 +44,7 @@ export default function WorkPage() {
             {t.login.submit}
           </Link>
         )}
-        {me.error && <Notice tone="danger">{me.error.status === 403 ? t.work.notProvider : errorText(t, me.error)}</Notice>}
+        {me.error?.code==="NOT_PROVIDER" ? <Apply key={scope}/> : me.error && <Notice tone="danger">{errorText(t, me.error)}</Notice>}
         {me.data && (
           <>
             <section className="glass flex items-center gap-3 rounded-[22px] p-4">

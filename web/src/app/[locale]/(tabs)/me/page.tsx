@@ -1,4 +1,5 @@
 "use client";
+import { operations } from "@/i18n/operations";
 import { growth } from "@/i18n/growth";
 import { discovery } from "@/i18n/discovery";
 import { passwordCopy } from "@/i18n/password";
@@ -24,8 +25,8 @@ export default function MePage() {
   // 生命灵数勾选“记住生日”时保存的生日，本人可在这里删除（PRD F13）
   const birthday = useApi<{ birthday: string | null }>(user ? "/me/birthday" : null);
   // 服务者和运营人员才显示工作台、运营后台入口（接口对其他人返回 403）
-  const work = useApi<unknown>(user && features.services ? "/work/me" : null);
-  const ops = useApi<unknown>(user && features.services ? "/ops/me" : null);
+  const work = useApi<unknown>(user && features.services ? "/work/me" : null,locale,String(user?.id));
+  const ops = useApi<unknown>(user && features.services ? "/ops/me" : null,locale,String(user?.id));
   // 密码入口放在账号卡片里：放进下面的列表时，手机上第一屏正好被底部导航挡住
   const password = useApi<{ set: boolean }>(user ? "/auth/password" : null);
   const words = passwordCopy[locale];
@@ -45,11 +46,11 @@ export default function MePage() {
   const rows: { icon: IconName; label: string; path: string }[] = [
     { icon: "book", label: t.me.journal, path: "/journal" },
     { icon: "calendar", label: t.mood.title, path: "/journal/calendar" },
-    { icon: "bookmark", label: t.me.quizzes, path: "/explore#assess" },
+    { icon: "bookmark", label: t.me.quizzes, path: "/portrait" },
     ...(features.services ? [{ icon: "calendar" as const, label: t.me.bookings, path: "/bookings" }] : []),
     ...(user ? [{ icon: "bell" as const, label: t.me.notifications, path: "/notifications" }] : []),
     ...(features.community ? [{ icon: "people" as const, label: t.me.community, path: "/community/me" }] : []),
-    ...(work.data ? [{ icon: "briefcase" as const, label: t.me.work, path: "/work" }] : []),
+    ...(work.data || work.error?.code==="NOT_PROVIDER" ? [{ icon: "briefcase" as const, label: work.data?t.me.work:operations[locale].apply, path: "/work" }] : []),
     ...(features.membership ? [{ icon: "sparkle" as const, label: growth[locale].title, path: "/growth" }] : []),
     ...(features.readerPilot ? [{ icon: "cards" as const, label: discovery[locale].reader, path: "/reader" }] : []),
     ...(ops.data ? [{ icon: "check" as const, label: t.me.ops, path: "/ops" }] : []),

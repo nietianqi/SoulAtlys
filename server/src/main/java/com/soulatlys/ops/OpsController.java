@@ -5,9 +5,12 @@ import com.soulatlys.auth.Viewer;
 import com.soulatlys.common.ApiException;
 import com.soulatlys.common.Features;
 import com.soulatlys.community.Boards;
+import com.soulatlys.community.CommunityAlertService;
 import com.soulatlys.community.ContentCheck;
 import com.soulatlys.community.ModerationService;
+import com.soulatlys.community.WaitingService;
 import com.soulatlys.talk.NoShowService;
+import com.soulatlys.talk.SafetyAlertService;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -24,7 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 运营后台的最小版本（PRD F12）：版主处理社区待审与举报，客服处理缺席待核。按角色授权，独立入口。
+ * 运营后台的最小版本（PRD F12）：版主处理社区待审与举报，客服处理会谈和社区的危机提醒、缺席待核，两者都能看久等没人回应的帖子。按角色授权，独立入口。
  * 首版未做：工单中心、内容编辑、服务者管理、经营设置和第二人复核。
  */
 @RestController
@@ -39,17 +42,28 @@ public class OpsController {
 
     public record Finding(NoShowService.Finding finding) {}
 
-    public record Roles(boolean moderator, boolean support) {}
+    public record Roles(boolean moderator, boolean support, boolean finance) {}
+
+    public record Handled(SafetyAlertService.Result result, long lastId) {}
+
+    public record CommunityHandled(CommunityAlertService.Result result) {}
 
     private final AppUserRepository users;
     private final ModerationService moderation;
     private final NoShowService noShows;
+    private final SafetyAlertService alerts;
+    private final CommunityAlertService communityAlerts;
+    private final WaitingService waiting;
     private final Features features;
 
-    public OpsController(AppUserRepository users, ModerationService moderation, NoShowService noShows, Features features) {
+    public OpsController(AppUserRepository users, ModerationService moderation, NoShowService noShows, SafetyAlertService alerts,
+                         CommunityAlertService communityAlerts, WaitingService waiting, Features features) {
         this.users = users;
         this.moderation = moderation;
         this.noShows = noShows;
+        this.alerts = alerts;
+        this.communityAlerts = communityAlerts;
+        this.waiting = waiting;
         this.features = features;
     }
 
@@ -57,8 +71,8 @@ public class OpsController {
     public Roles me(Viewer viewer) {
         long userId = viewer.requireUser();
         var u = users.findById(userId).orElseThrow(ApiException::unauthorized);
-        if (!u.hasRole("MODERATOR") && !u.hasRole("SUPPORT")) throw forbidden();
-        return new Roles(u.hasRole("MODERATOR"), u.hasRole("SUPPORT"));
+        if (!u.hasRole("MODERATOR") && !u.hasRole("SUPPORT") && !u.hasRole("FINANCE")) throw forbidden();
+        return new Roles(u.hasRole("MODERATOR"), u.hasRole("SUPPORT"), u.hasRole("FINANCE"));
     }
 
     @GetMapping("/community")
@@ -104,6 +118,48 @@ public class OpsController {
         boolean uphold = choose(d, "UPHOLD", "DISMISS");
         moderation.decideReport(actor, id, uphold, reason(d, uphold));
         return ResponseEntity.noContent().build();
+    }
+
+    /** 会谈里出现危机信号、还没处理的。不含聊天内容 */
+    @GetMapping("/alerts")
+    public List<SafetyAlertService.Alert> alerts(Viewer viewer) {
+        features.requireServices();
+        require(viewer, "SUPPORT");
+        return alerts.pending();
+    }
+
+    @PostMapping("/alerts/{code}")
+    public ResponseEntity<Void> handled(Viewer viewer, @PathVariable String code, @RequestBody Handled h) {
+        long actor = require(viewer, "SUPPORT");
+        if (h.result() == null) throw invalidAction();
+        alerts.handle(actor, code, h.result(), h.lastId());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** 社区里命中风险词、还没处理的帖子和评论。带原文，作者删掉的不带 */
+    @GetMapping("/community/alerts")
+    public List<CommunityAlertService.Alert> communityAlerts(Viewer viewer) {
+        features.requireCommunity();
+        require(viewer, "SUPPORT");
+        return communityAlerts.pending();
+    }
+
+    @PostMapping("/community/alerts/{id}")
+    public ResponseEntity<Void> communityHandled(Viewer viewer, @PathVariable long id, @RequestBody CommunityHandled h) {
+        features.requireCommunity();
+        long actor = require(viewer, "SUPPORT");
+        if (h.result() == null) throw invalidAction();
+        communityAlerts.handle(actor, id, h.result());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** 还没有人回应的求助帖和树洞，等得最久的在前。版主和客服都能看 */
+    @GetMapping("/community/waiting")
+    public List<WaitingService.Waiting> waiting(Viewer viewer, @RequestParam(required = false) String lang) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        if (!users.findById(userId).map(u -> u.hasRole("MODERATOR") || u.hasRole("SUPPORT")).orElse(false)) throw forbidden();
+        return waiting.list(lang);
     }
 
     @GetMapping("/no-shows")

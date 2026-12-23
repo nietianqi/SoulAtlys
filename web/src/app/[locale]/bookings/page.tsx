@@ -63,7 +63,7 @@ export default function BookingsPage() {
         <ul className="flex flex-col gap-3">
           {list.map((b) => (
             <li key={b.code}>
-              <Link href={href(b.status === "LOCKED" ? `/talk/book/${b.code}` : `/talk/bookings/${b.code}`)} className="glass flex items-center gap-3 rounded-[22px] p-4">
+              <Link href={href(b.status === "LOCKED" ? `/talk/book/${b.code}` : b.status === "CONFIRMING" ? `/talk/bookings/${b.code}/result` : `/talk/bookings/${b.code}`)} className="glass flex items-center gap-3 rounded-[22px] p-4">
                 <Glyph text={b.provider.glyph} size={44} />
                 <span className="flex flex-1 flex-col gap-0.5">
                   <span className="flex items-center gap-2">

@@ -4,15 +4,16 @@ import { useSession } from "@/lib/session";
 import { pause } from "@/i18n/pause";
 
 import { care } from "@/i18n/care";
-import { SmallStep } from "@/components/SmallStep";
+import { AfterTalk } from "@/components/talk/AfterTalk";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { payment } from "@/i18n/payment";
+import { useEffect, useState } from "react";
 import { TopBar } from "@/components/shell/TopBar";
 import { Glyph, Notice, SectionTitle } from "@/components/ui";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api, ApiError } from "@/lib/api";
-import { scratch, useApi, usePrivateVisit } from "@/lib/hooks";
+import { useApi, usePrivateVisit } from "@/lib/hooks";
 import { errorText, formatClock, formatSlot, yen, type Booking, type ChangeOptions } from "@/lib/talk";
 
 /** 预约详情（PRD F10）：进入会谈室、给对方的一句话、取消或改期、结束后的有效时长和退款 */
@@ -28,6 +29,13 @@ function PrivateBooking() {
   const { t, href, locale } = useI18n();
   const booking = useApi<Booking>(`/talk/bookings/${code}`, locale);
   const b = booking.data;
+  const pending=b?.order?.pendingRefund;
+  const refresh=booking.reload;
+  useEffect(()=>{
+    if (!pending || booking.loading || booking.error) return;
+    const timer=setTimeout(refresh,8000);
+    return ()=>clearTimeout(timer);
+  },[pending,refresh,booking.loading,booking.error]);
   const changeable = b?.status === "BOOKED";
   const change = useApi<ChangeOptions>(changeable ? `/talk/bookings/${code}/change` : null, locale);
   const [err, setErr] = useState<string | null>(null);
@@ -100,6 +108,8 @@ function PrivateBooking() {
               {b.order && b.order.refunded > 0 && ` · ${fmt(t.bookings.refunded, { n: yen(b.order.refunded, locale) })}`}
             </Notice>
           )}
+          {b.status==="CONFIRMING" && <Link className="btn-primary" href={href(`/talk/bookings/${code}/result`)}>{t.payResult.confirming} ›</Link>}
+          {b.order?.refundFailed ? <Notice tone="danger">{payment[locale].review}</Notice> : pending ? <Notice>{payment[locale].refund} · ¥{yen(pending,locale)}</Notice> : null}
           {b.status === "CANCELLED" && b.order && b.order.refunded > 0 && <Notice>{fmt(t.bookings.refunded, { n: yen(b.order.refunded, locale) })}</Notice>}
           {b.referral && (
             <div className="glass flex items-center gap-3 rounded-[20px] px-4 py-3 text-[14px]">
@@ -126,25 +136,7 @@ function PrivateBooking() {
             />
           )}
           {b.canReview && (
-            <section className="glass flex flex-col gap-3 rounded-[22px] p-4">
-              <SectionTitle>{c.fit}</SectionTitle>
-              <p className="text-sm text-muted">{c.internal}</p>
-              <div className="grid grid-cols-3 gap-2">
-                {(["GOOD", "NEUTRAL", "MISMATCH"] as const).map(fit => (
-                  <button key={fit} disabled={booking.loading} aria-pressed={b.fit === fit}
-                    className="glass min-h-12 rounded-2xl px-1 text-sm aria-pressed:ring-2 aria-pressed:ring-tab"
-                    onClick={() => act(() => api(`/talk/bookings/${code}/fit`, { method: "PUT", body: { fit } }))}>{c[fit]}</button>
-                ))}
-              </div>
-              {b.fit && <p role="status" className="text-xs text-muted">{c.sent}</p>}
-              <SmallStep area={b.direction} />
-              {b.fit !== "MISMATCH" && (
-                <Link className="btn-ghost glass" href={href(`/talk/p/${b.provider.id}`)} onClick={() =>
-                  scratch.set("talkPick", { providerId: b.provider.id, lang: b.lang, direction: b.direction, mode: b.mode, source: "DIRECT" })}>{c.same}</Link>
-              )}
-              <Link className="btn-ghost glass" href={href(`/talk?kind=${b.kind}&lang=${b.lang}&mode=${b.mode}&direction=${b.direction ?? ""}&exclude=${b.provider.id}`)}>{c.other}</Link>
-              <Link className="min-h-11 content-center text-center text-sm text-muted" href={href("/bookings")}>{c.later}</Link>
-            </section>
+            <AfterTalk booking={b} update={booking.setData} />
           )}
 
           {changeable && change.data && (

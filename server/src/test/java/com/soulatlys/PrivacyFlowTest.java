@@ -374,6 +374,9 @@ class PrivacyFlowTest {
         send(me, put("/api/moods/" + times.today()), "{\"mood\":3,\"note\":\"吃了好吃的\"}");
 
         saveToday(me);
+        send(me, post("/api/work/application"), """
+                {"kind":"COUNSELOR","name":"测试","languages":["ja"],"modes":["VIDEO"],"directions":["LOVE"],"introLang":"ja",
+                 "intro":"紹介文","limits":"対応範囲","qualification":"公認心理師","issuer":"発行元","revision":0}""").andExpect(status().isOk());
         String body = "{\"reauth\":\"%s\",\"scopes\":[\"RECORDS\",\"MOODS\"]}";
         send(me, post("/api/privacy/exports"), body.formatted("nope"))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("REAUTH_REQUIRED"));
@@ -391,6 +394,8 @@ class PrivacyFlowTest {
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         JsonNode data = json.readTree(file);
         assertThat(data.at("/account/email").asString()).isEqualTo(me.email());
+        assertThat(data.at("/account/providerApplication/intro").asString()).isEqualTo("紹介文");
+        assertThat(data.at("/account/providerApplication").has("reviewedBy")).isFalse();
         assertThat(data.at("/records/0/feeling").asString()).isEqualTo("有点委屈");
         assertThat(data.at("/records/0/nextStep").asString()).isEqualTo("周一先问清楚");
         assertThat(data.at("/recordActions/0/kind").asString()).isEqualTo("STEP");
@@ -457,6 +462,7 @@ class PrivacyFlowTest {
         String booking = book(new Viewer(userId, null));
         send(me, put("/api/talk/bookings/" + booking + "/share"), "{\"text\":\"最近工作压力大\",\"version\":0}").andExpect(status().isOk());
         mvc.perform(get("/api/privacy").header("Authorization", me.bearer())).andExpect(jsonPath("$.shares[0].bookingCode").value(booking));
+        db.sql("insert into booking_followup (booking_id, user_id, ask_on, outcome) select id, user_id, date '2027-01-10', 'HARDER' from booking where code = :c").param("c", booking).update();
 
         mvc.perform(get("/api/privacy/closure").header("Authorization", me.bearer()))
                 .andExpect(jsonPath("$.openItems[0].type").value("BOOKING"))
@@ -467,6 +473,7 @@ class PrivacyFlowTest {
                 .get("ticket").asString();
         // 预约和付款记录隔离保留，会谈分享立即撤回
         assertThat(count("select count(*) from booking where user_id = " + userId)).isEqualTo(1);
+        assertThat(count("select count(*) from booking_followup where user_id = " + userId)).isZero();
         assertThat(db.sql("select share_revoked from booking where code = :c").param("c", booking).query(Boolean.class).single()).isTrue();
 
         var staff = login();

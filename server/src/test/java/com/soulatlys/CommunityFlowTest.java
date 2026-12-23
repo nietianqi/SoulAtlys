@@ -12,6 +12,7 @@ import com.soulatlys.auth.AppUserRepository;
 import com.soulatlys.auth.Viewer;
 import com.soulatlys.common.Features;
 import com.soulatlys.common.Times;
+import com.soulatlys.community.CommunityAlertService;
 import com.soulatlys.community.CommunityService;
 import com.soulatlys.community.CommunityService.NewCard;
 import com.soulatlys.community.CommunityService.NewComment;
@@ -20,8 +21,10 @@ import com.soulatlys.community.CommunityService.Profile;
 import com.soulatlys.community.CommunityService.Settings;
 import com.soulatlys.community.ContentCheck;
 import com.soulatlys.community.ModerationService;
+import com.soulatlys.community.WaitingService;
 import com.soulatlys.config.AppConfig.AppProperties;
 import com.soulatlys.content.Lang;
+import com.soulatlys.ops.OpsController;
 import com.soulatlys.quiz.QuizService;
 import com.soulatlys.talk.ProviderService;
 import com.soulatlys.talk.ProviderService.NewProvider;
@@ -30,13 +33,17 @@ import com.soulatlys.talk.ServiceRules.Mode;
 import com.soulatlys.tarot.TarotService;
 import java.time.Duration;
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -48,10 +55,13 @@ import tools.jackson.databind.json.JsonMapper;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestClock.Config.class)
+@ExtendWith(OutputCaptureExtension.class)
 class CommunityFlowTest {
 
     @Autowired CommunityService community;
     @Autowired ModerationService moderation;
+    @Autowired WaitingService waitingPosts;
+    @Autowired OpsController ops;
     @Autowired QuizService quizzes;
     @Autowired TarotService tarot;
     @Autowired ProviderService providers;
@@ -148,7 +158,7 @@ class CommunityFlowTest {
         assertThat(err(() -> community.detail(reader, id, Lang.ZH_HANS))).isEqualTo("POST_GONE");
         assertThat(err(() -> community.detail(author, id, Lang.ZH_HANS))).isEqualTo("POST_GONE");
         assertThat(err(() -> community.comment(reader, id, new NewComment("还在吗", null, false)))).isEqualTo("POST_GONE");
-        assertThat(community.list(reader, "recommended", null, null, null, 0)).extracting(CommunityService.PostCard::id).doesNotContain(id);
+        assertThat(community.list(reader, "recommended", null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).doesNotContain(id);
     }
 
     @Test
@@ -248,7 +258,7 @@ class CommunityFlowTest {
         long postOfA = community.create(a, help("最近工作压力好大，下班只想躺着"), Lang.ZH_HANS).id();
         long postOfB = community.create(b, help("周末去镰仓走了走，心情好多了"), Lang.ZH_HANS).id();
         community.block(b, community.profile(a).nickname(), true);
-        assertThat(community.list(b, "recommended", null, null, null, 0)).extracting(CommunityService.PostCard::id).doesNotContain(postOfA);
+        assertThat(community.list(b, "recommended", null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).doesNotContain(postOfA);
         assertThat(err(() -> community.detail(b, postOfA, Lang.ZH_HANS))).isEqualTo("POST_GONE");
         assertThat(err(() -> community.comment(a, postOfB, new NewComment("真好", null, false)))).isEqualTo("BLOCKED");
     }
@@ -344,15 +354,15 @@ class CommunityFlowTest {
         // 作者自己可以补充
         assertThat(community.comment(author, id, new NewComment("写出来好多了", null, false)).status()).isEqualTo("VISIBLE");
 
-        community.settings(author, id, new Settings(null, "REPLIES"));
+        community.settings(author, id, new Settings(null, "REPLIES", null));
         assertThat(community.detail(reader, id, Lang.ZH_HANS).canReply()).isTrue();
         assertThat(community.comment(reader, id, new NewComment("辛苦了，先好好休息", null, false)).status()).isEqualTo("VISIBLE");
         // 只有树洞有回应方式
         long help = community.create(author, help("刚来日本，周末一个人有点难熬"), Lang.ZH_HANS).id();
-        assertThat(err(() -> community.settings(author, help, new Settings(null, "REACTIONS")))).isEqualTo("REPLY_MODE_INVALID");
+        assertThat(err(() -> community.settings(author, help, new Settings(null, "REACTIONS", null)))).isEqualTo("REPLY_MODE_INVALID");
         // 树洞要选心情
         var noMood = new NewPost(UUID.randomUUID().toString(), "JAPAN_LIFE", "HOLE", null, "zh-Hans", "", "有点累", List.of(), null,
-                null, "REPLIES", false, null, "PUBLIC");
+                null, "REPLIES", false, null, "PUBLIC", null);
         assertThat(err(() -> community.create(author, noMood, Lang.ZH_HANS))).isEqualTo("MOOD_REQUIRED");
     }
 
@@ -374,14 +384,14 @@ class CommunityFlowTest {
         assertThat(err(() -> community.react(author, id, "HUG"))).isEqualTo("SELF");
 
         community.react(reader, id, "COMPANY");
-        community.settings(author, id, new Settings(true, null));
+        community.settings(author, id, new Settings(true, null, null));
         var seen = community.detail(reader, id, Lang.ZH_HANS);
         assertThat(seen.reactions()).isNull();
         assertThat(seen.myReaction()).isEqualTo("COMPANY");
-        assertThat(community.list(reader, "recommended", null, null, null, 0)).filteredOn(c -> c.id() == id)
+        assertThat(community.list(reader, "recommended", null, null, null, 0, Lang.ZH_HANS)).filteredOn(c -> c.id() == id)
                 .singleElement().satisfies(c -> assertThat(c.reactions()).isNull());
         assertThat(community.detail(author, id, Lang.ZH_HANS).reactions()).containsEntry("COMPANY", 1);
-        community.settings(author, id, new Settings(false, null));
+        community.settings(author, id, new Settings(false, null, null));
         assertThat(community.detail(reader, id, Lang.ZH_HANS).reactions()).containsEntry("COMPANY", 1);
     }
 
@@ -393,7 +403,7 @@ class CommunityFlowTest {
         for (int i = 0; i < 3; i++) community.react(member(), older, "UNDERSTAND");
         var reader = member();
         // T07-11：共鸣多的帖子不会排前，也不算有效回应
-        var ids = community.list(reader, "recommended", null, null, null, 0).stream().map(CommunityService.PostCard::id).toList();
+        var ids = community.list(reader, "recommended", null, null, null, 0, Lang.ZH_HANS).stream().map(CommunityService.PostCard::id).toList();
         assertThat(ids.indexOf(newer)).isLessThan(ids.indexOf(older));
         assertThat(waiting(reader)).contains(older);
         assertThat(community.detail(reader, older, Lang.ZH_HANS).replies()).isZero();
@@ -431,9 +441,9 @@ class CommunityFlowTest {
         assertThat(view.comments()).filteredOn(CommunityService.CommentView::byAuthor)
                 .hasSize(2).allSatisfy(c -> assertThat(c.anonName()).isEqualTo(view.anonName()));
         assertThat(json.writeValueAsString(view)).doesNotContain(nickname);
-        assertThat(json.writeValueAsString(community.list(reader, "holes", null, null, null, 0))).doesNotContain(nickname);
+        assertThat(json.writeValueAsString(community.list(reader, "holes", null, null, null, 0, Lang.ZH_HANS))).doesNotContain(nickname);
         // 关注作者也不会在“关注”里看到匿名树洞
-        assertThat(community.list(reader, "following", null, null, null, 0)).extracting(CommunityService.PostCard::id).doesNotContain(id);
+        assertThat(community.list(reader, "following", null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).doesNotContain(id);
 
         // 版主后台仍能看到账号
         long flagged = community.create(author, hole("想找人聊聊，可以加我 LINE: hole123", "REPLIES", true, "PUBLIC"), Lang.ZH_HANS).id();
@@ -457,7 +467,7 @@ class CommunityFlowTest {
         long stays = community.create(author, hole("今天被领导说了几句，不过说开了。", "REPLIES", false, "PUBLIC"), Lang.ZH_HANS).id();
         clock.reset();
         // T07-13：第 25 小时起列表、直接链接对他人不可见，作者仍可查看和删除
-        var holes = community.list(reader, "holes", null, null, null, 0).stream().map(CommunityService.PostCard::id).toList();
+        var holes = community.list(reader, "holes", null, null, null, 0, Lang.ZH_HANS).stream().map(CommunityService.PostCard::id).toList();
         assertThat(holes).doesNotContain(id);
         assertThat(err(() -> community.detail(reader, id, Lang.ZH_HANS))).isEqualTo("POST_GONE");
         assertThat(err(() -> community.react(reader, id, "HUG"))).isEqualTo("POST_GONE");
@@ -487,8 +497,230 @@ class CommunityFlowTest {
         assertThat(risky.crisis()).isTrue();
         assertThat(err(() -> community.detail(reader, risky.id(), Lang.ZH_HANS))).isEqualTo("POST_GONE");
         // 深夜树洞只在树洞分栏出现
-        assertThat(community.list(reader, "recommended", null, null, null, 0)).extracting(CommunityService.PostCard::id).doesNotContain(calm.id());
-        assertThat(community.list(reader, "holes", null, null, null, 0)).extracting(CommunityService.PostCard::id).contains(calm.id());
+        assertThat(community.list(reader, "recommended", null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).doesNotContain(calm.id());
+        assertThat(community.list(reader, "holes", null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).contains(calm.id());
+    }
+
+    // ---------- 有人接住：等你回应的顺序、第一条回应的邮件、有帮助的感谢、久等提醒、危机提醒 ----------
+
+    @Test
+    void waitingListPutsTheReadersLanguageFirstThenTheLongestWait() {
+        var author = member();
+        var reader = member();
+        long recent = publishedAgo(author, help("合租的室友总把碗留到第二天"), Duration.ofHours(2));
+        long oldest = publishedAgo(author, help("新公司的午休总是一个人吃饭"), Duration.ofHours(9));
+        long openHole = publishedAgo(author, hole("今天又把话咽回去了", "REPLIES", true, "PUBLIC"), Duration.ofHours(5));
+        long quietHole = publishedAgo(author, hole("只是想写下来", "REACTIONS", true, "PUBLIC"), Duration.ofHours(6));
+        long japanese = publishedAgo(author, newPost(UUID.randomUUID().toString(), "JAPAN_LIFE", "HELP", "ADVICE", "ja", "相談したいです",
+                "引っ越してから友だちができません", List.of("LIFE_CHANGE"), null), Duration.ofHours(20));
+        long stale = publishedAgo(author, help("很久以前问过的一件小事"), Duration.ofDays(20));
+        var mine = List.of(recent, oldest, openHole, quietHole, japanese, stale);
+
+        // 先是读者的语言，再按等得最久；愿意收回应的树洞也在里面；超过 14 天的放最后，不会一直占着最前面
+        assertThat(waiting(reader, Lang.ZH_HANS)).filteredOn(mine::contains).containsExactly(oldest, openHole, recent, japanese, stale);
+        assertThat(waiting(reader, Lang.JA)).filteredOn(mine::contains).containsExactly(japanese, oldest, openHole, recent, stale);
+        assertThat(waiting(author, Lang.ZH_HANS)).doesNotContainAnyElementsOf(mine);
+
+        // 深夜树洞愿意收回应也不出现在这里，但值班的人看得到
+        atTokyo(23);
+        long night = community.create(author, hole("睡不着，想有人说句话", "REPLIES", true, "PUBLIC"), Lang.ZH_HANS).id();
+        assertThat(waiting(reader, Lang.ZH_HANS)).doesNotContain(night);
+        assertThat(waitingPosts.list("zh-Hans")).extracting(WaitingService.Waiting::id).contains(night, oldest).doesNotContain(quietHole, japanese);
+    }
+
+    @Test
+    void deletingOnlyReplyRestoresWaitingAndMailPreference() {
+        var author = member();
+        var helper = member();
+        long id = community.create(author, mailed(help("第一次一个人过年，有点不知道怎么安排")), Lang.ZH_HANS).id();
+        var first = community.comment(helper, id, new NewComment("可以试试附近的活动", null, false));
+        db.sql("update post set nudged_at=published_at where id=:id").param("id",id).update();
+        community.deleteComment(helper, first.id());
+        assertThat(community.detail(author,id,Lang.ZH_HANS).mailReply()).isTrue();
+        assertThat(db.sql("select count(*) from post where id=:id and answered_at is null and nudged_at is null")
+                .param("id",id).query(Long.class).single()).isOne();
+    }
+
+    @Test
+    void onlyTheFirstReplyIsMailedAndOnlyWhenTheAuthorAskedForIt(CapturedOutput output) {
+        var author = member();
+        var helper = member();
+        long id = community.create(author, mailed(help("第一次一个人过年，有点不知道怎么安排")), Lang.ZH_HANS).id();
+        assertThat(community.detail(author, id, Lang.ZH_HANS).mailReply()).isTrue();
+        assertThat(community.detail(helper, id, Lang.ZH_HANS).mailReply()).isNull();
+        community.comment(author, id, new NewComment("补充：我在名古屋", null, false));
+        // 待审的回应还没公开，不算第一条
+        var held = community.comment(member(), id, new NewComment("加我 LINE: abc123 慢慢聊", null, false));
+        assertThat(held.status()).isEqualTo("PENDING");
+        assertThat(mails(output, id)).isZero();
+
+        var first = community.comment(helper, id, new NewComment("我去年也是，后来约了同事一起做饭", null, false));
+        assertThat(mails(output, id)).isEqualTo(1);
+        // 收到第一条以后，这个选项不再显示；之后的回应只发站内
+        assertThat(community.detail(author, id, Lang.ZH_HANS).mailReply()).isNull();
+        var second = community.comment(member(), id, new NewComment("附近的神社初詣也很热闹", null, false));
+        assertThat(notes(author, "COMMUNITY_REPLY")).hasSize(2);
+        assertThat(mails(output, id)).isEqualTo(1);
+
+        // 公开的回应都被下架后重新等第一条；这时待审的那条通过了，也算第一条
+        long mod = moderator().userId();
+        moderation.decideComment(mod, first.id(), false, "SPAM");
+        moderation.decideComment(mod, second.id(), false, "SPAM");
+        assertThat(community.detail(author, id, Lang.ZH_HANS).mailReply()).isTrue();
+        moderation.decideComment(mod, held.id(), true, null);
+        assertThat(mails(output, id)).isEqualTo(2);
+
+        // 没选就不发；关掉站内提醒但单独选了邮件的，照发
+        long plain = community.create(author, help("想问问大家怎么跟房东开口"), Lang.ZH_HANS).id();
+        community.comment(helper, plain, new NewComment("我一般先发一条短信约时间", null, false));
+        assertThat(mails(output, plain)).isZero();
+        var quiet = member();
+        community.saveProfile(quiet, new Profile("用户" + quiet.userId(), "moon", false));
+        long chosen = community.create(quiet, help("新搬的地方谁都不认识"), Lang.ZH_HANS).id();
+        community.settings(quiet, chosen, new Settings(null, null, true));
+        community.comment(helper, chosen, new NewComment("可以看看区役所的活动表", null, false));
+        community.comment(member(), chosen, new NewComment("图书馆也常有小活动", null, false));
+        assertThat(mails(output, chosen)).isEqualTo(1);
+        assertThat(notes(quiet, "COMMUNITY_REPLY")).hasSize(1);
+    }
+
+    @Test
+    void theHelperHearsOnceThatTheReplyHelped() {
+        var author = member();
+        var helper = member();
+        long id = community.create(author, help("一直拖着没去看牙，怎么开始"), Lang.ZH_HANS).id();
+        long reply = community.comment(helper, id, new NewComment("我是先把电话存好，第二天才打的", null, false)).id();
+        community.helpful(author, reply, true);
+        community.helpful(author, reply, false);
+        community.helpful(author, reply, true);
+        assertThat(notes(helper, "COMMUNITY_HELPFUL")).hasSize(1).allSatisfy(p -> assertThat(p).doesNotContain("电话", "看牙"));
+        // 关掉站内提醒的人不发，之后打开也不补发
+        var quiet = member();
+        community.saveProfile(quiet, new Profile("用户" + quiet.userId(), "moon", false));
+        long other = community.comment(quiet, id, new NewComment("挑离家近的，去一次就不怕了", null, false)).id();
+        community.helpful(author, other, true);
+        assertThat(notes(quiet, "COMMUNITY_HELPFUL")).isEmpty();
+    }
+
+    @Test
+    void staffAreRemindedOnceInTheDaytimeAboutPostsWaitingTwelveHours() {
+        var staff = support();
+        var author = member();
+        atTokyo(23);
+        long alone = community.create(author, help("换季总是睡不好，白天也没精神"), Lang.ZH_HANS).id();
+        long answered = community.create(author, help("想把房间收拾一下，不知道从哪开始"), Lang.ZH_HANS).id();
+        community.comment(member(), answered, new NewComment("从桌面开始，十分钟就停", null, false));
+        long quiet = community.create(author, hole("随便写写", "REACTIONS", true, "PUBLIC"), Lang.ZH_HANS).id();
+        clock.advance(Duration.ofHours(11));
+        waitingPosts.remind();
+        assertThat(nudged(alone)).isFalse();
+        clock.advance(Duration.ofMinutes(61));
+        int before = notes(staff, "OPS_NO_REPLY").size();
+        assertThat(waitingPosts.remind()).isPositive();
+        assertThat(nudged(alone)).isTrue();
+        assertThat(nudged(answered)).isFalse();
+        assertThat(nudged(quiet)).isFalse();
+        assertThat(waitingPosts.remind()).isZero();
+        assertThat(notes(staff, "OPS_NO_REPLY")).hasSize(before + 1).allSatisfy(p -> assertThat(p).doesNotContain("换季"));
+
+        // 夜里满 12 小时的，等到早上 9 点再提醒
+        long noon = community.create(author, help("午休时突然很想家，下午还有会"), Lang.ZH_HANS).id();
+        clock.advance(Duration.ofHours(12));
+        assertThat(waitingPosts.remind()).isZero();
+        clock.advance(Duration.ofHours(10));
+        waitingPosts.remind();
+        assertThat(nudged(noon)).isTrue();
+    }
+
+    @Test
+    void crisisWordsInPostsAndCommentsReachTheStaffOnDuty() {
+        var staff = support();
+        var author = member();
+        var other = member();
+        atTokyo(14);
+        var post = community.create(author, help("最近真的不想活了，谁也没说过"), Lang.ZH_HANS);
+        assertThat(post.status()).isEqualTo("PUBLISHED");
+        assertThat(post.crisis()).isTrue();
+        assertThat(notes(staff, "OPS_COMMUNITY_ALERT")).containsExactly("{}");
+        // 评论照常公开，写的人马上看到求助资源；同一帖里还没处理时不重复通知
+        var said = community.comment(other, post.id(), new NewComment("我也有过想死的时候，后来给热线打了电话", null, false));
+        assertThat(said.crisis()).isTrue();
+        assertThat(said.status()).isEqualTo("VISIBLE");
+        assertThat(community.comment(other, post.id(), new NewComment("你愿意说说最近发生了什么吗", null, false)).crisis()).isFalse();
+        assertThat(community.detail(author, post.id(), Lang.ZH_HANS).comments()).noneMatch(CommunityService.CommentView::crisis);
+        assertThat(notes(staff, "OPS_COMMUNITY_ALERT")).hasSize(1);
+        assertThat(notes(author, "OPS_COMMUNITY_ALERT")).isEmpty();
+
+        assertThat(err(() -> ops.communityAlerts(moderator()))).isEqualTo("FORBIDDEN");
+        assertThat(err(() -> ops.communityAlerts(author))).isEqualTo("FORBIDDEN");
+        var seen = alertsOf(staff, post.id());
+        var rows = seen;
+        assertThat(rows).hasSize(2).allMatch(CommunityAlertService.Alert::open);
+        assertThat(rows.getFirst().commentId()).isNull();
+        assertThat(rows.getFirst().text()).contains("不想活");
+        assertThat(rows.getLast().commentId()).isEqualTo(said.id());
+
+        // 看过列表之后作者又改了一次：先前看到的那条处理掉，新出现的还在
+        community.edit(author, post.id(), new CommunityService.Edit("想听听大家的经验", "今晚更难受了，还是不想活", List.of("LIFE_CHANGE")));
+        var handled = new OpsController.CommunityHandled(CommunityAlertService.Result.REPLIED);
+        ops.communityHandled(staff, rows.getFirst().id(), handled);
+        assertThat(err(() -> ops.communityHandled(staff, seen.getFirst().id(), handled))).isEqualTo("ALERT_HANDLED");
+        rows = alertsOf(staff, post.id());
+        assertThat(rows).hasSize(2).anyMatch(a -> a.commentId() == null && a.text().contains("今晚更难受了"));
+        // 作者删掉以后，后台只留下有过这件事，不再显示文字
+        community.delete(author, post.id());
+        assertThat(alertsOf(staff, post.id())).filteredOn(a -> a.commentId() == null).hasSize(1)
+                .allMatch(a -> a.text() == null && a.title().isEmpty() && !a.open());
+        for (var a : alertsOf(staff, post.id())) ops.communityHandled(staff, a.id(), handled);
+
+        // 处理完以后再出现，重新通知。深夜的先不公开，值班的人仍看得到原文
+        atTokyo(23);
+        var night = community.create(author, hole("不想活了，好累", "REACTIONS", true, "PUBLIC"), Lang.ZH_HANS);
+        assertThat(night.status()).isEqualTo("PENDING");
+        assertThat(notes(staff, "OPS_COMMUNITY_ALERT")).hasSize(2);
+        assertThat(alertsOf(staff, night.id())).singleElement().satisfies(a -> {
+            assertThat(a.open()).isFalse();
+            assertThat(a.text()).contains("好累");
+        });
+    }
+
+    private List<CommunityAlertService.Alert> alertsOf(Viewer staff, long postId) {
+        return ops.communityAlerts(staff).stream().filter(a -> a.postId() == postId).toList();
+    }
+
+    private boolean nudged(long postId) {
+        return db.sql("select count(*) from post where id = :p and nudged_at is not null").param("p", postId).query(Long.class).single() == 1;
+    }
+
+    private List<String> notes(Viewer v, String kind) {
+        return db.sql("select params from notification where user_id = :u and kind = :k").param("u", v.userId()).param("k", kind)
+                .query(String.class).list();
+    }
+
+    /** 测试里没有配置邮箱，要寄的邮件只记一行日志 */
+    private static int mails(CapturedOutput output, long postId) {
+        return output.getAll().split("COMMUNITY_REPLY \\{postId=" + postId + "}", -1).length - 1;
+    }
+
+    private static NewPost mailed(NewPost p) {
+        return new NewPost(p.requestId(), p.board(), p.kind(), p.want(), p.lang(), p.title(), p.body(), p.tags(), p.card(), p.mood(),
+                p.replyMode(), p.anonymous(), p.anonName(), p.visibility(), true);
+    }
+
+    private long publishedAgo(Viewer author, NewPost p, Duration ago) {
+        clock.freeze();
+        atTokyo(12);
+        long id = community.create(author, p, Lang.ZH_HANS).id();
+        clock.reset();
+        db.sql("update post set published_at = :t where id = :id").param("t", times.nowUtc().minus(ago)).param("id", id).update();
+        return id;
+    }
+
+    private Viewer support() {
+        var u = users.save(new AppUser("duty" + UUID.randomUUID().toString().substring(0, 8) + "@test.example", "duty", "zh-Hans", times.nowUtc()));
+        u.setRoles("SUPPORT");
+        users.save(u);
+        return new Viewer(u.getId(), null);
     }
 
     private void decide(String bearer, long postId, String body, String code) throws Exception {
@@ -498,24 +730,38 @@ class CommunityFlowTest {
     }
 
     private List<Long> waiting(Viewer v) {
-        return community.list(v, "waiting", null, null, null, 0).stream().map(CommunityService.PostCard::id).toList();
+        return waiting(v, Lang.ZH_HANS);
+    }
+
+    /** 逐页取完：等得久的在前，刚发的可能在后面几页 */
+    private List<Long> waiting(Viewer v, Lang lang) {
+        var all = new ArrayList<Long>();
+        for (int page = 0; ; page++) {
+            var ids = community.list(v, "waiting", null, null, null, page, lang).stream().map(CommunityService.PostCard::id).toList();
+            all.addAll(ids);
+            if (ids.size() < 20) return all;
+        }
     }
 
     private static NewPost newPost(String requestId, String board, String kind, String want, String lang, String title, String body,
                                    List<String> tags, NewCard card) {
-        return new NewPost(requestId, board, kind, want, lang, title, body, tags, card, null, null, false, null, null);
+        return new NewPost(requestId, board, kind, want, lang, title, body, tags, card, null, null, false, null, null, false);
     }
 
     private static NewPost hole(String body, String replyMode, boolean anonymous, String visibility) {
         return new NewPost(UUID.randomUUID().toString(), "JAPAN_LIFE", "HOLE", null, "zh-Hans", "", body, List.of(), null,
-                "SAD", replyMode, anonymous, null, visibility);
+                "SAD", replyMode, anonymous, null, visibility, false);
     }
 
-    /** 把冻结的时钟拨到东京时间最近一次（已经过去的）23 点 */
     private void atTokyo23() {
+        atTokyo(23);
+    }
+
+    /** 把冻结的时钟拨到东京时间最近一次（已经过去的）几点 */
+    private void atTokyo(int hour) {
         clock.freeze();
         var tokyo = ZonedDateTime.now(clock).withZoneSameInstant(Times.TOKYO);
-        var target = tokyo.withHour(23).withMinute(0).withSecond(0).withNano(0);
+        var target = tokyo.withHour(hour).withMinute(0).withSecond(0).withNano(0);
         if (target.isAfter(tokyo)) target = target.minusDays(1);
         clock.advance(Duration.between(tokyo, target));
     }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { KeepPrompt, useKeep } from "@/components/matter/Keep";
 import { stars } from "@/i18n/stars";
 import { useI18n } from "@/i18n/provider";
 import { api, ApiError } from "@/lib/api";
@@ -15,6 +16,7 @@ export function SaveCard({ draw }: { draw: DailyCard }) {
   const s = stars[locale];
   const month = useApi<TarotMonth>(user ? "/tarot/calendar" : null, locale);
   const [status, setStatus] = useState<"idle" | "busy" | "saved" | "stale" | "failed">("idle");
+  const keep = useKeep();
   const saved = status === "saved" || month.data?.days.some(d => d.date === draw.date && d.code === draw.card.code);
   async function save() {
     setStatus("busy");
@@ -26,6 +28,13 @@ export function SaveCard({ draw }: { draw: DailyCard }) {
     }
   }
   if (!ready) return null;
+  // 第一次登录后看牌时问一次；选“都记下”连同今天这张一起收进牌历
+  if (user && keep.asked === false && !saved && !month.loading) {
+    return <KeepPrompt onChoose={async (on) => {
+      if (on) await save();
+      await keep.set(on);
+    }} />;
+  }
   return (
     <section className="flex w-full flex-col gap-2 text-center">
       {!user ? <Link href={href("/login")} onClick={() => scratch.set("returnTo", "/tarot/daily/result")} className="btn-ghost glass">{s.signin}</Link>

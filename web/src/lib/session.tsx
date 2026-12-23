@@ -2,12 +2,14 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, getToken, setToken } from "./api";
+import { guestResults, keepResults } from "./guestQuiz";
 import type { User } from "./types";
 
 type Session = {
   user: User | null;
   ready: boolean;
-  signIn: (token: string, user: User) => void;
+  /** 会先把这次浏览里做完的测评存进账号，存完才算登录好 */
+  signIn: (token: string, user: User) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -40,8 +42,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signIn = useCallback((token: string, next: User) => {
+  const signIn = useCallback(async (token: string, next: User) => {
+    // 换凭证时会清空标签页里的测评结果，所以要先取出来
+    const done = getToken() ? [] : guestResults();
     setToken(token);
+    await keepResults(done);
     setReady(true);
     setUser(next);
   }, []);

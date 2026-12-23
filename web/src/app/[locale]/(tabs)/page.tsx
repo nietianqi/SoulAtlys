@@ -5,18 +5,17 @@ import Link from "next/link";
 import { StarField } from "@/components/art/StarField";
 import { ThemedArt, type ArtName } from "@/components/art/ThemedArt";
 import { Icon } from "@/components/icons";
-import { PendingCard, TodayMood } from "@/components/journal/HomeCards";
+import { TodayMood } from "@/components/journal/HomeCards";
+import { Entrances, LookBack } from "@/components/matter/HomeAsk";
 import { fmt, useI18n } from "@/i18n/provider";
 import { tokyoHour, useApi, useBrowserValue } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { features } from "@/lib/stage";
 import { formatSlot, type Booking, type PostCard } from "@/lib/talk";
-import type { DailyCard } from "@/lib/types";
 
 export default function HomePage() {
   const { t, href, locale } = useI18n();
   const { user } = useSession();
-  const daily = useApi<DailyCard>("/tarot/daily", locale);
   const upcoming = useApi<Booking | undefined>(user && features.services ? "/talk/bookings/upcoming" : null, locale);
   // 回顾提醒从 M1 起就有，所以登录后都显示通知入口
   const unread = useApi<number>(user ? "/notifications/unread" : null, locale);
@@ -36,7 +35,6 @@ export default function HomePage() {
               ? t.home.evening
               : t.home.night;
 
-  const drawn = Boolean(daily.data);
   const shortcuts: { label: string; sub: string; art: ArtName; path: string }[] = [
     { label: t.home.tarot, sub: t.home.tarotSub, art: "icon-tarot", path: "/explore#tarot" },
     { label: t.home.assess, sub: t.home.assessSub, art: "icon-assess", path: "/explore#assess" },
@@ -115,12 +113,13 @@ export default function HomePage() {
             <span className="text-[13px] font-semibold text-tab">{upcoming.data.canEnter ? t.bookings.enter : t.bookings.status[upcoming.data.status]}</span>
           </Link>
         )}
+        <Entrances />
+        <LookBack />
         <Link href={href("/journal/new")} className="glass-strong flex min-h-14 items-center gap-3 rounded-full px-5 text-[16px]">
           <Icon name="pen" size={20} />
           <span className="flex-1">{t.home.write}</span>
           <Icon name="lock" size={16} className="text-soft" />
         </Link>
-        <PendingCard />
 
         {features.services ? (
           <nav aria-label={t.tabs.explore} className="home-shortcuts grid grid-cols-4 gap-2">
@@ -151,19 +150,6 @@ export default function HomePage() {
           <Icon name="chevronRight" size={18}/>
         </Link>
 
-        <Link href={href(drawn ? "/tarot/daily/result" : "/tarot/daily")} className="glass relative flex min-h-[150px] overflow-hidden rounded-[28px]">
-          <div className="relative z-10 flex flex-col justify-center gap-4 pl-6">
-            <h2 className="serif text-[26px] font-bold tracking-wide">{t.home.daily}</h2>
-            <span className="glass-strong flex min-h-10 w-fit items-center gap-1 rounded-full px-4 text-[15px] font-medium">
-              {drawn ? t.home.viewToday : t.home.draw}
-              <Icon name="chevronRight" size={16} />
-            </span>
-          </div>
-          <div className="absolute -right-1 bottom-0 top-0 flex w-[230px] items-center">
-            <ThemedArt name="banner-cards" width={230} height={151} className="feather-left h-auto w-full" />
-          </div>
-        </Link>
-
         {features.services ? (
           <Link href={href("/bookings")} className="glass flex min-h-16 items-center gap-3 rounded-[22px] px-5">
             <Icon name="calendar" size={22} />
@@ -183,7 +169,7 @@ export default function HomePage() {
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between px-1">
               <h2 className="serif text-[18px] font-semibold">{t.home.waiting}</h2>
-              <Link href={href("/community")} className="flex min-h-10 items-center text-[13px] text-muted">
+              <Link href={href("/community?tab=waiting")} aria-label={t.home.waiting} className="flex min-h-10 items-center text-[13px] text-muted">
                 <Icon name="chevronRight" size={18} />
               </Link>
             </div>
@@ -191,9 +177,9 @@ export default function HomePage() {
               {waiting.data.slice(0, 3).map((p) => (
                 <li key={p.id}>
                   <Link href={href(`/community/p/${p.id}`)} className="glass flex flex-col gap-0.5 rounded-[18px] px-4 py-3">
-                    <span className="text-[15px] font-medium">{p.title}</span>
+                    <span className="line-clamp-2 text-[15px] font-medium">{p.title || p.excerpt}</span>
                     <span className="text-[12px] text-soft">
-                      {t.directions[p.board]} · {t.langs[p.lang]} · {t.community.noReply}
+                      {[p.want ? t.community.wants[p.want] : t.community.kinds[p.kind], t.directions[p.board], t.langs[p.lang], t.community.noReply].join(" · ")}
                     </span>
                   </Link>
                 </li>

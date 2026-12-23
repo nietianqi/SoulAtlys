@@ -49,8 +49,8 @@ public class CommunityController {
     @GetMapping("/posts")
     public List<CommunityService.PostCard> list(Viewer viewer, @RequestParam(defaultValue = "recommended") String tab,
                                                 @RequestParam(required = false) String board, @RequestParam(required = false) String lang,
-                                                @RequestParam(required = false) String tag, @RequestParam(defaultValue = "0") int page) {
-        return community.list(viewer, tab, board, lang, tag, page);
+                                                @RequestParam(required = false) String tag, @RequestParam(defaultValue = "0") int page, Lang uiLang) {
+        return community.list(viewer, tab, board, lang, tag, page, uiLang);
     }
 
     @GetMapping("/posts/{id}")

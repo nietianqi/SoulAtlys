@@ -105,7 +105,7 @@ function Session({ quiz, owner }: { quiz: QuizDetail; owner: number | null }) {
       const result = await api<QuizResult>("/quizzes/"+quiz.slug+"/attempts", {
         method:"POST", body:{ answers, version:quiz.version, attemptKey }, locale,
       });
-      scratch.set("quizResult."+quiz.slug, result.saved ? { saved:true, attemptId:result.attemptId } : result);
+      scratch.set("quizResult."+quiz.slug, result.saved ? { saved:true, attemptId:result.attemptId } : { ...result, answers });
       scratch.remove(key);
       router.replace(intro+"/result");
     } catch (e) {

@@ -20,7 +20,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
-/** 发登录验证码。填了 SMTP 账号（如 Gmail）就用 SMTP，否则用 Resend。 */
+/** 发登录验证码和用户约好的提醒。填了 SMTP 账号（如 Gmail）就用 SMTP，否则用 Resend。 */
 @Component
 public class LoginCodeSender {
     private static final Logger log = LoggerFactory.getLogger(LoginCodeSender.class);
@@ -86,6 +86,14 @@ public class LoginCodeSender {
             case KO -> "10분간 유효합니다. 누구에게도 알려주지 마세요. 직접 요청하지 않았다면 무시하세요.";
         };
         String text = subject+"\n\n"+code+"\n\n"+note;
+        deliver(email,subject,text);
+    }
+
+    /** 能不能真的寄出邮件。演示环境不寄 */
+    public boolean ready() { return !props.exposeDevCode() && configured(); }
+
+    /** 发一封纯文字邮件，发不出去时抛出异常。收件人只能是账号自己的邮箱 */
+    public void deliver(String email, String subject, String text) {
         if (smtp!=null) sendBySmtp(email,subject,text);
         else sendByResend(email,subject,text);
     }
@@ -100,11 +108,11 @@ public class LoginCodeSender {
             helper.setText(text);
             smtp.send(message);
         } catch (MailAuthenticationException ex) {
-            log.warn("验证码没有发出：邮箱服务器不接受 SMTP_USERNAME 或 SMTP_PASSWORD。Gmail 要填应用专用密码，不是登录密码");
+            log.warn("邮件没有发出：邮箱服务器不接受 SMTP_USERNAME 或 SMTP_PASSWORD。Gmail 要填应用专用密码，不是登录密码");
             throw unavailable();
         } catch (Exception ex) {
             // 异常内容可能带收件人地址，只记类型
-            log.warn("验证码没有发出：{}", org.springframework.core.NestedExceptionUtils.getMostSpecificCause(ex).getClass().getSimpleName());
+            log.warn("邮件没有发出：{}", org.springframework.core.NestedExceptionUtils.getMostSpecificCause(ex).getClass().getSimpleName());
             throw unavailable();
         }
     }
@@ -120,7 +128,7 @@ public class LoginCodeSender {
             var body=json.readTree(result.body());
             if(result.statusCode()/100!=2 || body.path("id").asString("").isBlank()) {
                 // 只记状态和错误名（如 401 validation_error），说明文字里可能带邮箱地址
-                log.warn("验证码没有发出：Resend 返回 {} {}", result.statusCode(), body.path("name").asString(""));
+                log.warn("邮件没有发出：Resend 返回 {} {}", result.statusCode(), body.path("name").asString(""));
                 throw unavailable();
             }
         } catch (InterruptedException ex) {
@@ -129,7 +137,7 @@ public class LoginCodeSender {
         } catch (ApiException ex) {
             throw ex;
         } catch (Exception ex) {
-            log.warn("验证码没有发出：连不上 Resend 或返回内容无法读取（{}）", ex.getClass().getSimpleName());
+            log.warn("邮件没有发出：连不上 Resend 或返回内容无法读取（{}）", ex.getClass().getSimpleName());
             throw unavailable();
         }
     }

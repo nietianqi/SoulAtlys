@@ -6,12 +6,14 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { ThemedArt } from "@/components/art/ThemedArt";
-import { scratch, useBrowserValue } from "@/lib/hooks";
+import { scratch, useApi, useBrowserValue } from "@/lib/hooks";
 import { draftKey } from "@/lib/quizDraft";
 import { quizFlow } from "@/i18n/quizFlow";
 import { assess } from "@/i18n/assess";
 import { fmt, useI18n } from "@/i18n/provider";
-import type { QuizSummary } from "@/lib/types";
+import { portrait } from "@/i18n/portrait";
+import { useSession } from "@/lib/session";
+import type { Portrait, QuizSummary } from "@/lib/types";
 
 const icons = ["user","heart","lifebuoy","cloud","home","people","briefcase","sparkle","calendar","hash","compass","wheel"] as const;
 const colors = ["#818cf8","#f472b6","#2dd4bf","#60a5fa","#fb923c","#a78bfa"];
@@ -24,6 +26,9 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
   const {locale,href,t}=useI18n();
   const c=assess[locale];
   const multi=patterns[locale];
+  const {user}=useSession();
+  const mine=useApi<Portrait>(user?"/portrait":null,locale,String(user?.id)).data;
+  const taken=new Set(mine?.areas.flatMap(a=>a.quizzes.filter(q=>q.latest).map(q=>q.slug)));
   const [active,activate]=useState<number|null>(null);
   const [group,setGroup]=useState(-1);
   const [query,setQuery]=useState("");
@@ -65,6 +70,14 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
         </button>
       </div>
     </div>
+    <Link href={href("/portrait")} className="glass-strong flex min-h-16 items-center gap-3 rounded-[22px] px-4 py-3">
+      <Icon name="user" size={22} className="shrink-0 text-tab"/>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <b className="text-[15px]">{portrait[locale].title}</b>
+        <span className="text-[13px] leading-5 text-muted">{!user?portrait[locale].guest:mine?fmt(portrait[locale].seen,{n:mine.seen,total:mine.total}):""}</span>
+      </span>
+      <Icon name="chevronRight" size={16} className="shrink-0"/>
+    </Link>
     {quizzes.map(q=><ResumeLink key={q.slug} quiz={q}/>)}
     <input type="search" aria-label={c.search} value={query} onChange={e=>setQuery(e.target.value)} placeholder={c.search} className="glass min-h-12 w-full rounded-2xl px-4 text-base placeholder:text-muted"/>
     <section>
@@ -93,7 +106,7 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
       <span className="serif grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--chip-on)] text-xl text-tab">{q.glyph}</span>
       <span className="flex flex-1 flex-col gap-1">
         <small className="text-tab">{q.kind==="SCALE"?multi.mode:c.quiz} · {q.topic}</small><b>{q.title}</b>
-        <small className="text-muted">{fmt(t.common.questions,{n:q.questionCount})} · {fmt(t.common.minutes,{n:q.minutes})} · {t.common.free}</small>
+        <small className="text-muted">{fmt(t.common.questions,{n:q.questionCount})} · {fmt(t.common.minutes,{n:q.minutes})} · {t.common.free}{taken.has(q.slug)&&<span className="text-tab"> · {portrait[locale].done}</span>}</small>
       </span><Icon name="chevronRight" size={16}/>
     </Link>)}
     {sets.map(s=><button key={s.group} onClick={()=>activate(s.group)} className="glass flex items-center gap-3 rounded-[22px] p-4 text-left">

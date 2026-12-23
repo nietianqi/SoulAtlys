@@ -5,8 +5,9 @@ import java.util.Locale;
 import org.springframework.stereotype.Service;
 
 /**
- * 危机词提示（PRD F13）。这只是最基础的兜底：命中时前端显示求助资源，不做诊断、不阻止保存、不通知任何人。
- * 词表需由心理专业人员复核并定期更新；M2 起由人工值守流程接手。
+ * 危机词提示（PRD F13）。这只是最基础的兜底：命中时前端显示求助资源，不做诊断、不阻止保存。
+ * 私密心事命中时不通知任何人；会谈和社区里命中时，另由各自的危机提醒通知值班客服。
+ * 词表需由心理专业人员复核并定期更新。
  */
 @Service
 public class SafetyService {

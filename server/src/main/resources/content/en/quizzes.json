@@ -10,6 +10,7 @@
     "glyph": "C",
     "open": true,
     "intro": "Everyday moments about keeping in touch and waiting. See what you tend to do when you feel unsure in a relationship.",
+    "adds": "Whether you ask, set a time to talk or wait when a relationship feels uncertain",
     "reviewer": null,
     "behaviors": [
       {
@@ -349,6 +350,7 @@
     "glyph": "B",
     "open": true,
     "intro": "Moments about requests and saying no, mostly at work, with friends and with family. See how you tend to respond when you're asked for something difficult.",
+    "adds": "How you answer when people ask things of you, and when you say yes too soon",
     "reviewer": null,
     "behaviors": [
       {
@@ -688,6 +690,7 @@
     "glyph": "R",
     "open": true,
     "intro": "Everyday moments of life in Japan, from days off to long holidays. See how you tend to settle yourself.",
+    "adds": "Whether you explore, keep a routine or stay with the familiar in Japan",
     "reviewer": null,
     "behaviors": [
       {
@@ -1027,6 +1030,7 @@
     "glyph": "O",
     "open": true,
     "intro": "Moments when you hear an opinion, or guess at one. See what you tend to do first.",
+    "adds": "What you do first when someone comments on you: ask, check your own standards or adjust",
     "reviewer": null,
     "behaviors": [
       {
@@ -1366,6 +1370,7 @@
     "glyph": "S",
     "open": true,
     "intro": "Everyday moments when you feel a bit tired or tense. See where the pressure tends to come from. This is self-reflection, not a health check.",
+    "adds": "Whether your stress comes mostly from tasks, people or not knowing what will happen",
     "reviewer": null,
     "behaviors": [
       {
@@ -1705,6 +1710,7 @@
     "glyph": "F",
     "open": true,
     "intro": "Moments with your parents. This only looks at what you do and doesn't judge them. If someone else raised you, answer with them in mind. For adults.",
+    "adds": "How much you tell your parents, and what you decide for yourself",
     "reviewer": null,
     "behaviors": [
       {
@@ -2044,6 +2050,7 @@
     "glyph": "W",
     "open": true,
     "intro": "Moments when things get busy. If you're studying, answer with your studies in mind. See how you tend to spend your energy.",
+    "adds": "Whether you set the order, push through or protect your rest first",
     "reviewer": null,
     "behaviors": [
       {
@@ -2383,6 +2390,7 @@
     "glyph": "5",
     "open": true,
     "intro": "Fifty short statements about how you usually are, across five areas: extraversion, agreeableness, conscientiousness, emotional stability and openness. Go with your first impression.",
+    "adds": "Where you usually fall on five areas, such as extraversion and conscientiousness",
     "reviewer": null,
     "source": "Items come from the 50-item Big-Five Factor Markers in the International Personality Item Pool (IPIP), which is in the public domain. We don't have norms for our users, so you see only where your own answers fall. There are no percentiles and no comparison with other people.",
     "scale": [
@@ -2809,6 +2817,7 @@
     "glyph": "I",
     "open": true,
     "intro": "Forty-eight things you might do at work or in life. See which kinds appeal to you most. Think only about whether you'd like doing them, not whether you're able to or how well they pay.",
+    "adds": "Which of eight kinds of work interest you most",
     "reviewer": null,
     "source": "Items come from the Oregon Vocational Interest Scales (ORVIS) in the International Personality Item Pool (IPIP), which is in the public domain. The full set has 92 items, and we use 6 from each area. This shorter version hasn't been validated, so use it to look for directions. It can't tell you which job you should or shouldn't do.",
     "focus": "HIGH",
@@ -3271,6 +3280,7 @@
     "glyph": "E",
     "open": true,
     "intro": "Forty-five short statements about how you notice and show your feelings, and how they affect you. This isn't an emotional intelligence score or a health check.",
+    "adds": "How you notice and show feelings, and how much they guide your decisions",
     "reviewer": null,
     "source": "Items come from Barchard's (2001) emotion scales in the International Personality Item Pool (IPIP), which is in the public domain. There are seven scales, and we use five of them with 9 items each. We don't have norms for our users, so you see only where your own answers fall. There are no percentiles and no comparison with other people.",
     "scale": [
@@ -3666,6 +3676,7 @@
     "glyph": "A",
     "open": true,
     "intro": "Statements about contact, disagreements and leaning on someone. What people call \"attachment styles\" mostly comes down to these two sides. We describe your tendencies and don't sort you into a type. If you don't have a partner now, think of the person closest to you.",
+    "adds": "How easily you worry in a relationship, and how much distance you like to keep",
     "reviewer": null,
     "source": "Original items. They look at the two sides often studied in attachment research, and none are taken from an existing scale. They haven't been validated yet, so they only describe how you answered this time.",
     "scale": [
@@ -3913,6 +3924,7 @@
     "glyph": "D",
     "open": true,
     "intro": "Statements about disagreements. See whether you more often stand firm, work it out, meet halfway, give way or let it rest. Each has its time. Think of friends, family or coworkers.",
+    "adds": "Whether you stand firm, work it out, give way or let it rest when you disagree",
     "reviewer": null,
     "source": "Original items. They look at five ways of handling conflict that are common in research, and none are taken from an existing scale. They haven't been validated yet, so they only describe how you answered this time.",
     "focus": "HIGH",
@@ -4241,6 +4253,7 @@
     "glyph": "L",
     "open": true,
     "intro": "Statements about where you get stuck when you put things off: fear of doing badly, lack of interest, not knowing where to start, or lack of energy. If you're a student, think of your studies.",
+    "adds": "What usually holds you back when you put things off",
     "reviewer": null,
     "source": "Original items. They look at reasons that are common in research on procrastination, and none are taken from an existing scale. They haven't been validated yet, so they only describe how you answered this time.",
     "focus": "HIGH",

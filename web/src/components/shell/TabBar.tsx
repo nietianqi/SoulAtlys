@@ -20,12 +20,12 @@ const all: Tab[] = [
 
 /** 二级页属于哪个标签。倾诉、社区的二级页路径本来就带前缀，不用列 */
 const sections: Partial<Record<Tab["key"], RegExp>> = {
-  explore: /^\/(tarot|lenormand|lot|answer-book|wheel|zodiac|numerology|match|love|outlook|astro-dice|chart|reader|quiz)(\/|$)/,
-  me: /^\/(journal|bookings|notifications|password|privacy|growth)(\/|$)/,
+  explore: /^\/(ask|tarot|lenormand|lot|answer-book|wheel|zodiac|numerology|match|love|outlook|astro-dice|chart|reader|quiz)(\/|$)/,
+  me: /^\/(portrait|journal|bookings|notifications|password|privacy|growth)(\/|$)/,
 };
 
 /** 正在填写或进行中的页面不显示导航，免得误点离开丢了内容 */
-const focused = /^\/(login|ops|work|journal\/new|community\/new|quiz\/[^/]+\/take|talk\/(book|pay|room)|privacy\/close)(\/|$)/;
+const focused = /^\/(login|ask(?!\/)|ops|work|journal\/new|community\/new|quiz\/[^/]+\/take|talk\/(book|pay|room)|privacy\/close)(\/|$)/;
 
 /** 点下去还没换页时，先把高亮移到点的标签上（样式见 globals.css 的 data-pending） */
 function Pending() {

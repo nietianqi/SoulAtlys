@@ -14,7 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** 主动收藏的牌历。独立于每日限次、社区卡片和私人文字。 */
 @Service
 public class TarotCalendar {
-    public record Day(String date, String code) {}
+    /** echo 是第二天回看时说的有没有共鸣，没回答时为 null */
+    public record Day(String date, String code, Boolean echo) {}
     public record Month(String today, String month, List<Day> days) {}
 
     private final JdbcClient db;
@@ -36,10 +37,11 @@ public class TarotCalendar {
             throw ApiException.badRequest("MONTH_INVALID", "请选择有效的月份");
         }
         var days = db.sql("""
-                select tokyo_date, card_code from tarot_saved
-                where user_id = :id and tokyo_date between :start and :end order by tokyo_date desc
-                """).param("id", id).param("start", month.atDay(1)).param("end", month.atEndOfMonth())
-                .query((rs, n) -> new Day(rs.getDate(1).toLocalDate().toString(), rs.getString(2))).list();
+                select s.tokyo_date, s.card_code, u.echo from tarot_saved s
+                left join daily_usage u on u.subject_key = :subject and u.kind = 'DAILY_TAROT' and u.tokyo_date = s.tokyo_date
+                where s.user_id = :id and s.tokyo_date between :start and :end order by s.tokyo_date desc
+                """).param("id", id).param("subject", Viewer.userKey(id)).param("start", month.atDay(1)).param("end", month.atEndOfMonth())
+                .query((rs, n) -> new Day(rs.getDate(1).toLocalDate().toString(), rs.getString(2), (Boolean) rs.getObject(3))).list();
         return new Month(today.toString(), month.toString(), days);
     }
 
@@ -59,7 +61,18 @@ public class TarotCalendar {
             db.sql("insert into tarot_saved (user_id, tokyo_date, card_code) values (:id, :day, :code)")
                     .param("id", id).param("day", day).param("code", current.card().code()).update();
         }
-        return new Day(current.date(), current.card().code());
+        return new Day(current.date(), current.card().code(), null);
+    }
+
+    /** 选过「以后都记下」的人，抽牌后直接收进牌历。没记成不影响抽牌 */
+    public void keep(Viewer viewer, TarotService.DailyCard drawn) {
+        if (!viewer.loggedIn()) return;
+        boolean wanted = db.sql("select count(*) from app_user where id = :id and keep_readings = true")
+                .param("id", viewer.userId()).query(Long.class).single() == 1;
+        if (!wanted) return;
+        // 两个请求同时到时后到的什么也不改
+        db.sql("insert into tarot_saved (user_id, tokyo_date, card_code) values (:id, :day, :code) on duplicate key update card_code = card_code")
+                .param("id", viewer.userId()).param("day", LocalDate.parse(drawn.date())).param("code", drawn.card().code()).update();
     }
 
     @Transactional

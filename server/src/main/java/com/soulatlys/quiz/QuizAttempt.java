@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 /**
  * 一次测评。登录用户保存每题的选择（用于记录与对比）；
  * 游客保存设备编号、时间、各做法的次数（维度测评是各维度的总分和题数）和反馈，用于完成率、有帮助率等质量指标，不保存逐题答案。
+ * 游客在同一次浏览里登录时，这条记录连同逐题选择转到账号名下（claim）。
  * 这里多存一项，就要同步改页面上的说明（web/src/i18n/care.ts 的 retention，四种语言）。
  */
 @Entity
@@ -61,6 +62,13 @@ public class QuizAttempt {
         this.counts = counts;
         this.attemptKey = attemptKey;
         this.createdAt = now;
+    }
+
+    /** 转到账号名下，不再留设备编号 */
+    public void claim(long userId, String answers) {
+        this.userId = userId;
+        this.clientId = null;
+        this.answers = answers;
     }
 
     public Long getId() {

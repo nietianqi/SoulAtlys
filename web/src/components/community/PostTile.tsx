@@ -32,6 +32,11 @@ export function holeColor(mood: Mood | null, lateNight: boolean) {
   return lateNight || !mood ? nightColor : moodColor[mood];
 }
 
+/** 还在等第一条回应：求助帖，或愿意收回应的树洞 */
+function awaits(p: PostCard): boolean {
+  return p.replies === 0 && (p.kind === "HELP" || p.replyMode === "REPLIES");
+}
+
 /**
  * 社区卡片，参照双列笔记流：上面是文字封面，下面是标题、话题、显示名，右下角是回应数和共鸣数。
  * 共鸣数只是显示，不参与排序；作者隐藏数字时只显示图标。
@@ -50,7 +55,7 @@ export function PostTile({ post: p }: { post: PostCard }) {
         {p.tags.length > 0 && (
           <p className="truncate text-[12px] text-tab">{p.tags.map((g) => `#${(t.tags as Record<string, string>)[g] ?? g}`).join(" ")}</p>
         )}
-        {p.kind === "HELP" && p.replies === 0 && <span className="text-[12px] text-accent">{t.community.noReply}</span>}
+        {awaits(p) && <span className="text-[12px] text-accent">{t.community.noReply}</span>}
         <div className="flex items-center gap-1.5 text-[12px] text-muted">
           <Avatar name={p.avatar} size={18} />
           <span className="min-w-0 flex-1 truncate">{shownName(t, p)}</span>
@@ -114,7 +119,7 @@ function HoleCover({ post: p }: { post: PostCard }) {
 /** 估算卡片高度，按“先放进矮的一列”排成两列，读起来仍大致按时间顺序 */
 function estimate(p: PostCard): number {
   const text = Math.min(p.excerpt.length, p.kind === "HOLE" ? 90 : 60);
-  return 130 + text * 1.3 + (p.title ? 44 : 0) + (p.tags.length ? 16 : 0) + (p.kind === "HELP" && p.replies === 0 ? 16 : 0);
+  return 130 + text * 1.3 + (p.title ? 44 : 0) + (p.tags.length ? 16 : 0) + (awaits(p) ? 16 : 0);
 }
 
 export function Waterfall({ posts }: { posts: PostCard[] }) {

@@ -197,6 +197,32 @@ export type QuizResult = {
   next?: QuizRecommendation | null;
 };
 
+/** 我的画像。traits 是最能说明这次结果的几项：情境测评看 count，维度测评看 position */
+export type PortraitQuiz = {
+  slug: string;
+  title: string;
+  glyph: string;
+  kind: "CHOICE" | "SCALE";
+  questionCount: number;
+  minutes: number;
+  adds: string;
+  open: boolean;
+  latest: {
+    attemptId: number;
+    createdAt: string;
+    times: number;
+    outdated: boolean;
+    observation: string | null;
+    traits: { label: string; count: number; score: number | null; position: string | null }[];
+  } | null;
+};
+export type Portrait = {
+  seen: number;
+  total: number;
+  areas: { area: Topic; direction: string; quizzes: PortraitQuiz[] }[];
+  next: QuizRecommendation | null;
+};
+
 export type QuizHistory = {
   attempts: { id: number; createdAt: string; version: string; counts: BehaviorCount[]; comparable: boolean }[];
   comparison: {
@@ -207,7 +233,7 @@ export type QuizHistory = {
   kind: "CHOICE" | "SCALE";
 };
 
-export type JournalSource = "TAROT" | "ANSWER_BOOK" | "QUIZ" | "LENORMAND" | "ZODIAC" | "NUMEROLOGY" | "WHEEL" | "MATCH" | "LOT" | "ASTRO_DICE" | "SPREAD" | "LOVE_PROMPT" | "OUTLOOK" | "REFLECTION";
+export type JournalSource = "TAROT" | "ANSWER_BOOK" | "QUIZ" | "LENORMAND" | "ZODIAC" | "NUMEROLOGY" | "WHEEL" | "MATCH" | "LOT" | "ASTRO_DICE" | "SPREAD" | "LOVE_PROMPT" | "OUTLOOK" | "REFLECTION" | "TALK";
 
 /** 心事记录（PRD F03）：事实、感受、下一步至少一项。pending 表示写了下一步、还没试过、记录未结束 */
 export type JournalEntry = {
@@ -242,4 +268,4 @@ export type MoodDay = { date: string; mood: number; note: string | null };
 
 /** themes 是四个主题各一句解读，只有 22 张大牌有 */
 export type GuideCard = { card: TarotCard; question: string; themes: Record<ThemeKey, string> | null };
-export type TarotMonth = { today: string; month: string; days: { date: string; code: string }[] };
+export type TarotMonth = { today: string; month: string; days: { date: string; code: string; echo: boolean | null }[] };

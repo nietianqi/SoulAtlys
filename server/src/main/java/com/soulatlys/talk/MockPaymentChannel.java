@@ -16,13 +16,33 @@ public class MockPaymentChannel implements PaymentChannel {
     private static final Logger log = LoggerFactory.getLogger(MockPaymentChannel.class);
 
     @Override
-    public String start(TalkStore.OrderRow order) {
-        return "/talk/pay/sandbox?order=" + order.orderNo();
+    public String name() {
+        return "MOCK";
     }
 
     @Override
-    public boolean refund(TalkStore.OrderRow order, String refundNo, int amount) {
-        log.info("[模拟支付] 退款 {} 日元，订单 {}，退款单 {}", amount, order.orderNo(), refundNo);
+    public boolean local() {
         return true;
+    }
+
+    @Override
+    public Started start(Sale sale) {
+        return new Started(null, "/talk/pay/sandbox?order=" + sale.orderNo());
+    }
+
+    @Override
+    public Look look(TalkStore.OrderRow order) {
+        return Look.of(State.UNKNOWN);
+    }
+
+    @Override
+    public Look close(TalkStore.OrderRow order) {
+        return Look.of(State.UNKNOWN);
+    }
+
+    @Override
+    public RefundLook refund(TalkStore.OrderRow order, TalkStore.RefundRow refund) {
+        log.info("[模拟支付] 退款 {} 日元，订单 {}，退款单 {}", refund.amount(), order.orderNo(), refund.refundNo());
+        return new RefundLook(RefundState.SUCCEEDED, null);
     }
 }

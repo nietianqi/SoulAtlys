@@ -16,7 +16,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 按时间推进的预约状态（每 30 秒一次，可重复执行）：锁过期释放、付款超时转财务查单、会谈前提醒、
- * 开场 10 分钟缺席待核、到点结束并按有效时长退款和计算分账、清理过期的文字倾诉消息。
+ * 开场 10 分钟缺席待核、到点结束并按有效时长退款和计算分账、清理过期的文字倾诉消息、提醒约好回来看看的会谈。
  */
 @Component
 public class SessionClock {
@@ -31,10 +31,11 @@ public class SessionClock {
     private final RoomService rooms;
     private final NotificationService notifications;
     private final BookingService bookings;
+    private final FollowUpService followUps;
     private final boolean enabled;
 
     public SessionClock(TalkStore store, Times times, TransactionTemplate tx, WaitlistService waitlist, RefundService refunds,
-                        RoomService rooms, NotificationService notifications, BookingService bookings, AppProperties props,
+                        RoomService rooms, NotificationService notifications, BookingService bookings, FollowUpService followUps, AppProperties props,
                         @org.springframework.beans.factory.annotation.Value("${app.jobs:true}") boolean jobs) {
         this.store = store;
         this.times = times;
@@ -44,6 +45,7 @@ public class SessionClock {
         this.rooms = rooms;
         this.notifications = notifications;
         this.bookings = bookings;
+        this.followUps = followUps;
         // 测试里关掉定时执行，由测试直接调用 tick() 并控制时间
         this.enabled = jobs && props.stage() >= 2;
     }
@@ -66,6 +68,7 @@ public class SessionClock {
                     .param("t", now.minusDays(ServiceRules.MESSAGE_DAYS)).update();
             waitlist.expire();
         });
+        followUps.sendDue();
     }
 
     private void each(List<BookingRow> rows, java.util.function.Consumer<BookingRow> action) {
@@ -163,15 +166,18 @@ public class SessionClock {
         if (refund > 0 && order.isPresent()) refunds.refund(order.get().orderNo(), refund, reason);
         int refunded = store.paidOrder(b.id()).map(TalkStore.OrderRow::refunded).orElse(0);
         int paid = order.map(TalkStore.OrderRow::amount).orElse(0);
-        // 不得将退款渠道失败、在途或缺少付款凭据的金额分给服务者或平台。
-        // 核对实际到账金额，而非本次调用的返回值（幂等重放时返回 0）。
-        boolean unresolved = order.isEmpty() || refunded < refund;
+        int pending = order.map(o -> refunds.pending(o.id())).orElse(0);
+        // 不得将退款失败或缺少付款凭据的金额分给服务者或平台。退款在途的先算好金额，到账后才转为待结算。
+        // 核对登记的金额，而非本次调用的返回值（幂等重放时返回 0）。
+        boolean unresolved = order.isEmpty() || refunded + pending < refund;
+        if (pending > 0) settlement = "REFUNDING";
+        if (order.map(TalkStore.OrderRow::disputed).orElse(false)) settlement = "FROZEN";
         if (unresolved) {
             settlement = "FROZEN";
             order.ifPresent(o -> store.db.sql("update payment_order set escalated = true, updated_at = :t where id = :id")
                     .param("t", now).param("id", o.id()).update());
         }
-        var split = ServiceRules.split(b.kindEnum(), unresolved ? 0 : paid, refunded);
+        var split = ServiceRules.split(b.kindEnum(), unresolved ? 0 : paid, refunded + pending);
         store.db.sql("""
                         update booking set status = 'COMPLETED', share_text = null, share_revoked = true, effective_minutes = :m, provider_amount = :p, platform_amount = :f,
                         settlement = :s, updated_at = :t where id = :id""")

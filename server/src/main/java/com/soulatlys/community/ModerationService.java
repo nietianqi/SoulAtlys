@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 社区审核（PRD F07 审核状态、F12 社区审核）：按原文语言看待审、修改待审、待审评论、举报和零回复列表。
+ * 社区审核（PRD F07 审核状态、F12 社区审核）：按原文语言看待审、修改待审、待审评论和举报。零回复列表见 WaitingService。
  * 处置及撤销都通知当事人并留下经办记录。申诉通过后恢复合规版本，作者已删除的帖子不恢复。
  * 首版未做：并排展示争议译文、申诉流程和“涉及原处理人的申诉转交他人”。
  */
@@ -29,7 +29,7 @@ public class ModerationService {
                               String excerpt, String createdAt) {}
 
     public record Queue(List<QueuePost> posts, List<QueueRevision> revisions, List<QueueComment> comments,
-                        List<QueueReport> reports, List<QueuePost> zeroReply) {}
+                        List<QueueReport> reports) {}
 
     public enum PostAction { APPROVE, REJECT, SUSPEND, REMOVE, RESTORE }
 
@@ -77,14 +77,7 @@ public class ModerationService {
                     return new QueueReport(rs.getLong(1), rs.getString(2), type, target, postId, rs.getString(5), rs.getString(6),
                             CommunityService.excerpt(text, 80), Times.iso(rs.getObject(7, LocalDateTime.class)));
                 }).list();
-        var zero = db.sql("""
-                        select p.id, p.board, p.lang, p.kind, p.title, p.body, cp.nickname, p.status, p.review_reason as reason, p.published_at as created_at
-                        from post p join community_profile cp on cp.user_id = p.author_id
-                        where p.status = 'PUBLISHED' and p.kind = 'HELP'
-                        and not exists (select 1 from post_comment c where c.post_id = p.id and c.status = 'VISIBLE' and c.author_id <> p.author_id)"""
-                        + langFilter + " order by p.published_at limit 50")
-                .params(lang == null ? Map.of() : Map.of("lang", lang)).query(this::queuePost).list();
-        return new Queue(posts, revisions, comments, reports, zero);
+        return new Queue(posts, revisions, comments, reports);
     }
 
     private QueuePost queuePost(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
@@ -141,8 +134,9 @@ public class ModerationService {
         db.sql("update post_comment set status = :s where id = :id").param("s", approve ? "VISIBLE" : "REMOVED").param("id", commentId).update();
         log(actor, "COMMENT", commentId, approve ? "APPROVE" : "REMOVE", reason);
         if (approve) {
-            community.post(c.postId()).ifPresent(p -> community.notifyReply(p, null, c.authorId()));
+            community.post(c.postId()).ifPresent(p -> community.notifyReply(p, null, c.authorId(), community.claimFirstReply(p, c.authorId())));
         } else {
+            community.reopenIfUnanswered(c.postId());
             notifications.send(c.authorId(), "COMMENT_REMOVED", Map.of("postId", String.valueOf(c.postId()), "reason", reason == null ? "" : reason),
                     "/community/p/" + c.postId(), true);
         }

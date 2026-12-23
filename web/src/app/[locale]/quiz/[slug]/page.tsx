@@ -115,7 +115,7 @@ export default function QuizIntroPage() {
             </Link>
           )}
 
-          <SmallStep area={quiz.area} quick />
+          <SmallStep area={quiz.area} quick quiz={quiz.title} back={`/quiz/${slug}`} />
           <div className="sticky bottom-0 z-10 mt-auto bg-gradient-to-t from-bg via-bg/90 to-transparent pt-5 pb-[max(12px,env(safe-area-inset-bottom))]">
             <Link href={href(`/quiz/${slug}/take`)} className="btn-primary w-full">
               {draft?c.resume:fmt(t.quiz.start, { n: quiz.questionCount })}

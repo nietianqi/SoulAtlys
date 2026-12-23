@@ -51,8 +51,8 @@ function LoginForm(){
     router.replace(href(back && /^\/(?![\/\\])/.test(back)?back:"/me"));
   },[href,router]);
 
-  const complete=useCallback((session:Session)=>{
-    signIn(session.token,session.user);
+  const complete=useCallback(async(session:Session)=>{
+    await signIn(session.token,session.user);
     if(session.offerPassword) setOffer(session.user.email);
     else leave();
   },[leave,signIn]);
@@ -71,7 +71,7 @@ function LoginForm(){
       try{
         const data=await api<Result>("/auth/social/finish",{method:"POST",body:ticket,locale});
         if(!active) return;
-        if(data.session) complete(data.session);
+        if(data.session) await complete(data.session);
         else if(data.linkEmail){setEmail(data.linkEmail);setLink(ticket);agree(true);}
         else notify(copy.failed);
       }catch{if(active) notify(copy.failed);}
@@ -123,10 +123,10 @@ function LoginForm(){
       if(link){
         const result=await api<Result>("/auth/social/finish",{method:"POST",body:{...link,code},locale});
         if(!result.session) throw Error();
-        complete(result.session);
+        await complete(result.session);
       }else{
         const session=await api<Session>("/auth/email/verify",{method:"POST",body:{email:email.trim(),code,acceptTerms:terms,locale},locale});
-        complete(session);
+        await complete(session);
       }
     }catch(e){
       const reason=e instanceof ApiError?e.code:"";
@@ -140,7 +140,7 @@ function LoginForm(){
     if(busy||!password) return;
     wait(true);notify("");
     try{
-      complete(await api<Session>("/auth/password/login",{method:"POST",body:{email:email.trim(),password},locale}));
+      await complete(await api<Session>("/auth/password/login",{method:"POST",body:{email:email.trim(),password},locale}));
     }catch(e){
       const reason=e instanceof ApiError?e.code:"";
       notify(reason==="PASSWORD_WRONG"?words.wrong:reason==="PASSWORD_LOCKED"?words.locked:

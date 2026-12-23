@@ -2,6 +2,7 @@
 import { QuizSteps } from "@/components/QuizReview";
 import { quizFlow } from "@/i18n/quizFlow";
 import { pause } from "@/i18n/pause";
+import { portrait } from "@/i18n/portrait";
 
 import { care } from "@/i18n/care";
 import { SmallStep } from "@/components/SmallStep";
@@ -13,6 +14,7 @@ import { TopBar } from "@/components/shell/TopBar";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api, ApiError } from "@/lib/api";
 import { parse, scratch, useApi, useBrowserValue } from "@/lib/hooks";
+import { keepResults, type GuestQuizResult } from "@/lib/guestQuiz";
 import { useSession } from "@/lib/session";
 import { features } from "@/lib/stage";
 import type { ShareDraft } from "@/lib/talk";
@@ -26,6 +28,8 @@ export default function QuizResultPage() {
   const { user, ready } = useSession();
   const c = care[locale];
   const flow = quizFlow[locale];
+  const mine = portrait[locale];
+  const [keeping, setKeeping] = useState<"idle" | "busy" | "failed">("idle");
   const raw = useBrowserValue(() => scratch.raw(`quizResult.${slug}`));
   const stored = useMemo(() => raw === undefined ? undefined : parse<QuizResult>(raw), [raw]);
   // 登录结果必须重新鉴权。旧缓存、删除、换号或请求失败都不能回退显示历史答案。
@@ -70,6 +74,13 @@ export default function QuizResultPage() {
   const takeTip = (text: string) => {
     setTip(text);
     action.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  };
+
+  // 登录时没连上，结果还留在标签页里，可以在这里补存
+  const keep = async () => {
+    if (keeping === "busy") return;
+    setKeeping("busy");
+    setKeeping(await keepResults([result as GuestQuizResult]) ? "idle" : "failed");
   };
 
   const sendFeedback = async (value: Feedback, reason: FeedbackReason | null = null) => {
@@ -167,12 +178,13 @@ export default function QuizResultPage() {
         {result.source && <p className="text-[13px] leading-6 text-soft"><strong className="font-semibold">{flow.source}</strong> · {result.source}</p>}
         <div ref={action} className="flex flex-col gap-4">
           <p className="text-sm leading-6 text-muted">{flow.suggestion}</p>
-          <SmallStep key={result.attemptId + (tip ?? "")} tip={tip ?? result.tip} />
+          <SmallStep key={result.attemptId + (tip ?? "")} tip={tip ?? result.tip} quiz={result.title} back={`/quiz/${slug}/result`} />
         </div>
-        {result.next && <Link href={href(`/quiz/${result.next.slug}`)} className="glass flex min-h-14 items-center gap-3 rounded-[18px] px-4 py-2 text-[14px]">
+        {result.next && <Link href={href(`/quiz/${result.next.slug}`)} className="glass flex min-h-14 items-center gap-3 rounded-[18px] px-4 py-3 text-[14px]">
           <Icon name="compass" size={18} className="shrink-0 text-tab"/>
-          <span className="flex-1"><small className="block text-muted">{flow.next}</small>
-            {result.next.title} · {fmt(t.common.questions, { n: result.next.questionCount })}</span>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5"><small className="text-muted">{mine.next}</small>
+            <span className="text-[15px] font-semibold">{result.next.title} · {fmt(t.common.questions, { n: result.next.questionCount })}</span>
+            {result.next.note && <span className="text-[13px] leading-5 text-muted">{result.next.note}</span>}</span>
           <Icon name="chevronRight" size={16}/>
         </Link>}
 
@@ -205,14 +217,24 @@ export default function QuizResultPage() {
         )}
 
         {result.saved && user ? (
-          <Link href={href(`/quiz/${slug}/history`)} className="glass flex min-h-13 items-center justify-between rounded-[18px] px-4 text-[14px]">
-            {t.quiz.history}
-            <Icon name="chevronRight" size={16} />
-          </Link>
+          <nav aria-label={mine.title} className="glass flex flex-col divide-y divide-line rounded-[18px] px-4 text-[14px]">
+            {[["/portrait", mine.title], [`/quiz/${slug}/history`, t.quiz.history]].map(([path, label]) => (
+              <Link key={path} href={href(path)} className="flex min-h-13 items-center justify-between">
+                {label}
+                <Icon name="chevronRight" size={16} />
+              </Link>
+            ))}
+          </nav>
+        ) : user ? (
+          <section className="flex flex-col gap-2 rounded-[18px] bg-[var(--chip-on)] px-4 py-3">
+            <p className="text-[13px] leading-6 text-muted">{mine.keepHint}</p>
+            <button type="button" disabled={keeping === "busy"} onClick={keep} className="btn-ghost glass">{mine.keep}</button>
+            {keeping === "failed" && <p role="alert" className="text-[13px] text-danger">{t.common.error}</p>}
+          </section>
         ) : (
           <p className="rounded-[18px] bg-[var(--chip-on)] px-4 py-3 text-[13px] leading-6 text-muted">
             {t.quiz.guestNote}{" "}
-            <Link href={href("/login")} onClick={() => scratch.set("returnTo", `/quiz/${slug}`)} className="text-tab underline">
+            <Link href={href("/login")} onClick={() => scratch.set("returnTo", `/quiz/${slug}/result`)} className="text-tab underline">
               {t.login.submit}
             </Link>
           </p>

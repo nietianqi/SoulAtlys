@@ -197,7 +197,7 @@ public class ContentService {
             if (q.questions() == null || q.questions().isEmpty()) throw new IllegalStateException(at + " 至少要有 1 题");
             if (q.scaled()) validateScale(at, q);
             if (!AREAS.contains(q.area())) throw new IllegalStateException(at + " 的 area 应为七个方向之一：" + AREAS);
-            requireText(at, q.title(), q.direction(), q.topic(), q.glyph(), q.intro());
+            requireText(at, q.title(), q.direction(), q.topic(), q.glyph(), q.intro(), q.adds());
             for (var b : q.behaviors()) requireText(at + " " + b.key(), b.label());
             for (var question : q.questions()) {
                 requireText(at + " " + question.id(), question.prompt());

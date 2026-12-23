@@ -81,7 +81,7 @@ public class ProviderService {
                 .filter(p -> direction == null || p.directionList().contains(direction))
                 .toList();
         var cards = eligible.stream()
-                .map(p -> card(p, store.freeSlots(p.id(), f, t, now).stream().findFirst().map(s -> Times.iso(s.startsAt())).orElse(null)))
+                .map(p -> card(p, store.freeSlots(p, f, t, now).stream().findFirst().map(s -> Times.iso(s.startsAt())).orElse(null)))
                 .filter(c -> c.nextSlot() != null)
                 .sorted(Comparator.comparing(ProviderCard::nextSlot).thenComparingLong(ProviderCard::id))
                 .toList();
@@ -94,7 +94,7 @@ public class ProviderService {
         var p = store.requireProvider(id);
         if (!p.sellable(times.today())) throw ApiException.notFound("PROVIDER_UNAVAILABLE", "这位服务者暂时不可预约");
         var now = times.nowUtc();
-        var slots = store.freeSlots(p.id(), now, now.plusDays(BOOKABLE_DAYS), now).stream()
+        var slots = store.freeSlots(p, now, now.plusDays(BOOKABLE_DAYS), now).stream()
                 .map(s -> new Slot(s.id(), Times.iso(s.startsAt()))).toList();
         var card = card(p, slots.isEmpty() ? null : slots.getFirst().startsAt());
         var bio = pick(Json.stringMap(p.bio()), lang);
@@ -156,13 +156,15 @@ public class ProviderService {
      */
     @Transactional
     public Published publish(long providerId, List<LocalDateTime> starts) {
+        // 同一位服务者并发发布不同起点时，重叠检查也要串行。
+        store.db.sql("select id from provider where id=:p for update").param("p",providerId).query(Long.class).optional();
         var p = store.requireProvider(providerId);
         var now = times.nowUtc();
         int created = 0;
         List<String> skipped = new java.util.ArrayList<>();
         for (var start : starts.stream().sorted().distinct().toList()) {
             var end = start.plusMinutes(p.kindEnum().minutes);
-            if (!start.isAfter(now) || start.isAfter(now.plusDays(60)) || start.getMinute() % 5 != 0
+            if (!p.covers(start) || !start.isAfter(now) || start.isAfter(now.plusDays(60)) || start.getMinute() % 5 != 0
                     || store.overlapping(providerId, start, end) > 0) {
                 skipped.add(Times.iso(start));
                 continue;

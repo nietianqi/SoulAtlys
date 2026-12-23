@@ -5,12 +5,16 @@ import { useState } from "react";
 import { TopBar } from "@/components/shell/TopBar";
 import { TarotCardFace } from "@/components/tarot/TarotCardFace";
 import { Icon } from "@/components/icons";
+import { KeepSwitch } from "@/components/matter/Keep";
+import { MatterRow } from "@/components/matter/parts";
+import { scenes } from "@/i18n/scenes";
 import { stars } from "@/i18n/stars";
 import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { scratch, useApi } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { monthCells, shiftMonth } from "@/lib/records";
+import type { MatterBrief } from "@/lib/matter";
 import type { GuideCard, TarotMonth } from "@/lib/types";
 
 export default function CalendarPage() {
@@ -21,7 +25,7 @@ export default function CalendarPage() {
     <main className="min-h-dvh pb-10">
       <TopBar title={s.calendar} backHref={href("/explore#tarot")} />
       <div className="flex flex-col gap-4 px-4">
-        <p className="px-2 text-center text-xs leading-5 text-muted">{s.private}</p>
+        <p className="px-2 text-center text-xs leading-5 text-muted">{scenes[locale].calendarNote}</p>
         {!ready ? <p>{t.common.loading}</p> : user ? <Calendar key={user.id} /> :
           <Link href={href("/login")} onClick={() => scratch.set("returnTo", "/tarot/calendar")} className="btn-primary">{s.signin}</Link>}
       </div>
@@ -38,10 +42,15 @@ function Calendar() {
   const [failed, setFailed] = useState(false);
   const cal = useApi<TarotMonth>("/tarot/calendar" + (month ? "?month=" + month : ""), locale);
   const guide = useApi<GuideCard[]>("/tarot/guide", locale);
+  const asked = useApi<MatterBrief[]>("/matters", locale);
+  const c = scenes[locale];
   if (cal.loading || guide.loading) return <p role="status">{t.common.loading}</p>;
   if (!cal.data || !guide.data) return <button className="btn-ghost glass" onClick={() => { cal.reload(); guide.reload(); }}>{t.common.retry}</button>;
   const { today, days, month: shown } = cal.data;
-  const focus = days.find(d => d.date === date) ?? days[0];
+  // 点了某一天就只看那一天，没点时显示最近一张
+  const focus = date ? days.find(d => d.date === date) : days[0];
+  const matters = (asked.data ?? []).filter(m => date ? m.date === date : m.date.startsWith(shown));
+  const askedOn = new Set((asked.data ?? []).map(m => m.date));
   const selected = guide.data.find(c => c.card.code === focus?.code);
   const byDate = new Map(days.map(d => [d.date, d.code]));
   const byCode = new Map(guide.data.map(item => [item.card.code, item.card]));
@@ -73,10 +82,11 @@ function Calendar() {
           {monthCells(shown).map((day, i) => {
             if (!day) return <span key={i} />;
             const card = byCode.get(byDate.get(day) ?? "");
-            return card ? <button key={day} aria-label={day + " " + card.name} disabled={busy} aria-pressed={day === focus?.date}
+            const asks = askedOn.has(day);
+            return card || asks ? <button key={day} aria-label={[day, card?.name, asks && c.list].filter(Boolean).join(" ")} disabled={busy} aria-pressed={day === (date || focus?.date)}
               onClick={() => { setDate(day); setFailed(false); }}
               className="flex min-h-12 flex-col items-center justify-center rounded-xl font-semibold text-tab aria-pressed:bg-[var(--chip-on)]">
-              {Number(day.slice(-2))}<span className="serif text-[12px] text-accent">{card.roman}</span>
+              {Number(day.slice(-2))}<span className="serif text-[12px] text-accent">{card?.roman}{asks && "✦"}</span>
             </button> : <span key={day} className="min-h-12 pt-2 opacity-50">{Number(day.slice(-2))}</span>;
           })}
         </div>
@@ -89,6 +99,7 @@ function Calendar() {
             <div className="flex flex-col gap-1">
               <span className="text-xs text-muted">{focus.date} · {t.common.entertainment}</span>
               <h2 className="serif text-lg font-bold">{selected.card.name} · {selected.card.keyword}</h2>
+              {focus.echo != null && <span className="text-xs text-tab">{focus.echo ? c.echoYes : c.echoNo}</span>}
               <p className="text-sm leading-6">{selected.card.meaning}</p>
             </div>
           </div>
@@ -97,8 +108,17 @@ function Calendar() {
             scratch.set("journalSource", { kind: "TAROT", label: focus.date + " · " + selected.card.name, prompt: selected.question })}>{t.result.writeFeeling}</Link>
           <button disabled={busy} className="min-h-11 text-sm text-danger" onClick={remove}>{failed ? t.common.retry : s.remove}</button>
         </section>
-      ) : <p className="px-4 text-center text-sm text-muted">{s.empty}</p>}
-      <Link className="btn-ghost glass" href={href("/tarot/daily")}>{t.draw.title}</Link>
+      ) : matters.length === 0 && <p className="px-4 text-center text-sm text-muted">{s.empty}</p>}
+      <section aria-labelledby="asked" className="flex flex-col gap-2">
+        <h2 id="asked" className="serif px-1 text-lg font-semibold">{c.list}</h2>
+        {asked.data?.length === 0 && <p className="px-1 text-sm leading-6 text-muted">{c.listEmpty}</p>}
+        {matters.map(m => <MatterRow key={m.id} matter={m} />)}
+      </section>
+      <div className="grid grid-cols-2 gap-2.5">
+        <Link className="btn-ghost glass !px-3 text-center" href={href("/tarot/daily")}>{c.today}</Link>
+        <Link className="btn-ghost glass !px-3 text-center" href={href("/ask")}>{c.title}</Link>
+      </div>
+      <KeepSwitch />
     </>
   );
 }

@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * 站内提醒和邮件（PRD 附录 B 通知清单）。首版只用站内提醒和邮件，不发推送。
  * 参数里只放编号、时间、金额和状态，不放心事、帖子正文、会谈主题、测评结果或分享内容。
- * 文案由前端按用户当前的界面语言渲染；邮件按账号语言发送（邮件服务尚未接入，目前写日志）。
+ * 文案由前端按用户当前的界面语言渲染；邮件按账号语言发送，哪些会真的寄出见 ReminderMail，其他的写日志。
  */
 @Service
 public class NotificationService {
@@ -28,8 +28,10 @@ public class NotificationService {
     private final JdbcClient db;
     private final Times times;
     private final AppUserRepository users;
+    private final ReminderMail reminders;
 
-    public NotificationService(JdbcClient db, Times times, AppUserRepository users) {
+    public NotificationService(JdbcClient db, Times times, AppUserRepository users, ReminderMail reminders) {
+        this.reminders = reminders;
         this.db = db;
         this.times = times;
         this.users = users;
@@ -41,8 +43,9 @@ public class NotificationService {
                 .param("u", userId).param("k", kind).param("p", Json.write(params)).param("l", link).param("t", times.nowUtc())
                 .update();
         if (mail) {
-            users.findById(userId).ifPresent(u ->
-                    log.info("[邮件未接入] 发给用户 {}（{}）：{} {}", userId, u.getLocale(), kind, params));
+            users.findById(userId).ifPresent(u -> {
+                if (!reminders.send(u, kind, params, link)) log.info("[邮件未接入] 发给用户 {}（{}）：{} {}", userId, u.getLocale(), kind, params);
+            });
         }
     }
 

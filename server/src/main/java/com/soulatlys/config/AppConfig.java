@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -15,6 +16,22 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @org.springframework.scheduling.annotation.EnableScheduling
 @EnableConfigurationProperties(AppConfig.AppProperties.class)
 public class AppConfig implements WebMvcConfigurer {
+
+    @Bean
+    @org.springframework.context.annotation.Primary
+    ThreadPoolTaskScheduler taskScheduler() {
+        var scheduler = new ThreadPoolTaskScheduler();
+        scheduler.setThreadNamePrefix("app-clock-");
+        return scheduler;
+    }
+
+    // 外部渠道可能耗尽整个请求超时，不占用时段释放和提醒的调度线程。
+    @Bean
+    ThreadPoolTaskScheduler paymentScheduler() {
+        var scheduler = new ThreadPoolTaskScheduler();
+        scheduler.setThreadNamePrefix("payment-sync-");
+        return scheduler;
+    }
 
     private final ViewerArgumentResolver viewerResolver;
     private final LangArgumentResolver langResolver;

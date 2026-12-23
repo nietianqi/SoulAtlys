@@ -14,6 +14,7 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { RelatedQuiz } from "@/components/divination/ResultExits";
 import { TopBar } from "@/components/shell/TopBar";
+import { DailyBridge } from "@/components/matter/DailyBridge";
 import { SaveCard } from "@/components/tarot/SaveCard";
 import { TarotCardBack, TarotCardFace } from "@/components/tarot/TarotCardFace";
 import { FlipCard } from "@/components/divination/fx/FlipCard";
@@ -152,6 +153,7 @@ export default function DailyResultPage() {
               [t.divination.card.act, prompt ? null : data.card.act],
             ]} />
           </section>
+          <DailyBridge card={data.card.code} />
           <SaveCard key={data.date + data.card.code} draw={data} />
           {features.membership && <Growth key={"growth-" + data.card.code} card={data.card.code}/>}
           <CardReflection key={"reflect-" + data.card.code} name={data.card.nameEn} />

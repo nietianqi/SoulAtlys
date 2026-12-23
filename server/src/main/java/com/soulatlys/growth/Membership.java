@@ -4,12 +4,8 @@ import com.soulatlys.auth.Viewer;
 import com.soulatlys.common.*;
 import com.soulatlys.config.AppConfig.AppProperties;
 import com.soulatlys.content.Lang;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.time.*;
 import java.util.*;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -190,20 +186,9 @@ public class Membership {
         return new Redirect(home);
     }
 
-    private boolean verified(String signature,String body) {
-        try {
-            var parts=Arrays.asList(signature.split(","));
-            String ts=parts.stream().filter(x->x.startsWith("t=")).findFirst().orElseThrow().substring(2);
-            if(Math.abs((double)times.nowUtc().toEpochSecond(ZoneOffset.UTC)-Long.parseLong(ts))>300) return false;
-            var mac=Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8),"HmacSHA256"));
-            byte[] expected=mac.doFinal((ts+"."+body).getBytes(StandardCharsets.UTF_8));
-            return parts.stream().filter(x->x.startsWith("v1=")).anyMatch(x->MessageDigest.isEqual(expected,HexFormat.of().parseHex(x.substring(3))));
-        } catch(Exception e){return false;}
-    }
     @PostMapping("/stripe/event")
     public void event(@RequestHeader("Stripe-Signature") String signature,@RequestBody String body) {
-        if(!configured() || !verified(signature,body)) throw ApiException.badRequest("SIGNATURE","签名无效");
+        if(!configured() || !StripeSignature.valid(signature,body,secret,times.nowUtc().toEpochSecond(ZoneOffset.UTC))) throw ApiException.badRequest("SIGNATURE","签名无效");
         String id=json.readTree(body).path("data").path("object").path("customer").asString("");
         db.sql("select user_id from growth_customer where customer_id=:c").param("c",id).query(Long.class).optional().ifPresent(this::sync);
     }

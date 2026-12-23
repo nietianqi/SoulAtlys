@@ -131,7 +131,9 @@ public final class Content {
             /** 维度测评的题目来源和局限，介绍页和结果页都要显示 */
             String source,
             /** HIGH：看哪几项最高（兴趣、常用方式、原因），解读按分数从高到低排。null：看离中点最远的维度，两端都有意义 */
-            String focus) {
+            String focus,
+            /** 做完这一套，「我的画像」里会多看到什么，一句话；推荐下一套时当作理由 */
+            String adds) {
 
         /** 维度测评按同意度计分（每题 1–5 分）；情境测评按做法计次 */
         public boolean scaled() {
@@ -150,7 +152,7 @@ public final class Content {
                 return new Question(q.id(), q.prompt(), List.copyOf(options), q.behavior(), q.reverse());
             }).toList();
             return new QuizDef(slug, title, direction, area, topic, minutes, version, glyph, open, intro, reviewer,
-                    behaviors, list, results, tie, scale, balanced, source, focus);
+                    behaviors, list, results, tie, scale, balanced, source, focus, adds);
         }
 
         public Behavior behavior(String key) {

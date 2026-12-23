@@ -64,6 +64,23 @@ public class QuizController {
         return quizzes.history(slug, viewer, lang);
     }
 
+    /** 一次浏览里最多做完全部测评，给一点余量 */
+    public record ClaimRequest(@NotNull @jakarta.validation.constraints.Size(max = 40) List<QuizService.@NotNull GuestAttempt> items) {}
+
+    public record ClaimResponse(List<QuizService.Claimed> claimed) {}
+
+    /** 登录后，把这次浏览里以游客身份做完的结果存进账号 */
+    @PostMapping("/quiz-attempts/claim")
+    public ClaimResponse claim(Viewer viewer, @Valid @RequestBody ClaimRequest req) {
+        return new ClaimResponse(quizzes.claim(viewer, req.items()));
+    }
+
+    /** 我的画像：每套测评最近一次的结果，按方向放好 */
+    @GetMapping("/portrait")
+    public QuizService.Portrait portrait(Viewer viewer, Lang lang) {
+        return quizzes.portrait(viewer, lang);
+    }
+
     @GetMapping("/quiz-attempts/{id}")
     public Result attempt(@PathVariable long id, Viewer viewer, Lang lang) {
         return quizzes.attempt(id, viewer, lang);

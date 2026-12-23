@@ -1,11 +1,15 @@
 "use client";
+import { payment } from "@/i18n/payment";
+import type { Sales } from "@/lib/talk";
 
 import { care } from "@/i18n/care";
 import { SmallStep } from "@/components/SmallStep";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
+import { People } from "@/components/talk/People";
 import { Chip, Glyph, Notice, Segmented } from "@/components/ui";
+import { aftertalk } from "@/i18n/aftertalk";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { scratch, useApi } from "@/lib/hooks";
@@ -24,6 +28,7 @@ import {
   type Direction,
   type Kind,
   type Mode,
+  type Person,
   type ProviderCard,
   type SessionLang,
   type WaitlistEntry,
@@ -63,7 +68,9 @@ function TalkSearch({ query }: { query: URLSearchParams }) {
   });
   const [exclude, setExclude] = useState(query.get("exclude"));
   const [pref, setPref] = useState<Mode | null>(query.get("mode") === "TEXT" ? "TEXT" : query.get("mode") === "VOICE" ? "VOICE" : null);
-  const mode = kind === "COUNSELOR" ? "VIDEO" : pref;
+  const sales=useApi<Sales>("/talk/open",locale);
+  const mode = kind === "COUNSELOR" ? "VIDEO" : pref && sales.data?.modes.includes(pref) ? pref : null;
+  const offered = sales.data?.modes.some(m=>kind==="COUNSELOR"?m==="VIDEO":m!=="VIDEO");
   const [joining, setJoining] = useState(false);
   const [waitNote, setWaitNote] = useState<string | null>(null);
 
@@ -87,14 +94,15 @@ function TalkSearch({ query }: { query: URLSearchParams }) {
     now === null ? null : `/talk/matches?${params}`, locale);
   // 更改筛选时不展示上一组结果。
   const providers = matches.loading ? null : matches.data?.providers;
-  const currentWait = (row: WaitlistEntry) => (row.excludeId ?? null) === (exclude ? Number(exclude) : null) && row.kind === kind && row.lang === lang && row.mode === mode &&
+  const currentWait = (row: WaitlistEntry) => row.providerId === null && (row.excludeId ?? null) === (exclude ? Number(exclude) : null) && row.kind === kind && row.lang === lang && row.mode === mode &&
       row.direction === direction && row.fromDate === fromDate && row.toDate === toDate && row.status === "WAITING";
   const waitlist = useApi<WaitlistEntry[]>(user ? "/talk/waitlist" : null, locale);
+  const people = useApi<Person[]>(user ? "/talk/people" : null, locale);
 
   // 筛选收起时显示的当前条件
   const chosen = [
     t.langs[lang],
-    kind === "LISTENER" && pref ? t.modes[pref] : null,
+    kind === "LISTENER" && mode ? t.modes[mode] : null,
     direction ? t.directions[direction] : null,
     day ? formatDay(tokyoStartIso(day), locale) : c.week,
   ].filter(Boolean);
@@ -123,6 +131,7 @@ function TalkSearch({ query }: { query: URLSearchParams }) {
       await api(`/talk/waitlist/${id}`, { method: "DELETE" });
       setWaitNote(null);
       waitlist.reload();
+      people.reload();
     } catch (e) { setWaitNote(errorText(t, e)); }
   };
 
@@ -155,6 +164,8 @@ function TalkSearch({ query }: { query: URLSearchParams }) {
           { value: "COUNSELOR", label: t.talk.counsel },
         ]}
       />
+
+      <People people={(people.data ?? []).filter((p) => p.card.kind === kind)} onChanged={() => { people.reload(); waitlist.reload(); }} />
 
       <details className="service-summary glass overflow-hidden rounded-[22px] text-[13px]">
         <summary className="flex cursor-pointer items-center gap-3 p-4">
@@ -189,6 +200,7 @@ function TalkSearch({ query }: { query: URLSearchParams }) {
         ))}
       </details>
 
+      {!sales.loading && (!sales.data?.sales || !offered) && <Notice>{!sales.data?.sales ? payment[locale].closed : payment[locale].unavailable}</Notice>}
       {kind === "LISTENER" && <Notice>{t.talk.notTherapy}</Notice>}
       {source === "QUIZ" && <Notice tone="accent">{t.talk.fromQuiz}</Notice>}
 
@@ -206,8 +218,8 @@ function TalkSearch({ query }: { query: URLSearchParams }) {
           {kind === "LISTENER" && (
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-muted">{t.provider.modes}</span>
-              {([null, "TEXT", "VOICE"] as const).map(m => (
-                <Chip key={m ?? "any"} active={pref === m} onClick={() => { setPref(m); setWaitNote(null); }}>
+              {([null, "TEXT", "VOICE"] as const).filter(m=>!m||sales.data?.modes.includes(m)).map(m => (
+                <Chip key={m ?? "any"} active={mode === m} onClick={() => { setPref(m); setWaitNote(null); }}>
                   {m ? t.modes[m] : c.anyMode}
                 </Chip>
               ))}
@@ -300,7 +312,7 @@ function TalkSearch({ query }: { query: URLSearchParams }) {
         ))}
       </ul>
 
-      {providers?.length === 0 && (
+      {sales.data?.sales && offered && providers?.length === 0 && (
         <div className="glass flex flex-col items-center gap-3 rounded-[24px] px-5 py-6 text-center">
           <p className="text-[14px] text-muted">{matches.data?.availability === "NO_PROVIDER" ? c.noProvider : c.noSlot}</p>
           {direction && <button type="button" className="min-h-11 text-sm text-tab" onClick={() => { setDirection(null); setWaitNote(null); }}>{c.all}</button>}
@@ -326,7 +338,7 @@ function TalkSearch({ query }: { query: URLSearchParams }) {
           {waitlist.data.map((w) => (
             <div key={w.id} className="glass flex items-center gap-2 rounded-[18px] px-4 py-2 text-[13px]">
               <span className="flex-1">
-                {w.kind === "LISTENER" ? t.talk.listen : t.talk.counsel} · {t.langs[w.lang]}
+                {w.providerName ? fmt(aftertalk[locale].onlyThis, { name: w.providerName }) : w.kind === "LISTENER" ? t.talk.listen : t.talk.counsel} · {t.langs[w.lang]}
                 {w.mode && ` · ${t.modes[w.mode]}`}{w.direction && ` · ${t.directions[w.direction]}`} · {w.fromDate} – {w.toDate}
               </span>
               <button type="button" onClick={() => leaveWaitlist(w.id)} className="min-h-9 text-soft">

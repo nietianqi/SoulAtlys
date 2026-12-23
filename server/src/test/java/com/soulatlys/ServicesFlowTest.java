@@ -471,6 +471,163 @@ class ServicesFlowTest {
         assertThat(b.platformAmount()).isZero();
     }
 
+    // ---------- 谈完以后：谈过的人、只等这一位、回来看看、危机提醒 ----------
+
+    @Autowired com.soulatlys.talk.PeopleService people;
+    @Autowired com.soulatlys.talk.FollowUpService followUps;
+    @Autowired com.soulatlys.ops.OpsController ops;
+
+    /** 双方全程在场谈完一场文字倾诉 */
+    private String talk(Viewer a, Prov p, LocalDateTime start) {
+        String code = book(a, slot(p, start), "TEXT");
+        run(start.minusMinutes(1), start.plusMinutes(25), now -> {
+            rooms.heartbeat(a, code);
+            rooms.heartbeat(p.viewer(), code);
+            long s = Duration.between(start, now).toSeconds();
+            if (s >= 0 && s % 60 == 0) rooms.send(s % 120 == 0 ? a : p.viewer(), code, "在说话");
+        });
+        jobs.tick();
+        assertThat(store.booking(code).orElseThrow().status()).isEqualTo("COMPLETED");
+        return code;
+    }
+
+    @Test
+    void someoneYouTalkedWithCanBeBookedAgainTheSameWay() {
+        var p = provider(Kind.LISTENER);
+        var a = user();
+        var start = base();
+        String cancelled = book(a, slot(p, start.plusDays(2)), "TEXT");
+        bookings.cancel(a, cancelled);
+        // 只预约过、没谈成的不算
+        assertThat(people.mine(a)).isEmpty();
+        String code = talk(a, p, start);
+
+        var met = people.mine(a).getFirst();
+        assertThat(met.card().id()).isEqualTo(p.id());
+        assertThat(met.times()).isEqualTo(1);
+        assertThat(List.of(met.lang(), met.mode(), met.direction())).containsExactly("zh-Hans", "TEXT", "LOVE");
+        assertThat(met.next()).isNull();
+        // 刚才取消放出来的时段现在能直接约
+        long free = met.slots().getFirst().id();
+        var again = bookings.lock(a, new LockRequest(free, met.lang(), met.mode(), met.direction(), "RETURN"));
+        payments.onNotice(new Notice("evt-" + UUID.randomUUID(), bookings.pay(a, again.code(), "CARD").orderNo(), Result.SUCCEEDED, again.price(), "JPY"));
+        assertThat(people.mine(a).getFirst().next().code()).isEqualTo(again.code());
+        assertThat(people.mine(a).getFirst().slots()).isEmpty();
+        assertThat(people.mine(user())).isEmpty();
+
+        // 对方不再提供上次的方式：不给直接约的时段，要到主页重新选
+        slot(p, start.plusDays(4));
+        db.sql("update provider set modes = 'VOICE' where id = :p").param("p", p.id()).update();
+        assertThat(people.mine(a).getFirst().slots()).isEmpty();
+        assertThat(people.mine(a).getFirst().card().nextSlot()).isNotNull();
+        // 觉得不太适合的不再列出来，改了评价又会回来
+        bookings.feedback(a, code, "MISMATCH");
+        assertThat(people.mine(a)).isEmpty();
+        bookings.feedback(a, code, "NEUTRAL");
+        assertThat(people.mine(a)).hasSize(1);
+    }
+
+    @Test
+    void waitingForOnePersonIgnoresEveryoneElse() {
+        var p = provider(Kind.LISTENER);
+        var other = provider(Kind.LISTENER);
+        var a = user();
+        var start = base();
+        var d = Times.tokyoDate(start);
+        long waiting = waits.joinFor(a, p.id(), "zh-Hans", "TEXT").id();
+        clock.advance(Duration.ofDays(1));
+        assertThat(waits.joinFor(a, p.id(), "zh-Hans", "TEXT").id()).isEqualTo(waiting);
+        assertThat(err(() -> waits.joinFor(a, p.id(), "ko", "TEXT"))).isEqualTo("LANG_REQUIRED");
+        assertThat(err(() -> waits.joinFor(a, p.id(), "zh-Hans", "VIDEO"))).isEqualTo("MODE_REQUIRED");
+
+        // 别人放出时段、和别人约成，都不影响
+        book(a, slot(other, start), "TEXT");
+        assertThat(waits.mine(a)).singleElement().satisfies(e -> {
+            assertThat(e.status()).isEqualTo("WAITING");
+            assertThat(e.providerName()).isEqualTo("测试倾听师");
+        });
+        // 同时按条件等着的，同一个时段只通知一次
+        waits.join(a, "LISTENER", "zh-Hans", null, null, null, d, d.plusDays(3));
+        slot(p, start.plusHours(3));
+        assertThat(waits.mine(a)).extracting(com.soulatlys.talk.WaitlistService.Entry::status).containsOnly("NOTIFIED");
+        assertThat(notified(a, "WAITLIST_OPEN")).isEqualTo(1);
+    }
+
+    @Test
+    void theAgreedFollowUpIsAskedOnceInTheEvening() {
+        var p = provider(Kind.LISTENER);
+        var a = user();
+        var start = base();
+        String later = book(a, slot(p, start.plusDays(6)), "TEXT");
+        assertThat(err(() -> followUps.ask(a, later, 3, false))).isEqualTo("REVIEW_CLOSED");
+        String code = talk(a, p, start);
+        assertThat(bookings.get(a, code).followUp()).isNull();
+        assertThat(err(() -> followUps.ask(user(), code, 3, false))).isEqualTo("BOOKING_NOT_FOUND");
+        assertThat(err(() -> followUps.ask(p.viewer(), code, 3, false))).isEqualTo("BOOKING_NOT_FOUND");
+        assertThat(err(() -> followUps.ask(a, code, 0, false))).isEqualTo("ASK_DAYS_INVALID");
+        assertThat(err(() -> followUps.ask(a, code, 31, false))).isEqualTo("ASK_DAYS_INVALID");
+
+        followUps.ask(a, code, 3, true);
+        var day = times.today().plusDays(3);
+        assertThat(bookings.get(a, code).followUp().askOn()).isEqualTo(day.toString());
+        assertThat(followUps.due(a)).isNull();
+        moveTo(Times.tokyoStartUtc(day).plusHours(18));
+        jobs.tick();
+        assertThat(notified(a, "TALK_FOLLOWUP")).isZero();
+        assertThat(followUps.due(a).code()).isEqualTo(code);
+        moveTo(Times.tokyoStartUtc(day).plusHours(19).plusMinutes(1));
+        jobs.tick();
+        jobs.tick();
+        assertThat(notified(a, "TALK_FOLLOWUP")).isEqualTo(1);
+        assertThat(notified(p.viewer(), "TALK_FOLLOWUP")).isZero();
+
+        followUps.answer(a, code, com.soulatlys.talk.FollowUpService.Outcome.SAME, 7, false);
+        assertThat(followUps.due(a)).isNull();
+        assertThat(bookings.get(a, code).followUp().askOn()).isEqualTo(day.plusDays(7).toString());
+        // “过去了”就不再约
+        followUps.answer(a, code, com.soulatlys.talk.FollowUpService.Outcome.OVER, 7, true);
+        var done = bookings.get(a, code).followUp();
+        assertThat(done.askOn()).isNull();
+        assertThat(done.outcome()).isEqualTo(com.soulatlys.talk.FollowUpService.Outcome.OVER);
+        assertThat(followUps.due(new Viewer(null, "guest-device"))).isNull();
+    }
+
+    @Test
+    void aCrisisSignalReachesSupportStaffUntilSomeoneHandlesIt() {
+        var staff = user();
+        var u = users.findById(staff.userId()).orElseThrow();
+        u.setRoles("MODERATOR,SUPPORT");
+        users.save(u);
+        var p = provider(Kind.LISTENER);
+        var a = user();
+        var start = base();
+        String code = book(a, slot(p, start), "TEXT");
+        moveTo(start.plusMinutes(1));
+        assertThat(rooms.send(a, code, "最近真的不想活了").crisis()).isTrue();
+        assertThat(rooms.send(a, code, "真的不想活了").crisis()).isTrue();
+        // 同一场没处理完之前只通知一次，服务者和用户自己不收
+        assertThat(notified(staff, "OPS_SAFETY_ALERT")).isEqualTo(1);
+        assertThat(notified(a, "OPS_SAFETY_ALERT") + notified(p.viewer(), "OPS_SAFETY_ALERT")).isZero();
+        var alert = ops.alerts(staff).stream().filter(x -> x.code().equals(code)).findFirst().orElseThrow();
+        assertThat(alert.count()).isEqualTo(2);
+        assertThat(alert.live()).isTrue();
+        assertThat(err(() -> ops.alerts(a))).isEqualTo("FORBIDDEN");
+        var handled = new com.soulatlys.ops.OpsController.Handled(com.soulatlys.talk.SafetyAlertService.Result.FOLLOWED, alert.lastId());
+        assertThat(err(() -> ops.handled(p.viewer(), code, handled))).isEqualTo("FORBIDDEN");
+
+        // 点下处理之前又来了一条：那一条还留着
+        rooms.send(a, code, "我想死");
+        ops.handled(staff, code, handled);
+        assertThat(ops.alerts(staff).stream().filter(x -> x.code().equals(code)).findFirst().orElseThrow().count()).isEqualTo(1);
+        assertThat(err(() -> ops.handled(staff, code, handled))).isEqualTo("ALERT_HANDLED");
+        assertThat(db.sql("select count(*) from safety_alert where handled_by = :u").param("u", staff.userId()).query(Long.class).single()).isEqualTo(2);
+    }
+
+    private long notified(Viewer v, String kind) {
+        return db.sql("select count(*) from notification where user_id = :u and kind = :k").param("u", v.userId()).param("k", kind)
+                .query(Long.class).single();
+    }
+
     @Test
     void searchShowsOnlySellableProvidersInTheSessionLanguage() {
         var p = provider(Kind.LISTENER);

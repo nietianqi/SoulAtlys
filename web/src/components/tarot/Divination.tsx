@@ -4,6 +4,7 @@ import { ThemedArt } from "@/components/art/ThemedArt";
 import { Icon, type IconName } from "@/components/icons";
 import { useI18n } from "@/i18n/provider";
 import { discovery } from "@/i18n/discovery";
+import { scenes as asks } from "@/i18n/scenes";
 import { scratch } from "@/lib/hooks";
 import type { DailyCard } from "@/lib/types";
 import { features } from "@/lib/stage";
@@ -70,6 +71,11 @@ export function Divination({games}: {games:Game[]}) {
         <p>{today?.question ?? hint}</p>
         <strong>{today?t.draw.view:t.draw.start}<Icon name="chevronRight" size={15}/></strong>
       </div>
+    </Link>
+    <Link href={href("/ask")} className="glass-strong flex min-h-16 items-center gap-3 rounded-[22px] px-5 py-3">
+      <Icon name="chat" size={24} className="shrink-0 text-tab"/>
+      <span className="flex min-w-0 flex-1 flex-col"><b className="serif text-[17px]">{asks[locale].title}</b><small>{asks[locale].sub}</small></span>
+      <Icon name="chevronRight" size={18} className="shrink-0"/>
     </Link>
     <section>
       <h2>{hot}</h2>

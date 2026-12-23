@@ -85,7 +85,7 @@ public class WorkService {
                 .toList();
     }
 
-    @Transactional
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public ProviderService.Published publish(Viewer viewer, List<String> starts) {
         var p = requireProvider(viewer);
         if (starts == null || starts.isEmpty() || starts.size() > 50) throw ApiException.badRequest("SLOTS_INVALID", "一次发布 1 到 50 个档期");

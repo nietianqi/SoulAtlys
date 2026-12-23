@@ -11,6 +11,7 @@ import { Icon } from "@/components/icons";
 import { emptyText, reminderOff } from "@/components/journal/parts";
 import { TopBar } from "@/components/shell/TopBar";
 import { Avatar, Chip, Notice, Segmented } from "@/components/ui";
+import { answered } from "@/i18n/answered";
 import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { selectedShare } from "@/lib/divination";
@@ -46,6 +47,8 @@ type Draft = {
   lang: SessionLang;
   title: string;
   body: string;
+  /** 收到第一条回应时另发一封邮件 */
+  mailReply: boolean;
   // 以下只用于树洞
   mood: Mood | null;
   replyMode: ReplyMode;
@@ -133,6 +136,7 @@ function Composer({
           lang: edit.lang,
           title: edit.title,
           body: edit.body,
+          mailReply: false,
           mood: edit.mood,
           replyMode: edit.replyMode ?? "REACTIONS",
           anonymous: edit.anonName !== null,
@@ -147,6 +151,7 @@ function Composer({
           lang: locale as SessionLang,
           title: "",
           body: "",
+          mailReply: false,
           mood: null,
           replyMode: "REACTIONS",
           anonymous: true,
@@ -165,6 +170,8 @@ function Composer({
   const [result, setResult] = useState<Result | null>(null);
 
   const hole = draft.kind === "HOLE";
+  // 只收共鸣的树洞没有回应，存为心事的不发到社区，都不问要不要邮件
+  const takesReplies = !hole || (draft.replyMode === "REPLIES" && draft.visibility !== "PRIVATE");
   const board = meta.boards.find((b) => b.code === draft.board);
   // 预览里的结果卡由服务端按正式发布的方式生成，分数、次数都和公开后看到的一样
   const attached = !hole && card ? new URLSearchParams(card.kind === "QUIZ" ? { kind: "QUIZ", attemptId: String(card.attemptId) } : { kind: "TAROT", ...(card.theme && { theme: card.theme }) }) : null;
@@ -209,6 +216,7 @@ function Composer({
               anonymous: hole && draft.anonymous,
               anonName: hole && draft.anonymous ? draft.anonName : null,
               visibility: hole ? draft.visibility : null,
+              mailReply: takesReplies && draft.mailReply,
             },
           });
       onSaved();
@@ -443,6 +451,16 @@ function Composer({
             {draft.visibility === "PRIVATE" && <p className="px-1 text-[12px] leading-5 text-soft">{t.community.hole.privateHint}</p>}
           </div>
         </div>
+      )}
+
+      {!edit && takesReplies && (
+        <label className="flex items-start gap-3 px-1 text-[14px]">
+          <input type="checkbox" checked={draft.mailReply} onChange={(e) => set({ mailReply: e.target.checked })} className="mt-1 size-4 shrink-0 accent-[var(--tab-active)]" />
+          <span className="flex flex-col leading-6">
+            {answered[locale].mail}
+            <span className="text-[12px] leading-5 text-soft">{answered[locale].mailHint}</span>
+          </span>
+        </label>
       )}
 
       <p className="text-[12px] leading-5 text-soft">{t.community.form.privacy}</p>

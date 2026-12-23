@@ -47,6 +47,6 @@ class QuestionCountTest {
 
     private static QuizDef with(QuizDef q, List<Question> questions) {
         return new QuizDef(q.slug(), q.title(), q.direction(), q.area(), q.topic(), q.minutes(), q.version(), q.glyph(), q.open(), q.intro(),
-                q.reviewer(), q.behaviors(), questions, q.results(), q.tie(), q.scale(), q.balanced(), q.source(), q.focus());
+                q.reviewer(), q.behaviors(), questions, q.results(), q.tie(), q.scale(), q.balanced(), q.source(), q.focus(), q.adds());
     }
 }

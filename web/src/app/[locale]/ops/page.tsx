@@ -1,16 +1,19 @@
 "use client";
+import { Finance,ReviewProviders } from "@/components/talk/Operations";
+import { usePrivateVisit } from "@/lib/hooks";
 import { ReaderPanel } from "@/components/divination/ReaderPanel";
 import { features } from "@/lib/stage";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TopBar } from "@/components/shell/TopBar";
 import { Chip, Notice, SectionTitle } from "@/components/ui";
+import { answered } from "@/i18n/answered";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { scratch, useApi } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
-import { MODERATION_REASONS, SESSION_LANGS, errorText, formatSlot, reasonText, yen, type SessionLang } from "@/lib/talk";
+import { MODERATION_REASONS, SESSION_LANGS, errorText, formatSlot, reasonText, yen, type Mode, type PostCard, type PostKind, type SessionLang } from "@/lib/talk";
 
 type QueuePost = { id: number; board: string; lang: SessionLang; kind: string; title: string; body: string; nickname: string; status: string; reason: string | null; createdAt: string };
 type Queue = {
@@ -18,15 +21,19 @@ type Queue = {
   revisions: { id: number; postId: number; lang: SessionLang; title: string; body: string; reason: string | null; createdAt: string }[];
   comments: { id: number; postId: number; lang: SessionLang; body: string; nickname: string; createdAt: string }[];
   reports: { id: number; caseNo: string; targetType: string; targetId: number; postId: number | null; reason: string; note: string | null; excerpt: string; createdAt: string }[];
-  zeroReply: QueuePost[];
 };
+type Alert = { code: string; kind: string; mode: Mode; lang: SessionLang; providerName: string; startsAt: string; endsAt: string; live: boolean; count: number; firstAt: string; lastId: number };
+type CommunityAlert = { id: number; postId: number; commentId: number | null; lang: SessionLang; title: string; text: string | null; open: boolean; firstAt: string };
+type WaitingPost = { id: number; kind: PostKind; want: PostCard["want"]; lang: SessionLang; title: string; excerpt: string; publishedAt: string; hours: number };
 type NoShow = { code: string; kind: string; startsAt: string; absentParty: "USER" | "PROVIDER" | "BOTH"; price: number };
 
-/** 运营后台的最小版本（PRD F12）：版主按原文语言处理社区待审和举报，客服核实缺席 */
+/** 运营后台的最小版本（PRD F12）：客服先处理会谈和社区里的危机提醒，再核实缺席；版主按原文语言处理社区待审和举报；两者都能看久等没人回应的内容 */
 export default function OpsPage() {
   const { t, href, locale } = useI18n();
   const { user, ready } = useSession();
-  const roles = useApi<{ moderator: boolean; support: boolean }>(user ? "/ops/me" : null, locale);
+  const visit=usePrivateVisit();
+  const scope=[user?.id,visit].join("-");
+  const roles = useApi<{ moderator: boolean; support: boolean; finance:boolean }>(ready && user ? "/ops/me" : null, locale, scope);
 
   return (
     <main className="flex min-h-dvh flex-col">
@@ -38,11 +45,131 @@ export default function OpsPage() {
           </Link>
         )}
         {roles.error && <Notice tone="danger">{roles.error.status === 403 ? t.ops.forbidden : errorText(t, roles.error)}</Notice>}
+        {roles.data?.support && features.services && <Alerts />}
+        {roles.data?.support && features.community && <CommunityAlerts />}
+        {roles.data?.finance && features.services && <Finance key={"f"+scope}/>}
+        {roles.data?.support && features.services && <ReviewProviders key={"r"+scope}/>}
+        {(roles.data?.support || roles.data?.moderator) && features.community && <WaitingPosts />}
         {roles.data?.moderator && <Moderation />}
         {roles.data?.support && <NoShows />}
         {roles.data?.support && features.readerPilot && <ReaderPanel queue />}
       </div>
     </main>
+  );
+}
+
+/** 会谈里的危机提醒，放在最上面，每 15 秒更新一次 */
+function Alerts() {
+  const { t, locale } = useI18n();
+  const list = useApi<Alert[]>("/ops/alerts", locale);
+  const { reload } = list;
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    const id = window.setInterval(reload, 15_000);
+    return () => window.clearInterval(id);
+  }, [reload]);
+  const handle = async (a: Alert, result: string) => {
+    setErr(null);
+    try {
+      await api(`/ops/alerts/${a.code}`, { method: "POST", body: { result, lastId: a.lastId } });
+    } catch (e) {
+      setErr(errorText(t, e));
+    }
+    reload();
+  };
+  return (
+    <section className="flex flex-col gap-3">
+      <SectionTitle>{t.ops.alerts}</SectionTitle>
+      {(err || list.error) && <Notice tone="danger">{err ?? errorText(t, list.error)}</Notice>}
+      {list.data?.length === 0 && <Notice>{t.ops.empty}</Notice>}
+      {list.data && list.data.length > 0 && <Notice tone="danger">{t.ops.alertHint}</Notice>}
+      {list.data?.map((a) => (
+        <Item key={a.code} meta={[a.code, formatSlot(a.startsAt, locale), t.langs[a.lang], t.modes[a.mode], a.live && t.ops.alertLive].filter(Boolean).join(" · ")}
+          body={fmt(t.ops.alertBody, { name: a.providerName, n: a.count, time: formatSlot(a.firstAt, locale) })}>
+          {(["CONTACTED", "FOLLOWED", "NO_DANGER"] as const).map((r) => (
+            <Btn key={r} onClick={() => handle(a, r)}>{t.ops.alertResults[r]}</Btn>
+          ))}
+        </Item>
+      ))}
+    </section>
+  );
+}
+
+/** 社区里命中风险词的帖子和评论，每 15 秒更新一次。显示原文，由值班的人判断 */
+function CommunityAlerts() {
+  const { t, href, locale } = useI18n();
+  const c = answered[locale].ops;
+  const list = useApi<CommunityAlert[]>("/ops/community/alerts", locale);
+  const { reload } = list;
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    const id = window.setInterval(reload, 15_000);
+    return () => window.clearInterval(id);
+  }, [reload]);
+  const handle = async (a: CommunityAlert, result: string) => {
+    setErr(null);
+    try {
+      await api(`/ops/community/alerts/${a.id}`, { method: "POST", body: { result } });
+    } catch (e) {
+      setErr(errorText(t, e));
+    }
+    reload();
+  };
+  return (
+    <section className="flex flex-col gap-3">
+      <SectionTitle>{c.alerts}</SectionTitle>
+      {(err || list.error) && <Notice tone="danger">{err ?? errorText(t, list.error)}</Notice>}
+      {list.data?.length === 0 && <Notice>{t.ops.empty}</Notice>}
+      {list.data && list.data.length > 0 && <Notice tone="danger">{c.hint}</Notice>}
+      {list.data?.map((a) => (
+        <Item key={a.id} full meta={[c.kinds[a.commentId === null ? "POST" : "COMMENT"], formatSlot(a.firstAt, locale), t.langs[a.lang], !a.open && a.text !== null && c.closed].filter(Boolean).join(" · ")}
+          title={a.title} body={a.text ?? c.deleted} link={a.open ? href(`/community/p/${a.postId}`) : undefined} linkText={c.open}>
+          {(["CONTACTED", "REPLIED", "NO_DANGER"] as const).map((r) => (
+            <Btn key={r} onClick={() => handle(a, r)}>{c.results[r]}</Btn>
+          ))}
+        </Item>
+      ))}
+    </section>
+  );
+}
+
+/** 还没有人回应的求助帖和愿意收回应的树洞，等得最久的在前 */
+function WaitingPosts() {
+  const { t, href, locale } = useI18n();
+  const c = answered[locale].ops;
+  const [lang, setLang] = useState<SessionLang | null>(null);
+  const list = useApi<WaitingPost[]>(`/ops/community/waiting${lang ? `?lang=${lang}` : ""}`, locale);
+  return (
+    <section className="flex flex-col gap-3">
+      <SectionTitle>{c.waiting}</SectionTitle>
+      <LangFilter value={lang} onChange={setLang} />
+      {list.error && <Notice tone="danger">{errorText(t, list.error)}</Notice>}
+      {list.data?.length === 0 && <Notice>{t.ops.empty}</Notice>}
+      {list.data?.map((p) => (
+        <Link key={p.id} href={href(`/community/p/${p.id}`)} className="glass flex flex-col gap-0.5 rounded-[16px] px-4 py-2.5 text-[14px]">
+          <span className="line-clamp-2">{p.title || p.excerpt}</span>
+          <span className="text-[12px] text-soft">
+            {[p.want ? t.community.wants[p.want] : t.community.kinds[p.kind], t.langs[p.lang], formatSlot(p.publishedAt, locale), p.hours < 72 && fmt(c.hours, { n: p.hours })].filter(Boolean).join(" · ")}
+          </span>
+        </Link>
+      ))}
+    </section>
+  );
+}
+
+function LangFilter({ value, onChange }: { value: SessionLang | null; onChange: (lang: SessionLang | null) => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
+      <Chip active={value === null} onClick={() => onChange(null)}>
+        {t.community.allLangs}
+      </Chip>
+      {SESSION_LANGS.map((l) => (
+        <Chip key={l} active={value === l} onClick={() => onChange(l)}>
+          {t.langs[l]}
+        </Chip>
+      ))}
+    </div>
   );
 }
 
@@ -102,16 +229,7 @@ function Moderation() {
   return (
     <section className="flex flex-col gap-4">
       <SectionTitle>{t.ops.community}</SectionTitle>
-      <div className="flex gap-1 overflow-x-auto">
-        <Chip active={lang === null} onClick={() => setLang(null)}>
-          {t.community.allLangs}
-        </Chip>
-        {SESSION_LANGS.map((l) => (
-          <Chip key={l} active={lang === l} onClick={() => setLang(l)}>
-            {t.langs[l]}
-          </Chip>
-        ))}
-      </div>
+      <LangFilter value={lang} onChange={setLang} />
       {err && <Notice tone="danger">{err}</Notice>}
       {q && q.posts.length + q.revisions.length + q.comments.length + q.reports.length === 0 && <Notice>{t.ops.empty}</Notice>}
 
@@ -169,18 +287,6 @@ function Moderation() {
           ))}
         </Group>
       )}
-      {q && q.zeroReply.length > 0 && (
-        <Group title={t.ops.zero}>
-          {q.zeroReply.map((p) => (
-            <Link key={p.id} href={href(`/community/p/${p.id}`)} className="glass rounded-[16px] px-4 py-2 text-[14px]">
-              {p.title}
-              <span className="ml-2 text-[12px] text-soft">
-                {t.langs[p.lang]} · {formatSlot(p.createdAt, locale)}
-              </span>
-            </Link>
-          ))}
-        </Group>
-      )}
     </section>
   );
 }
@@ -225,15 +331,15 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-function Item({ meta, title, body, link, children }: { meta: string; title?: string; body: string; link?: string; children: React.ReactNode }) {
+function Item({ meta, title, body, link, linkText = "→", full = false, children }: { meta: string; title?: string; body: string; link?: string; linkText?: string; full?: boolean; children: React.ReactNode }) {
   return (
     <div className="glass flex flex-col gap-1.5 rounded-[18px] px-4 py-3">
       <span className="text-[12px] text-soft">{meta}</span>
       {title && <span className="font-semibold">{title}</span>}
-      <p className="line-clamp-4 whitespace-pre-wrap text-[13px] leading-6">{body}</p>
+      <p className={`whitespace-pre-wrap text-[13px] leading-6 ${full ? "" : "line-clamp-4"}`}>{body}</p>
       {link && (
-        <Link href={link} className="text-[12px] text-tab">
-          →
+        <Link href={link} className="flex min-h-9 items-center self-start text-[13px] text-tab">
+          {linkText}
         </Link>
       )}
       <div className="flex flex-wrap gap-2 pt-1">{children}</div>

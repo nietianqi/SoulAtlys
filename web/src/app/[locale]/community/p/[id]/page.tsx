@@ -3,14 +3,16 @@
 import { ResultCard } from "@/components/community/ResultCard";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cover, holeColor } from "@/components/community/PostTile";
 import { NicknameForm } from "@/components/community/NicknameForm";
+import { HelpResources } from "@/components/HelpResources";
 import { Icon } from "@/components/icons";
 import { Avatar, Notice } from "@/components/ui";
+import { answered } from "@/i18n/answered";
 import { fmt, useI18n } from "@/i18n/provider";
 import { ApiError, api } from "@/lib/api";
-import { formatDate, scratch, useApi } from "@/lib/hooks";
+import { formatDate, scratch, useApi, useOnLeave } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { REACTIONS, errorText, reasonText, shownName, type CommentView, type PostView, type ReactionKind } from "@/lib/talk";
 
@@ -32,6 +34,9 @@ export default function PostPage() {
   const [reporting, setReporting] = useState<{ type: "POST" | "COMMENT"; id: number } | null>(null);
   const [composing, setComposing] = useState<{ replyTo: CommentView | null } | null>(null);
   const commentsRef = useRef<HTMLElement>(null);
+  // 刚发出的回应命中风险词时，在回应列表上方显示求助资源；离开页面后收起
+  const [worried, setWorried] = useState(false);
+  useOnLeave(() => setWorried(false));
 
   const needLogin = () => {
     scratch.set("returnTo", `/community/p/${id}`);
@@ -65,7 +70,7 @@ export default function PostPage() {
     });
   };
 
-  const settings = (body: { hideCounts?: boolean; replyMode?: string }) =>
+  const settings = (body: { hideCounts?: boolean; replyMode?: string; mailReply?: boolean }) =>
     act(() => api(`/community/posts/${id}/settings`, { method: "PUT", body })).then(() => setMenu(false));
 
   const react = (k: ReactionKind) =>
@@ -169,8 +174,14 @@ export default function PostPage() {
 
           <ReactionBar post={p} onReact={react} />
 
+          {p.mailReply !== null && (p.status === "PUBLISHED" || p.status === "PENDING") && (
+            <MailFirstReply checked={p.mailReply} onChange={(on) => settings({ mailReply: on })} />
+          )}
+
           {reporting && <ReportBox target={reporting} onClose={() => setReporting(null)} />}
           {err && <Notice tone="danger">{err}</Notice>}
+
+          {worried && <Worried onHide={() => setWorried(false)} />}
 
           <Comments
             ref={commentsRef}
@@ -189,8 +200,9 @@ export default function PostPage() {
           composing={composing}
           onCompose={() => startReply(null)}
           onClose={() => setComposing(null)}
-          onSent={() => {
+          onSent={(sent) => {
             setComposing(null);
+            if (sent.crisis) setWorried(true);
             post.reload();
           }}
           onBookmark={() => act(() => api(`/community/posts/${id}/bookmark`, { method: p.bookmarked ? "DELETE" : "PUT" }))}
@@ -198,6 +210,38 @@ export default function PostPage() {
         />
       )}
     </main>
+  );
+}
+
+/** 刚发出的回应命中风险词：回应照常发出，把求助资源放到眼前 */
+function Worried({ onHide }: { onHide: () => void }) {
+  const { locale } = useI18n();
+  const c = answered[locale];
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => box.current?.scrollIntoView({ block: "center" }), []);
+  return (
+    <section ref={box} role="status" className="flex flex-col gap-3">
+      <Notice tone="accent">{c.worried}</Notice>
+      <HelpResources compact />
+      <button type="button" onClick={onHide} className="min-h-10 self-center px-4 text-[13px] text-muted">
+        {c.hide}
+      </button>
+    </section>
+  );
+}
+
+/** 作者还没收到回应时，选要不要在第一条回应到来时收邮件 */
+function MailFirstReply({ checked, onChange }: { checked: boolean; onChange: (on: boolean) => void }) {
+  const { locale } = useI18n();
+  const c = answered[locale];
+  return (
+    <label className="glass flex items-start gap-3 rounded-[16px] px-4 py-3 text-[14px]">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 size-4 shrink-0 accent-[var(--tab-active)]" />
+      <span className="flex flex-col leading-6">
+        {c.mail}
+        <span className="text-[12px] leading-5 text-soft">{c.mailHint}</span>
+      </span>
+    </label>
   );
 }
 
@@ -396,26 +440,34 @@ function BottomBar({
   composing: { replyTo: CommentView | null } | null;
   onCompose: () => void;
   onClose: () => void;
-  onSent: () => void;
+  onSent: (sent: CommentView) => void;
   onBookmark: () => void;
   onComments: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const c = answered[locale];
   const [text, setText] = useState("");
+  // 从哪一句开头接着写；只有开头、没有自己的话时不能发送
+  const [opener, setOpener] = useState<string | null>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
   const [certified, setCertified] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [needNick, setNeedNick] = useState(false);
   const [busy, setBusy] = useState(false);
   const replyTo = composing?.replyTo ?? null;
+  // 回应别人的求助或树洞时，按作者想要的给几句开头；回复某条评论、作者自己补充时不给
+  const want = post.mine || replyTo ? null : (post.want ?? (post.kind === "HOLE" ? "LISTEN" : null));
+  const unfinished = opener !== null && text.trim() === opener.trim();
   const shownCount = post.comments.filter((c) => c.status === "VISIBLE").length;
 
   const send = async () => {
     setBusy(true);
     setErr(null);
     try {
-      await api(`/community/posts/${post.id}/comments`, { method: "POST", body: { body: text.trim(), replyTo: replyTo?.id ?? null, certified } });
+      const sent = await api<CommentView>(`/community/posts/${post.id}/comments`, { method: "POST", body: { body: text.trim(), replyTo: replyTo?.id ?? null, certified } });
       setText("");
-      onSent();
+      setOpener(null);
+      onSent(sent);
     } catch (e) {
       // 第一次回应前要先设社区昵称：就地设置，设好后再点发送即可
       if (e instanceof ApiError && e.code === "NICKNAME_REQUIRED") setNeedNick(true);
@@ -430,8 +482,33 @@ function BottomBar({
       {composing ? (
         <div className="flex flex-col gap-2">
           {replyTo && <span className="text-[12px] text-muted">{fmt(t.community.detail.replyTo, { name: shownName(t, replyTo) })}</span>}
+          {want && <p className="text-[13px] leading-5 text-muted">{c.hint[want]}</p>}
           {/* 用户刚点了输入栏，直接进入输入 */}
-          <textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} rows={3} placeholder={t.community.detail.commentPh} className="field resize-none" />
+          <textarea ref={field} autoFocus value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} rows={3} placeholder={t.community.detail.commentPh} className="field resize-none" />
+          {want && !text.trim() && (
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[12px] text-soft">{c.start}</span>
+              {/* 手机上排成一行左右滑，给键盘留地方。开头用帖子的语言，因为看的人是发帖的人 */}
+              <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 py-0.5 [scrollbar-width:none] sm:flex-wrap">
+                {answered[post.lang].openers[want].map((line) => (
+                  <button
+                    key={line}
+                    type="button"
+                    lang={post.lang}
+                    onClick={() => {
+                      setText(line);
+                      setOpener(line);
+                      field.current?.focus();
+                    }}
+                    className="min-h-9 shrink-0 rounded-full bg-[var(--chip-on)] px-3.5 text-[13px] whitespace-nowrap ring-1 ring-[var(--line)]"
+                  >
+                    {line.trim().replace(/[，、：:]$/, "")}…
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {unfinished && <p className="text-[12px] text-soft">{c.goOn}</p>}
           {post.canCertifiedReply && (
             <label className="flex items-start gap-2 text-[13px]">
               <input type="checkbox" checked={certified} onChange={(e) => setCertified(e.target.checked)} className="mt-1 size-4 accent-[var(--tab-active)]" />
@@ -447,7 +524,7 @@ function BottomBar({
             <button type="button" onClick={onClose} className="btn-ghost glass !min-h-10 !px-4 !text-[14px]">
               {t.common.cancel}
             </button>
-            <button type="button" disabled={busy || needNick || !text.trim()} onClick={send} className="btn-primary !min-h-10 !px-5 !text-[14px]">
+            <button type="button" disabled={busy || needNick || !text.trim() || unfinished} onClick={send} className="btn-primary !min-h-10 !px-5 !text-[14px]">
               {t.community.detail.send}
             </button>
           </div>

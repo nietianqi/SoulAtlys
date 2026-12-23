@@ -25,18 +25,22 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class BookingService {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(BookingService.class);
+
     static final Set<String> METHODS = Set.of("CARD", "APPLE_PAY", "GOOGLE_PAY");
-    static final Set<String> SOURCES = Set.of("DIRECT", "QUIZ", "COMMUNITY");
+    /** RETURN 是从“谈过的人”或会谈结束页再约同一位 */
+    static final Set<String> SOURCES = Set.of("DIRECT", "QUIZ", "COMMUNITY", "RETURN");
     static final Set<String> ACTIVE = Set.of("BOOKED", "IN_PROGRESS", "NO_SHOW_REVIEW");
 
     public record ProviderBrief(long id, String kind, String name, String glyph, String qualification) {}
 
-    public record OrderDto(String orderNo, String status, String method, int amount, int refunded, boolean escalated) {}
+    public record OrderDto(String orderNo, String status, String method, int amount, int refunded, boolean escalated, int pendingRefund, boolean refundFailed) {}
 
     public record BookingDto(String code, String status, String kind, String lang, String mode, String direction, int price,
                              int minutes, String startsAt, String endsAt, String opensAt, String lockUntil, String serverNow,
                              ProviderBrief provider, OrderDto order, String shareText, boolean shareRevoked, boolean canEnter,
-                             Integer effectiveMinutes, boolean referral, String absentParty, int reschedulesUsed, String terms, long shareVersion, String fit, boolean canReview) {}
+                             Integer effectiveMinutes, boolean referral, String absentParty, int reschedulesUsed, String terms, long shareVersion, String fit, boolean canReview,
+                             FollowUpService.FollowUp followUp) {}
 
     public record LockRequest(long slotId, String lang, String mode, String direction, String source) {}
 
@@ -52,9 +56,13 @@ public class BookingService {
     private final RefundService refunds;
     private final WaitlistService waitlist;
     private final NotificationService notifications;
+    private final FollowUpService followUps;
+    private final org.springframework.transaction.support.TransactionTemplate tx;
 
     public BookingService(TalkStore store, Times times, Features features, ObjectProvider<PaymentChannel> channel,
-                          RefundService refunds, WaitlistService waitlist, NotificationService notifications) {
+                          RefundService refunds, WaitlistService waitlist, NotificationService notifications,
+                          FollowUpService followUps, org.springframework.transaction.support.TransactionTemplate tx) {
+        this.tx = tx;
         this.store = store;
         this.times = times;
         this.features = features;
@@ -62,6 +70,16 @@ public class BookingService {
         this.refunds = refunds;
         this.waitlist = waitlist;
         this.notifications = notifications;
+        this.followUps = followUps;
+    }
+
+    /** 现在能不能下单、开放哪些会谈方式 */
+    public record Open(boolean sales, List<String> modes, int closeSeconds) {}
+
+    public Open open() {
+        features.requireServices();
+        var ch = channel.getIfAvailable();
+        return new Open(ch != null && ch.salesEnabled(), store.openModes(), ch != null && !ch.local() ? (int) PaymentSync.CLOSE_BEFORE.toSeconds() : 0);
     }
 
     /** 选择时段：锁定 10 分钟，倒计时以服务端为准。会谈语言和方式必须由用户选定 */
@@ -69,16 +87,18 @@ public class BookingService {
     public BookingDto lock(Viewer viewer, LockRequest req) {
         features.requireServices();
         long userId = viewer.requireUser();
+        if (!open().sales()) throw ApiException.conflict("SALES_CLOSED", "暂未开放购买");
         var now = times.nowUtc();
         var slot = store.slot(req.slotId()).orElseThrow(() -> ApiException.notFound("SLOT_NOT_FOUND", "找不到这个时段"));
         var p = store.requireProvider(slot.providerId());
-        if (!p.sellable(times.today())) throw ApiException.conflict("PROVIDER_UNAVAILABLE", "这位服务者暂时不可预约");
+        if (java.util.Objects.equals(p.userId(), userId)) throw ApiException.conflict("OWN_PROVIDER", "不能预约自己");
+        if (!p.sellable(times.today()) || !p.covers(slot.startsAt())) throw ApiException.conflict("PROVIDER_UNAVAILABLE", "这位服务者暂时不可预约");
         if (req.lang() == null || !p.languageList().contains(req.lang())) throw ApiException.badRequest("LANG_REQUIRED", "请选择本次会谈语言");
         if (req.mode() == null || !p.modeList().contains(req.mode())) throw ApiException.badRequest("MODE_REQUIRED", "请选择本次会谈方式");
         if (req.direction() != null && (!ServiceRules.DIRECTIONS.contains(req.direction()) || !p.directionList().contains(req.direction()))) throw ApiException.badRequest("DIRECTION_INVALID", "方向不正确");
         String source = req.source() == null ? "DIRECT" : req.source();
         if (!SOURCES.contains(source)) throw ApiException.badRequest("SOURCE_INVALID", "来源不正确");
-        if (!slot.startsAt().isAfter(now) || !slot.free(now)) throw ApiException.conflict("SLOT_TAKEN", "这个时段刚被约走了，请换一个");
+        if (!slot.startsAt().isAfter(now.plusSeconds(open().closeSeconds())) || !slot.free(now)) throw ApiException.conflict("SLOT_TAKEN", "这个时段刚被约走了，请换一个");
         // 原单未决时禁止该用户就同一时段再次付款，其他人可另锁
         long pending = store.db.sql("select count(*) from booking where user_id = :u and slot_id = :s and status = 'CONFIRMING'")
                 .param("u", userId).param("s", slot.id()).query(Long.class).single();
@@ -107,32 +127,64 @@ public class BookingService {
         return dto(store.booking(bookingId).orElseThrow());
     }
 
-    /** 付款：创建确认中的订单。确认中禁止对同一时段再次付款；客户端返回成功不直接开通，以渠道通知为准 */
-    @Transactional
-    public PayResult pay(Viewer viewer, String code, String method) {
+    /**
+     * 付款：先登记确认中的订单，提交后再请渠道开收款页，渠道慢或出错时不占着数据库。确认中禁止对同一时段再次付款；
+     * 客户端返回成功不直接开通，以渠道的结果为准。
+     */
+    public PayResult pay(Viewer viewer, String code, String method, Lang lang) {
         features.requireServices();
+        PaymentChannel ch = channel.getIfAvailable();
+        if (ch == null || !ch.salesEnabled()) throw ApiException.conflict("SALES_CLOSED", "暂未开放购买");
+        var sale = tx.execute(s -> register(viewer, code, method, lang, ch.name()));
+        PaymentChannel.Started started;
+        try {
+            started = ch.start(sale);
+        } catch (RuntimeException e) {
+            log.warn("订单 {} 的付款页面没有打开：{}", sale.orderNo(), e.toString());
+            // 用户还没见到收款页，不会扣款：撤掉这一笔，时段保留期内可以再付
+            tx.executeWithoutResult(s -> withdraw(sale));
+            throw StripeChannel.startFailed();
+        }
+        int saved = store.db.sql("update payment_order set channel_ref = :r where order_no = :n and status = 'CONFIRMING'")
+                .param("r", started.ref()).param("n", sale.orderNo()).update();
+        if (saved == 0) throw StripeChannel.startFailed();
+        return new PayResult(sale.orderNo(), started.next());
+    }
+
+    public PayResult pay(Viewer viewer, String code, String method) {
+        return pay(viewer, code, method, Lang.DEFAULT);
+    }
+
+    private void withdraw(PaymentChannel.Sale sale) {
+        var b = store.lockBooking(store.requireBooking(sale.bookingCode()).id());
+        var now = times.nowUtc();
+        int n = store.db.sql("update payment_order set status = 'FAILED', updated_at = :t where order_no = :n and status = 'CONFIRMING'")
+                .param("t", now).param("n", sale.orderNo()).update();
+        if (n == 1) store.setBookingStatus(b.id(), "CONFIRMING", "LOCKED", now);
+    }
+
+    private PaymentChannel.Sale register(Viewer viewer, String code, String method, Lang lang, String channelName) {
         var b = own(viewer, code, true);
         var now = times.nowUtc();
         if ("CONFIRMING".equals(b.status())) throw ApiException.conflict("PAYMENT_PENDING", "付款还在确认中，不会重复扣款");
         if (!"LOCKED".equals(b.status())) throw ApiException.conflict("NOT_PAYABLE", "这个预约不能付款");
-        if (!now.isBefore(b.lockUntil())) throw ApiException.conflict("LOCK_EXPIRED", "时段保留已到期，请重新选择");
+        if (!now.plusSeconds(open().closeSeconds()).isBefore(b.lockUntil())) throw ApiException.conflict("LOCK_EXPIRED", "时段保留已到期，请重新选择");
         var provider = store.requireProvider(b.providerId());
-        if (!provider.sellable(times.today()) || !provider.languageList().contains(b.lang())
+        if (!provider.sellable(times.today()) || !provider.covers(b.startsAt()) || !provider.languageList().contains(b.lang())
                 || !provider.modeList().contains(b.mode()) || (b.direction() != null && !provider.directionList().contains(b.direction()))) {
             throw ApiException.conflict("PROVIDER_UNAVAILABLE", "会谈条件已变更，请重新选择");
         }
         if (!METHODS.contains(method)) throw ApiException.badRequest("METHOD_INVALID", "支付方式不正确");
-        PaymentChannel ch = channel.getIfAvailable();
-        if (ch == null) throw ApiException.conflict("SALES_CLOSED", "暂未开放购买");
 
         String orderNo = Codes.next('P', now);
         store.db.sql("""
                         insert into payment_order (order_no, user_id, booking_id, amount, currency, method, status, refunded, escalated,
-                        created_at, updated_at) values (:n, :u, :b, :a, 'JPY', :m, 'CONFIRMING', 0, false, :t, :t)""")
+                        created_at, updated_at, channel) values (:n, :u, :b, :a, 'JPY', :m, 'CONFIRMING', 0, false, :t, :t, :c)""")
+                .param("c", channelName)
                 .param("n", orderNo).param("u", b.userId()).param("b", b.id()).param("a", b.price()).param("m", method).param("t", now)
                 .update();
         store.setBookingStatus(b.id(), "LOCKED", "CONFIRMING", now);
-        return new PayResult(orderNo, ch.start(store.order(orderNo).orElseThrow()));
+        return new PaymentChannel.Sale(orderNo, b.code(), b.price(), b.minutes(), b.mode(), lang, now);
     }
 
     @Transactional(readOnly = true)
@@ -183,9 +235,13 @@ public class BookingService {
                 canReschedule ? slots : List.of(), Times.iso(now));
     }
 
-    /** 取消即全额退款，按服务端收到申请的时刻判定 */
-    @Transactional
+    /** 取消即全额退款，按服务端收到申请的时刻判定。退款在取消生效后才提交给渠道，所以最后再读一次 */
     public BookingDto cancel(Viewer viewer, String code) {
+        tx.executeWithoutResult(s -> doCancel(viewer, code));
+        return dto(own(viewer, code, false));
+    }
+
+    private void doCancel(Viewer viewer, String code) {
         var b = own(viewer, code, true);
         var now = times.nowUtc();
         if (!"BOOKED".equals(b.status())) throw ApiException.conflict("NOT_CANCELLABLE", "这个预约不能取消");
@@ -198,7 +254,6 @@ public class BookingService {
         if (store.releaseSlot(b.slotId(), b.id())) waitlist.onSlotFreed(b.slotId(), b.userId());
         store.paidOrder(b.id()).ifPresent(o -> refunds.refund(o.orderNo(), b.price(), RefundService.Reason.CANCEL));
         notifyBoth(b, "BOOKING_CANCELLED", b.startsAt());
-        return dto(store.booking(b.id()).orElseThrow());
     }
 
     /** 改期：先锁新档再换，新档确认才释放原档；抢档失败保留原预约且不扣次数 */
@@ -234,7 +289,7 @@ public class BookingService {
         var p = store.requireProvider(b.providerId());
         if (!p.sellable(times.today()) || !p.languageList().contains(b.lang()) || !p.modeList().contains(b.mode())) return List.of();
         var until = now.plusDays(window == Window.LATE ? ServiceRules.RESCHEDULE_DAYS : ProviderService.BOOKABLE_DAYS);
-        return store.freeSlots(p.id(), now, until, now).stream()
+        return store.freeSlots(p, now, until, now).stream()
                 .filter(s -> s.id() != b.slotId())
                 .map(s -> new ProviderService.Slot(s.id(), Times.iso(s.startsAt())))
                 .toList();
@@ -270,7 +325,8 @@ public class BookingService {
         return dto(store.booking(b.id()).orElseThrow());
     }
 
-    private static boolean canReview(BookingRow b) {
+    /** 谈完可以评价和约好回来看看。出现危机信号或结算冻结的不问 */
+    static boolean canReview(BookingRow b) {
         return "COMPLETED".equals(b.status()) && !b.crisis() && b.absentParty() == null
                 && b.effectiveMinutes() != null && b.effectiveMinutes() > 0 && !"FROZEN".equals(b.settlement());
     }
@@ -306,7 +362,8 @@ public class BookingService {
         var p = store.requireProvider(b.providerId());
         // 显示最近一次付款：被取代的旧付款即使后来到账，也只会被退款，不代表这个预约
         OrderDto order = store.latestOrder(b.id())
-                .map(o -> new OrderDto(o.orderNo(), o.status(), o.method(), o.amount(), o.refunded(), o.escalated()))
+                .map(o -> new OrderDto(o.orderNo(), o.status(), o.method(), o.amount(), o.refunded(), o.escalated(),
+                        refunds.pending(o.id()), store.refundsOfOrder(o.id()).stream().anyMatch(r -> "FAILED".equals(r.status()))))
                 .orElse(null);
         var opensAt = b.startsAt().minus(ServiceRules.ENTER_BEFORE);
         boolean canEnter = ACTIVE.contains(b.status()) && !now.isBefore(opensAt) && now.isBefore(b.endsAt());
@@ -314,13 +371,14 @@ public class BookingService {
                 Times.iso(b.startsAt()), Times.iso(b.endsAt()), Times.iso(opensAt), Times.iso(b.lockUntil()), Times.iso(now),
                 new ProviderBrief(p.id(), p.kind(), p.name(), p.name().substring(0, 1), p.qualification()),
                 order, b.visibleShare(now), b.shareRevoked(), canEnter, b.effectiveMinutes(), b.referral(), b.absentParty(),
-                b.reschedulesUsed(), b.terms(), b.shareVersion(), b.fit(), canReview(b));
+                b.reschedulesUsed(), b.terms(), b.shareVersion(), b.fit(), canReview(b),
+                canReview(b) ? followUps.of(b.id()).orElse(null) : null);
     }
 
     private static BookingDto withoutShare(BookingDto d) {
         return new BookingDto(d.code(), d.status(), d.kind(), d.lang(), d.mode(), null, d.price(), d.minutes(), d.startsAt(),
                 d.endsAt(), d.opensAt(), d.lockUntil(), d.serverNow(), d.provider(), null, null, false, d.canEnter(),
-                d.effectiveMinutes(), false, null, d.reschedulesUsed(), d.terms(), 0, null, false);
+                d.effectiveMinutes(), false, null, d.reschedulesUsed(), d.terms(), 0, null, false, null);
     }
 
     static boolean validLang(String tag) {

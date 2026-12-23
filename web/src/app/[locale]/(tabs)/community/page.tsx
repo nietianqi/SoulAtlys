@@ -5,24 +5,32 @@ import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { Waterfall } from "@/components/community/PostTile";
 import { Chip, Notice } from "@/components/ui";
+import { answered } from "@/i18n/answered";
 import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
-import { SESSION_LANGS, errorText, type CommunityMeta, type Direction, type PostCard, type SessionLang } from "@/lib/talk";
+import { SESSION_LANGS, errorText, useQuery, type CommunityMeta, type Direction, type PostCard, type SessionLang } from "@/lib/talk";
 
 type Tab = "recommended" | "waiting" | "following" | "holes";
 const TABS: Tab[] = ["recommended", "waiting", "following", "holes"];
 
 /**
  * 社区（PRD F07）：参照双列笔记流。顶部分推荐、等你回应、关注和树洞，下面一行按板块切换，卡片两列错落排列。
- * 按发布时间排，不按共鸣或回应数排序；树洞分栏顶部固定显示求助资源。
+ * 按发布时间排，不按共鸣或回应数排序；只有“等你回应”先列读者的语言、再按等得最久排。树洞分栏顶部固定显示求助资源。
+ * 选了哪一栏记在地址里，从首页可以直接打开“等你回应”，看完帖子返回也还在原来那一栏。
  */
 export default function CommunityPage() {
   const { t, href, locale } = useI18n();
   const { user } = useSession();
   const meta = useApi<CommunityMeta>("/community/meta", locale);
-  const [tab, setTab] = useState<Tab>("recommended");
+  const query = useQuery();
+  const tab = TABS.find((k) => k === query?.get("tab")) ?? "recommended";
+  const [, reread] = useState(0);
+  const setTab = (k: Tab) => {
+    window.history.replaceState(null, "", href(k === "recommended" ? "/community" : `/community?tab=${k}`));
+    reread((n) => n + 1);
+  };
   const [board, setBoard] = useState<Direction | null>(null);
   const [lang, setLang] = useState<SessionLang | null>(null);
   const [tag, setTag] = useState<string | null>(null);
@@ -133,6 +141,7 @@ export default function CommunityPage() {
           </section>
         )}
 
+        {tab === "waiting" && <p className="px-1 text-[13px] leading-5 text-muted">{answered[locale].order}</p>}
         {tab === "following" && !user && <Notice>{t.community.loginFirst}</Notice>}
         {first.error && <Notice tone="danger">{errorText(t, first.error)}</Notice>}
         {first.loading && !first.data && <p className="py-10 text-center text-muted">{t.common.loading}</p>}

@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { HelpResources } from "@/components/HelpResources";
 import { Icon } from "@/components/icons";
+import { AfterTalk } from "@/components/talk/AfterTalk";
 import { TopBar } from "@/components/shell/TopBar";
 import { Notice } from "@/components/ui";
+import { aftertalk } from "@/i18n/aftertalk";
 import { fmt, useI18n } from "@/i18n/provider";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
-import { errorText, formatClock, formatSlot, useNow, yen, type Msg, type RoomView } from "@/lib/talk";
+import { errorText, formatClock, formatSlot, useNow, yen, type Booking, type Msg, type RoomView } from "@/lib/talk";
 
 /**
  * 会谈室（PRD F10）：开始前 10 分钟开放等候区，在线时每 15 秒报一次心跳，服务端据此计算有效时长。
@@ -21,19 +23,30 @@ export default function RoomPage() {
   const { t, href, locale } = useI18n();
   const room = useApi<RoomView>(`/talk/rooms/${code}`, locale);
   const { setData, reload } = room;
-  const r = room.data;
+  // 取消息时偶尔断一次网：留着上一次的内容继续取，不算离开
+  const [last, setLast] = useState<RoomView | null>(null);
+  if (room.data && room.data !== last) setLast(room.data);
+  const kept = last?.code === code && !(room.error && !passing(room.error)) ? last : null;
+  const r = room.data ?? kept;
   const now = useNow(15_000);
   const [crisis, setCrisis] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
   const live = Boolean(r?.canEnter && !r.ended);
-  // 心跳：在会谈室时每 15 秒一次，离开页面时告诉服务端（直接关掉页面时，服务端按 45 秒没有心跳处理）
+  const arrived = useEffectEvent((v: RoomView) => setData(v));
+  const failed = useEffectEvent((e: unknown) => {
+    // 到点以后不能再报到：重新读一次，换成结束的样子。断网一次不提示，下一次会补上
+    if (e instanceof ApiError && e.code === "ROOM_CLOSED") reload();
+    else if (!passing(e)) setErr(errorText(t, e));
+  });
+  // 心跳：在会谈室时每 15 秒一次，离开页面时告诉服务端（直接关掉页面时，服务端按 45 秒没有心跳处理）。
+  // 有效时长按在场时间算，所以依赖里不能放每次取消息都会变的东西，否则会被记成反复离开
   useEffect(() => {
     if (!live) return;
     const beat = () =>
       api<RoomView>(`/talk/rooms/${code}/heartbeat`, { method: "POST", locale })
-        .then(setData)
-        .catch((e: unknown) => setErr(errorText(t, e)));
+        .then((v) => arrived(v))
+        .catch((e: unknown) => failed(e));
     const first = window.setTimeout(beat, 0);
     const id = window.setInterval(beat, 15_000);
     return () => {
@@ -41,7 +54,7 @@ export default function RoomPage() {
       window.clearInterval(id);
       api(`/talk/rooms/${code}/leave`, { method: "POST" }).catch(() => undefined);
     };
-  }, [live, code, locale, setData, t]);
+  }, [live, code, locale]);
 
   // 文字会谈进行中每 3 秒取一次新消息
   const polling = Boolean(r && r.mode === "TEXT" && r.started && !r.ended);
@@ -52,10 +65,12 @@ export default function RoomPage() {
   }, [polling, reload]);
 
   const back = r?.role === "PROVIDER" ? href("/work") : href(`/talk/bookings/${code}`);
+  // 本人谈完以后先看下一步，聊天记录收在下面
+  const done = r?.role === "USER" && r.ended;
   const left = r && now !== null ? Math.max(0, Math.ceil((Date.parse(r.endsAt) - now) / 60_000)) : null;
 
   return (
-    <main className="flex h-dvh flex-col">
+    <main className={`flex flex-col ${done ? "min-h-dvh" : "h-dvh"}`}>
       <TopBar title={t.room.title} backHref={back} />
       {room.error && (
         <div className="mx-5 mt-10">
@@ -66,10 +81,10 @@ export default function RoomPage() {
         <>
           <div className="flex flex-col gap-2 px-5 pb-2">
             <div className="glass flex items-center gap-3 rounded-[20px] px-4 py-3">
-              <span className={`size-2.5 rounded-full ${r.counterpartOnline ? "bg-emerald-500" : "bg-[var(--soft)]"}`} />
-              <span className="flex-1 text-[14px]">
-                <span className="font-semibold">{r.role === "USER" ? r.providerName : t.room.them}</span>
-                <span className="ml-2 text-muted">{r.counterpartOnline ? t.room.online : t.room.away}</span>
+              {!r.ended && <span className={`size-2.5 rounded-full ${r.counterpartOnline ? "bg-emerald-500" : "bg-[var(--soft)]"}`} />}
+              <span className="flex flex-1 gap-2 text-[14px]">
+                {r.role === "USER" && <span className="font-semibold">{r.providerName}</span>}
+                {!r.ended && <span className="text-muted">{r.counterpartOnline ? t.room.online : t.room.away}</span>}
               </span>
               <span className="text-[13px] text-muted">
                 {r.ended ? t.room.ended : r.started ? fmt(t.room.left, { m: left ?? "" }) : `${formatClock(r.startsAt, locale)}–${formatClock(r.endsAt, locale)}`}
@@ -92,27 +107,15 @@ export default function RoomPage() {
             {err && <Notice tone="danger">{err}</Notice>}
           </div>
 
-          {r.mode === "TEXT" ? (
+          {done ? <Ended room={r} /> : r.mode === "TEXT" ? (
             <Chat room={r} onSent={(m, c) => { setData({ ...r, messages: [...r.messages, m] }); if (c) setCrisis(true); }} onError={setErr} />
           ) : (
             <Devices room={r} />
           )}
 
-          {r.ended && (
-            <div className="flex flex-col gap-2 px-5 pb-[max(16px,env(safe-area-inset-bottom))]">
-              {r.role === "USER" ? (
-                <Notice>
-                  {fmt(t.room.endedBody, { n: r.effectiveMinutes ?? 0 })}
-                  {r.refunded > 0 && ` ${fmt(t.bookings.refunded, { n: yen(r.refunded, locale) })}`}
-                </Notice>
-              ) : (
-                <Notice>{t.room.providerClosed}</Notice>
-              )}
-              {r.role === "USER" && r.referral && (
-                <Link href={href("/talk?type=counsel")} className="btn-ghost glass w-full">
-                  {t.bookings.toCounsel}
-                </Link>
-              )}
+          {r.ended && r.role === "PROVIDER" && !r.messagesClosed && (
+            <div className="px-5 pb-[max(16px,env(safe-area-inset-bottom))]">
+              <Notice>{t.room.providerClosed}</Notice>
             </div>
           )}
 
@@ -134,12 +137,83 @@ export default function RoomPage() {
   );
 }
 
+/** 断网或服务端一时没有响应，过几秒会自己恢复 */
+function passing(e: unknown) {
+  return !(e instanceof ApiError) || e.status === 0 || e.status >= 500;
+}
+
+/** 本人谈完以后：结算好就显示有效时长和下一步。结算由服务端定时做，最多等半分钟左右 */
+function Ended({ room: r }: { room: RoomView }) {
+  const { t, href, locale } = useI18n();
+  const c = aftertalk[locale];
+  const booking = useApi<Booking>(`/talk/bookings/${r.code}`, locale);
+  const { reload } = booking;
+  const b = booking.data;
+  const waiting = !b || b.status === "BOOKED" || b.status === "IN_PROGRESS";
+  useEffect(() => {
+    if (!waiting) return;
+    const id = window.setInterval(reload, 4000);
+    return () => window.clearInterval(id);
+  }, [waiting, reload]);
+
+  return (
+    <div className="flex flex-col gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-2">
+      <h2 className="serif text-center text-[22px] font-bold">{c.ended}</h2>
+      {waiting ? <p role="status" className="text-center text-[14px] leading-7 text-muted">{c.settling}</p> : (
+        <>
+          {b.effectiveMinutes !== null && (
+            <p className="text-center text-[13px] leading-6 text-muted">
+              {fmt(t.bookings.effective, { n: b.effectiveMinutes })}
+              {b.order && b.order.refunded > 0 && ` · ${fmt(t.bookings.refunded, { n: yen(b.order.refunded, locale) })}`}
+            </p>
+          )}
+          {b.referral && (
+            <div className="glass flex items-center gap-3 rounded-[20px] px-4 py-3 text-[14px]">
+              <span className="flex-1">{t.bookings.referral}</span>
+              <Link href={href("/talk?type=counsel")} className="font-semibold text-tab">{t.bookings.toCounsel}</Link>
+            </div>
+          )}
+          {b.canReview ? <AfterTalk booking={b} update={booking.setData} /> : (
+            <Link href={href(`/talk/bookings/${r.code}`)} className="btn-ghost glass w-full">{c.detail}</Link>
+          )}
+        </>
+      )}
+      {r.messages.length > 0 && (
+        <details className="glass rounded-[24px] px-5 py-2">
+          <summary className="min-h-11 cursor-pointer content-center text-[14px] text-tab">{c.transcript}</summary>
+          <p className="text-[12px] leading-5 text-soft">{t.room.closed}</p>
+          <Messages messages={r.messages} mine={r.role} />
+        </details>
+      )}
+    </div>
+  );
+}
+
+function Messages({ messages, mine }: { messages: Msg[]; mine: RoomView["role"] }) {
+  const { locale } = useI18n();
+  return (
+    <div className="flex flex-col gap-2 py-2">
+      {messages.map((m) => (
+        <div key={m.id} className={`flex flex-col ${m.sender === mine ? "items-end" : "items-start"}`}>
+          <p
+            className={`max-w-[80%] whitespace-pre-wrap rounded-[18px] px-4 py-2 text-[15px] leading-6 [overflow-wrap:anywhere] ${
+              m.sender === mine ? "bg-[linear-gradient(180deg,var(--primary-from),var(--primary-to))] text-[var(--on-primary)]" : "glass"
+            }`}
+          >
+            {m.body}
+          </p>
+          <span className="mt-0.5 text-[12px] text-soft">{formatClock(m.at, locale)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Chat({ room, onSent, onError }: { room: RoomView; onSent: (m: Msg, crisis: boolean) => void; onError: (e: string) => void }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
-  const mine = room.role;
   const canSend = room.started && !room.ended && room.canEnter;
 
   useEffect(() => {
@@ -165,20 +239,8 @@ function Chat({ room, onSent, onError }: { room: RoomView; onSent: (m: Msg, cris
     <>
       <div className="flex flex-1 flex-col gap-2 overflow-y-auto px-5 py-2">
         {room.messagesClosed && <p className="text-center text-[13px] text-soft">{t.room.providerClosed}</p>}
-        {room.messages.map((m) => (
-          <div key={m.id} className={`flex flex-col ${m.sender === mine ? "items-end" : "items-start"}`}>
-            <p
-              className={`max-w-[80%] whitespace-pre-wrap rounded-[18px] px-4 py-2 text-[15px] leading-6 ${
-                m.sender === mine ? "bg-[linear-gradient(180deg,var(--primary-from),var(--primary-to))] text-[var(--on-primary)]" : "glass"
-              }`}
-            >
-              {m.body}
-            </p>
-            <span className="mt-0.5 text-[12px] text-soft">{formatClock(m.at, locale)}</span>
-          </div>
-        ))}
+        <Messages messages={room.messages} mine={room.role} />
         <div ref={end} />
-        {room.ended && room.role === "USER" && <p className="py-2 text-center text-[12px] text-soft">{t.room.closed}</p>}
       </div>
       {canSend && (
         <form

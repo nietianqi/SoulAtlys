@@ -1,6 +1,7 @@
 package com.soulatlys.talk;
 
 import com.soulatlys.common.ApiException;
+import com.soulatlys.common.Times;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -31,12 +32,23 @@ public class TalkStore {
             return split(modes).stream().filter(m -> supports(kindEnum(), m)).distinct().toList();
         }
 
+        /** 只留下现在能真正提供的方式 */
+        ProviderRow only(List<String> open) {
+            return new ProviderRow(id, userId, kind, name, region, languages, String.join(",", split(modes).stream().filter(open::contains).toList()),
+                    directions, bio, limits, qualification, issuer, verifiedOn, expiresOn, trainingOn, supervisionDue, certifiedReply, status);
+        }
+
         public static boolean supports(ServiceRules.Kind kind, String mode) {
             return kind == ServiceRules.Kind.COUNSELOR ? "VIDEO".equals(mode) : "VOICE".equals(mode) || "TEXT".equals(mode);
         }
 
         public List<String> directionList() {
             return split(directions);
+        }
+
+        /** 资质和督导有效期包含截止日，按会谈在东京的开始日判断。 */
+        public boolean covers(LocalDateTime start) {
+            return sellable(Times.tokyoDate(start));
         }
 
         /** 可售：资质或培训有效、督导未逾期、未暂停接单（PRD F09 详情与确认） */
@@ -79,7 +91,12 @@ public class TalkStore {
     }
 
     public record OrderRow(long id, String orderNo, long userId, long bookingId, int amount, String currency, String method,
-                           String status, int refunded, boolean escalated, LocalDateTime createdAt, LocalDateTime paidAt) {}
+                           String status, int refunded, boolean escalated, LocalDateTime createdAt, LocalDateTime paidAt,
+                           String channel, String channelRef, String channelPay, boolean disputed) {}
+
+    /** 退款单。PENDING 已登记、等渠道结果，SUCCEEDED 已退，FAILED 转人工 */
+    public record RefundRow(long id, String refundNo, long orderId, int amount, String reason, String status, LocalDateTime createdAt,
+                            LocalDateTime doneAt, String channelRef, int tries, LocalDateTime triedAt, int generation, boolean offline) {}
 
     static List<String> split(String csv) {
         return csv == null || csv.isBlank() ? List.of() : Arrays.stream(csv.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
@@ -91,23 +108,30 @@ public class TalkStore {
             effective_minutes, provider_amount, platform_amount, settlement, reminded, share_version, fit, created_at""";
 
     final JdbcClient db;
+    private final List<String> openModes;
 
-    public TalkStore(JdbcClient db) {
+    /** openModes 是现在开放预约的会谈方式：通话还没接入时只开文字，没开的方式不显示也不能下单 */
+    public TalkStore(JdbcClient db, @org.springframework.beans.factory.annotation.Value("${app.open-modes:TEXT}") String openModes) {
         this.db = db;
+        this.openModes = split(openModes);
+    }
+
+    public List<String> openModes() {
+        return openModes;
     }
 
     // ---------- 服务者 ----------
 
     public List<ProviderRow> providers() {
-        return db.sql("select * from provider order by id").query(ProviderRow.class).list();
+        return db.sql("select * from provider order by id").query(ProviderRow.class).list().stream().map(p -> p.only(openModes)).toList();
     }
 
     public Optional<ProviderRow> provider(long id) {
-        return db.sql("select * from provider where id = :id").param("id", id).query(ProviderRow.class).optional();
+        return db.sql("select * from provider where id = :id").param("id", id).query(ProviderRow.class).optional().map(p -> p.only(openModes));
     }
 
     public Optional<ProviderRow> providerOfUser(long userId) {
-        return db.sql("select * from provider where user_id = :u").param("u", userId).query(ProviderRow.class).optional();
+        return db.sql("select * from provider where user_id = :u").param("u", userId).query(ProviderRow.class).optional().map(p -> p.only(openModes));
     }
 
     public ProviderRow requireProvider(long id) {
@@ -125,13 +149,13 @@ public class TalkStore {
                 .param("p", providerId).param("f", from).param("t", to).query(SlotRow.class).list();
     }
 
-    /** 可约档期（OPEN 或锁已过期），按开始时间排序 */
     /** 可约的档期：未开始（恰好在开始时刻也不再可约）、空闲或锁已过期 */
-    public List<SlotRow> freeSlots(long providerId, LocalDateTime from, LocalDateTime to, LocalDateTime now) {
+    public List<SlotRow> freeSlots(ProviderRow provider, LocalDateTime from, LocalDateTime to, LocalDateTime now) {
         return db.sql("""
                         select * from service_slot where provider_id = :p and starts_at >= :f and starts_at < :t and starts_at > :now
                         and (status = 'OPEN' or (status = 'LOCKED' and lock_until <= :now)) order by starts_at""")
-                .param("p", providerId).param("f", from).param("t", to).param("now", now).query(SlotRow.class).list();
+                .param("p", provider.id()).param("f", from).param("t", to).param("now", now).query(SlotRow.class).list().stream()
+                .filter(slot -> provider.covers(slot.startsAt())).toList();
     }
 
     /** 与新档期（含前后 10 分钟缓冲）重叠的有效档期数 */
@@ -144,6 +168,13 @@ public class TalkStore {
     }
 
     public long insertSlot(long providerId, LocalDateTime start, LocalDateTime end) {
+        // 撤下的档期仍占有 (provider_id, starts_at) 唯一键。只复用已撤下的记录。
+        int reopened = db.sql("""
+                update service_slot set ends_at=:e, status='OPEN', booking_id=null, lock_until=null
+                where provider_id=:p and starts_at=:s and status='OFF'""")
+                .param("p",providerId).param("s",start).param("e",end).update();
+        if (reopened == 1) return db.sql("select id from service_slot where provider_id=:p and starts_at=:s")
+                .param("p",providerId).param("s",start).query(Long.class).single();
         var key = new GeneratedKeyHolder();
         db.sql("insert into service_slot (provider_id, starts_at, ends_at, status) values (:p, :s, :e, 'OPEN')")
                 .param("p", providerId).param("s", start).param("e", end).update(key, "id");
@@ -238,6 +269,18 @@ public class TalkStore {
 
     public List<OrderRow> ordersOfBooking(long bookingId) {
         return db.sql("select * from payment_order where booking_id = :b order by id").param("b", bookingId).query(OrderRow.class).list();
+    }
+
+    public Optional<OrderRow> order(long id) {
+        return db.sql("select * from payment_order where id = :id").param("id", id).query(OrderRow.class).optional();
+    }
+
+    public Optional<RefundRow> refund(String refundNo) {
+        return db.sql("select * from refund where refund_no = :n").param("n", refundNo).query(RefundRow.class).optional();
+    }
+
+    public List<RefundRow> refundsOfOrder(long orderId) {
+        return db.sql("select * from refund where order_id = :o order by id").param("o", orderId).query(RefundRow.class).list();
     }
 
     /** 本单最近一次付款。新付款只能在上一笔失败后发起，所以只有它能确认预约 */

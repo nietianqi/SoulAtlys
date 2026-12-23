@@ -10,8 +10,6 @@ import com.soulatlys.talk.TalkStore.BookingRow;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,8 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class RoomService {
-
-    private static final Logger log = LoggerFactory.getLogger(RoomService.class);
 
     public record Msg(long id, String sender, String body, String at) {}
 
@@ -40,12 +36,14 @@ public class RoomService {
     private final Times times;
     private final Features features;
     private final SafetyService safety;
+    private final SafetyAlertService alerts;
 
-    public RoomService(TalkStore store, Times times, Features features, SafetyService safety) {
+    public RoomService(TalkStore store, Times times, Features features, SafetyService safety, SafetyAlertService alerts) {
         this.store = store;
         this.times = times;
         this.features = features;
         this.safety = safety;
+        this.alerts = alerts;
     }
 
     @Transactional(readOnly = true)
@@ -127,8 +125,7 @@ public class RoomService {
         boolean crisis = party == Party.USER && safety.crisis(text);
         if (crisis) {
             store.db.sql("update booking set crisis = true, updated_at = :t where id = :id").param("t", now).param("id", b.id()).update();
-            store.db.sql("insert into safety_alert (booking_id, created_at) values (:b, :t)").param("b", b.id()).param("t", now).update();
-            log.warn("会谈 {} 出现危机信号，已通知值班人员", b.code());
+            alerts.raise(b);
         }
         return new Sent(new Msg(key.getKey().longValue(), party.name(), text, Times.iso(now)), crisis);
     }
