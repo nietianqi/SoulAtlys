@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { LegalLinks } from "@/components/legal/LegalLinks";
+import { Permits, type Share } from "@/components/privacy/Permits";
 import { Reauth, type ReauthToken } from "@/components/privacy/Reauth";
 import { TopBar } from "@/components/shell/TopBar";
 import { ads } from "@/i18n/ads";
@@ -20,7 +21,7 @@ type ExportDto = { code: string; scopes: Scope[]; from: string | null; to: strin
 type Summary = {
   counts: Record<Category, number>;
   birthday: boolean;
-  shares: { bookingCode: string; kind: string; startsAt: string; text: string }[];
+  shares: Share[];
   exports: ExportDto[];
 };
 
@@ -140,31 +141,7 @@ export default function PrivacyPage() {
           </section>
         )}
 
-        {s && (
-          <section aria-labelledby="pv-shares" className="flex flex-col gap-2">
-            <h2 id="pv-shares" className="serif px-1 text-[18px] font-semibold">
-              {t.privacy.shares}
-            </h2>
-            {s.shares.length === 0 ? (
-              <p className="glass rounded-[20px] px-4 py-3 text-[13px] leading-6 text-muted">{t.privacy.sharesEmpty}</p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {s.shares.map((sh) => (
-                  <li key={sh.bookingCode} className="glass flex flex-col gap-1 rounded-[20px] px-4 py-3">
-                    <span className="text-[12px] text-muted">{fmt(t.privacy.shareItem, { time: when(sh.startsAt) })}</span>
-                    <span className="text-[14px] leading-6">{sh.text}</span>
-                    <span className="flex items-center gap-2">
-                      <span className="flex-1 text-[12px] leading-5 text-soft">{t.privacy.shareHint}</span>
-                      <Link href={href(`/talk/bookings/${sh.bookingCode}`)} className="min-h-10 shrink-0 content-center text-[13px] font-semibold text-tab">
-                        {t.privacy.revoke}
-                      </Link>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        )}
+        {s && <Permits shares={s.shares} when={when} onChanged={summary.reload} />}
 
         {s && <ExportSection exports={s.exports} onCreated={summary.reload} when={when} />}
 

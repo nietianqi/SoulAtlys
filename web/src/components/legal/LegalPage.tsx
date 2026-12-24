@@ -8,6 +8,8 @@ import { isLocale, localeNames, locales, type Locale } from "@/i18n/config";
 import { legal } from "@/i18n/legal";
 import { draft, facts, type FactKey } from "@/i18n/legal/facts";
 import type { Block } from "@/i18n/legal/types";
+import { pageMetadata } from "@/lib/site";
+import { features } from "@/lib/stage";
 
 type Doc = "terms" | "privacy";
 
@@ -15,13 +17,15 @@ const paths: Record<Doc, string> = { terms: "/terms", privacy: "/privacy-policy"
 
 export function legalMetadata(locale: string, doc: Doc): Metadata {
   const { title, description } = legal[isLocale(locale) ? locale : "zh-Hans"][doc];
-  return { title: `${title} · SoulAtlys`, description };
+  return pageMetadata(isLocale(locale) ? locale : "zh-Hans", paths[doc], title, description);
 }
 
 /** 服务条款、隐私政策。不登录也能看，内容在 i18n/legal/ */
 export function LegalPage({ locale, doc }: { locale: string; doc: Doc }) {
   if (!isLocale(locale)) notFound();
   const { ui, [doc]: content } = legal[locale];
+  // 服务条款里只提到陪伴者
+  const closed = [!features.companions && ui.names.companions, doc === "privacy" && !features.study && ui.names.study].filter((x) => x !== false);
   return (
     <main className="flex min-h-dvh flex-col">
       <TopBar title={content.title} />
@@ -32,6 +36,7 @@ export function LegalPage({ locale, doc }: { locale: string; doc: Doc }) {
             <Rich text={ui.effective} locale={locale} />
           </p>
           <Blocks body={content.lead} locale={locale} />
+          {closed.length > 0 && <p className="text-[14px] leading-7 text-muted">{ui.closed.replace("{names}", closed.join(locale === "zh-Hans" || locale === "ja" ? "、" : ", "))}</p>}
         </header>
         {content.sections.map((s) => (
           <section key={s.id} aria-labelledby={`${doc}-${s.id}`} className="flex flex-col gap-3">

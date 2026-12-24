@@ -21,6 +21,9 @@ export type Legal = {
     pending: string;
     facts: Record<FactKey, string>;
     languages: string;
+    /** 正文提到、但现在没有开放的功能，{names} 换成下面的名称。由 lib/stage.ts 的开关决定，正文不用跟着改 */
+    closed: string;
+    names: { companions: string; study: string };
   };
   terms: LegalDoc;
   privacy: LegalDoc;

@@ -8,6 +8,7 @@ import com.soulatlys.common.Codes;
 import com.soulatlys.common.Hashes;
 import com.soulatlys.common.Json;
 import com.soulatlys.common.Times;
+import com.soulatlys.community.PostRules;
 import com.soulatlys.pair.PairService;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
@@ -48,7 +49,8 @@ public class PrivacyService {
     /** 注销前要先处理的预约状态：确认中的付款、还没结束的会谈、缺席核实中 */
     private static final List<String> OPEN_BOOKING = List.of("CONFIRMING", "BOOKED", "IN_PROGRESS", "NO_SHOW_REVIEW");
 
-    public record Share(String bookingCode, String kind, String startsAt, String text) {}
+    /** version 是撤回时要带上的，免得撤回的不是看到的这一句 */
+    public record Share(String bookingCode, String kind, String startsAt, String text, long version) {}
 
     public record ExportDto(String code, List<String> scopes, String from, String to, String createdAt, String expiresAt) {}
 
@@ -70,7 +72,7 @@ public class PrivacyService {
 
     private record ExportRow(String code, String scopes, LocalDate dateFrom, LocalDate dateTo, LocalDateTime createdAt, LocalDateTime expiresAt) {}
 
-    private record ShareRow(String code, String kind, LocalDateTime startsAt, String shareText) {}
+    private record ShareRow(String code, String kind, LocalDateTime startsAt, String shareText, long shareVersion) {}
 
     private record OpenRow(String code, String status, LocalDateTime startsAt) {}
 
@@ -109,11 +111,11 @@ public class PrivacyService {
         counts.put("BOOKINGS", count("select count(*) from booking where user_id = :u and status not in ('LOCKED', 'LOCK_EXPIRED')", userId));
         // 授权：留给服务者的一句话只对这一次预约有效，会谈结束或撤回后失效（PRD F03“分享与撤回”）
         var shares = db.sql("""
-                        select code, kind, starts_at, share_text from booking
+                        select code, kind, starts_at, share_text, share_version from booking
                         where user_id = :u and share_text is not null and share_revoked = false and ends_at > :now
                           and status in ('CONFIRMING', 'BOOKED', 'IN_PROGRESS') order by starts_at""")
                 .param("u", userId).param("now", times.nowUtc()).query(ShareRow.class).list().stream()
-                .map(r -> new Share(r.code(), r.kind(), Times.iso(r.startsAt()), r.shareText()))
+                .map(r -> new Share(r.code(), r.kind(), Times.iso(r.startsAt()), r.shareText(), r.shareVersion()))
                 .toList();
         return new Summary(counts, user.getBirthDate() != null, shares, exports(userId));
     }
@@ -138,6 +140,7 @@ public class PrivacyService {
         if ("RECORDS".equals(category)) {
             deleted += db.sql("delete from tarot_saved where user_id = :u").param("u", userId).update();
             deleted += db.sql("delete from matter where user_id = :u").param("u", userId).update();
+            // spread_use 留着：清空记录不能换来重抽，周期结束后它自己会删
             deleted += db.sql("delete from spread_draw where user_id = :u").param("u", userId).update();
             db.sql("update daily_usage set echo = null where subject_key = :k").param("k", com.soulatlys.auth.Viewer.userKey(userId)).update();
         }
@@ -275,17 +278,19 @@ public class PrivacyService {
                     out.put("spreads", rows("""
                             select id, spread, start_date, deck, reversals, cards, question, created_at from spread_draw
                             where user_id = :u and created_at >= :from and created_at < :to order by created_at""", p));
+                    // 这个周期抽过哪些牌阵；没有日期范围可言，都给
+                    out.put("spreadPeriods", rows("select spread, until_date from spread_use where user_id = :u order by spread", Map.of("u", userId)));
                     out.put("recordActions", rows("""
                             select entry_id, kind, step, note, created_at from journal_event
                             where user_id = :u and created_at >= :from and created_at < :to order by created_at""", p));
                 }
                 case "MOODS" -> out.put("moods", rows("""
-                        select mood_date, mood, note, updated_at from mood_day
+                        select mood_date, mood, feeling, note, updated_at from mood_day
                         where user_id = :u and mood_date >= :fromDate and mood_date < :toDate order by mood_date""",
                         Map.of("u", userId, "fromDate", Times.tokyoDate(from), "toDate", Times.tokyoDate(to))));
                 case "QUIZZES" -> {
                     out.put("quizzes", rows("""
-                            select quiz_slug, quiz_version, answers, counts, feedback, feedback_reason, created_at from quiz_attempt
+                            select quiz_slug, quiz_version, answers, counts, feedback, feedback_reason, study_at, study_lang, created_at from quiz_attempt
                             where user_id = :u and created_at >= :from and created_at < :to order by created_at""", p));
                     out.put("plans", rows("""
                             select id, quiz_slug, status, start_on, finish_on, remind_hour, remind_mail, retest_on, created_at from growth_plan
@@ -308,11 +313,14 @@ public class PrivacyService {
                 case "COMMUNITY" -> {
                     // 只放本人写的内容；审核原因等内部信息不导出
                     out.put("posts", rows("""
-                            select id, board, kind, want, lang, title, body, tags, status, mail_reply, created_at, published_at from post
+                            select id, board, kind, want, topic, lang, title, body, tags, status, care, mail_reply, created_at, published_at from post
                             where author_id = :u and created_at >= :from and created_at < :to order by created_at""", p));
                     out.put("comments", rows("""
-                            select post_id, body, status, created_at from post_comment
+                            select post_id, body, follow_up, status, created_at from post_comment
                             where author_id = :u and created_at >= :from and created_at < :to order by created_at""", p));
+                    out.put("companion", rows("""
+                            select status, langs, topics, intro, available, trained_at, applied_at from companion
+                            where user_id = :u and applied_at >= :from and applied_at < :to""", p));
                 }
                 case "BOOKINGS" -> {
                     // 会谈原文、服务者的内部记录不导出
@@ -397,7 +405,7 @@ public class PrivacyService {
         var answered = db.sql("select distinct post_id from post_comment where author_id=:u and status='VISIBLE'")
                 .param("u",userId).query(Long.class).list();
         db.sql("update post_comment set status = 'DELETED' where author_id = :u and status in ('VISIBLE', 'PENDING')").param("u", userId).update();
-        for (long id : answered) com.soulatlys.community.CommunityService.reopenIfUnanswered(db, id);
+        for (long id : answered) PostRules.refreshAnswered(db, id);
         db.sql("update community_profile set nickname = :n where user_id = :u").param("n", "closed-" + userId).param("u", userId).update();
         for (String sql : List.of(
                 "delete from reader_application where user_id = :u",
@@ -406,6 +414,7 @@ public class PrivacyService {
                 "update app_user set password_hash = null, keep_readings = null where id = :u",
                 "delete from matter where user_id = :u",
                 "delete from spread_draw where user_id = :u",
+                "delete from spread_use where user_id = :u",
                 "delete from growth_customer where user_id = :u",
                 "delete from unlock_grant where user_id = :u",
                 "delete from ad_view where user_id = :u",
@@ -417,6 +426,8 @@ public class PrivacyService {
                 "delete from tarot_saved where user_id = :u",
                 "delete from journal_entry where user_id = :u",
                 "delete from mood_day where user_id = :u",
+                "delete from post_claim where user_id = :u",
+                "delete from companion where user_id = :u",
                 "delete from quiz_attempt where user_id = :u",
                 "delete from growth_plan where user_id = :u",
                 "delete from portrait_note where user_id = :u",

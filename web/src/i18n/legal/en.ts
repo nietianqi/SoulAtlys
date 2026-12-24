@@ -14,6 +14,8 @@ const en: Legal = {
       hosting: "server location, hosting provider and how long backups are kept",
     },
     languages: "Other languages",
+    closed: "Not open at the moment: {names}. The parts below that mention them apply once they open.",
+    names: { companions: "Companions", study: "the Life in Japan report" },
   },
   terms: {
     title: "Terms of Service",
@@ -104,6 +106,8 @@ const en: Legal = {
           ["Do not leave contact details, external links or payment details", "Do not offer readings for others or advertise services", "Do not pretend to be a counselor or another person", "Do not reveal other people's identity or private life, and do not harass anyone"],
           "The system checks posts automatically. Posts that may break the rules stay hidden until a moderator reviews them. Moderators can reject, suspend or remove content, and the notification tells you why.",
           "Vent posts made between 22:00 and 5:00 Tokyo time go to a moderator first if they contain words about suicide or self-harm.",
+          "If you are worried about someone's safety, use \"I'm worried about their safety\" and on-duty support staff will look at it first. We cannot provide emergency rescue. If someone's life may be in danger, call 119 or 110 first.",
+          "Companions are ordinary users who have completed basic training and a review. They are not counselors, their replies are free, and they do not replace professional help.",
           "You can report content and block other users. Posts and replies are the personal views of users. They are not our views and do not replace professional advice.",
         ],
       },
@@ -162,7 +166,7 @@ const en: Legal = {
       [
         "You can use some divination and self-checks without signing in. The server then stores only counts and results under a random device ID",
         "On the site, only you can see your notes, the things you asked about, your moods and your self-check history, after signing in. They are not given to listeners or counselors. The “Two of Us” relationship test is the exception: once you both agree, you can each see the other's general results",
-        "The site shows ads provided by Google. They load only when you tap \"Watch an ad\" or open one of three pages with a fixed ad. See section 6. The site has no analytics tools",
+        "The site shows ads provided by Google. They load only when you tap \"Watch an ad\" or open one of the pages with a fixed ad. See section 6. The site has no analytics tools",
         "In the [Privacy center](/privacy) you can export or clear your data, or close your account",
       ],
     ],
@@ -181,16 +185,16 @@ const en: Legal = {
         body: [
           {
             rows: [
-              ["Account", "Email, display name, interface language, and the times you agreed to the terms and registered. If you register by email, the display name is the part before the @ (up to 12 characters). If you register with Google or Apple, it is generated at random."],
+              ["Account", "Email, display name, usual language (used for reminder emails), and the times you agreed to the terms and registered. If you register by email, the display name is the part before the @ (up to 12 characters). If you register with Google or Apple, it is generated at random."],
               ["Sign-in", "Codes, sign-in sessions and the password you may choose to set are stored only as hashes, which are computed values that cannot be turned directly back into the original. We also record when codes were sent and the number of wrong attempts."],
               ["When you are not signed in", "A device ID generated at random by your browser; the date, count and results of daily divination; and for self-checks, the time, the counts or total scores, and any feedback you send. Individual answers stay only in the current tab. If you then sign in from that tab, they are saved to your account with the results."],
               ["Divination", "When you are signed in, the date, count and results of daily divination and tarot spreads, questions you write for a spread, the cards kept in your tarot calendar (you can turn on automatic saving), and whether a card resonated with you. Fortune wheel options, astro dice and the birth details for charts are processed only on your device and are not uploaded."],
               ["Ask a question", "When you are signed in, the situation you choose, the question you write, the cards you draw, the date you ask us to check in, and what you write when you come back. When you are not signed in, your question stays only in the current tab."],
               ["Birthday", "Numerology is calculated on your device. Your birthday is saved to your account only if you tick \"Remember my birthday\"."],
-              ["Notes and moods", "The title, topic, facts, feelings and next step you write, how you reviewed them and any reminder time, which reading or self-check a note came from, and your daily mood and comment."],
-              ["Self-checks", "When you are signed in, your answer to each question, the results and your feedback. My self-portrait and in-depth reports are generated from these records. Quick check and Patterns are calculated only in your browser and are not uploaded. We also save anything you reword or hide in My self-portrait and the one thing you want to improve. If you start a seven-day plan, we save whether you did each day, how it felt, what you wrote and your reminder time."],
+              ["Notes and moods", "The title, topic, facts, feelings and next step you write, how you reviewed them and any reminder time, which reading or self-check a note came from, and your daily mood, today's feeling and comment. Only you can see the feeling you save in the community, and it is never posted automatically."],
+              ["Self-checks", "When you are signed in, your answer to each question, the results and your feedback. My self-portrait and in-depth reports are generated from these records. Quick check and Patterns are calculated only in your browser and are not uploaded. We also save anything you reword or hide in My self-portrait and the one thing you want to improve. If you start a seven-day plan, we save whether you did each day, how it felt, what you wrote and your reminder time. For the five self-checks about life in Japan, if you separately agree on the result page to be counted in our report, we also save when you agreed and the page language at that time."],
               ["“Two of Us” relationship test", "The relationship you choose, the name you write, your answer to each question, and whether you agree to the shared report. Until you finish, your answers stay only in the current tab. Anyone with the invitation link can see the name you wrote and the relationship you chose."],
-              ["Community", "Nickname, icon, posts, replies, reactions, saved posts, follows, blocks and reports. If you post anonymously, others cannot see your nickname, but the system still keeps the link between the post and your account."],
+              ["Community", "Nickname, icon, posts, answers to daily topics, the status of your request, updates, replies, reactions, saved posts, follows, blocks and reports. If you apply to be a companion, we also save your languages, topics, introduction, when you finished the training, whether you are free, and the posts you pick up. If you post anonymously, others cannot see your nickname, but the system still keeps the link between the post and your account."],
               ["Listeners and counseling", "Who you booked, the time, language, format, topic and price, waitlist conditions, the message you choose to share, when you entered and left the room, text messages, your rating afterwards, the date you ask us to check in and your reply, and the status of orders and refunds."],
               ["Payments and unlocks", "Your Growth membership status and the customer ID that Stripe gives you; the item, amount, time and refund status of one-time purchases; and which item you unlocked with an ad and when you finished it. You enter card details on Stripe's page, and we do not receive them."],
               ["Provider and reader applications", "If you apply to be a listener or counselor, the name, languages, formats, topics, introduction, limits of your service, qualification and issuing body you enter. While the reader pilot is open, the field and language you submit. Both include the review status."],
@@ -209,11 +213,12 @@ const en: Legal = {
             "Saving and showing your records, and working out daily limits and self-check results",
             "Arranging the bookings, sessions, refunds and waitlists you ask for, and reminding you on the dates you set, including for a seven-day plan",
             "Handling payments, membership and unlocks, and reconciling accounts",
-            "Running the community: showing content, automatic checks, moderator review and handling reports",
-            "Checking text for words about suicide or self-harm so that we can show help resources. If a session message or community post contains such words, on-duty support staff are also notified. If they appear in your notes or in something you asked about, nobody is notified",
+            "Running the community: showing content, automatic checks, moderator review, handling reports, and asking companions to reply to waiting posts. We count totals such as the reply rate, without listing who is behind them",
+            "Checking text for words about suicide or self-harm so that we can show help resources. If a session message or community post contains such words, or someone tells us they are worried about a person's safety, on-duty support staff are also notified. If they appear in your notes or in something you asked about, nobody is notified",
             "Preventing misuse, for example by limiting attempts with codes and passwords",
           ],
           "Your self-check answers are not used to match you with listeners or counselors. A saved birthday is not used for recommendations or matching.",
+          "Only if you separately agree on the result page, we use your results from the self-checks about life in Japan to work out overall numbers and averages for our Life in Japan report. We do not publish individual results, answers, display names or email addresses. Results without consent, results from visits without signing in, and records from before this choice existed are not counted.",
         ],
       },
       {
@@ -232,7 +237,7 @@ const en: Legal = {
         title: "5. Data kept in your browser",
         body: [
           "The site uses your browser's local storage for your sign-in session, device ID, theme, session language and display preferences, and temporary storage for things like unfinished self-checks. Temporary storage is cleared when you close the tab.",
-          "Our own code does not set cookies. Cloudflare may set its own cookies for security. When ads load, Google and other ad vendors use cookies. See section 6.",
+          "Our own code sets only one cookie: when you switch the language on the Me page, it remembers your choice for one year. If you have never switched, this cookie does not exist. The first time you open the site, we choose the language from the order your browser sends. Cloudflare may set its own cookies for security. When ads load, Google and other ad vendors use cookies. See section 6.",
           "You can clear this data in your browser settings. You will then need to sign in again, and your device ID will change.",
         ],
       },
@@ -243,7 +248,7 @@ const en: Legal = {
           "Ads on the site are provided by Google. They appear in two places:",
           [
             "When you tap \"Watch an ad\" to unlock an item",
-            "After the main text on three pages, in a space labelled \"Advertisements\": the tarot guide, weekly and monthly horoscopes, and zodiac signs",
+            "After the main text on three kinds of pages, in a space labelled \"Advertisements\": the tarot guide, weekly and monthly horoscopes, and zodiac signs",
           ],
           "Google's ad code loads only at these times. Google then receives your IP address, browser and device information, and the address of the page you are on. The address can show which self-check you opened or which zodiac sign you are reading.",
           "Third-party vendors, including Google, use cookies to serve ads based on your earlier visits to this site or other sites. Google's advertising cookies let it and its partners do this. We ask Google only for non-personalized ads, which are not chosen from your browsing history. They still use cookies to limit repeats, measure results and prevent fraud.",
@@ -258,9 +263,9 @@ const en: Legal = {
           {
             rows: [
               ["Listeners and counselors", "They can see the time, language and format of your booking, the text messages during the session, and the message you choose to share. They cannot see your email, notes, moods, divination or self-check history. After the session ends, they can no longer open the text messages."],
-              ["Other users and visitors", "The nickname, icon, posts and replies you publish in the community. Visitors who are not signed in can see them too."],
+              ["Other users and visitors", "The nickname, icon, posts, request status, updates and replies you publish in the community. If you reply as a companion, that role is shown. When a companion is writing you a reply, you are told so, but not who it is. Visitors who are not signed in can see them too."],
               ["The other person in a relationship test", "They can see the name you wrote. Once you both agree, they can also see roughly which way you lean on each topic, but not which answers you chose. You can withdraw your agreement at any time, and then neither of you can see the shared report."],
-              ["Moderators, support and finance staff", "Community content that is waiting for review, has been reported or shows signs of a crisis; bookings where an absence must be confirmed; provider applications; and account closure tickets. If a session shows signs of a crisis, support staff see only which session it is, not the messages. Finance staff can see orders, amounts and refund status. When handling a risk, moderators can find the account behind an anonymous post."],
+              ["Moderators, support and finance staff", "Community content that is waiting for review, has been reported or shows signs of a crisis; bookings where an absence must be confirmed; provider applications; companion applications; and account closure tickets. If someone is worried about your safety, on-duty support staff can see that content and what the person wrote. If a session shows signs of a crisis, support staff see only which session it is, not the messages. Finance staff can see orders, amounts and refund status. When handling a risk, moderators can find the account behind an anonymous post."],
               ["Mail service", "Code and reminder emails are sent through [Resend](https://resend.com/legal/privacy-policy) or an SMTP mail service such as Gmail, which receives your email address and the content of the email. Reminder emails contain only what is needed, such as the time, and never what you wrote."],
               ["Cloudflare", "Traffic to the site passes through [Cloudflare](https://www.cloudflare.com/privacypolicy/), including your IP address."],
               ["Stripe", "When you pay, we give [Stripe](https://stripe.com/privacy) the order number, item name, amount and interface language, and for Growth membership your account number. The item name does not say which self-check it is. You enter payment details on Stripe's page."],
@@ -290,6 +295,7 @@ const en: Legal = {
             rows: [
               ["Notes, things you asked about, spreads, moods, self-check history, seven-day plans, relationship tests and notifications", "Until you delete them or close your account."],
               ["Relationship test invitation links", "They expire after 14 days. A link stops working at once when the other person finishes or you replace it."],
+              ["The last day of the period for each spread you drew", "Only the spread name and a date. It stays after you delete the draw, so that each spread can be drawn once per period. It is deleted within about an hour after the period ends, or when you close your account."],
               ["Codes", "Valid for 10 minutes. The record of sending (email, hash and time) has no automatic deletion date at present and is deleted when you close your account."],
               ["Sign-in sessions", "They expire after 30 days and are deleted when you sign out or close your account."],
               ["Number of wrong passwords", "Deleted about one day after the last attempt."],
@@ -298,6 +304,7 @@ const en: Legal = {
               ["Bookings, payments and refunds", "Includes one-time purchases. Kept as accounting records. You cannot delete them yourself, and they have no automatic deletion date at present."],
               ["Unlock and ad records, membership status", "Deleted when you close your account."],
               ["Provider applications", "Deleted when you withdraw the application or close your account. Once approved, your public introduction stays in use by your provider account."],
+              ["Companion applications and details", "Deleted when you withdraw, stop being a companion or close your account. If the role was stopped by us, deleted when you close your account."],
               ["Records made without signing in, and content deleted in the community", "No automatic deletion date at present."],
             ],
           },
@@ -310,10 +317,11 @@ const en: Legal = {
           "After signing in, you can do the following in the [Privacy center](/privacy):",
           [
             "See how many items of each kind there are",
-            "Clear your notes and tarot calendar (including things you asked about and spreads), mood calendar, assessment history (including seven-day plans, relationship tests and what you changed in My self-portrait) or notifications. They are deleted from the database at once and cannot be restored",
+            "Clear your notes and tarot calendar (including things you asked about and spreads), mood calendar, assessment history (including seven-day plans, relationship tests and what you changed in My self-portrait) or notifications. They are deleted from the database at once and cannot be restored. Only a note of which spreads you drew in the current period stays, and it is deleted automatically when the period ends",
             "Delete your saved birthday",
             "Export a JSON file. You first confirm your identity with an email code, you can choose categories and dates, and the file can be downloaded only while signed in to your account",
           ],
+          "You can take back your consent to being counted in the report at any time, under “What I've allowed” in the [privacy center](/privacy), even after the questions have been updated. After you take it back, delete the record or close your account, new totals no longer include your result. We cannot take your part out of a report that has already been published.",
           "Relationship tests: one that you started is deleted completely when you clear your data or close your account, and the other person can no longer see it. In one that the other person started, only your name and answers are deleted, and the shared report disappears.",
           "The export contains your account details and the categories you choose. It does not contain session messages, moderation reasons, or your saved posts, follows, blocks and reactions.",
           "Posts and replies are deleted one at a time in the community. Others stop seeing them at once, but the content stays in the database for handling reports and disputes.",
@@ -327,7 +335,7 @@ const en: Legal = {
           "Request closure in the [Privacy center](/privacy) and confirm with an email code. It takes effect at once and cannot be undone.",
           {
             rows: [
-              ["Deleted at once", "Notes, things you asked about, moods, self-checks, seven-day plans, your part of relationship tests, what you changed in My self-portrait, notifications, divination records, birthday, password, Google and Apple links, saved posts, follows, blocks, reactions, waitlists, your replies after sessions, membership status, unlock and ad records, provider applications and export links. All devices are signed out, and the email on the account is replaced with a placeholder."],
+              ["Deleted at once", "Notes, things you asked about, moods, self-checks, seven-day plans, your part of relationship tests, what you changed in My self-portrait, notifications, divination records, birthday, password, Google and Apple links, saved posts, follows, blocks, reactions, waitlists, your replies after sessions, membership status, unlock and ad records, provider applications, companion details and export links. All devices are signed out, and the email on the account is replaced with a placeholder."],
               ["Hidden from the public at once", "Your posts and replies. Your community nickname is replaced with a placeholder."],
               ["Kept", "Booking, payment and refund records (one-time purchases no longer show which self-check they were for); posts and replies that are now hidden; reports you filed and related review records; records of how crisis alerts were handled; and the closure ticket, which includes a hash of your original email so that you can check progress. These have no automatic deletion date at present. Session text messages are still deleted after 30 days."],
             ],

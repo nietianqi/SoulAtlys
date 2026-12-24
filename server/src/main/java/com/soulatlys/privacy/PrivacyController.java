@@ -4,7 +4,10 @@ import com.soulatlys.auth.AppUserRepository;
 import com.soulatlys.auth.Viewer;
 import com.soulatlys.common.ApiException;
 import com.soulatlys.common.Times;
+import com.soulatlys.content.Lang;
 import com.soulatlys.growth.Membership;
+import com.soulatlys.pair.PairService;
+import com.soulatlys.quiz.QuizStudy;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -37,12 +40,20 @@ public class PrivacyController {
 
     public record Processing(String ticket, String openItems, String createdAt) {}
 
+    /** 本人给过的授权。留给服务者的话在 Summary 里 */
+    public record Permits(List<QuizStudy.Agreed> study, List<PairService.Agreed> pairs) {}
+
     private final PrivacyService privacy;
+    private final QuizStudy study;
+    private final PairService pairs;
     private final AppUserRepository users;
     private final Membership membership;
     private final com.soulatlys.unlock.UnlockOrders unlocks;
 
-    public PrivacyController(PrivacyService privacy, AppUserRepository users, Membership membership, com.soulatlys.unlock.UnlockOrders unlocks) {
+    public PrivacyController(PrivacyService privacy, AppUserRepository users, Membership membership, com.soulatlys.unlock.UnlockOrders unlocks,
+                             QuizStudy study, PairService pairs) {
+        this.study = study;
+        this.pairs = pairs;
         this.unlocks = unlocks;
         this.privacy = privacy;
         this.users = users;
@@ -52,6 +63,12 @@ public class PrivacyController {
     @GetMapping("/api/privacy")
     public PrivacyService.Summary summary(Viewer viewer) {
         return privacy.summary(viewer.requireUser());
+    }
+
+    /** 「我的授权」：在这里能看到全部，也能逐条撤回（用各自的接口），不用再去找当初同意的那一页 */
+    @GetMapping("/api/privacy/permits")
+    public Permits permits(Viewer viewer, Lang lang) {
+        return new Permits(study.mine(viewer, lang), pairs.agreed(viewer));
     }
 
     @DeleteMapping("/api/privacy/data/{category}")
