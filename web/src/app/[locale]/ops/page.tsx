@@ -1,7 +1,9 @@
 "use client";
 import { Finance,ReviewProviders } from "@/components/talk/Operations";
 import { usePrivateVisit } from "@/lib/hooks";
+import { Companions, CommunityNumbers } from "@/components/ops/CommunityDesk";
 import { QuizDesk } from "@/components/ops/QuizDesk";
+import { StudyDesk } from "@/components/ops/StudyDesk";
 import { ReaderPanel } from "@/components/divination/ReaderPanel";
 import { features } from "@/lib/stage";
 
@@ -10,6 +12,7 @@ import { useEffect, useState } from "react";
 import { TopBar } from "@/components/shell/TopBar";
 import { Chip, Notice, SectionTitle } from "@/components/ui";
 import { answered } from "@/i18n/answered";
+import { caring } from "@/i18n/caring";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { scratch, useApi } from "@/lib/hooks";
@@ -24,11 +27,11 @@ type Queue = {
   reports: { id: number; caseNo: string; targetType: string; targetId: number; postId: number | null; reason: string; note: string | null; excerpt: string; createdAt: string }[];
 };
 type Alert = { code: string; kind: string; mode: Mode; lang: SessionLang; providerName: string; startsAt: string; endsAt: string; live: boolean; count: number; firstAt: string; lastId: number };
-type CommunityAlert = { id: number; postId: number; commentId: number | null; lang: SessionLang; title: string; text: string | null; open: boolean; firstAt: string };
+type CommunityAlert = { id: number; postId: number; commentId: number | null; lang: SessionLang; title: string; text: string | null; open: boolean; firstAt: string; reported: boolean; note: string | null };
 type WaitingPost = { id: number; kind: PostKind; want: PostCard["want"]; lang: SessionLang; title: string; excerpt: string; publishedAt: string; hours: number };
 type NoShow = { code: string; kind: string; startsAt: string; absentParty: "USER" | "PROVIDER" | "BOTH"; price: number };
 
-/** 运营后台的最小版本（PRD F12）：客服先处理会谈和社区里的危机提醒，再核实缺席；版主按原文语言处理社区待审和举报；两者都能看久等没人回应的内容 */
+/** 运营后台的最小版本（PRD F12）：客服先处理会谈和社区里的危机提醒，再核实缺席、审核陪伴者；版主按原文语言处理社区待审和举报；两者都能看久等没人回应的内容和社区指标 */
 export default function OpsPage() {
   const { t, href, locale } = useI18n();
   const { user, ready } = useSession();
@@ -51,8 +54,11 @@ export default function OpsPage() {
         {roles.data?.finance && features.services && <Finance key={"f"+scope}/>}
         {roles.data?.support && features.services && <ReviewProviders key={"r"+scope}/>}
         {(roles.data?.support || roles.data?.moderator) && features.community && <WaitingPosts />}
+        {roles.data?.support && features.community && features.companions && <Companions key={"c"+scope} />}
         {roles.data?.moderator && <Moderation />}
+        {(roles.data?.support || roles.data?.moderator) && features.community && features.communityStats && <CommunityNumbers />}
         {roles.data?.editor && <QuizDesk key={"q"+scope} />}
+        {roles.data?.editor && features.study && <StudyDesk key={"study"+scope} />}
         {roles.data?.support && <NoShows />}
         {roles.data?.support && features.readerPilot && <ReaderPanel queue />}
       </div>
@@ -97,7 +103,7 @@ function Alerts() {
   );
 }
 
-/** 社区里命中风险词的帖子和评论，每 15 秒更新一次。显示原文，由值班的人判断 */
+/** 社区里命中风险词、或有人担心安全的帖子和评论，每 15 秒更新一次。显示原文和举报人的补充，由值班的人判断 */
 function CommunityAlerts() {
   const { t, href, locale } = useI18n();
   const c = answered[locale].ops;
@@ -124,8 +130,8 @@ function CommunityAlerts() {
       {list.data?.length === 0 && <Notice>{t.ops.empty}</Notice>}
       {list.data && list.data.length > 0 && <Notice tone="danger">{c.hint}</Notice>}
       {list.data?.map((a) => (
-        <Item key={a.id} full meta={[c.kinds[a.commentId === null ? "POST" : "COMMENT"], formatSlot(a.firstAt, locale), t.langs[a.lang], !a.open && a.text !== null && c.closed].filter(Boolean).join(" · ")}
-          title={a.title} body={a.text ?? c.deleted} link={a.open ? href(`/community/p/${a.postId}`) : undefined} linkText={c.open}>
+        <Item key={a.id} full meta={[a.reported && caring[locale].ops.reported, c.kinds[a.commentId === null ? "POST" : "COMMENT"], formatSlot(a.firstAt, locale), t.langs[a.lang], !a.open && a.text !== null && c.closed].filter(Boolean).join(" · ")}
+          title={a.title} body={[a.text ?? c.deleted, a.note && fmt(caring[locale].ops.note, { note: a.note })].filter(Boolean).join("\n\n")} link={a.open ? href(`/community/p/${a.postId}`) : undefined} linkText={c.open}>
           {(["CONTACTED", "REPLIED", "NO_DANGER"] as const).map((r) => (
             <Btn key={r} onClick={() => handle(a, r)}>{c.results[r]}</Btn>
           ))}
@@ -274,6 +280,7 @@ function Moderation() {
       )}
       {q && q.reports.length > 0 && (
         <Group title={t.ops.reports}>
+          {q.reports.some((r) => r.reason === "DANGER") && <Notice tone="danger">{caring[locale].ops.keepHint}</Notice>}
           {q.reports.map((r) => (
             <Item
               key={r.id}
@@ -282,6 +289,7 @@ function Moderation() {
               link={r.postId ? href(`/community/p/${r.postId}`) : undefined}
             >
               {actions(`/ops/reports/${r.id}`, [
+                ...(r.reason === "DANGER" ? [{ action: "KEEP", label: caring[locale].ops.keep, positive: true }] : []),
                 { action: "UPHOLD", label: t.ops.uphold },
                 { action: "DISMISS", label: t.ops.dismiss, positive: true },
               ])}

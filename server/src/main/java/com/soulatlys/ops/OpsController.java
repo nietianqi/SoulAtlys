@@ -4,8 +4,11 @@ import com.soulatlys.auth.AppUserRepository;
 import com.soulatlys.auth.Viewer;
 import com.soulatlys.common.ApiException;
 import com.soulatlys.common.Features;
+import com.soulatlys.common.Switches;
 import com.soulatlys.community.Boards;
 import com.soulatlys.community.CommunityAlertService;
+import com.soulatlys.community.CommunityStats;
+import com.soulatlys.community.CompanionService;
 import com.soulatlys.community.ContentCheck;
 import com.soulatlys.community.ModerationService;
 import com.soulatlys.community.WaitingService;
@@ -27,7 +30,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 运营后台的最小版本（PRD F12）：版主处理社区待审与举报，客服处理会谈和社区的危机提醒、缺席待核，两者都能看久等没人回应的帖子。按角色授权，独立入口。
+ * 运营后台的最小版本（PRD F12）：版主处理社区待审与举报，客服处理会谈和社区的危机提醒、缺席待核和陪伴者申请，
+ * 两者都能看久等没人回应的帖子和社区指标。按角色授权，独立入口。
  * 首版未做：工单中心、内容编辑、服务者管理、经营设置和第二人复核。
  */
 @RestController
@@ -54,17 +58,24 @@ public class OpsController {
     private final SafetyAlertService alerts;
     private final CommunityAlertService communityAlerts;
     private final WaitingService waiting;
+    private final CompanionService companions;
+    private final CommunityStats stats;
     private final Features features;
+    private final Switches switches;
 
     public OpsController(AppUserRepository users, ModerationService moderation, NoShowService noShows, SafetyAlertService alerts,
-                         CommunityAlertService communityAlerts, WaitingService waiting, Features features) {
+                         CommunityAlertService communityAlerts, WaitingService waiting, CompanionService companions,
+                         CommunityStats stats, Features features, Switches switches) {
         this.users = users;
         this.moderation = moderation;
         this.noShows = noShows;
         this.alerts = alerts;
         this.communityAlerts = communityAlerts;
         this.waiting = waiting;
+        this.companions = companions;
+        this.stats = stats;
         this.features = features;
+        this.switches = switches;
     }
 
     @GetMapping("/me")
@@ -116,8 +127,13 @@ public class OpsController {
     @PostMapping("/reports/{id}")
     public ResponseEntity<Void> report(Viewer viewer, @PathVariable long id, @RequestBody Decision d) {
         long actor = require(viewer, "MODERATOR");
-        boolean uphold = choose(d, "UPHOLD", "DISMISS");
-        moderation.decideReport(actor, id, uphold, reason(d, uphold));
+        ModerationService.ReportAction action;
+        try {
+            action = ModerationService.ReportAction.valueOf(String.valueOf(d.action()));
+        } catch (IllegalArgumentException e) {
+            throw invalidAction();
+        }
+        moderation.decideReport(actor, id, action, reason(d, action == ModerationService.ReportAction.UPHOLD));
         return ResponseEntity.noContent().build();
     }
 
@@ -157,10 +173,45 @@ public class OpsController {
     /** 还没有人回应的求助帖和树洞，等得最久的在前。版主和客服都能看 */
     @GetMapping("/community/waiting")
     public List<WaitingService.Waiting> waiting(Viewer viewer, @RequestParam(required = false) String lang) {
+        communityStaff(viewer);
+        return waiting.list(lang);
+    }
+
+    /** 最近 28 天的社区指标，只有数字 */
+    @GetMapping("/community/stats")
+    public CommunityStats.Stats stats(Viewer viewer) {
+        switches.requireCommunityStats();
+        communityStaff(viewer);
+        return stats.stats();
+    }
+
+    private void communityStaff(Viewer viewer) {
         features.requireCommunity();
         long userId = viewer.requireUser();
         if (!users.findById(userId).map(u -> u.hasRole("MODERATOR") || u.hasRole("SUPPORT")).orElse(false)) throw forbidden();
-        return waiting.list(lang);
+    }
+
+    @GetMapping("/companions")
+    public List<CompanionService.Person> companions(Viewer viewer) {
+        features.requireCommunity();
+        switches.requireCompanions();
+        require(viewer, "SUPPORT");
+        return companions.people();
+    }
+
+    @PostMapping("/companions/{userId}")
+    public ResponseEntity<Void> companion(Viewer viewer, @PathVariable long userId, @RequestBody Decision d) {
+        features.requireCommunity();
+        switches.requireCompanions();
+        long actor = require(viewer, "SUPPORT");
+        CompanionService.Decision decision;
+        try {
+            decision = CompanionService.Decision.valueOf(String.valueOf(d.action()));
+        } catch (IllegalArgumentException e) {
+            throw invalidAction();
+        }
+        companions.decide(actor, userId, decision, d.reason());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/no-shows")

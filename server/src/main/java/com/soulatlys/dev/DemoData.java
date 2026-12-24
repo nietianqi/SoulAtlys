@@ -24,7 +24,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 本地开发用的演示数据（app.demo-data=true 时启动写入，生产不开）：
- * 五位服务者及其工作台账号、未来 14 天的档期（每次启动补齐）、一个版主兼客服账号，以及几条社区帖子。
+ * 五位服务者及其工作台账号、未来 14 天的档期（每次启动补齐）、一个版主兼客服账号，以及几条社区帖子、话题回答和一位陪伴者。
  * 人物和帖子都是虚构的。账号邮箱用 .test 域名，开发环境登录验证码直接显示在登录页。
  */
 @Component
@@ -39,7 +39,10 @@ public class DemoData {
     private final Times times;
     private final TransactionTemplate tx;
 
-    public DemoData(AppUserRepository users, ProviderService providers, JdbcClient db, Times times, TransactionTemplate tx) {
+    private final com.soulatlys.common.Switches switches;
+
+    public DemoData(AppUserRepository users, ProviderService providers, JdbcClient db, Times times, TransactionTemplate tx, com.soulatlys.common.Switches switches) {
+        this.switches = switches;
         this.users = users;
         this.providers = providers;
         this.db = db;
@@ -61,6 +64,7 @@ public class DemoData {
             for (var d : demos()) seedProvider(d);
             seedCommunity();
             seedHoles();
+            seedCare();
         });
         log.info("演示数据已就绪：服务者账号 *@soulatlys.test，版主兼客服、内容编辑 staff@soulatlys.test");
     }
@@ -249,5 +253,62 @@ public class DemoData {
                         .param("p", postId).param("u", reader.getId()).param("k", h.reactions().get(i++)).param("t", at.plusMinutes(30)).update();
             }
         }
+    }
+
+    // ---------- 每日话题、后续更新和陪伴者（V5.2） ----------
+
+    /** 每个话题两条回答、一条“后来怎么样了”、一位通过审核的陪伴者和一份待审的申请。只在还没有话题回答时放入 */
+    private void seedCare() {
+        if (db.sql("select count(*) from post where topic is not null").query(Long.class).single() > 0) return;
+        var now = times.nowUtc();
+        long sora = user("sora@soulatlys.test", "海边的猫", "zh-Hans").getId(), haru = user("haru@soulatlys.test", "はるのそら", "ja").getId();
+        long min = user("min@soulatlys.test", "minseo", "ko").getId(), alex = user("alex@soulatlys.test", "quiet_tram", "en").getId();
+        answer(sora, "zh-Hans", "TIRED", "JAPAN_LIFE", "每天通勤一个半小时，回到家什么都不想做。", "wave-8");
+        answer(haru, "ja", "TIRED", "JAPAN_LIFE", "返信しなきゃいけないメールがたまっていくのが、いちばん疲れます。", "flower-21");
+        answer(min, "ko", "NEED", "LOVE", "말하지 않아도 알아주는 것보다, 말했을 때 들어 주는 것.", "leaf-5");
+        answer(alex, "en", "NEED", "LOVE", "Someone who tells me when something is wrong instead of going quiet.", "cloud-40");
+        answer(sora, "zh-Hans", "FRIENDS", "JAPAN_LIFE", "有两个。一年见一次，见面还是像昨天刚见过。", "wave-61");
+        answer(min, "ko", "FRIENDS", "JAPAN_LIFE", "학교 친구는 멀어졌지만, 동네 빵집 사장님이랑 친구가 됐어요.", "star-9");
+        answer(haru, "ja", "ABROAD", "JAPAN_LIFE", "熱を出した夜。水を買いに行くのも自分しかいないと気づいたとき。", "moon-14");
+        answer(sora, "zh-Hans", "ABROAD", "JAPAN_LIFE", "过节的时候，朋友圈都是团圆，我在便利店买便当。", "mountain-33");
+        answer(alex, "en", "THANKS", "JAPAN_LIFE", "I finally booked the dentist. It took me three months to make that call.", "bird-2");
+        answer(haru, "ja", "THANKS", "JAPAN_LIFE", "残業を一日断れた。えらい。", "flower-70");
+        answer(min, "ko", "CHOICE", "LOVE", "그때 붙잡지 않고 웃으면서 보내 줬을 것 같아요.", "leaf-18");
+        answer(sora, "zh-Hans", "CHOICE", "LOVE", "早一点说出口。不管结果是什么。", "moon-52");
+        answer(alex, "en", "NEXT_WEEK", "JAPAN_LIFE", "One evening with my phone in another room.", "cloud-11");
+        answer(haru, "ja", "NEXT_WEEK", "JAPAN_LIFE", "ずっと気になっていた銭湯に行ってみる。", "wave-29");
+
+        // 求助之后回来说后来怎么样了
+        Long ko = db.sql("select id from post where author_id = :u and kind = 'HELP' and care = 'OPEN' order by id limit 1").param("u", min)
+                .query(Long.class).optional().orElse(null);
+        if (ko != null) {
+            db.sql("""
+                            insert into post_comment (post_id, author_id, body, role, status, created_at, follow_up)
+                            values (:p, :u, '댓글대로 "내일 일찍 나가야 해서요"라고 먼저 말했더니 한 시간 만에 나올 수 있었어요. 고마워요!', 'USER', 'VISIBLE', :t, true)""")
+                    .param("p", ko).param("u", min).param("t", now.minusHours(4)).update();
+            db.sql("update post set care = 'HELPED', care_at = :t where id = :p").param("t", now.minusHours(4)).param("p", ko).update();
+        }
+        companion(haru, "ACTIVE", "ja,zh-Hans", "HABITS,LIFE_CHANGE", "来日してから慣れるまで二年かかりました。同じところで止まっている人の話を聞きたいです。");
+        companion(sora, "PENDING", "zh-Hans", "ATTACHMENT", "异地恋谈了四年，最难的时候是陌生人的一句话陪我撑过来的，想把这个传下去。");
+    }
+
+    private void answer(long author, String lang, String topic, String board, String body, String anonName) {
+        long n = db.sql("select count(*) from post where topic is not null").query(Long.class).single();
+        var at = times.nowUtc().minusHours(5 + n * 7);
+        db.sql("""
+                        insert into post (author_id, request_id, board, kind, lang, title, body, tags, status, version, published_at, created_at, updated_at,
+                        reply_mode, anon_name, visibility, late_night, hide_counts, topic)
+                        values (:u, :r, :b, 'HOLE', :l, '', :bo, '', 'PUBLISHED', 1, :t, :t, :t, 'REPLIES', :an, 'PUBLIC', false, false, :to)""")
+                .param("u", author).param("r", "demo-topic-" + n).param("b", board).param("l", lang).param("bo", body).param("t", at)
+                .param("an", anonName).param("to", topic).update();
+    }
+
+    private void companion(long userId, String status, String langs, String topics, String intro) {
+        if (!switches.companions()) return;
+        db.sql("""
+                        insert into companion (user_id, status, langs, topics, intro, available, trained_at, applied_at)
+                        values (:u, :s, :l, :to, :i, :a, :t, :t)""")
+                .param("u", userId).param("s", status).param("l", langs).param("to", topics).param("i", intro).param("a", "ACTIVE".equals(status))
+                .param("t", times.nowUtc().minusDays(1)).update();
     }
 }
