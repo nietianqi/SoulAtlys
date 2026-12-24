@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { api, getToken, setToken } from "./api";
 import { guestResults, keepResults } from "./guestQuiz";
 import type { User } from "./types";
+import { savedLocale } from "./usualLocale";
 
 type Session = {
   user: User | null;
@@ -49,6 +50,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await keepResults(done);
     setReady(true);
     setUser(next);
+    // 在这个浏览器里选过语言的，登录后存进账号。没存上不影响登录
+    const chosen = savedLocale();
+    if (chosen && chosen !== next.locale) void api("/me/locale", { method: "PUT", body: { locale: chosen } }).catch(() => undefined);
   }, []);
 
   const signOut = useCallback(async () => {

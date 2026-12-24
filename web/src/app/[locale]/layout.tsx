@@ -31,6 +31,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const client = adsenseClient();
   return {
     title: t.meta.title, description: t.meta.description,
+    // 默认不让搜索引擎收录。要收录的页面写进 lib/pages.ts，由 pageMetadata 放开
+    robots: { index: false },
     ...(client && { other: { "google-adsense-account": client } }),
   };
 }

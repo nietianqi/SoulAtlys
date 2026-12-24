@@ -76,6 +76,10 @@ public class AppUser {
         return locale;
     }
 
+    public void setLocale(String locale) {
+        this.locale = locale;
+    }
+
     public boolean hasRole(String role) {
         return roles != null && java.util.Arrays.asList(roles.split(",")).contains(role);
     }

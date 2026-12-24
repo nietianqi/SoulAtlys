@@ -30,11 +30,12 @@ public class SocialController {
     }
 
     public record Options(boolean google,boolean apple,boolean demo,boolean mail,String origin){}
-    public record Start(boolean acceptTerms){}
+    /** locale 是用户的常用语言，注册时存进账号；登录后回到哪种语言的页面看 Accept-Language */
+    public record Start(boolean acceptTerms,String locale){}
     public record Challenge(String url,String state,String proof){}
     public record Finish(String state,String proof,String code){}
     public record Result(AuthService.Session session,String linkEmail){}
-    private record Flow(Name name,Lang lang,String client,String proof,String nonce,String verifier,
+    private record Flow(Name name,Lang lang,String locale,String client,String proof,String nonce,String verifier,
                         LocalDateTime expires,String code,Profile pending){}
 
     private String token() {
@@ -65,7 +66,7 @@ public class SocialController {
         var now=times.nowUtc();
         if(flows.size()>=4096) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,"BUSY","请稍后重试");
         String state=token(),proof=token(),nonce=token(),verifier=token();
-        flows.put(state,new Flow(name,lang,viewer.clientId(),Hashes.sha256Hex(proof),nonce,verifier,
+        flows.put(state,new Flow(name,lang,input.locale(),viewer.clientId(),Hashes.sha256Hex(proof),nonce,verifier,
             now.plusMinutes(5),null,null));
         return new Challenge(providers.url(name,state,nonce,verifier),state,proof);
     }
@@ -77,7 +78,7 @@ public class SocialController {
         Flow f=flows.get(state);
         boolean ok=f!=null && f.name()==name && f.code()==null && f.pending()==null &&
             times.nowUtc().isBefore(f.expires()) && !code.isBlank() && code.length()<4096 &&
-            flows.replace(state,f,new Flow(name,f.lang(),f.client(),f.proof(),f.nonce(),f.verifier(),f.expires(),code,null));
+            flows.replace(state,f,new Flow(name,f.lang(),f.locale(),f.client(),f.proof(),f.nonce(),f.verifier(),f.expires(),code,null));
         String locale=f==null?"zh-Hans":f.lang().tag();
         return ResponseEntity.status(HttpStatus.SEE_OTHER).cacheControl(CacheControl.noStore())
             .header("Referrer-Policy","no-referrer")
@@ -98,9 +99,9 @@ public class SocialController {
         }
         if(f.code()==null || !flows.remove(input.state(),f)) throw IdentityProvider.failed();
         var profile=providers.exchange(f.name(),f.code(),f.nonce(),f.verifier());
-        var session=accounts.login(profile,f.lang(),f.client());
+        var session=accounts.login(profile,f.locale(),f.client());
         if(session.isPresent()) return new Result(session.get(),null);
-        flows.put(input.state(),new Flow(f.name(),f.lang(),f.client(),f.proof(),"","",times.nowUtc().plusMinutes(10),null,profile));
+        flows.put(input.state(),new Flow(f.name(),f.lang(),f.locale(),f.client(),f.proof(),"","",times.nowUtc().plusMinutes(10),null,profile));
         return new Result(null,AuthService.normalize(profile.email()));
     }
 }

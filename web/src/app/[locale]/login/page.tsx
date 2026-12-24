@@ -11,6 +11,7 @@ import { fmt, useI18n } from "@/i18n/provider";
 import { api, ApiError } from "@/lib/api";
 import { scratch, useApi, usePrivateVisit } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
+import { usualLocale } from "@/lib/usualLocale";
 import type { User } from "@/lib/types";
 
 type Session = {token:string; user:User; offerPassword:boolean};
@@ -110,7 +111,7 @@ function LoginForm(){
     wait(true);notify("");
     try{
       const {url,proof,state}=await api<Challenge & {url:string}>(`/auth/social/${provider}/start`,
-        {method:"POST",body:{acceptTerms:terms},locale});
+        {method:"POST",body:{acceptTerms:terms,locale:usualLocale()},locale});
       if(new URL(url).origin!==(provider==="google"?"https://accounts.google.com":"https://appleid.apple.com")) throw Error();
       scratch.set("social",{proof,state});
       location.assign(url);
@@ -139,7 +140,7 @@ function LoginForm(){
         if(!result.session) throw Error();
         await complete(result.session);
       }else{
-        const session=await api<Session>("/auth/email/verify",{method:"POST",body:{email:email.trim(),code,acceptTerms:terms,locale},locale});
+        const session=await api<Session>("/auth/email/verify",{method:"POST",body:{email:email.trim(),code,acceptTerms:terms,locale:usualLocale()},locale});
         await complete(session);
       }
     }catch(e){

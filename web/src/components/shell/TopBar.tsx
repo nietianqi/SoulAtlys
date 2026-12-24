@@ -9,6 +9,7 @@ import { useI18n } from "@/i18n/provider";
 /** 二级页面的顶栏：左侧返回，中间标题，右侧默认是紧急帮助 */
 export function TopBar({
   title,
+  heading = true,
   backHref,
   right,
   onDark = false,
@@ -16,6 +17,8 @@ export function TopBar({
   onBack,
 }: {
   title: string;
+  /** 正文里另有更具体的主标题时设为 false，一页只留一个 h1 */
+  heading?: boolean;
   backHref?: string;
   right?: ReactNode;
   onDark?: boolean;
@@ -26,6 +29,7 @@ export function TopBar({
 }) {
   const router = useRouter();
   const { t, href } = useI18n();
+  const Title = heading ? "h1" : "p";
   const color = onDark ? "text-[var(--hero-ink)]" : "text-ink";
   return (
     <header className={`detail-bar relative z-10 grid items-center px-2 pt-[env(safe-area-inset-top)] ${color}`}>
@@ -43,7 +47,7 @@ export function TopBar({
       >
         <Icon name="chevronLeft" size={24} />
       </button>
-      <h1 className="min-w-0 text-center text-[17px] font-semibold leading-snug [overflow-wrap:anywhere]">{title}</h1>
+      <Title className="min-w-0 text-center text-[17px] font-semibold leading-snug [overflow-wrap:anywhere]">{title}</Title>
       <div className="ml-auto flex min-w-11 justify-end pr-1">
         {right ?? (
           <Link href={href("/help")} aria-label={t.common.help} className="flex size-11 items-center justify-center rounded-full">

@@ -21,9 +21,9 @@ public class AuthService {
     private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final int CODES_PER_HOUR = 5;
 
-    public record UserDto(long id, String email, String displayName) {
+    public record UserDto(long id, String email, String displayName, String locale) {
         static UserDto of(AppUser u) {
-            return new UserDto(u.getId(), u.getEmail(), u.getDisplayName());
+            return new UserDto(u.getId(), u.getEmail(), u.getDisplayName(), u.getLocale());
         }
     }
 
@@ -172,11 +172,9 @@ public class AuthService {
         return local.length() > 12 ? local.substring(0, 12) : local;
     }
 
-    private static String safeLocale(String locale) {
-        return switch (locale == null ? "" : locale) {
-            case "ja", "en", "ko" -> locale;
-            default -> "zh-Hans";
-        };
+    /** 新账号的常用语言。网页会按“自己选的、浏览器语言、英文”算好再传来；没传或不认得时用英文 */
+    static String safeLocale(String locale) {
+        return Lang.fromTag(locale).orElse(Lang.EN).tag();
     }
 
     private static ApiException invalidCode() {
