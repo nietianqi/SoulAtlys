@@ -1,7 +1,8 @@
 // 检查搜索引擎实际看到的网页：先 pnpm build，再 pnpm seo。
 // 不带参数时自己启动刚构建好的网站；也可以检查线上：pnpm seo https://soulatlys.com（只读，不改任何东西）。
-// 不需要后端，看的是第一次返回的网页，和不运行脚本的爬虫看到的一样。
+// 不需要后端（检查测评开放和下线时用一个假的），看的是第一次返回的网页，和不运行脚本的爬虫看到的一样。
 import { spawn } from "node:child_process";
+import { createServer } from "node:http";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -170,6 +171,50 @@ async function check() {
   return `站点地图 ${entries.length} 条，其他页面 ${hidden.length} 个，还没发布的语言版本 ${waiting.length} 个，站内链接 ${inside.size} 个`;
 }
 
+/**
+ * 在后台开放、下线一套测评之后，下一个来的就要看到新的，哪怕正好是搜索引擎。
+ * 后端是下面那个假的：先不回应（和没有后端一样），再开放，再下线。第一种语言的第一套测评出过问题，见 quizPublic.ts，所以一定要查它，另外再查一页。
+ */
+async function checkSwitch() {
+  const pages = [["zh-Hans", "intimacy"], ["ja", "boundaries"]];
+  const agent = { "user-agent": "Mozilla/5.0 Chrome/130 Mobile (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" };
+  for (const [state, open] of [["open", true], ["closed", false], ["open", true]]) {
+    backend.state = state;
+    const denied = await fetch(`${base}/refresh/quizzes`, { method: "POST" });
+    if (denied.status !== 403) bad("/refresh/quizzes", `没有登录应该是 403，现在是 ${denied.status}`);
+    const done = await fetch(`${base}/refresh/quizzes`, { method: "POST", headers: { authorization: "Bearer editor" } });
+    if (done.status !== 204) bad("/refresh/quizzes", `编辑应该能更新，现在是 ${done.status}`);
+    for (const [locale, slug] of pages) {
+      const at = `/${locale}/quiz/${slug}`;
+      const p = read((await get(base + at, agent)).body);
+      if (open === p.noindex) bad(at, open ? "刚开放，第一个来的搜索引擎看到的还是 noindex" : "刚下线，第一个来的搜索引擎还能收录");
+      if (open && !p.title.includes(`${slug} の見出し`)) bad(at, `刚开放，标题却是“${p.title}”`);
+    }
+    const map = (await get(`${base}/sitemap.xml`)).body;
+    for (const [locale, slug] of pages) if (map.includes(`/${locale}/quiz/${slug}<`) !== open) bad("/sitemap.xml", `/${locale}/quiz/${slug} ${open ? "刚开放，却没有" : "刚下线，却还在"}`);
+  }
+}
+
+/** 假的后端，只在检查本机的网站时用。平时不回应，checkSwitch 里才开放和下线测评 */
+function fakeBackend() {
+  const quiz = (slug, open) => ({
+    slug, title: `${slug} の見出し`, direction: "", area: "LOVE", topic: "", questionCount: 1, minutes: 1, version: "v1", glyph: "一", open, kind: "CHOICE", reviewed: open,
+    intro: "これは検査用の紹介文です。", reviewer: { name: "検査", qualification: "検査", reviewedOn: "2026-01-01" },
+    questions: [{ id: "q1", prompt: "検査", options: [{ label: "はい" }] }], lastAttemptAt: null, dimensions: [], source: null,
+  });
+  const it = { state: "down" };
+  it.server = createServer((req, res) => {
+    const open = it.state === "open";
+    const slug = /^\/api\/quizzes\/([a-z-]+)$/.exec(req.url)?.[1];
+    const body = it.state === "down" ? null
+      : req.url === "/api/ops/me" ? { editor: req.headers.authorization === "Bearer editor" }
+      : req.url === "/api/quizzes" ? ["intimacy", "boundaries"].map((s) => quiz(s, open))
+      : slug && open ? quiz(slug, open) : undefined;
+    res.writeHead(body === null ? 503 : body ? 200 : 404, { "content-type": "application/json" }).end(JSON.stringify(body ?? {}));
+  });
+  return it;
+}
+
 /** robots.txt 里被整站拦住的搜索引擎。Cloudflare 会另外拦一些训练 AI 的爬虫，那些不算 */
 function blocked(robots) {
   const engines = ["*", "googlebot", "bingbot", "yeti", "baiduspider", "360spider", "sogou web spider"];
@@ -202,8 +247,11 @@ function routes(dir, at = "") {
 }
 
 let server;
+const backend = fakeBackend();
 if (!remote) {
-  server = spawn(process.execPath, [path.join(web, "node_modules/next/dist/bin/next"), "start", "-p", String(port), "-H", "127.0.0.1"], { cwd: web, stdio: ["ignore", "ignore", "inherit"] });
+  await new Promise((ready) => backend.server.listen(0, "127.0.0.1", ready));
+  const env = { ...process.env, API_ORIGIN: `http://127.0.0.1:${backend.server.address().port}` };
+  server = spawn(process.execPath, [path.join(web, "node_modules/next/dist/bin/next"), "start", "-p", String(port), "-H", "127.0.0.1"], { cwd: web, env, stdio: ["ignore", "ignore", "inherit"] });
   for (let i = 0; ; i++) {
     if (server.exitCode !== null) throw new Error("网站没有启动，先运行 pnpm build");
     if (await fetch(`${base}/robots.txt`).then((r) => r.ok, () => false)) break;
@@ -213,10 +261,13 @@ if (!remote) {
 }
 try {
   const summary = await check();
+  if (!remote) await checkSwitch();
   for (const n of notes.sort()) console.log(`提醒  ${n}`);
   for (const p of problems.sort()) console.log(`问题  ${p}`);
   console.log(`${summary}；问题 ${problems.length} 个，提醒 ${notes.length} 个`);
   process.exitCode = problems.length ? 1 : 0;
 } finally {
   server?.kill();
+  backend.server.close();
+  backend.server.closeAllConnections();
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
+import { useReducedMotion } from "@/lib/reducedMotion";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { FlipCard } from "@/components/divination/fx/FlipCard";

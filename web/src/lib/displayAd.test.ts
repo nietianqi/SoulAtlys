@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { displaySlot } from "./adsense.ts";
+import { arrived, unguard } from "./adGuard.ts";
 import { showDisplay } from "./displayAd.ts";
 
 const SRC = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456";
@@ -29,6 +30,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  unguard();
   Object.assign(globalThis, { window: undefined, document: undefined });
 });
 
@@ -48,8 +50,8 @@ test("the display unit number is checked and optional", () => {
 
 test("one place asks for one non-personalized ad", () => {
   const ins = place();
-  showDisplay(ins, assert.fail)();
-  showDisplay(ins, assert.fail)();
+  showDisplay(ins, assert.fail);
+  showDisplay(ins, assert.fail);
   assert.equal(win.adsbygoogle!.length, 1);
   assert.equal(win.adsbygoogle!.requestNonPersonalizedAds, 1);
   assert.deepEqual(scripts.map((s) => s.src), [SRC]);
@@ -64,21 +66,35 @@ test("a blocked script hides the place and leaves no request behind", () => {
   assert.equal(win.adsbygoogle!.length, 0);
 });
 
-test("leaving the page drops Google's script", () => {
-  const leave = showDisplay(place(), assert.fail);
-  const link = { origin: "https://example.test", pathname: "/ja/journal/new", href: "https://example.test/ja/journal/new", target: "" };
-  assert.equal(click(link), true);
-  assert.deepEqual(opened, [link.href]);
+test("public knowledge pages switch without a full load, everything else drops Google's script", () => {
+  showDisplay(place(), assert.fail);
+  const to = (pathname: string) => ({ origin: "https://example.test", pathname, href: `https://example.test${pathname}`, target: "" });
+  for (const path of ["/ja/tarot/guide", "/ja/tarot/cards/fool", "/ja/tarot/spreads/celtic", "/ja/zodiac", "/ja/zodiac/aries", "/ja/sky/moon-phases", "/ja/library"]) {
+    assert.equal(click(to(path)), false, path);
+    arrived(path);
+  }
+  assert.equal(reloads, 0);
+  const away = ["/ja", "/ja/explore", "/ja/journal/new", "/ja/quiz/boundaries", "/ja/community", "/ja/me", "/ja/help", "/ja/tarot/daily", "/ja/tarot/spread", "/ja/japan/lonely"];
+  for (const path of away) assert.equal(click(to(path)), true, path);
+  assert.deepEqual(opened, away.map((p) => to(p).href));
   // 新标签页、外部链接、同一页和不是链接的地方不管
+  const link = to("/ja/me");
   assert.equal(click(link, { ctrlKey: true }), false);
   assert.equal(click({ ...link, target: "_blank" }), false);
   assert.equal(click({ ...link, origin: "https://other.test" }), false);
   assert.equal(click({ ...link, pathname: "/ja/outlook" }), false);
   assert.equal(click(null as unknown as object), false);
-  assert.equal(opened.length, 1);
   // 返回键没有经过链接
-  win.location.pathname = "/ja/explore";
-  leave();
+  arrived("/ja/explore");
   assert.equal(reloads, 1);
+});
+
+test("without Google's script nothing is reloaded", () => {
+  arrived("/ja/journal/new");
+  assert.equal(reloads, 0);
+  showDisplay(place(), () => {});
+  scripts[0].fail();
   assert.equal(clicks.length, 0);
+  arrived("/ja/journal/new");
+  assert.equal(reloads, 0);
 });

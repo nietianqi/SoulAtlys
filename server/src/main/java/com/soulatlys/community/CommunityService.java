@@ -21,10 +21,12 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Pattern;
 import org.springframework.dao.DuplicateKeyException;
@@ -254,6 +256,17 @@ public class CommunityService {
 
     // ---------- 列表 ----------
 
+    /** 列表里一张卡片要的内容，作者、回应数和共鸣数一次取齐。接 where 或 join */
+    private static final String CARDS = """
+            select p.id, p.board, p.kind, p.want, p.mood, p.reply_mode, p.lang, p.title, p.body, p.tags, p.card, p.published_at, p.anon_name,
+            p.late_night, p.hide_counts, p.topic, p.care, p.answered_at, cp.nickname, cp.avatar,
+            (select count(*) from post_comment c where c.post_id = p.id and c.status = 'VISIBLE' and c.author_id <> p.author_id) as replies,
+            (select count(*) from post_reaction r where r.post_id = p.id) as reactions,
+            (select count(*) from post_comment c where c.post_id = p.id and c.status = 'VISIBLE' and c.follow_up = true) as updates
+            from post p join community_profile cp on cp.user_id = p.author_id""";
+
+    private static final int PAGE = 20;
+
     /**
      * 列表按发布时间倒序，不按共鸣或回应数排序。tab：recommended 推荐（不含深夜树洞）、waiting 等你回应、
      * following 关注（不含匿名树洞，免得把匿名帖和作者关联起来）、holes 树洞。
@@ -267,14 +280,7 @@ public class CommunityService {
         long me = viewer.loggedIn() ? viewer.userId() : -1;
         if ("following".equals(tab) && me < 0) throw ApiException.unauthorized();
         if (board != null && Boards.openBoard(board).isEmpty()) throw ApiException.notFound("BOARD_CLOSED", "这个板块暂未开放");
-        var sql = new StringBuilder("""
-                select p.id, p.board, p.kind, p.want, p.mood, p.reply_mode, p.lang, p.title, p.body, p.tags, p.card, p.published_at, p.anon_name,
-                p.late_night, p.hide_counts, p.topic, p.care, p.answered_at, cp.nickname, cp.avatar,
-                (select count(*) from post_comment c where c.post_id = p.id and c.status = 'VISIBLE' and c.author_id <> p.author_id) as replies,
-                (select count(*) from post_reaction r where r.post_id = p.id) as reactions,
-                (select count(*) from post_comment c where c.post_id = p.id and c.status = 'VISIBLE' and c.follow_up = true) as updates
-                from post p join community_profile cp on cp.user_id = p.author_id
-                where p.board in (:boards) and""").append(PostRules.PUBLIC).append(PostRules.NOT_BLOCKED);
+        var sql = new StringBuilder(CARDS + " where p.board in (:boards) and").append(PostRules.PUBLIC).append(PostRules.NOT_BLOCKED);
         Map<String, Object> params = new HashMap<>();
         params.put("boards", Boards.open().stream().map(Boards.Board::code).toList());
         params.put("me", me);
@@ -315,9 +321,18 @@ public class CommunityService {
             case "holes" -> sql.append(" and p.kind = 'HOLE' and p.topic is null");
             default -> sql.append(PostRules.NOT_NIGHT);
         }
-        sql.append(" order by").append(order).append(" limit 20 offset :offset");
-        params.put("offset", Math.max(0, page) * 20);
-        return db.sql(sql.toString()).params(params).query(CommunityService::cardOf).list();
+        params.put("offset", Math.max(0, page) * PAGE);
+        String tail = " order by" + order + " limit " + PAGE + " offset :offset";
+        if (params.containsKey("fresh")) {
+            // 近 14 天的本来就排在前面，够一页时不用再看更早的
+            var recent = cards(sql + " and p.published_at > :fresh" + tail, params);
+            if (recent.size() == PAGE) return recent;
+        }
+        return cards(sql + tail, params);
+    }
+
+    private List<PostCard> cards(String sql, Map<String, Object> params) {
+        return db.sql(sql).params(params).query(CommunityService::cardOf).list();
     }
 
     private static PostCard cardOf(ResultSet rs, int i) throws SQLException {
@@ -362,16 +377,19 @@ public class CommunityService {
         comments.forEach(c -> byId.put(c.id(), c));
         // 有危机信号时，整页都不出现预约入口；现在不接单的咨询师也不放链接，免得点进去是空的
         var atRisk = alerts.atRisk(id);
+        var blocked = blockedWith(me);
+        var today = times.today();
+        Map<Long, Boolean> sellable = new HashMap<>();
         List<CommentView> views = new ArrayList<>();
         for (var c : comments) {
             boolean own = c.authorId() == me;
             if (!("VISIBLE".equals(c.status()) || (own && "PENDING".equals(c.status())))) continue;
-            if (blockedEither(me, c.authorId())) continue;
+            if (blocked.contains(c.authorId())) continue;
             ReplyTo replyTo = null;
             boolean removed = false;
             if (c.replyTo() != null) {
                 var target = byId.get(c.replyTo());
-                if (target != null && "VISIBLE".equals(target.status()) && !blockedEither(me, target.authorId())) {
+                if (target != null && "VISIBLE".equals(target.status()) && !blocked.contains(target.authorId())) {
                     var who = commenter(p, target);
                     replyTo = new ReplyTo(target.id(), who.nickname(), who.anonName(), excerpt(target.body(), 40));
                 } else {
@@ -380,7 +398,7 @@ public class CommunityService {
                 }
             }
             boolean bookable = c.providerId() != null && atRisk.isEmpty()
-                    && talk.provider(c.providerId()).filter(x -> x.sellable(times.today())).isPresent();
+                    && sellable.computeIfAbsent(c.providerId(), x -> talk.provider(x).filter(y -> y.sellable(today)).isPresent());
             views.add(view(p, c, own, replyTo, removed, bookable, false));
         }
         int replies = (int) comments.stream().filter(c -> "VISIBLE".equals(c.status()) && c.authorId() != p.authorId()).count();
@@ -927,26 +945,11 @@ public class CommunityService {
     @Transactional(readOnly = true)
     public List<PostCard> bookmarks(Viewer viewer) {
         long userId = viewer.requireUser();
-        var cutoff = cutoff();
-        var ids = db.sql("select post_id from post_bookmark where user_id = :u order by created_at desc limit 100")
-                .param("u", userId).query(Long.class).list();
-        return ids.stream().map(id -> post(id).filter(p -> "PUBLISHED".equals(p.status()))
-                        .filter(p -> p.authorId() == userId || !expired(p, cutoff))
-                        .filter(p -> !blockedEither(userId, p.authorId())).map(this::card).orElse(null))
-                .filter(java.util.Objects::nonNull).toList();
-    }
-
-    private PostCard card(PostRow p) {
-        var a = profileOf(p.authorId()).orElseThrow();
-        var shown = Shown.of(p.anonName(), a.nickname(), a.avatar());
-        int replies = db.sql("select count(*) from post_comment where post_id = :p and status = 'VISIBLE' and author_id <> :a")
-                .param("p", p.id()).param("a", p.authorId()).query(Integer.class).single();
-        int reactions = db.sql("select count(*) from post_reaction where post_id = :p").param("p", p.id()).query(Integer.class).single();
-        return new PostCard(p.id(), p.board(), p.kind(), p.want(), p.mood(), p.replyMode(), p.lang(), p.title(), excerpt(p.body(), 60), p.tagList(),
-                shown.nickname(), shown.anonName(), shown.avatar(), p.lateNight(), replies, p.hideCounts() ? null : reactions,
-                p.card() == null ? null : Json.read(p.card(), StoredCard.class).kind(), Times.iso(p.publishedAt()),
-                p.topic(), p.careStatus(), db.sql("select count(*) from post_comment where post_id = :p and status = 'VISIBLE' and follow_up = true")
-                .param("p", p.id()).query(Long.class).single() > 0);
+        return cards(CARDS + " join post_bookmark b on b.post_id = p.id and b.user_id = :me where p.status = 'PUBLISHED'"
+                        // 自己写的到期后仍能从收藏里看到
+                        + " and (p.author_id = :me or p.visibility <> 'DAY' or p.published_at > :cutoff)" + PostRules.NOT_BLOCKED
+                        + " order by b.created_at desc limit 100",
+                Map.of("me", userId, "cutoff", cutoff()));
     }
 
     /** 关注、拉黑都以社区昵称指代对方，不暴露账号编号 */
@@ -1083,6 +1086,13 @@ public class CommunityService {
     private long userOfNickname(String nickname) {
         return db.sql("select user_id from community_profile where nickname = :n").param("n", nickname).query(Long.class).optional()
                 .orElseThrow(() -> ApiException.notFound("NICKNAME_NOT_FOUND", "找不到这个昵称"));
+    }
+
+    /** 和我之间有拉黑的所有人，不分是谁拉黑谁 */
+    private Set<Long> blockedWith(long me) {
+        if (me < 0) return Set.of();
+        return new HashSet<>(db.sql("select blocked_id from community_block where user_id = :me union select user_id from community_block where blocked_id = :me")
+                .param("me", me).query(Long.class).list());
     }
 
     boolean blockedEither(long a, long b) {

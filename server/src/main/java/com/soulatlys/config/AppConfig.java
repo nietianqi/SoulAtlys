@@ -1,15 +1,19 @@
 package com.soulatlys.config;
 
 import com.soulatlys.auth.ViewerArgumentResolver;
+import com.soulatlys.common.Speed;
 import com.soulatlys.content.LangArgumentResolver;
+import com.zaxxer.hikari.HikariDataSource;
 import java.time.Clock;
 import java.util.List;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
@@ -35,15 +39,40 @@ public class AppConfig implements WebMvcConfigurer {
 
     private final ViewerArgumentResolver viewerResolver;
     private final LangArgumentResolver langResolver;
+    private final Speed speed;
 
-    public AppConfig(ViewerArgumentResolver viewerResolver, LangArgumentResolver langResolver) {
+    public AppConfig(ViewerArgumentResolver viewerResolver, LangArgumentResolver langResolver, Speed speed) {
         this.viewerResolver = viewerResolver;
         this.langResolver = langResolver;
+        this.speed = speed;
     }
 
     @Bean
     Clock clock() {
         return Clock.systemUTC();
+    }
+
+    /**
+     * 少和 MySQL 来回几次：只读事务不再每次通知数据库切换只读、再切回来（每个请求省 4 次），查询语句的解析结果留着重用。
+     * 只在 MySQL 上设，H2 不认识这些设置。
+     */
+    @Bean
+    static BeanPostProcessor mysqlRoundTrips() {
+        return new BeanPostProcessor() {
+            @Override
+            public Object postProcessAfterInitialization(Object bean, String name) {
+                if (bean instanceof HikariDataSource ds && ds.getJdbcUrl() != null && ds.getJdbcUrl().startsWith("jdbc:mysql:")) {
+                    ds.addDataSourceProperty("readOnlyPropagatesToServer", "false");
+                    ds.addDataSourceProperty("cachePrepStmts", "true");
+                }
+                return bean;
+            }
+        };
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(speed).addPathPatterns("/api/**");
     }
 
     @Override

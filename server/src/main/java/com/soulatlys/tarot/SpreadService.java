@@ -117,10 +117,21 @@ public class SpreadService {
     public List<Brief> list(Viewer viewer, Lang lang) {
         requireOpen();
         var mine = new EnumMap<Spread, Long>(Spread.class);
-        if (viewer.loggedIn()) for (var s : Spread.values()) current(viewer.userId(), s).ifPresent(r -> mine.put(s, r.id()));
+        var gone = new HashSet<String>();
+        if (viewer.loggedIn()) {
+            var today = times.today();
+            var oldest = Arrays.stream(Spread.values()).map(s -> s.period.oldest(today)).min(LocalDate::compareTo).orElse(today);
+            db.sql(FIELDS + "where user_id = :u and start_date >= :from order by start_date desc").param("u", viewer.userId()).param("from", oldest)
+                    .query(Row.class).list().forEach(r -> {
+                        var s = Spread.valueOf(r.spread());
+                        if (!r.startDate().isBefore(s.period.oldest(today))) mine.putIfAbsent(s, r.id());
+                    });
+            gone.addAll(db.sql("select spread from spread_use where user_id = :u and until_date >= :d").param("u", viewer.userId()).param("d", today)
+                    .query(String.class).list());
+        }
         return Arrays.stream(Spread.values()).map(s -> {
             var text = content.spread(s.name(), lang);
-            boolean used = viewer.loggedIn() && !mine.containsKey(s) && used(viewer.userId(), s).isPresent();
+            boolean used = !mine.containsKey(s) && gone.contains(s.name());
             return new Brief(s.name(), s.group.name(), s.period.name(), s.size(), text.title(), text.lead(), mine.get(s), used);
         }).toList();
     }

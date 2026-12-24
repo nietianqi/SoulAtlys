@@ -1,11 +1,11 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { StarField } from "@/components/art/StarField";
 import { ThemedArt } from "@/components/art/ThemedArt";
 import { TopBar } from "@/components/shell/TopBar";
+import fx from "@/components/divination/fx/fx.module.css";
 import { Ritual, SHUFFLE } from "@/components/divination/fx/Shuffle";
 import { ThemeChips } from "@/components/tarot/ThemeChips";
 import { ReadingSteps } from "@/components/tarot/ReadingSteps";
@@ -17,6 +17,7 @@ import { useDayApi } from "@/lib/dayApi";
 import { loadCard, markFresh, sleep } from "@/lib/fresh";
 import { parse, scratch, useBrowserValue } from "@/lib/hooks";
 import { readingTheme } from "@/lib/reading";
+import { useReducedMotion } from "@/lib/reducedMotion";
 import type { DailyCard, ThemeKey } from "@/lib/types";
 
 export function DailyDraw() {
@@ -95,7 +96,7 @@ export function DailyDraw() {
     <TopBar title={t.draw.title} backHref={href("/explore#tarot")} onDark onBack={guided?()=>{if(!busy)stage(false)}:undefined}/>
     <div className="relative z-10 flex flex-1 flex-col px-5 pt-3 pb-[max(22px,env(safe-area-inset-bottom))]">
       <div className="text-white"><ReadingSteps step={guided?1:0}/></div>
-      <motion.section key={String(guided)} initial={guided&&!reduce?{opacity:0,y:10}:false} animate={{opacity:1,y:0}} className="text-center">
+      <section key={String(guided)} className={`text-center ${guided?fx.rise:""}`}>
         <h2 id="ask" className="serif mt-7 text-balance text-2xl font-semibold text-white">{guided?copy.title:t.draw.ask}</h2>
         <p className="mx-auto mt-2 mb-5 max-w-sm text-sm leading-6 text-white/85">{guided?mode.hint:t.draw.hint}</p>
         {!guided?<div inert={busy}>
@@ -108,10 +109,9 @@ export function DailyDraw() {
               onClick={()=>setCompare(!!i)}>{label}</button>)}
           </div>
           <div role="group" aria-labelledby="ask" className="mx-auto grid max-w-sm grid-cols-3 items-start gap-2 py-4">
-            {mode.angles.map((label,i)=><motion.button key={label} disabled={busy} aria-pressed={angle===i}
-              onClick={()=>select(i)} initial={reduce?false:{x:(1-i)*85,rotate:0}}
-              animate={{x:0,y:angle===i?-10:5,rotate:angle===i?0:(i-1)*5}}
-              transition={{duration:reduce?0:.32}} className="group flex min-w-0 flex-col items-center gap-3">
+            {mode.angles.map((label,i)=><button key={label} disabled={busy} aria-pressed={angle===i} onClick={()=>select(i)}
+              style={{"--from":`${(1-i)*85}px`,transform:angle===i?"translateY(-10px)":`translateY(5px) rotate(${(i-1)*5}deg)`} as CSSProperties}
+              className={`${fx.deal} group flex min-w-0 flex-col items-center gap-3`}>
               <span aria-hidden className="relative grid aspect-[.625] w-full max-w-[103px] place-items-center rounded-xl border border-[#dabb7b] bg-[radial-gradient(ellipse,#505b9a,#131936)] text-amber-100 shadow-lg ring-amber-100 group-aria-pressed:ring-2 group-aria-pressed:shadow-[0_0_25px_#f3d19970]">
                 <span className="absolute inset-1.5 grid place-items-center rounded-lg border border-amber-200/60">
                   <span className="grid aspect-square w-[83%] place-items-center rounded-full border border-amber-100/60 text-3xl">{["☉","☾","✧"][i]}</span>
@@ -119,14 +119,14 @@ export function DailyDraw() {
                 <span className="absolute top-3 text-xs">✦</span><span className="absolute bottom-3 font-serif text-xs">{["I","II","III"][i]}</span>
               </span>
               <span className="rounded-full bg-[#252e59] px-2 py-1 text-sm text-white group-aria-pressed:bg-amber-100 group-aria-pressed:font-bold group-aria-pressed:text-indigo-950">{label}</span>
-            </motion.button>)}
+            </button>)}
           </div>
           <div className="glass-strong my-6 rounded-3xl p-5" aria-live="polite">
             <span className="text-sm text-tab">{theme?t.themes[theme]:t.draw.title} · {mode.angles[angle]}</span>
             <p className="serif mt-2 text-balance text-xl leading-8">{prompts[angle].ask}</p>
           </div>
         </>}
-      </motion.section>
+      </section>
       <div className="mt-auto flex flex-col items-center gap-2 pt-4">
         {(error||retry)&&<p role="alert" className="text-sm text-danger">{t.common.error}</p>}
         <button disabled={busy||today.loading} className="btn-primary w-full max-w-sm" onClick={()=>retry?today.reload():guided?reveal(angle):stage(true)}>

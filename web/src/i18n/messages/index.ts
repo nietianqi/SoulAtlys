@@ -1,13 +1,10 @@
 import type { Locale } from "../config";
-import en from "./en";
-import ja from "./ja";
-import ko from "./ko";
-import zh, { type Messages } from "./zh-Hans";
+import { ui } from "../ui";
+import type { Messages } from "./zh-Hans";
 
-const all: Record<Locale, Messages> = { "zh-Hans": zh, ja, en, ko };
-
+/** 服务端取界面文字用。网页脚本里用 useI18n().t */
 export function getMessages(locale: Locale): Messages {
-  return all[locale];
+  return ui[locale];
 }
 
 export type { Messages };

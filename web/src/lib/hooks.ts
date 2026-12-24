@@ -2,44 +2,54 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api, ApiError } from "./api";
+import { keep, peek, take } from "./reuse";
+
+const subscribeNone = () => () => {};
 
 type ApiState<T> = { key: string | null; data: T | null; error: ApiError | null };
 
-/** 请求一次接口；path 为 null 时不请求。reload() 重新请求，期间保留上一次的数据。 */
+/**
+ * 请求一次接口；path 为 null 时不请求。reload() 重新请求，期间保留上一次的数据。
+ * 同时要同一个接口的只请求一次；哪些接口的结果可以短时间复用，写在 reuse.ts。
+ */
 export function useApi<T>(path: string | null, locale?: string, scope = "") {
   const [tick, setTick] = useState(0);
   const source = path === null ? null : JSON.stringify([path, locale, scope]);
   const key = source === null ? null : source + "|" + tick;
   const [state, setState] = useState<ApiState<T>>({ key: null, data: null, error: null });
+  // 之前取过、还能先拿来显示的。服务端和刚接手网页时一律当作没有，和服务端给的网页保持一致
+  const held = useSyncExternalStore(subscribeNone, () => (source !== null && tick === 0 ? peek(source) : null), () => null);
 
   useEffect(() => {
-    if (key === null || path === null) return;
+    if (key === null || path === null || source === null) return;
     let alive = true;
-    api<T>(path, { locale })
+    const { promise, leave } = take(source, path, (signal) => api<T>(path, { locale, signal }), tick > 0);
+    promise
       .then((data) => alive && setState({ key, data, error: null }))
       .catch((e: unknown) => {
         if (alive) setState({ key, data: null, error: e instanceof ApiError ? e : new ApiError(0, "NETWORK", String(e)) });
       });
     return () => {
       alive = false;
+      leave();
     };
-  }, [key, path, locale]);
+  }, [key, source, path, locale, tick]);
 
-  const setData = useCallback((data: T) => setState((s) =>
-    s.key === key ? { key, data, error: null } : s), [key]);
+  const setData = useCallback((data: T) => {
+    if (source !== null && path !== null) keep(source, path, data);
+    setState((s) => (s.key === key ? { key, data, error: null } : s));
+  }, [key, source, path]);
   // Keep data for an explicit refresh, never for another query or viewer.
   const sameSource = source !== null && state.key?.startsWith(source + "|");
   const reload = useCallback(() => setTick((n) => n + 1), []);
   return {
-    data: sameSource ? state.data : null,
+    data: sameSource ? state.data : ((held?.data as T | undefined) ?? null),
     error: state.key === key ? state.error : null,
-    loading: key !== null && state.key !== key,
+    loading: key !== null && state.key !== key && !held,
     setData,
     reload,
   };
 }
-
-const subscribeNone = () => () => {};
 
 /**
  * 读取只有浏览器里才有的值（sessionStorage、东京时间等）。

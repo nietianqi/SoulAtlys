@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { DetailRows, Keywords } from "@/components/divination/Detail";
 import { Icon } from "@/components/icons";
 import { PublicPage } from "@/components/seo/PublicPage";
@@ -21,6 +20,9 @@ import { CARD_CODES, cardPath, related, suitOf } from "@/lib/tarotCards";
 
 type Props = Pick<PageProps<"/[locale]/tarot/cards/[code]">, "params">;
 
+/** 正文直接写进网页，不先放在隐藏块里等脚本揭开；清单以外的地址等结果出来再回，状态码才对 */
+export const ensureStatic = "navigation";
+
 export function generateStaticParams() {
   return CARD_CODES.map((code) => ({ code }));
 }
@@ -30,15 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return CARD_CODES.includes(code) ? metadataFor(cardPath(code))({ params }) : {};
 }
 
-export default function CardPage({ params }: PageProps<"/[locale]/tarot/cards/[code]">) {
-  return (
-    <Suspense fallback={null}>
-      <Page params={params} />
-    </Suspense>
-  );
-}
-
-async function Page({ params }: Props) {
+export default async function CardPage({ params }: PageProps<"/[locale]/tarot/cards/[code]">) {
   const { locale, code } = await params;
   const index = CARD_CODES.indexOf(code);
   if (!isLocale(locale) || index < 0) notFound();

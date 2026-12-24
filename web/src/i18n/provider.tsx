@@ -1,8 +1,10 @@
 "use client";
 
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, use, useContext, useMemo, type ReactNode } from "react";
 import type { Locale } from "./config";
 import type { Messages } from "./messages";
+import { textsReady } from "./shelf";
+import { ui } from "./ui";
 
 type I18n = {
   locale: Locale;
@@ -13,14 +15,18 @@ type I18n = {
 
 const I18nContext = createContext<I18n | null>(null);
 
-export function I18nProvider({ locale, messages, children }: { locale: Locale; messages: Messages; children: ReactNode }) {
+/** texts 是这种语言的文字文件的地址，开发时没有（文字直接在脚本里） */
+export function I18nProvider({ locale, texts, children }: { locale: Locale; texts?: string; children: ReactNode }) {
+  // 服务端本来就有全部文字。浏览器里等文字到了再接手，这段时间显示的是服务端给的网页，不会闪
+  const wait = texts && typeof window !== "undefined" ? textsReady(locale, texts) : null;
+  if (wait) use(wait);
   const value = useMemo<I18n>(
     () => ({
       locale,
-      t: messages,
+      t: ui[locale],
       href: (path) => `/${locale}${path === "/" ? "" : path}`,
     }),
-    [locale, messages],
+    [locale],
   );
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

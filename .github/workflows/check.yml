@@ -88,8 +88,9 @@ jobs:
       - name: 测试
         run: pnpm test
       # 分别按线上的全部开放和默认的 M1 各来一遍，没开放的页面不能被收录
-      - name: 构建并检查搜索引擎看到的网页（M4）
-        run: pnpm build && pnpm seo
+      # 顺便看网页有没有变重
+      - name: 构建并检查搜索引擎看到的网页和加载大小（M4）
+        run: pnpm build && pnpm seo && pnpm speed
         env:
           NEXT_PUBLIC_STAGE: M4
       - name: 构建并检查搜索引擎看到的网页（M1）

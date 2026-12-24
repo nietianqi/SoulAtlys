@@ -5,7 +5,9 @@ import com.soulatlys.common.Times;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -161,6 +163,23 @@ public class TalkStore {
                         and (status = 'OPEN' or (status = 'LOCKED' and lock_until <= :now)) order by starts_at""")
                 .param("p", provider.id()).param("f", from).param("t", to).param("now", now).query(SlotRow.class).list().stream()
                 .filter(slot -> provider.covers(slot.startsAt())).toList();
+    }
+
+    /**
+     * 每位服务者最早可约的一档，一次查完，没有的不在里面。资质只会到期、不会中途开始，最早的一档不在有效期里，后面的也不在。
+     */
+    public Map<Long, LocalDateTime> nextSlots(List<ProviderRow> providers, LocalDateTime from, LocalDateTime to, LocalDateTime now) {
+        if (providers.isEmpty()) return Map.of();
+        Map<Long, LocalDateTime> first = new HashMap<>();
+        db.sql("""
+                        select provider_id, min(starts_at) as first_at from service_slot where provider_id in (:ids) and starts_at >= :f and starts_at < :t
+                        and starts_at > :now and (status = 'OPEN' or (status = 'LOCKED' and lock_until <= :now)) group by provider_id""")
+                .param("ids", providers.stream().map(ProviderRow::id).toList()).param("f", from).param("t", to).param("now", now)
+                .query(rs -> {
+                    first.put(rs.getLong("provider_id"), rs.getObject("first_at", LocalDateTime.class));
+                });
+        providers.stream().filter(p -> first.containsKey(p.id()) && !p.covers(first.get(p.id()))).forEach(p -> first.remove(p.id()));
+        return first;
     }
 
     /** 与新档期（含前后 10 分钟缓冲）重叠的有效档期数 */

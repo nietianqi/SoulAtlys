@@ -1,25 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Serif_SC } from "next/font/google";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import { Suspense } from "react";
+import { SerifFont } from "@/components/shell/SerifFont";
 import { TabBar } from "@/components/shell/TabBar";
 import { ThemeSync } from "@/components/shell/ThemeSync";
 import { isLocale, locales } from "@/i18n/config";
+import { dictFile } from "@/i18n/dict";
 import { getMessages } from "@/i18n/messages";
 import { I18nProvider } from "@/i18n/provider";
 import { adsenseClient } from "@/lib/adsense";
 import { SessionProvider } from "@/lib/session";
 import { themeInitScript } from "@/lib/theme";
 import "../globals.css";
-
-const serif = Noto_Serif_SC({
-  weight: ["600", "700"],
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-  variable: "--font-noto-serif",
-});
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -50,15 +43,18 @@ export const viewport: Viewport = {
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const texts = process.env.NODE_ENV === "production" ? `/texts/${dictFile(locale).name}` : undefined;
 
   return (
-    <html lang={locale} className={serif.variable} suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body>
         <Script id="theme-init" strategy="beforeInteractive">
           {themeInitScript}
         </Script>
         <ThemeSync />
-        <I18nProvider locale={locale} messages={getMessages(locale)}>
+        <SerifFont />
+        {texts && <script async src={texts} />}
+        <I18nProvider locale={locale} texts={texts}>
           <SessionProvider>
             <div className="app-shell relative mx-auto flex min-h-dvh w-full flex-col overflow-x-clip">
               {children}

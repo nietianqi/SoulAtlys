@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cardAsks } from "@/i18n/cardAsks";
 import { discovery } from "@/i18n/discovery";
 import { useI18n } from "@/i18n/provider";
 
@@ -14,8 +15,8 @@ async function pick(name:string,angle:number) {
   if (!model || await model.availability() !== "available") return null;
   const session = await model.create();
   try {
-    const options = discovery.en.reflect.slice(angle*2,angle*2+2);
-    const reply = await session.prompt(`For ${name}, focus on "${discovery.en.angles[angle]}". Choose a reflection question. Reply only 1 or 2. 1) ${options[0]} 2) ${options[1]}`);
+    const options = cardAsks.reflect.slice(angle*2,angle*2+2);
+    const reply = await session.prompt(`For ${name}, focus on "${cardAsks.angles[angle]}". Choose a reflection question. Reply only 1 or 2. 1) ${options[0]} 2) ${options[1]}`);
     return /^[12]$/.test(reply.trim()) ? Number(reply.trim())-1 : null;
   } finally { session.destroy(); }
 }

@@ -80,8 +80,9 @@ public class ProviderService {
                 .filter(p -> lang == null || p.languageList().contains(lang))
                 .filter(p -> direction == null || p.directionList().contains(direction))
                 .toList();
+        var next = store.nextSlots(eligible, f, t, now);
         var cards = eligible.stream()
-                .map(p -> card(p, store.freeSlots(p, f, t, now).stream().findFirst().map(s -> Times.iso(s.startsAt())).orElse(null)))
+                .map(p -> card(p, Times.iso(next.get(p.id()))))
                 .filter(c -> c.nextSlot() != null)
                 .sorted(Comparator.comparing(ProviderCard::nextSlot).thenComparingLong(ProviderCard::id))
                 .toList();

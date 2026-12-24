@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { Icon } from "@/components/icons";
 import { PublicPage } from "@/components/seo/PublicPage";
 import { TopBar } from "@/components/shell/TopBar";
@@ -21,6 +20,9 @@ type Props = Pick<PageProps<"/[locale]/tarot/spreads/[code]">, "params">;
 
 const find = (code: string) => SPREADS.find((s) => s.code.toLowerCase() === code);
 
+/** 正文直接写进网页，不先放在隐藏块里等脚本揭开；清单以外的地址等结果出来再回，状态码才对 */
+export const ensureStatic = "navigation";
+
 export function generateStaticParams() {
   return SPREADS.map(({ code }) => ({ code: code.toLowerCase() }));
 }
@@ -30,15 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return spread ? metadataFor(spreadGuide(spread.code))({ params }) : {};
 }
 
-export default function SpreadGuidePage({ params }: PageProps<"/[locale]/tarot/spreads/[code]">) {
-  return (
-    <Suspense fallback={null}>
-      <Page params={params} />
-    </Suspense>
-  );
-}
-
-async function Page({ params }: Props) {
+export default async function SpreadGuidePage({ params }: PageProps<"/[locale]/tarot/spreads/[code]">) {
   const { locale, code } = await params;
   const spread = find(code);
   if (!isLocale(locale) || !spread) notFound();

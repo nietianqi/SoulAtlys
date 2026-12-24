@@ -1,3 +1,5 @@
+import { guard, unguard } from "./adGuard.ts";
+
 export type AdsQueue = { push(entry: object): unknown; requestNonPersonalizedAds?: number };
 
 export const ADSENSE = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=";
@@ -29,7 +31,10 @@ export function load(src: string, failed: () => void, test = false) {
   s.addEventListener("error", () => {
     // 移除后下次还能重试
     s.remove();
+    unguard();
     failed();
   });
   document.head.append(s);
+  // 从这时起，去不该带着它的页面要整页打开
+  guard();
 }

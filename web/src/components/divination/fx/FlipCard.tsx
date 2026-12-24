@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { useReducedMotion } from "@/lib/reducedMotion";
 import fx from "./fx.module.css";
 import { Sparks } from "./Sparks";
 
@@ -26,27 +26,18 @@ export function FlipCard({
 }) {
   const reduce = useReducedMotion();
   const play = live && !reduce;
+  const late: CSSProperties | undefined = delay ? { animationDelay: `${delay}s` } : undefined;
   return (
     <div className="relative isolate" style={{ perspective: 900 }}>
-      <motion.div
-        initial={false}
-        animate={play && open ? { y: [0, -16, 0], scale: [1, 1.09, 1] } : { y: 0, scale: 1 }}
-        transition={{ duration: 0.85, delay, ease: "easeInOut" }}
-        style={{ transformStyle: "preserve-3d" }}
-      >
-        <motion.div
-          initial={play ? { rotateY: 180 } : false}
-          animate={{ rotateY: open ? 0 : 180 }}
-          transition={{ duration: play ? 0.85 : 0, delay: play ? delay : 0, ease: [0.45, 0.05, 0.2, 1] }}
-          style={{ transformStyle: "preserve-3d" }}
-        >
+      <div className={`${fx.solid} ${play && open ? fx.hop : ""}`} style={late}>
+        <div className={`${fx.solid} ${open ? "" : fx.down} ${play ? (open ? fx.flip : fx.close) : ""}`} style={late}>
           <div className={`${fx.side} relative`} style={{ visibility: open ? undefined : "hidden" }}>
             {open ? front : back}
             {play && open && <span className={fx.shine} />}
           </div>
           <div aria-hidden="true" className={`${fx.side} ${fx.back}`}>{back}</div>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
       {play && open && <Sparks delay={delay + 0.4} className={sparks} />}
     </div>
   );

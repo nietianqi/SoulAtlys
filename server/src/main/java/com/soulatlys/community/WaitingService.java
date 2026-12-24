@@ -30,6 +30,9 @@ public class WaitingService {
     /** 发出超过这么多天的不再提醒，也排到“等你回应”的最后 */
     static final int FRESH_DAYS = 14;
 
+    /** 运营看的列表一次最多几条 */
+    private static final int PAGE = 50;
+
     /** 只在东京时间 9 点到 21 点之间提醒，夜里满 12 小时的等到早上 */
     static final int NUDGE_FROM = 9;
     static final int NUDGE_UNTIL = 21;
@@ -72,10 +75,16 @@ public class WaitingService {
             only = " and p.lang = :lang";
             params.put("lang", lang);
         }
+        // 近 14 天的本来就排在前面，够一页时不用再看更早的
+        var recent = page(only + " and p.published_at > :fresh", params, now);
+        return recent.size() == PAGE ? recent : page(only, params, now);
+    }
+
+    private List<Waiting> page(String only, Map<String, Object> params, LocalDateTime now) {
         return db.sql("""
                         select p.id, p.kind, p.want, p.lang, p.title, p.body, p.published_at from post p
                         where""" + PostRules.PUBLIC + PostRules.UNANSWERED + only
-                        + " order by" + STALE_LAST + LONGEST_FIRST + " limit 50")
+                        + " order by" + STALE_LAST + LONGEST_FIRST + " limit " + PAGE)
                 .params(params).query((rs, i) -> {
                     var at = rs.getObject("published_at", LocalDateTime.class);
                     return new Waiting(rs.getLong("id"), rs.getString("kind"), rs.getString("want"), rs.getString("lang"), rs.getString("title"),

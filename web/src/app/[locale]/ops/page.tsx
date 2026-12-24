@@ -3,6 +3,7 @@ import { Finance,ReviewProviders } from "@/components/talk/Operations";
 import { usePrivateVisit } from "@/lib/hooks";
 import { Companions, CommunityNumbers } from "@/components/ops/CommunityDesk";
 import { QuizDesk } from "@/components/ops/QuizDesk";
+import { SpeedDesk } from "@/components/ops/SpeedDesk";
 import { StudyDesk } from "@/components/ops/StudyDesk";
 import { ReaderPanel } from "@/components/divination/ReaderPanel";
 import { features } from "@/lib/stage";
@@ -61,6 +62,7 @@ export default function OpsPage() {
         {roles.data?.editor && features.study && <StudyDesk key={"study"+scope} />}
         {roles.data?.support && <NoShows />}
         {roles.data?.support && features.readerPilot && <ReaderPanel queue />}
+        {roles.data && <SpeedDesk key={"speed"+scope} />}
       </div>
     </main>
   );

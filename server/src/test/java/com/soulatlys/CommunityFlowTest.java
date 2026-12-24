@@ -104,6 +104,16 @@ class CommunityFlowTest {
     }
 
     @Test
+    void onlyStaffSeeHowLongEndpointsTakeAndNoPostNumbersAreKept() throws Exception {
+        long id = community.create(member(), help("这几天总是睡不好，想找人说说话"), Lang.ZH_HANS).id();
+        mvc.perform(get("/api/community/posts/" + id)).andExpect(status().isOk());
+        assertThat(ops.speed(moderator())).extracting(com.soulatlys.common.Speed.Route::route)
+                .contains("GET /api/community/posts/{id}").noneMatch(r -> r.contains(String.valueOf(id)));
+        assertThat(err(() -> ops.speed(member()))).isEqualTo("FORBIDDEN");
+        mvc.perform(get("/api/ops/speed")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void publishingTwiceWithTheSameRequestCreatesOnePost() {
         var author = member();
         var req = help("这几天总是睡不好，想找人说说话");

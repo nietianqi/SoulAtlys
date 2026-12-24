@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
 
@@ -11,6 +13,10 @@ const lanAddresses = Object.values(networkInterfaces())
   .filter((net) => net && net.family === "IPv4" && !net.internal)
   .map((net) => net!.address);
 
+// 构建缓存不会发现转换脚本改了，所以把它的指纹写进参数，一改就重新转换
+const textLoader = "./scripts/text-loader.mjs";
+const textLoaderVersion = createHash("sha256").update(readFileSync(textLoader)).digest("hex");
+
 const nextConfig: NextConfig = {
   devIndicators: false,
   allowedDevOrigins: lanAddresses,
@@ -18,6 +24,11 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   turbopack: {
     rules: {
+      // 文字不打进网页脚本，每种语言一个文件，见 src/i18n/dict.ts
+      "*.ts": {
+        condition: { all: ["browser", "production", { path: /^src\/i18n\/[\w-]+\.ts$/ }] },
+        loaders: [{ loader: textLoader, options: { version: textLoaderVersion } }],
+      },
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",

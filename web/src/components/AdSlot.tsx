@@ -21,7 +21,7 @@ export function AdSlot({ ready }: { ready: boolean }) {
   const open = Boolean(client && slot) && seen && !failed;
 
   useEffect(() => {
-    if (open && ad.current) return showDisplay(ad.current, () => fail(true));
+    if (open && ad.current) showDisplay(ad.current, () => fail(true));
   }, [open]);
 
   if (!open) return null;

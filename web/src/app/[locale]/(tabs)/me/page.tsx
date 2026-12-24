@@ -75,8 +75,9 @@ export default function MePage() {
             </Link>
           )}
         </div>
-        {ready && !user && (
-          <Link href={href("/login")} className="btn-primary !min-h-10 !px-5 !text-[15px]">
+        {/* 还不知道有没有登录时先占住位置，免得按钮一出来就把旁边的字挤成两行 */}
+        {!user && (
+          <Link href={href("/login")} className={`btn-primary !min-h-10 !px-5 !text-[15px] ${ready ? "" : "invisible"}`}>
             {t.me.login}
           </Link>
         )}

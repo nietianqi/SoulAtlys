@@ -11,6 +11,7 @@ import { HelpResources } from "@/components/HelpResources";
 import { Icon } from "@/components/icons";
 import { Avatar, Notice } from "@/components/ui";
 import { answered } from "@/i18n/answered";
+import { openers } from "@/i18n/openers";
 import { caring } from "@/i18n/caring";
 import { fmt, useI18n } from "@/i18n/provider";
 import { ApiError, api } from "@/lib/api";
@@ -570,7 +571,7 @@ function BottomBar({
               <span className="text-[12px] text-soft">{c.start}</span>
               {/* 手机上排成一行左右滑，给键盘留地方。开头用帖子的语言，因为看的人是发帖的人 */}
               <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 py-0.5 [scrollbar-width:none] sm:flex-wrap">
-                {answered[post.lang].openers[want].map((line) => (
+                {openers[post.lang][want].map((line) => (
                   <button
                     key={line}
                     type="button"

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { Icon } from "@/components/icons";
 import { LoveActions } from "@/components/love/LoveActions";
 import { PublicPage } from "@/components/seo/PublicPage";
@@ -12,6 +11,9 @@ import { loveCopy } from "@/i18n/love";
 import { isLoveTopic, LOVE_LINKS, LOVE_TOPICS, needsHelp, type LoveTopic } from "@/lib/love";
 import { metadataFor } from "@/lib/pageCopy";
 import { features } from "@/lib/stage";
+
+/** 正文直接写进网页，不先放在隐藏块里等脚本揭开；清单以外的地址等结果出来再回，状态码才对 */
+export const ensureStatic = "navigation";
 
 export function generateStaticParams() {
   return LOVE_TOPICS.map((topic) => ({ topic }));
@@ -24,15 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/love/[to
 }
 
 /** 一类恋爱情境：点开一个问题，先分清看到的和猜的，再给一句可以说的话 */
-export default function LoveTopicPage({ params }: PageProps<"/[locale]/love/[topic]">) {
-  return (
-    <Suspense fallback={null}>
-      <Topic params={params} />
-    </Suspense>
-  );
-}
-
-async function Topic({ params }: Pick<PageProps<"/[locale]/love/[topic]">, "params">) {
+export default async function LoveTopicPage({ params }: PageProps<"/[locale]/love/[topic]">) {
   const { locale, topic } = await params;
   if (!isLocale(locale) || !isLoveTopic(topic)) notFound();
   return (

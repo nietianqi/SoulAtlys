@@ -1,11 +1,12 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { currentTheme, applyTheme, subscribeTheme } from "@/lib/theme";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
 import { useI18n } from "@/i18n/provider";
+import { arrived } from "@/lib/adGuard";
 import { features } from "@/lib/stage";
 
 type Tab = { key: "home" | "explore" | "talk" | "community" | "me"; path: string; icon: IconName };
@@ -43,6 +44,20 @@ export function TabBar() {
   const next = theme === "moon" ? "night" : "moon";
   const pathname = usePathname();
   const rest = pathname.replace(`/${locale}`, "") || "/";
+  // 点标签回到某个主页面时，回到上次看的位置
+  const places = useRef(new Map<string, number>());
+  const tapped = useRef<string | null>(null);
+
+  useLayoutEffect(() => {
+    arrived(pathname);
+    if (tapped.current === pathname) window.scrollTo(0, places.current.get(pathname) ?? 0);
+    tapped.current = null;
+    const seen = places.current;
+    const remember = () => seen.set(pathname, window.scrollY);
+    window.addEventListener("scroll", remember, { passive: true });
+    return () => window.removeEventListener("scroll", remember);
+  }, [pathname]);
+
   const tabs = all.filter((tab) => (tab.key === "talk" ? features.services : tab.key === "community" ? features.community : true));
 
   if (focused.test(rest)) return null;
@@ -56,6 +71,13 @@ export function TabBar() {
           <Link
             key={tab.key}
             href={href(tab.path)}
+            // 主页面都是静态的，提前整页取好，点下去就换。滚动位置由上面管
+            prefetch
+            scroll={false}
+            onClick={() => {
+              if (rest === tab.path) window.scrollTo({ top: 0, behavior: "smooth" });
+              else tapped.current = href(tab.path);
+            }}
             aria-current={active ? (rest === tab.path ? "page" : "true") : undefined}
             className={`app-destination ${
               active ? "font-semibold text-tab" : "text-muted"

@@ -1,4 +1,7 @@
 -- 先审后发的回应，对方是在放行之后才看到的，算“多久有人回应”要用放行的时间。没有经过审核的为空，按写下的时间算
+-- 审核记录按对象查。没有它，下面给老回应补时间时每条回应都要把整张记录表看一遍，回应多了会跑几分钟
+CREATE INDEX idx_moderation_log_target ON moderation_log (target_type, target_id, action, created_at);
+
 ALTER TABLE post_comment ADD COLUMN approved_at DATETIME(6);
 UPDATE post_comment SET approved_at = (
     SELECT MAX(l.created_at) FROM moderation_log l

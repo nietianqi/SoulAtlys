@@ -4,6 +4,7 @@ import com.soulatlys.auth.AppUserRepository;
 import com.soulatlys.auth.Viewer;
 import com.soulatlys.common.ApiException;
 import com.soulatlys.common.Features;
+import com.soulatlys.common.Speed;
 import com.soulatlys.common.Switches;
 import com.soulatlys.community.Boards;
 import com.soulatlys.community.CommunityAlertService;
@@ -62,10 +63,11 @@ public class OpsController {
     private final CommunityStats stats;
     private final Features features;
     private final Switches switches;
+    private final Speed speed;
 
     public OpsController(AppUserRepository users, ModerationService moderation, NoShowService noShows, SafetyAlertService alerts,
                          CommunityAlertService communityAlerts, WaitingService waiting, CompanionService companions,
-                         CommunityStats stats, Features features, Switches switches) {
+                         CommunityStats stats, Features features, Switches switches, Speed speed) {
         this.users = users;
         this.moderation = moderation;
         this.noShows = noShows;
@@ -76,6 +78,7 @@ public class OpsController {
         this.stats = stats;
         this.features = features;
         this.switches = switches;
+        this.speed = speed;
     }
 
     @GetMapping("/me")
@@ -85,6 +88,13 @@ public class OpsController {
         var roles = new Roles(u.hasRole("MODERATOR"), u.hasRole("SUPPORT"), u.hasRole("FINANCE"), u.hasRole("EDITOR"));
         if (!roles.moderator() && !roles.support() && !roles.finance() && !roles.editor()) throw forbidden();
         return roles;
+    }
+
+    /** 接口耗时，最慢的 30 个。运营人员都能看 */
+    @GetMapping("/speed")
+    public List<Speed.Route> speed(Viewer viewer) {
+        me(viewer);
+        return speed.slowest(30);
     }
 
     @GetMapping("/community")

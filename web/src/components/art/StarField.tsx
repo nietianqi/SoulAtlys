@@ -2,128 +2,102 @@
 
 import { useEffect, useRef } from "react";
 
+/** 星点散开的深度，和看过去的距离 */
+const DEPTH = 8;
+const EYE = 10;
+
+/** 一颗星的光晕，先画好一张，之后每颗都用它 */
+function glow(): HTMLCanvasElement {
+  const size = 32;
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d")!;
+  const shade = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  for (const [at, alpha] of [[0, 1], [0.25, 0.84], [0.5, 0.5], [0.75, 0.16], [1, 0]]) shade.addColorStop(at, `rgba(255,245,224,${alpha})`);
+  g.fillStyle = shade;
+  g.fillRect(0, 0, size, size);
+  return c;
+}
+
 /**
- * Three.js 星空层：缓慢旋转、闪烁的星点。每秒画 30 帧，滚出屏幕就停，把主线程留给点击和换页。
- * 只在需要时动态加载 three，用户设置了“减少动态效果”时只画一帧。
+ * 星空层：缓慢旋转、闪烁的星点，用普通画布画，不用三维库。每秒画 30 帧，滚出屏幕或换到别的页面就停，
+ * 把主线程留给点击和换页。用户设置了“减少动态效果”时只画一帧。
  */
 export function StarField({ count = 260, className = "" }: { count?: number; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const host = ref.current;
-    if (!host) return;
-    let disposed = false;
-    let cleanup = () => {};
+    const canvas = ref.current;
+    const pen = canvas?.getContext("2d");
+    if (!canvas || !pen) return;
+    const star = glow();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ratio = Math.min(window.devicePixelRatio, 2);
+    let stars: { x: number; y: number; z: number; phase: number; size: number }[] = [];
+    let frame = 0;
+    let drawn = -Infinity;
+    let seen = false;
+    const start = performance.now();
 
-    import("three").then((THREE) => {
-      if (disposed) return;
-      const width = host.clientWidth || 1;
-      const height = host.clientHeight || 1;
-      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.setSize(width, height);
-      renderer.domElement.style.width = "100%";
-      renderer.domElement.style.height = "100%";
-      host.appendChild(renderer.domElement);
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 100);
-      camera.position.z = 10;
-
+    const scatter = () => {
       // 画面很宽时把星点铺到两侧，密度不变。整片会慢慢旋转，所以高度也要铺够
-      const wide = Math.max(26, 14 * camera.aspect);
+      const wide = Math.max(26, (14 * canvas.width) / canvas.height);
       const tall = wide > 26 ? wide : 16;
-      const total = Math.min(2400, Math.round((count * wide * tall) / (26 * 16)));
-      const positions = new Float32Array(total * 3);
-      const phases = new Float32Array(total);
-      for (let i = 0; i < total; i++) {
-        positions[i * 3] = (Math.random() - 0.5) * wide;
-        positions[i * 3 + 1] = (Math.random() - 0.5) * tall;
-        positions[i * 3 + 2] = (Math.random() - 0.5) * 8;
-        phases[i] = Math.random() * Math.PI * 2;
+      const total = Math.min(1200, Math.round((count * wide * tall) / (26 * 16)));
+      stars = Array.from({ length: total }, () => {
+        const phase = Math.random() * Math.PI * 2;
+        return { x: (Math.random() - 0.5) * wide, y: (Math.random() - 0.5) * tall, z: (Math.random() - 0.5) * DEPTH, phase, size: (1.4 + 2.2 * ((phase * 3.7) % 1)) * ratio * 8 };
+      });
+    };
+
+    const draw = () => {
+      const t = (performance.now() - start) / 1000;
+      const { width, height } = canvas;
+      const near = height / 2 / Math.tan(Math.PI / 6);
+      const [cz, sz] = [Math.cos(t * 0.01), Math.sin(t * 0.01)];
+      const tilt = Math.sin(t * 0.05) * 0.05;
+      const [cy, sy] = [Math.cos(tilt), Math.sin(tilt)];
+      pen.clearRect(0, 0, width, height);
+      pen.globalCompositeOperation = "lighter";
+      for (const s of stars) {
+        const x = s.x * cz - s.y * sz;
+        const y = s.x * sz + s.y * cz;
+        const away = EYE - (s.z * cy - x * sy);
+        const size = s.size / away;
+        pen.globalAlpha = 0.55 + 0.45 * Math.sin(t * 1.4 + s.phase);
+        pen.drawImage(star, width / 2 + ((x * cy + s.z * sy) * near) / away - size / 2, height / 2 - (y * near) / away - size / 2, size, size);
       }
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-      geometry.setAttribute("phase", new THREE.BufferAttribute(phases, 1));
-
-      const material = new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        uniforms: { uTime: { value: 0 }, uScale: { value: renderer.getPixelRatio() } },
-        vertexShader: `
-          attribute float phase;
-          uniform float uTime;
-          uniform float uScale;
-          varying float vAlpha;
-          void main() {
-            vec4 mv = modelViewMatrix * vec4(position, 1.0);
-            gl_Position = projectionMatrix * mv;
-            float twinkle = 0.55 + 0.45 * sin(uTime * 1.4 + phase);
-            vAlpha = twinkle;
-            gl_PointSize = (1.4 + 2.2 * fract(phase * 3.7)) * uScale * (8.0 / -mv.z);
-          }`,
-        fragmentShader: `
-          varying float vAlpha;
-          void main() {
-            float d = length(gl_PointCoord - 0.5);
-            float glow = smoothstep(0.5, 0.0, d);
-            gl_FragColor = vec4(1.0, 0.96, 0.88, glow * vAlpha);
-          }`,
-      });
-      const points = new THREE.Points(geometry, material);
-      scene.add(points);
-
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let frame = 0;
-      let drawn = -Infinity;
-      const start = performance.now();
-      const draw = () => {
-        if (!reduce) frame = requestAnimationFrame(draw);
-        const now = performance.now();
-        if (now - drawn < 30) return;
-        drawn = now;
-        const t = (now - start) / 1000;
-        material.uniforms.uTime.value = t;
-        points.rotation.z = t * 0.01;
-        points.rotation.y = Math.sin(t * 0.05) * 0.05;
-        renderer.render(scene, camera);
-      };
+    };
+    const loop = (now: number) => {
+      frame = requestAnimationFrame(loop);
+      if (now - drawn < 30) return;
+      drawn = now;
       draw();
+    };
 
-      const watcher = new IntersectionObserver(([entry]) => {
-        cancelAnimationFrame(frame);
-        if (entry.isIntersecting && !reduce) draw();
-      });
-      watcher.observe(host);
-
-      const resize = () => {
-        const w = host.clientWidth || 1;
-        const h = host.clientHeight || 1;
-        renderer.setSize(w, h);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        if (reduce) renderer.render(scene, camera);
-      };
-      const observer = new ResizeObserver(resize);
-      observer.observe(host);
-
-      cleanup = () => {
-        cancelAnimationFrame(frame);
-        observer.disconnect();
-        watcher.disconnect();
-        geometry.dispose();
-        material.dispose();
-        renderer.dispose();
-        renderer.domElement.remove();
-      };
+    const sizes = new ResizeObserver(() => {
+      const width = Math.round((canvas.clientWidth || 1) * ratio);
+      const height = Math.round((canvas.clientHeight || 1) * ratio);
+      if (canvas.width === width && canvas.height === height && stars.length) return;
+      canvas.width = width;
+      canvas.height = height;
+      scatter();
+      if (reduce || !seen) draw();
     });
+    sizes.observe(canvas);
+    const watcher = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      seen = entry.isIntersecting && !reduce;
+      if (seen) frame = requestAnimationFrame(loop);
+    });
+    watcher.observe(canvas);
 
     return () => {
-      disposed = true;
-      cleanup();
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      watcher.disconnect();
     };
   }, [count]);
 
-  return <div ref={ref} aria-hidden="true" className={`pointer-events-none absolute inset-0 ${className}`} />;
+  return <canvas ref={ref} aria-hidden="true" className={`pointer-events-none absolute inset-0 h-full w-full ${className}`} />;
 }

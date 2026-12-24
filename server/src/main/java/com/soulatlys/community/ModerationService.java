@@ -67,19 +67,14 @@ public class ModerationService {
                 .query((rs, i) -> new QueueComment(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), rs.getString(5),
                         Times.iso(rs.getObject(6, LocalDateTime.class)))).list();
         var reports = db.sql("""
-                        select id, case_no, target_type, target_id, reason, note, created_at from community_report where status = 'OPEN'
-                        order by case when reason = 'DANGER' then 0 else 1 end, created_at""")
-                .query((rs, i) -> {
-                    String type = rs.getString(3);
-                    long target = rs.getLong(4);
-                    Long postId = "POST".equals(type) ? Long.valueOf(target)
-                            : db.sql("select post_id from post_comment where id = :id").param("id", target).query(Long.class).optional().orElse(null);
-                    String text = "POST".equals(type)
-                            ? db.sql("select title from post where id = :id").param("id", target).query(String.class).optional().orElse("")
-                            : db.sql("select body from post_comment where id = :id").param("id", target).query(String.class).optional().orElse("");
-                    return new QueueReport(rs.getLong(1), rs.getString(2), type, target, postId, rs.getString(5), rs.getString(6),
-                            CommunityService.excerpt(text, 80), Times.iso(rs.getObject(7, LocalDateTime.class)));
-                }).list();
+                        select r.id, r.case_no, r.target_type, r.target_id, coalesce(p.id, c.post_id) as post_id, r.reason, r.note,
+                        coalesce(p.title, c.body, '') as text, r.created_at from community_report r
+                        left join post p on r.target_type = 'POST' and p.id = r.target_id
+                        left join post_comment c on r.target_type <> 'POST' and c.id = r.target_id
+                        where r.status = 'OPEN' order by case when r.reason = 'DANGER' then 0 else 1 end, r.created_at""")
+                .query((rs, i) -> new QueueReport(rs.getLong("id"), rs.getString("case_no"), rs.getString("target_type"), rs.getLong("target_id"),
+                        rs.getObject("post_id", Long.class), rs.getString("reason"), rs.getString("note"),
+                        CommunityService.excerpt(rs.getString("text"), 80), Times.iso(rs.getObject("created_at", LocalDateTime.class)))).list();
         return new Queue(posts, revisions, comments, reports);
     }
 

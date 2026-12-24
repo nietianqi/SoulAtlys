@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
+import { unguard } from "./adGuard.ts";
 import { adsenseClient, adsTxt } from "./adsense.ts";
 import { showRewarded } from "./rewardedAd.ts";
 
@@ -11,7 +12,7 @@ let scripts: FakeScript[];
 
 beforeEach(() => {
   scripts = [];
-  win = { setTimeout, clearTimeout, location: { hostname: "example.test", origin: "https://example.test" } } as unknown as typeof win;
+  win = { setTimeout, clearTimeout, addEventListener() {}, removeEventListener() {}, location: { hostname: "example.test", origin: "https://example.test" } } as unknown as typeof win;
   Object.assign(globalThis, {
     window: win,
     document: {
@@ -28,6 +29,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  unguard();
   Object.assign(globalThis, { window: undefined, document: undefined });
 });
 

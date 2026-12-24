@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { Icon } from "@/components/icons";
 import { JapanQuizzes } from "@/components/JapanQuizzes";
 import { PairEntry } from "@/components/pair/PairEntry";
@@ -18,6 +17,9 @@ import { features } from "@/lib/stage";
 
 type Props = Pick<PageProps<"/[locale]/japan/[slug]">, "params">;
 
+/** 正文直接写进网页，不先放在隐藏块里等脚本揭开；清单以外的地址等结果出来再回，状态码才对 */
+export const ensureStatic = "navigation";
+
 export function generateStaticParams() {
   return ARTICLES.map(({ slug }) => ({ slug }));
 }
@@ -28,15 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** 在日生活的一个困扰：先直接回答，再讲三点，给两句能直接用的日语和一件今天能做的小事 */
-export default function ArticlePage({ params }: PageProps<"/[locale]/japan/[slug]">) {
-  return (
-    <Suspense fallback={null}>
-      <Article params={params} />
-    </Suspense>
-  );
-}
-
-async function Article({ params }: Props) {
+export default async function ArticlePage({ params }: PageProps<"/[locale]/japan/[slug]">) {
   const { locale, slug } = await params;
   const article = findArticle(slug);
   if (!isLocale(locale) || !article) notFound();

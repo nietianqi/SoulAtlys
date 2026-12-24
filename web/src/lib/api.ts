@@ -1,5 +1,6 @@
 "use client";
 
+import { forget } from "./reuse";
 import { uuid } from "./uuid";
 
 const CLIENT_KEY = "sa.client";
@@ -21,6 +22,7 @@ export function getToken(): string | null {
 
 export function setToken(token: string | null) {
   if (getToken() !== token) {
+    forget(true);
     sessionStorage.removeItem("sa.readingFocus");
     sessionStorage.removeItem("sa.dailyTheme");
     if (getToken()) {
@@ -46,9 +48,9 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { method?: string; body?: unknown; locale?: string };
+type Options = { method?: string; body?: unknown; locale?: string; signal?: AbortSignal };
 
-export async function api<T>(path: string, { method = "GET", body, locale }: Options = {}): Promise<T> {
+export async function api<T>(path: string, { method = "GET", body, locale, signal }: Options = {}): Promise<T> {
   const headers: Record<string, string> = { "X-Client-Id": clientId() };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -59,7 +61,12 @@ export async function api<T>(path: string, { method = "GET", body, locale }: Opt
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    // 浏览器自己不存。短时间内的复用由 reuse.ts 管，只在内存里
     cache: "no-store",
+    signal,
+  }).finally(() => {
+    // 提交过东西，之前取的就可能过时了。没收到回应的也算，后端可能已经处理
+    if (method !== "GET") forget(path.startsWith("/ops"));
   });
 
   const data = res.status === 204 ? undefined : await res.json().catch(() => null);

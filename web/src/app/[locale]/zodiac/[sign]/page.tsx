@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { Orb } from "@/components/divination/fx/Orb";
 import { Icon, type IconName } from "@/components/icons";
 import { PublicPage } from "@/components/seo/PublicPage";
@@ -26,6 +25,9 @@ import { RULERS, SIGN_GLYPHS, SIGN_SLUGS, signIndex } from "@/lib/zodiac";
 
 type Props = Pick<PageProps<"/[locale]/zodiac/[sign]">, "params">;
 
+/** 正文直接写进网页，不先放在隐藏块里等脚本揭开；清单以外的地址等结果出来再回，状态码才对 */
+export const ensureStatic = "navigation";
+
 export function generateStaticParams() {
   return SIGN_SLUGS.map((sign) => ({ sign }));
 }
@@ -35,15 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return signIndex(sign) < 0 ? {} : metadataFor(`/zodiac/${sign}`)({ params });
 }
 
-export default function SignPage({ params }: PageProps<"/[locale]/zodiac/[sign]">) {
-  return (
-    <Suspense fallback={null}>
-      <Page params={params} />
-    </Suspense>
-  );
-}
-
-async function Page({ params }: Props) {
+export default async function SignPage({ params }: PageProps<"/[locale]/zodiac/[sign]">) {
   const { locale, sign } = await params;
   const index = signIndex(sign);
   if (!isLocale(locale) || index < 0) notFound();

@@ -13,6 +13,26 @@
 
 .sparks {position:absolute;left:50%;top:50%;z-index:20;width:min(340px,92vw);aspect-ratio:1;translate:-50% -50%;pointer-events:none}
 
+/* 翻牌：hop 抬起放大，flip 转正，close 盖回去 */
+.solid {transform-style:preserve-3d}
+.down {transform:rotateY(180deg)}
+.hop {animation:hop .85s ease-in-out both}
+.flip {animation:flip .85s cubic-bezier(.45,.05,.2,1) both}
+.close {transition:transform .85s cubic-bezier(.45,.05,.2,1)}
+/* 圆徽弹出来，略微过头再收住 */
+.pop {animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
+
+/* 一叠牌。--c 是第几张（-3 到 3），--a 是离中间几张，--s 是往哪边分，--w 是牌宽 */
+.sheet {position:absolute;inset:0;transform-origin:50% 100%;transform:translate(calc(var(--c)*9px),calc(var(--a)*2px)) rotate(calc(var(--c)*5deg));animation:fan .5s ease-out}
+.riffle .sheet {animation:riffle 1.6s ease-in-out infinite}
+
+/* 淡入和入场，只写起点，终点就是平时的样子 */
+.fade {animation:fade .25s ease-out both}
+.rise {animation:rise .5s ease-out both}
+.turnIn {animation:turnIn .8s cubic-bezier(.2,.8,.2,1) both}
+.float {animation:float 6s ease-in-out infinite}
+.deal {transition:transform .32s ease-out;animation:deal .32s ease-out both}
+
 .side {backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .back {position:absolute;inset:0;transform:rotateY(180deg)}
 .shine {position:absolute;inset:0;overflow:hidden;border-radius:8%/5%;pointer-events:none}
@@ -38,6 +58,20 @@
 
 .wheelIn {animation:wheelIn 1.5s cubic-bezier(.12,.75,.15,1) both}
 
+@keyframes hop {50% {transform:translateY(-16px) scale(1.09)}}
+@keyframes flip {from {transform:rotateY(180deg)}}
+@keyframes pop {from {transform:scale(.3) rotate(-40deg)}}
+@keyframes fan {from {transform:none}}
+@keyframes riffle {
+  24% {transform:translate(calc(var(--c)*24px),calc(var(--a)*4px - 12px)) rotate(calc(var(--c)*11deg))}
+  44%,80% {transform:none}
+  62% {transform:translate(calc(var(--s)*var(--w)*.56),-10px) rotate(calc(var(--s)*9deg))}
+}
+@keyframes fade {from {opacity:0}}
+@keyframes rise {from {opacity:0;transform:translateY(12px)}}
+@keyframes turnIn {from {opacity:0;transform:translateY(16px) rotateY(90deg)}}
+@keyframes float {50% {transform:translateY(-5px)}}
+@keyframes deal {from {transform:translateX(var(--from))}}
 @keyframes turn {to {transform:rotate(360deg)}}
 @keyframes breathe {from {opacity:.35} to {opacity:1}}
 @keyframes appear {from {opacity:0;transform:scale(.6)}}

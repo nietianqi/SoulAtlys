@@ -58,7 +58,8 @@ export default function CommunityPage() {
   if (tag) params.set("tag", tag);
   if (mood) params.set("mood", mood);
   const key = params.toString();
-  const first = useApi<PostCard[]>(tab === "following" && !user ? null : `/community/posts?${key}`, locale);
+  // 还没读到地址里选的是哪一栏时先不取，不然直接打开“等你回应”会白取一次推荐
+  const first = useApi<PostCard[]>(!query || (tab === "following" && !user) ? null : `/community/posts?${key}`, locale);
   const extra = more.key === key ? more.pages.flat() : [];
   const posts = [...(first.data ?? []), ...extra];
   const done = more.key === key ? more.done : (first.data?.length ?? 0) < 20;
@@ -165,7 +166,8 @@ export default function CommunityPage() {
               </button>
             </div>
             <TodayFeeling key={user?.id ?? "guest"} onSame={(m) => open("holes", m)} />
-            {topic && <TopicCard topic={topic} />}
+            {/* 话题还没取到时先占住位置，下面的帖子不会被往下推 */}
+            {topic ? <TopicCard topic={topic} /> : meta.loading && <div aria-hidden="true" className="h-[172px] rounded-[20px] bg-[var(--chip-on)] opacity-50" />}
           </>
         )}
         {tab === "following" && <h1 className="px-1 text-[15px] font-semibold">{c.following}</h1>}
@@ -206,7 +208,7 @@ export default function CommunityPage() {
         {tab === "waiting" && features.companions && <CompanionEntry key={user?.id ?? "guest"} />}
         {tab === "following" && !user && <Notice>{t.community.loginFirst}</Notice>}
         {first.error && <Notice tone="danger">{errorText(t, first.error)}</Notice>}
-        {first.loading && !first.data && <p className="py-10 text-center text-muted">{t.common.loading}</p>}
+        {(!query || first.loading) && !first.data && <p className="min-h-[70vh] py-10 text-center text-muted">{t.common.loading}</p>}
         {first.data && posts.length === 0 && <p className="py-10 text-center text-[14px] text-muted">{t.community.empty}</p>}
 
         <Waterfall posts={posts} />

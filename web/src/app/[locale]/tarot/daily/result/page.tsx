@@ -8,7 +8,6 @@ import { choices } from "@/i18n/choices";
 import { reading } from "@/i18n/reading";
 import { readingAngle, readingTheme } from "@/lib/reading";
 import { ReadingSteps } from "@/components/tarot/ReadingSteps";
-import { motion, useReducedMotion } from "motion/react";
 import { useReducer } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
@@ -18,12 +17,14 @@ import { DailyBridge } from "@/components/matter/DailyBridge";
 import { SaveCard } from "@/components/tarot/SaveCard";
 import { TarotCardBack, TarotCardFace } from "@/components/tarot/TarotCardFace";
 import { FlipCard } from "@/components/divination/fx/FlipCard";
+import fx from "@/components/divination/fx/fx.module.css";
 import { Halo } from "@/components/divination/fx/Halo";
 import { Curtain } from "@/components/divination/fx/Shuffle";
 import { fmt, useI18n } from "@/i18n/provider";
 import { fitFontSize, isSameName } from "@/lib/divination";
 import { useFresh } from "@/lib/fresh";
 import { parse, scratch, useBrowserValue } from "@/lib/hooks";
+import { useReducedMotion } from "@/lib/reducedMotion";
 import { features } from "@/lib/stage";
 import { cardPath } from "@/lib/tarotCards";
 import type { ShareDraft } from "@/lib/talk";
@@ -89,21 +90,14 @@ export default function DailyResultPage() {
           </span>
 
           {fresh && <Curtain />}
-          <motion.div
-            key={"face-" + data.date + data.card.code}
-            className="relative isolate"
-            initial={reduce||fresh?false:{ rotateY: 90, opacity: 0, y: 16 }}
-            animate={{ rotateY: 0, opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
-            style={{ perspective: 900 }}
-          >
+          <div key={"face-" + data.date + data.card.code} className={`relative isolate ${reduce||fresh?"":fx.turnIn}`}>
             <Halo className={width < 192 ? "!w-[268px]" : ""} />
-            <motion.div animate={reduce?undefined:{ y: [0, -5, 0] }} transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}>
+            <div className={reduce?"":fx.float}>
               <FlipCard open live={fresh} delay={0.45} front={<TarotCardFace card={data.card} width={width} />} back={<TarotCardBack width={width} />} />
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
 
-          <motion.div className="flex flex-col items-center gap-1" initial={fresh&&!reduce?{ opacity: 0, y: 12 }:false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 1.15 }}>
+          <div className={`flex flex-col items-center gap-1 ${fresh&&!reduce?fx.rise:""}`} style={{ animationDelay: "1.15s" }}>
             <h2
               className="serif text-center font-bold leading-tight tracking-[0.12em]"
               style={{ fontSize: fitFontSize(data.card.name, 330, 40, 24, 0.12) }}
@@ -120,7 +114,7 @@ export default function DailyResultPage() {
             <p className="mt-1 text-[12px] text-soft">
               {t.result.upright} · {t.result.sameCard}
             </p>
-          </motion.div>
+          </div>
 
           <section className="w-full text-center">
             <h3 className="text-sm font-semibold text-tab">{copy.meaning} · {data.card.keyword}</h3>

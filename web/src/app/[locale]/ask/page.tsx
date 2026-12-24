@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
+import { useReducedMotion } from "@/lib/reducedMotion";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Curtain, Ritual, SHUFFLE } from "@/components/divination/fx/Shuffle";

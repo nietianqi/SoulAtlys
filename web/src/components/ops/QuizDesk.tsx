@@ -6,10 +6,13 @@ import { Notice, SectionTitle } from "@/components/ui";
 import { locales, type Locale } from "@/i18n/config";
 import { fmt, useI18n } from "@/i18n/provider";
 import { reviewCopy } from "@/i18n/review";
-import { api } from "@/lib/api";
+import { api, getToken } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 import type { ReviewDesk, ReviewItem } from "@/lib/review";
 import { errorText } from "@/lib/talk";
+
+/** 让服务端丢掉存着的测评内容，介绍页和站点地图马上跟着变 */
+const refreshPages = () => fetch("/refresh/quizzes", { method: "POST", headers: { Authorization: `Bearer ${getToken()}` } }).then((r) => r.ok, () => false);
 
 /** 测评复核和发布：每套测评每种语言的状态、登记复核、临时下线 */
 export function QuizDesk() {
@@ -23,7 +26,7 @@ export function QuizDesk() {
     setMessage(null);
     try {
       desk.setData(await api<ReviewDesk>(`/ops/quizzes/${path}`, { method, body, locale }));
-      setMessage({ text: c.saved, bad: false });
+      setMessage({ text: (await refreshPages()) ? c.saved : c.savedLate, bad: false });
       return true;
     } catch (e) {
       setMessage({ text: errorText(t, e), bad: true });

@@ -138,7 +138,7 @@ public class AuthService {
         sessions.deleteByUserId(userId);
     }
 
-    @Transactional(readOnly = true)
+    /** 登录后的每个请求都要走一次，只有一条查询，不另开事务，省下开始和提交的几次来回 */
     public Optional<Long> userIdForToken(String token) {
         if (token == null) return Optional.empty();
         var now = times.nowUtc();

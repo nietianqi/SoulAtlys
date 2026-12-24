@@ -1,4 +1,4 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { locales, type Locale } from "@/i18n/config";
 import { PUBLIC_PAGES, publishedLocales } from "./pages";
 import type { QuizDetail, QuizOutcomes, QuizSummary } from "./types";
@@ -8,26 +8,49 @@ import type { QuizDetail, QuizOutcomes, QuizSummary } from "./types";
 
 const origin = process.env.API_ORIGIN ?? "http://localhost:8080";
 
+/** 从后端取来的测评内容都带这个标记，后台改了就一起作废（app/refresh/quizzes） */
+export const QUIZ_TAG = "quizzes";
+
 /** NONE：没有这套测评，或者这种语言没有开放。DOWN：后端没有回应 */
 export type Answer<T> = { state: "OK"; data: T } | { state: "NONE" } | { state: "DOWN" };
 
-async function read<T>(path: string, locale: Locale): Promise<Answer<T>> {
+/**
+ * Next.js 构建时拿名单里的第一套测评做样板，连同当时取到的内容一起封进通用外壳。以后每次作废，
+ * 这一套的第一个访客（可能正好是搜索引擎）拿到的还是构建那天的内容。所以构建时取的和运行时取的分开存，互不相认。
+ */
+const read = <T>(path: string, locale: Locale) => stored<T>(path, locale, process.env.NEXT_PHASE === "phase-production-build" ? "build" : "serve");
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- moment 只用来区分是什么时候存的
+async function stored<T>(path: string, locale: Locale, moment: "build" | "serve"): Promise<Answer<T>> {
   "use cache";
+  cacheTag(QUIZ_TAG);
   const answer = await ask<T>(path, locale);
-  // 开放、下线、换复核人之后，最多晚五分钟更新。没取到时不留着，也不写进构建好的网页，下一个人打开时再试
+  // 后台登记、撤回复核或暂停时会主动作废。万一没通知到，过 5 分钟有人打开就更新；很久没人打开的，最多再给出 15 分钟前的内容。
+  // 没取到时不留着，也不写进构建好的网页，下一个人打开时再试
   if (answer.state === "DOWN") cacheLife("seconds");
-  else cacheLife({ stale: 300, revalidate: 300, expire: 3600 });
+  else cacheLife({ stale: 300, revalidate: 300, expire: 900 });
   return answer;
 }
 
 async function ask<T>(path: string, locale: Locale): Promise<Answer<T>> {
   try {
-    // 只由外面的 read 缓存。不写 no-store 的话，Next.js 会把请求结果另存 15 分钟，撤回复核后迟迟不变，重新构建也会带上旧结果
+    // 只由外面的 stored 缓存。不写 no-store 的话，Next.js 会把请求结果另存 15 分钟，撤回复核后迟迟不变，重新构建也会带上旧结果
     const res = await fetch(`${origin}/api${path}`, { cache: "no-store", headers: { "Accept-Language": locale }, signal: AbortSignal.timeout(3000) });
     if (res.ok) return { state: "OK", data: await res.json() };
     return { state: res.status === 404 ? "NONE" : "DOWN" };
   } catch {
     return { state: "DOWN" };
+  }
+}
+
+/** 带着这个登录凭证的人是不是测评编辑。每次都问后端 */
+export async function quizEditor(authorization: string | null): Promise<boolean> {
+  if (!authorization) return false;
+  try {
+    const res = await fetch(`${origin}/api/ops/me`, { cache: "no-store", headers: { Authorization: authorization }, signal: AbortSignal.timeout(3000) });
+    return res.ok && (await res.json()).editor === true;
+  } catch {
+    return false;
   }
 }
 

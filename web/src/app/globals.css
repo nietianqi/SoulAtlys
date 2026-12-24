@@ -62,6 +62,16 @@
   --dock: #16151def;
 }
 
+/* 衬线字体到达之前，西文先用调过大小的 Times，换字体时不跳动。中日韩文字用下面列的系统字体 */
+@font-face {
+  font-family: "Serif Fallback";
+  src: local("Times New Roman");
+  ascent-override: 95.04%;
+  descent-override: 23.62%;
+  line-gap-override: 0%;
+  size-adjust: 121.11%;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-ink: var(--ink);
@@ -72,7 +82,7 @@
   --color-danger: var(--danger);
   --color-tab: var(--tab-active);
   --font-sans: "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", "Microsoft YaHei", system-ui, sans-serif;
-  --font-serif: var(--font-noto-serif), "Songti SC", "Hiragino Mincho ProN", "Yu Mincho", "Nanum Myeongjo", Georgia, serif;
+  --font-serif: var(--font-noto-serif, "Serif Fallback"), "Songti SC", "Hiragino Mincho ProN", "Yu Mincho", "Nanum Myeongjo", Georgia, serif;
 }
 
 html {

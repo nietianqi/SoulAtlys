@@ -1,15 +1,15 @@
 "use client";
-import { AssessmentShelf } from "@/components/AssessmentShelf";
 import { growth } from "@/i18n/growth";
 import { unlock } from "@/i18n/unlock";
 import { discovery } from "@/i18n/discovery";
 import { spreads } from "@/i18n/spreads";
 
 import { stars } from "@/i18n/stars";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ThemedArt } from "@/components/art/ThemedArt";
-import { Divination, type Game } from "@/components/tarot/Divination";
+import type { Game } from "@/components/tarot/Divination";
 import { Icon } from "@/components/icons";
 import { japanCopy } from "@/i18n/japan";
 import { PairEntry } from "@/components/pair/PairEntry";
@@ -17,6 +17,12 @@ import { fmt, useI18n } from "@/i18n/provider";
 import { scratch, useApi } from "@/lib/hooks";
 import { features } from "@/lib/stage";
 import type { QuizSummary } from "@/lib/types";
+
+// 占卜和测评两栏点开才显示，脚本等首屏出来、浏览器空下来再取，点的时候已经在了
+const shelf = () => import("@/components/AssessmentShelf");
+const games = () => import("@/components/tarot/Divination");
+const AssessmentShelf = dynamic(() => shelf().then((m) => m.AssessmentShelf), { ssr: false });
+const Divination = dynamic(() => games().then((m) => m.Divination), { ssr: false });
 
 type Tab = "rec" | "tarot" | "assess";
 const tabs: Tab[] = ["rec", "tarot", "assess"];
@@ -26,7 +32,8 @@ export function Explore() {
   const s = stars[locale];
   const d = discovery[locale];
   const [tab, setTab] = useState<Tab>("rec");
-  const quizzes = useApi<QuizSummary[]>("/quizzes", locale);
+  // 只看占卜时不用取测评
+  const quizzes = useApi<QuizSummary[]>(tab === "tarot" ? null : "/quizzes", locale);
 
   // 首页快捷入口用 #tarot、#assess 直接打开对应分栏
   useEffect(() => {
@@ -37,6 +44,11 @@ export function Explore() {
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
+  }, []);
+
+  useEffect(() => {
+    const later = window.setTimeout(() => void Promise.all([shelf(), games()]).catch(() => undefined), 1500);
+    return () => window.clearTimeout(later);
   }, []);
 
   const select = (next: Tab) => {

@@ -1,3 +1,4 @@
+import { cardAsks } from "./cardAsks";
 export const discovery = {
   "zh-Hans": {
     "love": "恋爱关系专题",
@@ -212,19 +213,8 @@ export const discovery = {
     "ai": "On-device AI reading",
     "consent": "Use a ready local model to select a reflection. No upload or download.",
     "fallback": "Local AI unavailable. Showing a written prompt.",
-    "angles": [
-      "Feelings",
-      "Action",
-      "Perspective"
-    ],
-    "reflect": [
-      "What feeling came to mind?",
-      "What could you try by tomorrow?",
-      "What would you say to a friend in this situation?",
-      "Which assumptions are unverified?",
-      "What support would help?",
-      "What could you do in ten minutes?"
-    ],
+    "angles": cardAsks.angles,
+    "reflect": cardAsks.reflect,
     "chart": "Natal & synastry",
     "manual": "Enter known placements. No birth data upload or automatic chart calculation.",
     "people": [

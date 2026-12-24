@@ -31,6 +31,8 @@ type Copy = {
   consent: string;
   save: string;
   saved: string;
+  /** 保存了，但没能让网页马上更新 */
+  savedLate: string;
   history: string;
   none: string;
   scoringScale: string;
@@ -82,7 +84,8 @@ export const reviewCopy: Record<Locale, Copy> = {
     noteHint: "只在这里显示。需要修改时必填。",
     consent: "复核人同意在测评页公开姓名、资质和日期",
     save: "保存记录",
-    saved: "已保存。",
+    saved: "已保存，网页已更新。",
+    savedLate: "已保存。网页没能马上更新，最迟 15 分钟后会变。",
     history: "复核记录",
     none: "还没有记录。",
     scoringScale: "每题 1–5 分，反向题倒过来计分。一项的平均分低于 2.5 算偏低，高于 3.5 算偏高，其余算居中。",
@@ -131,7 +134,8 @@ export const reviewCopy: Record<Locale, Copy> = {
     noteHint: "ここだけに表示されます。修正が必要なときは必ず書いてください。",
     consent: "監修者は、名前・資格・日付をテストのページで公開することに同意しています",
     save: "記録を保存",
-    saved: "保存しました。",
+    saved: "保存しました。ページにも反映しました。",
+    savedLate: "保存しました。ページにはすぐに反映できませんでした。遅くとも 15 分後に反映されます。",
     history: "監修の記録",
     none: "まだ記録がありません。",
     scoringScale: "1問1〜5点で、逆転項目は逆に数えます。平均が2.5より低ければ低め、3.5より高ければ高め、それ以外は中間です。",
@@ -180,7 +184,8 @@ export const reviewCopy: Record<Locale, Copy> = {
     noteHint: "Shown only here. Required when changes are needed.",
     consent: "The reviewer agrees to show their name, qualification, and the date on the assessment page",
     save: "Save record",
-    saved: "Saved.",
+    saved: "Saved. The public pages are up to date.",
+    savedLate: "Saved. The public pages couldn't be updated right away. They will change within 15 minutes.",
     history: "Review history",
     none: "No records yet.",
     scoringScale: "Each question scores 1–5, and reversed items are scored the other way round. An average below 2.5 is low, above 3.5 is high, and anything else is in the middle.",
@@ -229,7 +234,8 @@ export const reviewCopy: Record<Locale, Copy> = {
     noteHint: "여기에만 표시돼요. 수정이 필요하면 꼭 적어 주세요.",
     consent: "감수자가 이름, 자격, 날짜를 테스트 페이지에 공개하는 데 동의했어요",
     save: "기록 저장",
-    saved: "저장했어요.",
+    saved: "저장했어요. 페이지에도 반영했어요.",
+    savedLate: "저장했어요. 페이지에는 바로 반영하지 못했어요. 늦어도 15분 안에 반영돼요.",
     history: "감수 기록",
     none: "아직 기록이 없어요.",
     scoringScale: "문항마다 1–5점이고, 역문항은 거꾸로 계산해요. 평균이 2.5보다 낮으면 낮은 편, 3.5보다 높으면 높은 편, 나머지는 가운데예요.",
