@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 等着回应的内容：求助帖，和作者愿意收回应的树洞，还没有他人有效回应的。
+ * 等着回应的内容：求助帖，和作者愿意收回应的树洞，还没有他人有效回应的（条件见 {@link PostRules}）。
  * 等满 12 小时还没人回应时提醒值班客服一次，由人去看，不自动回复。
  */
 @Service
@@ -33,10 +33,6 @@ public class WaitingService {
     /** 只在东京时间 9 点到 21 点之间提醒，夜里满 12 小时的等到早上 */
     static final int NUDGE_FROM = 9;
     static final int NUDGE_UNTIL = 21;
-
-    /** 接在 “from post p where …” 后面 */
-    static final String WAITING = " and (p.kind = 'HELP' or (p.kind = 'HOLE' and p.reply_mode = 'REPLIES'))"
-            + " and not exists (select 1 from post_comment c where c.post_id = p.id and c.status = 'VISIBLE' and c.author_id <> p.author_id)";
 
     /** 等得最久的在前；太久以前的放最后，免得旧帖一直占着最前面。需要参数 fresh */
     static final String LONGEST_FIRST =
@@ -78,7 +74,7 @@ public class WaitingService {
         }
         return db.sql("""
                         select p.id, p.kind, p.want, p.lang, p.title, p.body, p.published_at from post p
-                        where p.status = 'PUBLISHED' and (p.visibility <> 'DAY' or p.published_at > :cutoff)""" + WAITING + only
+                        where""" + PostRules.PUBLIC + PostRules.UNANSWERED + only
                         + " order by" + STALE_LAST + LONGEST_FIRST + " limit 50")
                 .params(params).query((rs, i) -> {
                     var at = rs.getObject("published_at", LocalDateTime.class);
@@ -99,9 +95,8 @@ public class WaitingService {
         if (hour < NUDGE_FROM || hour >= NUDGE_UNTIL) return 0;
         Integer count = tx.execute(s -> {
             var due = db.sql("""
-                            select p.id from post p where p.status = 'PUBLISHED' and p.nudged_at is null
-                            and p.published_at <= :due and p.published_at > :fresh
-                            and (p.visibility <> 'DAY' or p.published_at > :cutoff)""" + WAITING + " order by p.id")
+                            select p.id from post p where p.nudged_at is null
+                            and p.published_at <= :due and p.published_at > :fresh and""" + PostRules.PUBLIC + PostRules.UNANSWERED + " order by p.id")
                     .param("due", now.minusHours(NUDGE_HOURS)).param("fresh", fresh())
                     .param("cutoff", now.minusHours(CommunityService.DAY_HOURS)).query(Long.class).list();
             int n = 0;

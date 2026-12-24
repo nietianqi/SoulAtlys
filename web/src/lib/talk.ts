@@ -191,15 +191,21 @@ export type Inbox = { items: NotificationItem[]; unread: number };
 
 export type Board = { code: Direction; open: boolean; tags: string[] };
 export type PostKind = "HELP" | "SHARE" | "HOLE";
-export type Mood = "SAD" | "LONELY" | "ANXIOUS" | "TIRED" | "CALM" | "HAPPY";
+export type Mood = "SAD" | "LONELY" | "ANXIOUS" | "ANGRY" | "TIRED" | "CALM" | "HAPPY";
 export type ReactionKind = "HUG" | "UNDERSTAND" | "COMPANY" | "BLESS";
 export type ReplyMode = "REACTIONS" | "REPLIES";
-export const MOODS: Mood[] = ["SAD", "LONELY", "ANXIOUS", "TIRED", "CALM", "HAPPY"];
+export const MOODS: Mood[] = ["SAD", "LONELY", "ANXIOUS", "ANGRY", "TIRED", "CALM", "HAPPY"];
+/** 今日心情的六个选项 */
+export const FEELINGS: Mood[] = ["CALM", "HAPPY", "SAD", "ANXIOUS", "ANGRY", "LONELY"];
+/** 求助状态：等待回应、已有回应由有没有有效回应决定，其余由作者自己选 */
+export type Care = "WAITING" | "ANSWERED" | "MORE" | "HELPED" | "PAUSED";
+/** 每日话题，周一到周日各一个 */
+export type TopicCode = "TIRED" | "NEED" | "FRIENDS" | "ABROAD" | "THANKS" | "CHOICE" | "NEXT_WEEK";
 export const REACTIONS: ReactionKind[] = ["HUG", "UNDERSTAND", "COMPANY", "BLESS"];
-export type CommunityMeta = { boards: Board[]; avatars: string[]; reportReasons: string[]; moods: Mood[]; reactions: ReactionKind[] };
+export type CommunityMeta = { boards: Board[]; avatars: string[]; reportReasons: string[]; moods: Mood[]; reactions: ReactionKind[]; /** 最近七天的话题，今天的在最前 */ topics: TopicCode[] };
 export type CommunityProfile = { nickname: string; avatar: string; notifyReplies: boolean };
 
-/** 列表卡片。匿名树洞 nickname 为空、只有 anonName；reactions 为共鸣总数，作者隐藏数字时为空；replyMode 只有树洞有 */
+/** 列表卡片。匿名树洞 nickname 为空、只有 anonName；reactions 为共鸣总数，作者隐藏数字时为空；replyMode 只有树洞有；care 只有求助和收回应的树洞有 */
 export type PostCard = {
   id: number;
   board: Direction;
@@ -219,6 +225,9 @@ export type PostCard = {
   reactions: number | null;
   cardKind: "TAROT" | "QUIZ" | null;
   publishedAt: string;
+  topic: TopicCode | null;
+  care: Care | null;
+  followedUp: boolean;
 };
 
 export type SharedCard =
@@ -230,7 +239,7 @@ export type CommentView = {
   nickname: string | null;
   anonName: string | null;
   avatar: string;
-  role: "USER" | "MODERATOR" | "COUNSELOR";
+  role: "USER" | "MODERATOR" | "COUNSELOR" | "COMPANION";
   providerId: number | null;
   body: string;
   status: "VISIBLE" | "PENDING";
@@ -242,6 +251,10 @@ export type CommentView = {
   createdAt: string;
   /** 只在刚发出时可能为 true：命中风险词，给写的人看求助资源 */
   crisis: boolean;
+  /** 只在刚发出时可能为 true：太短，帖子还留在“等你回应” */
+  brief: boolean;
+  /** 作者写的“后来怎么样了” */
+  followUp: boolean;
 };
 
 export type PostStatus = "PENDING" | "PUBLISHED" | "REJECTED" | "SUSPENDED" | "REMOVED";
@@ -283,6 +296,11 @@ export type PostView = {
   reactions: Record<ReactionKind, number> | null;
   myReaction: ReactionKind | null;
   comments: CommentView[];
+  topic: TopicCode | null;
+  care: Care | null;
+  /** 以下两项只有作者本人可能为 true：有陪伴者正在写回应；该把求助资源放到眼前 */
+  companion: boolean;
+  support: boolean;
 };
 
 export type Reactions = { counts: Record<ReactionKind, number> | null; mine: ReactionKind | null };
@@ -299,6 +317,36 @@ export type MyPost = {
   expired: boolean;
   createdAt: string;
   replies: number;
+  topic: TopicCode | null;
+  care: Care | null;
+  followedUp: boolean;
+};
+
+/** 暖心陪伴者本人的资料 */
+export type CompanionMe = {
+  status: "PENDING" | "ACTIVE" | "RETURNED" | "STOPPED";
+  langs: SessionLang[];
+  topics: string[];
+  intro: string;
+  available: boolean;
+  reason: "INTRO" | "TOPICS" | "CONDUCT" | null;
+};
+
+/** 陪伴者可以领取的帖子；until 只有自己领取的才有 */
+export type CompanionPost = {
+  id: number;
+  kind: PostKind;
+  want: PostCard["want"];
+  board: Direction;
+  lang: SessionLang;
+  title: string;
+  excerpt: string;
+  tags: string[];
+  care: Care;
+  publishedAt: string;
+  hours: number;
+  match: boolean;
+  until: string | null;
 };
 
 /** 结果页点“分享到社区”时带到发帖页的结果卡 */

@@ -3,6 +3,7 @@ import {useState, type FormEvent, type ReactNode} from "react";
 import {Notice} from "@/components/ui";
 import {fmt,useI18n} from "@/i18n/provider";
 import {operations} from "@/i18n/operations";
+import {caring} from "@/i18n/caring";
 import {payment} from "@/i18n/payment";
 import {unlock} from "@/i18n/unlock";
 import {api} from "@/lib/api";
@@ -105,20 +106,24 @@ function ApplicationForm({a,refresh}:{a:Application|null;refresh:()=>void}){
 }
 
 type Term={id:number;kind:Kind;name:string;due:string|null};
+/** 三件事分开看：资质有效、可以在社区答疑、现在能接预约 */
+type Certified={id:number;name:string;qualified:boolean;community:boolean;bookable:boolean};
 export function ReviewProviders(){
   const {c,t,locale}=useLabels();
   const queue=useApi<Application[]>("/ops/applications",locale);
   const due=useApi<Term[]>("/ops/supervision",locale);
-  const refresh=()=>{queue.reload();due.reload()};
+  const certified=useApi<Certified[]>("/ops/certified",locale);
+  const k=caring[locale].ops;
+  const refresh=()=>{queue.reload();due.reload();certified.reload()};
   const {send,busy,status}=useSubmit(refresh);
   function review(e:FormEvent<HTMLFormElement>,a:Application,approve:boolean){
     e.preventDefault();
     const fields=Object.fromEntries(new FormData(e.currentTarget));
-    void send("/ops/applications/"+a.id,{...fields,expiresOn:fields.expiresOn||null,revision:a.revision,approve},a.name+" · "+(approve?c.approve:c.reject));
+    void send("/ops/applications/"+a.id,{...fields,expiresOn:fields.expiresOn||null,certifiedReply:fields.certifiedReply==="on",revision:a.revision,approve},a.name+" · "+(approve?c.approve:c.reject));
   }
   return <div className="grid gap-3">
     {status}
-    {(queue.error||due.error)&&<button className={btn} onClick={refresh}>{t.common.retry}</button>}
+    {(queue.error||due.error||certified.error)&&<button className={btn} onClick={refresh}>{t.common.retry}</button>}
     <Section title={c.queue} count={queue.data?.length??0}>
       {queue.data?.map(a=><article key={a.id} className={panel}>
         <b>#{a.id} · {a.name} · {a.kind==="LISTENER"?t.talk.listen:t.talk.counsel}</b>
@@ -130,6 +135,7 @@ export function ReviewProviders(){
             <Input label={c.training} type="date" name="trainingOn"/><Input label={c.due} type="date" name="supervisionDue"/>
           </>:<>
             <Input label={c.verified} type="date" name="verifiedOn"/><Input label={c.expiry} type="date" name="expiresOn" optional/>
+            <label className="flex min-h-11 items-center gap-2"><input type="checkbox" name="certifiedReply"/>{k.allow}</label>
           </>}
           <button className="btn-primary" disabled={busy}>{c.approve}</button>
         </form>
@@ -149,6 +155,14 @@ export function ReviewProviders(){
         <b>{p.name} · {p.kind==="LISTENER"?t.talk.listen:t.talk.counsel} · {p.due}</b><Input name="due" label={p.kind==="LISTENER"?c.due:c.renewal} type="date"/>
         <button className={btn} disabled={busy}>{c.save}</button>
       </form>)}
+    </Section>
+    <Section title={k.certified} count={certified.data?.length??0}>
+      <p className="text-muted">{k.certifiedHint}</p>
+      {certified.data?.map(p=><div key={p.id} className={panel}>
+        <b>{p.name}</b>
+        <p className="text-muted">{p.qualified?k.qualified:k.expired} · {p.bookable?k.bookable:k.notBookable}</p>
+        <button className={btn} disabled={busy} onClick={()=>void send("/ops/certified/"+p.id,{on:!p.community},p.name+" · "+(p.community?k.off:k.on))}>{p.community?k.off:k.on}</button>
+      </div>)}
     </Section>
   </div>;
 }

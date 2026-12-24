@@ -37,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 社区（PRD F07）。首版只有文字帖、评论、共鸣和结果卡，不上传图片，不开放陌生人私信。
  * 帖子分问答求助、经验分享和树洞；结果卡是求助或分享帖附带的卡片。
  * 共鸣公开显示数字，但不按共鸣或回应数排序，不设热门榜；共鸣不计入有效回应。
- * “等你回应”只列还没有有效回复的求助帖和愿意收回应的树洞。有效回复 = 帖子作者以外的人、当前公开的回复；系统提醒、作者自答、被下架的回复都不算。
+ * “等你回应”列还没有有效回应、或作者说仍想听听的求助帖和愿意收回应的树洞。什么算有效回应、谁能看到什么，都写在 {@link PostRules}。
  * 公开页面只显示社区昵称和头像（匿名树洞只显示匿名名），不暴露账号、支付、预约或登录编号。
  */
 @Service
@@ -45,40 +45,52 @@ public class CommunityService {
 
     public record Profile(String nickname, String avatar, boolean notifyReplies) {}
 
+    /** topics 是最近七天的每日话题，今天的在最前 */
     public record Meta(List<Boards.Board> boards, List<String> avatars, List<String> reportReasons, List<String> moods,
-                       List<String> reactions) {}
+                       List<String> reactions, List<String> topics) {}
 
     public record CardView(String kind, TarotService.SharedCard tarot, String theme, QuizService.SharedQuiz quiz) {}
 
-    /** 列表卡片。匿名树洞的 nickname 为空，只给匿名名；reactions 为共鸣总数，作者隐藏数字时为空；replyMode 只有树洞有 */
+    /**
+     * 列表卡片。匿名树洞的 nickname 为空，只给匿名名；reactions 为共鸣总数，作者隐藏数字时为空；replyMode 只有树洞有。
+     * topic 是回答的每日话题；care 是求助状态（见 PostRules.care）；followedUp 表示作者写过后来怎么样了。
+     */
     public record PostCard(long id, String board, String kind, String want, String mood, String replyMode, String lang, String title, String excerpt,
                            List<String> tags, String nickname, String anonName, String avatar, boolean lateNight, int replies,
-                           Integer reactions, String cardKind, String publishedAt) {}
+                           Integer reactions, String cardKind, String publishedAt, String topic, String care, boolean followedUp) {}
 
     public record ReplyTo(long id, String nickname, String anonName, String excerpt) {}
 
-    /** crisis：只在刚发出时可能为 true，正文命中风险词，前端给写评论的人看求助资源 */
+    /**
+     * crisis、brief 只在刚发出时可能为 true。crisis：正文命中风险词，前端给写评论的人看求助资源；
+     * brief：内容太短，不算接住了对方，帖子仍在等回应。followUp：作者写的后来怎么样了。
+     */
     public record CommentView(long id, String nickname, String anonName, String avatar, String role, Long providerId, String body,
                               String status, boolean mine, boolean byAuthor, boolean helpful, ReplyTo replyTo, boolean replyToRemoved,
-                              String createdAt, boolean crisis) {}
+                              String createdAt, boolean crisis, boolean brief, boolean followUp) {}
 
-    /** mailReply：第一条回应要不要发邮件。只给作者本人，已经有过回应或只收共鸣时为空 */
+    /**
+     * mailReply：第一条回应要不要发邮件。只给作者本人，已经有过回应或只收共鸣时为空。
+     * companion：有陪伴者领取了、正在写，只告诉作者。support：读者自己写的内容出现过危机信号，给本人看求助资源。
+     */
     public record PostView(long id, String board, String kind, String want, String mood, String replyMode, String visibility,
                            boolean lateNight, boolean expired, String lang, String title, String body, List<String> tags,
                            String nickname, String anonName, String avatar, String status, String reviewReason, String publishedAt,
                            int version, CardView card, boolean mine, boolean bookmarked, boolean followingAuthor,
                            boolean canCertifiedReply, boolean canReply, String pendingRevision, int replies, boolean hideCounts,
-                           Map<String, Integer> reactions, String myReaction, Boolean mailReply, List<CommentView> comments) {}
+                           Map<String, Integer> reactions, String myReaction, Boolean mailReply, List<CommentView> comments,
+                           String topic, String care, boolean companion, boolean support) {}
 
     public record NewCard(String kind, String theme, Long attemptId) {}
 
     /**
      * 发帖。树洞另带心情、回应方式、是否匿名显示（anonName 是发帖页预览时用的匿名名，不合格式时服务端另生成）和可见范围。
      * “仅自己可见”的树洞不经过这里，由前端存为私密心事。mailReply 表示收到第一条回应时另发邮件。
+     * topic 不为空时是回答每日话题：按树洞发，板块由话题决定，不用选心情，默认收回应。
      */
     public record NewPost(String requestId, String board, String kind, String want, String lang, String title, String body,
                           List<String> tags, NewCard card, String mood, String replyMode, boolean anonymous, String anonName,
-                          String visibility, Boolean mailReply) {}
+                          String visibility, Boolean mailReply, String topic) {}
 
     public record Edit(String title, String body, List<String> tags) {}
 
@@ -88,7 +100,8 @@ public class CommunityService {
     public record Created(long id, String status, String reviewReason, boolean crisis) {}
 
     public record MyPost(long id, String kind, String title, String excerpt, String board, String status, String reviewReason,
-                         String revisionStatus, boolean expired, String createdAt, int replies) {}
+                         String revisionStatus, boolean expired, String createdAt, int replies, String topic, String care,
+                         boolean followedUp) {}
 
     public record ReportResult(String caseNo) {}
 
@@ -105,7 +118,8 @@ public class CommunityService {
     record PostRow(long id, long authorId, String requestId, String board, String kind, String want, String lang, String title,
                    String body, String tags, String card, String status, String reviewReason, int version,
                    LocalDateTime publishedAt, LocalDateTime createdAt, String mood, String replyMode, String anonName,
-                   String visibility, boolean lateNight, boolean hideCounts, boolean mailReply, LocalDateTime answeredAt) {
+                   String visibility, boolean lateNight, boolean hideCounts, boolean mailReply, LocalDateTime answeredAt,
+                   String care, String topic) {
 
         List<String> tagList() {
             return splitTags(tags);
@@ -119,10 +133,20 @@ public class CommunityService {
         boolean takesReplies() {
             return !hole() || "REPLIES".equals(replyMode);
         }
+
+        /** 希望有人回应的，和 PostRules.ASKS 一致 */
+        boolean asks() {
+            return topic == null && ("HELP".equals(kind) || (hole() && takesReplies()));
+        }
+
+        String careStatus() {
+            return PostRules.care(asks(), care, answeredAt != null);
+        }
     }
 
     record CommentRow(long id, long postId, long authorId, Long replyTo, String body, String role, Long providerId, String status,
-                      boolean helpful, boolean thanked, LocalDateTime createdAt, String nickname, String avatar) {}
+                      boolean helpful, boolean thanked, LocalDateTime createdAt, boolean effective, boolean followUp,
+                      String nickname, String avatar) {}
 
     /** 作者在公开页面上显示成什么：昵称，或匿名名（头像取匿名名里的编号） */
     record Shown(String nickname, String anonName, String avatar) {
@@ -140,7 +164,8 @@ public class CommunityService {
     private static final Pattern ANON = Pattern.compile("([a-z]+)-([1-9]\\d?)");
 
     private static final String COMMENT_COLUMNS =
-            "c.id, c.post_id, c.author_id, c.reply_to, c.body, c.role, c.provider_id, c.status, c.helpful, c.thanked, c.created_at, cp.nickname, cp.avatar";
+            "c.id, c.post_id, c.author_id, c.reply_to, c.body, c.role, c.provider_id, c.status, c.helpful, c.thanked, c.created_at,"
+                    + " c.effective, c.follow_up, cp.nickname, cp.avatar";
 
     private final JdbcClient db;
     private final Times times;
@@ -153,10 +178,11 @@ public class CommunityService {
     private final SafetyService safety;
     private final CommunityAlertService alerts;
     private final WaitingService waiting;
+    private final CompanionService companions;
 
     public CommunityService(JdbcClient db, Times times, Features features, NotificationService notifications, TarotService tarot,
                             QuizService quizzes, TalkStore talk, AppUserRepository users, SafetyService safety,
-                            CommunityAlertService alerts, WaitingService waiting) {
+                            CommunityAlertService alerts, WaitingService waiting, CompanionService companions) {
         this.db = db;
         this.times = times;
         this.features = features;
@@ -168,11 +194,13 @@ public class CommunityService {
         this.safety = safety;
         this.alerts = alerts;
         this.waiting = waiting;
+        this.companions = companions;
     }
 
     public Meta meta() {
         features.requireCommunity();
-        return new Meta(Boards.open(), Boards.AVATARS, Boards.REPORT_REASONS, Boards.MOODS, Boards.REACTIONS);
+        return new Meta(Boards.open(), Boards.AVATARS, Boards.REPORT_REASONS, Boards.MOODS, Boards.REACTIONS,
+                Topics.recent(times.today()));
     }
 
     // ---------- 社区昵称 ----------
@@ -197,6 +225,8 @@ public class CommunityService {
         if (nickname.length() < 2 || nickname.length() > 20) throw ApiException.badRequest("NICKNAME_INVALID", "昵称为 2 到 20 个字");
         if (!ContentCheck.check(nickname).isEmpty()) throw ApiException.badRequest("NICKNAME_INVALID", "昵称里不能有联系方式或链接");
         if (!in(Boards.AVATARS, req.avatar())) throw ApiException.badRequest("AVATAR_INVALID", "头像不正确");
+        // 同一个人连着保存两次时排队，后一次更新前一次的；不排队的话，MySQL 会因为互相等待而报死锁
+        db.sql("select id from app_user where id = :u for update").param("u", userId).query(Long.class).optional();
         long taken = db.sql("select count(*) from community_profile where nickname = :n and user_id <> :u")
                 .param("n", nickname).param("u", userId).query(Long.class).single();
         if (taken > 0) throw nicknameTaken();
@@ -207,12 +237,8 @@ public class CommunityService {
                         .param("t", times.nowUtc()).update();
             }
         } catch (DuplicateKeyException e) {
-            // 查完之后昵称刚好被别人用了；如果是同一人连着保存了两次，按后一次更新
-            try {
-                if (!updateProfile(userId, nickname, req)) throw nicknameTaken();
-            } catch (DuplicateKeyException again) {
-                throw nicknameTaken();
-            }
+            // 查完之后昵称刚好被别人用了
+            throw nicknameTaken();
         }
         return profileOf(userId).orElseThrow();
     }
@@ -231,25 +257,24 @@ public class CommunityService {
     /**
      * 列表按发布时间倒序，不按共鸣或回应数排序。tab：recommended 推荐（不含深夜树洞）、waiting 等你回应、
      * following 关注（不含匿名树洞，免得把匿名帖和作者关联起来）、holes 树洞。
-     * 只有“等你回应”例外：先列和读者界面语言相同的，再按等得最久排；发出超过 14 天的放最后。
-     * 到期的树洞对他人不再出现。
+     * 只有“等你回应”例外：先列和读者界面语言相同的，再把一条回应都没有的放前面，再按等得最久排；发出超过 14 天的放最后。
+     * 到期的树洞对他人不再出现。mood 只看某种心情的树洞；topic 只看某个每日话题的回答，此时不分 tab。
      */
     @Transactional(readOnly = true)
-    public List<PostCard> list(Viewer viewer, String tab, String board, String lang, String tag, int page, Lang uiLang) {
+    public List<PostCard> list(Viewer viewer, String tab, String board, String lang, String tag, String mood, String topic, int page,
+                               Lang uiLang) {
         features.requireCommunity();
         long me = viewer.loggedIn() ? viewer.userId() : -1;
         if ("following".equals(tab) && me < 0) throw ApiException.unauthorized();
         if (board != null && Boards.openBoard(board).isEmpty()) throw ApiException.notFound("BOARD_CLOSED", "这个板块暂未开放");
         var sql = new StringBuilder("""
                 select p.id, p.board, p.kind, p.want, p.mood, p.reply_mode, p.lang, p.title, p.body, p.tags, p.card, p.published_at, p.anon_name,
-                p.late_night, p.hide_counts, cp.nickname, cp.avatar,
+                p.late_night, p.hide_counts, p.topic, p.care, p.answered_at, cp.nickname, cp.avatar,
                 (select count(*) from post_comment c where c.post_id = p.id and c.status = 'VISIBLE' and c.author_id <> p.author_id) as replies,
-                (select count(*) from post_reaction r where r.post_id = p.id) as reactions
+                (select count(*) from post_reaction r where r.post_id = p.id) as reactions,
+                (select count(*) from post_comment c where c.post_id = p.id and c.status = 'VISIBLE' and c.follow_up = true) as updates
                 from post p join community_profile cp on cp.user_id = p.author_id
-                where p.status = 'PUBLISHED' and p.board in (:boards)
-                and (p.visibility <> 'DAY' or p.published_at > :cutoff)
-                and p.author_id not in (select blocked_id from community_block where user_id = :me)
-                and p.author_id not in (select user_id from community_block where blocked_id = :me)""");
+                where p.board in (:boards) and""").append(PostRules.PUBLIC).append(PostRules.NOT_BLOCKED);
         Map<String, Object> params = new HashMap<>();
         params.put("boards", Boards.open().stream().map(Boards.Board::code).toList());
         params.put("me", me);
@@ -266,19 +291,29 @@ public class CommunityService {
             sql.append(" and concat(',', p.tags, ',') like :tag");
             params.put("tag", "%," + tag + ",%");
         }
+        if (mood != null && Boards.MOODS.contains(mood)) {
+            sql.append(" and p.mood = :mood");
+            params.put("mood", mood);
+        }
         String order = " p.published_at desc, p.id desc";
-        switch (tab == null ? "recommended" : tab) {
-            // 等你回应：别人发的、还没有他人有效回应的求助帖和愿意收回应的树洞（自己的不列，深夜树洞仍只在树洞分栏）
+        if (topic != null) {
+            sql.append(" and p.topic = :topic");
+            params.put("topic", topic);
+        } else switch (tab == null ? "recommended" : tab) {
+            // 等你回应：别人发的、想收到回应的（自己的不列，深夜树洞仍只在树洞分栏）
             case "waiting" -> {
-                sql.append(" and p.author_id <> :me and not (p.kind = 'HOLE' and p.late_night = true)").append(WaitingService.WAITING);
-                order = WaitingService.STALE_LAST + " case when p.lang = :ui then 0 else 1 end," + WaitingService.LONGEST_FIRST;
+                sql.append(" and p.author_id <> :me").append(PostRules.NOT_NIGHT).append(PostRules.WANTS_REPLY);
+                order = WaitingService.STALE_LAST + " case when p.lang = :ui then 0 else 1 end, case when p.answered_at is null then 0 else 1 end,"
+                        + WaitingService.LONGEST_FIRST;
+                params.put("more", times.nowUtc().minusDays(PostRules.MORE_DAYS));
                 params.put("ui", uiLang.tag());
                 params.put("fresh", waiting.fresh());
             }
-            case "following" -> sql.append(" and p.anon_name is null and p.author_id in (select followee_id from community_follow where follower_id = :me)");
-            case "holes" -> sql.append(" and p.kind = 'HOLE'");
-            // 深夜树洞只在树洞分栏出现，那里顶部固定显示求助资源
-            default -> sql.append(" and not (p.kind = 'HOLE' and p.late_night = true)");
+            case "following" -> sql.append(PostRules.NOT_NIGHT)
+                    .append(" and p.anon_name is null and p.author_id in (select followee_id from community_follow where follower_id = :me)");
+            // 话题的回答有自己的页面，不混进树洞
+            case "holes" -> sql.append(" and p.kind = 'HOLE' and p.topic is null");
+            default -> sql.append(PostRules.NOT_NIGHT);
         }
         sql.append(" order by").append(order).append(" limit 20 offset :offset");
         params.put("offset", Math.max(0, page) * 20);
@@ -293,7 +328,14 @@ public class CommunityService {
                 shown.nickname(), shown.anonName(), shown.avatar(), rs.getBoolean("late_night"), rs.getInt("replies"),
                 rs.getBoolean("hide_counts") ? null : rs.getInt("reactions"),
                 card == null ? null : Json.read(card, StoredCard.class).kind(),
-                Times.iso(rs.getObject("published_at", LocalDateTime.class)));
+                Times.iso(rs.getObject("published_at", LocalDateTime.class)), rs.getString("topic"),
+                PostRules.care(asks(rs), rs.getString("care"), rs.getObject("answered_at") != null), rs.getInt("updates") > 0);
+    }
+
+    /** 和 PostRules.ASKS 一致 */
+    private static boolean asks(ResultSet rs) throws SQLException {
+        return rs.getString("topic") == null
+                && ("HELP".equals(rs.getString("kind")) || ("HOLE".equals(rs.getString("kind")) && "REPLIES".equals(rs.getString("reply_mode"))));
     }
 
     // ---------- 详情 ----------
@@ -318,6 +360,8 @@ public class CommunityService {
                 .param("p", id).query(CommentRow.class).list();
         Map<Long, CommentRow> byId = new LinkedHashMap<>();
         comments.forEach(c -> byId.put(c.id(), c));
+        // 有危机信号时，整页都不出现预约入口；现在不接单的咨询师也不放链接，免得点进去是空的
+        var atRisk = alerts.atRisk(id);
         List<CommentView> views = new ArrayList<>();
         for (var c : comments) {
             boolean own = c.authorId() == me;
@@ -335,7 +379,9 @@ public class CommunityService {
                     removed = true;
                 }
             }
-            views.add(view(p, c, own, replyTo, removed, false));
+            boolean bookable = c.providerId() != null && atRisk.isEmpty()
+                    && talk.provider(c.providerId()).filter(x -> x.sellable(times.today())).isPresent();
+            views.add(view(p, c, own, replyTo, removed, bookable, false));
         }
         int replies = (int) comments.stream().filter(c -> "VISIBLE".equals(c.status()) && c.authorId() != p.authorId()).count();
         boolean bookmarked = me > 0 && exists("select count(*) from post_bookmark where user_id = :a and post_id = :b", me, id);
@@ -345,14 +391,20 @@ public class CommunityService {
         String revision = mine ? db.sql("select status from post_revision where post_id = :p order by id desc limit 1")
                 .param("p", id).query(String.class).optional().orElse(null) : null;
         boolean open = "PUBLISHED".equals(p.status()) && !expired;
-        boolean canReply = open && (mine || p.takesReplies());
+        // 作者暂停回应后，只有作者自己和版主能写
+        boolean canReply = open && (mine || (p.takesReplies() && (!"PAUSED".equals(p.care()) || moderator(me))));
         Boolean mailReply = mine && p.takesReplies() && p.answeredAt() == null && !expired ? p.mailReply() : null;
         var reactions = reactions(p, me);
         return new PostView(p.id(), p.board(), p.kind(), p.want(), p.mood(), p.replyMode(), p.visibility(), p.lateNight(),
                 mine && expired, p.lang(), p.title(), p.body(), p.tagList(), shown.nickname(), shown.anonName(), shown.avatar(),
                 p.status(), mine ? p.reviewReason() : null, Times.iso(p.publishedAt()), p.version(), renderCard(p.card(), lang), mine,
                 bookmarked, following, open && me > 0 && canCertify(me, p), canReply, revision, replies, p.hideCounts(),
-                reactions.counts(), reactions.mine(), mailReply, views);
+                reactions.counts(), reactions.mine(), mailReply, views, p.topic(), p.careStatus(), mine && companions.claimed(id),
+                atRisk.contains(me));
+    }
+
+    private boolean moderator(long userId) {
+        return userId > 0 && users.findById(userId).map(u -> u.hasRole("MODERATOR")).orElse(false);
     }
 
     /** 评论者显示成什么：匿名树洞里作者本人的评论也用匿名名 */
@@ -360,11 +412,11 @@ public class CommunityService {
         return c.authorId() == p.authorId() ? Shown.of(p.anonName(), c.nickname(), c.avatar()) : new Shown(c.nickname(), null, c.avatar());
     }
 
-    private static CommentView view(PostRow p, CommentRow c, boolean own, ReplyTo replyTo, boolean removed, boolean crisis) {
+    private static CommentView view(PostRow p, CommentRow c, boolean own, ReplyTo replyTo, boolean removed, boolean bookable, boolean crisis) {
         var who = commenter(p, c);
         return new CommentView(c.id(), who.nickname(), who.anonName(), who.avatar(), c.role(),
-                "COUNSELOR".equals(c.role()) ? c.providerId() : null, c.body(), c.status(), own, c.authorId() == p.authorId(),
-                c.helpful(), replyTo, removed, Times.iso(c.createdAt()), crisis);
+                bookable ? c.providerId() : null, c.body(), c.status(), own, c.authorId() == p.authorId(),
+                c.helpful(), replyTo, removed, Times.iso(c.createdAt()), crisis, false, c.followUp());
     }
 
     private CardView renderCard(String json, Lang lang) {
@@ -396,7 +448,10 @@ public class CommunityService {
             return new Created(e.id(), e.status(), e.reviewReason(), safety.crisis(e.title() + "\n" + e.body()));
         }
 
-        var board = Boards.openBoard(req.board()).orElseThrow(() -> ApiException.notFound("BOARD_CLOSED", "这个板块暂未开放"));
+        var topic = req.topic() == null ? null : Topics.find(req.topic()).filter(t -> "HOLE".equals(req.kind()))
+                .orElseThrow(() -> ApiException.badRequest("TOPIC_INVALID", "找不到这个话题"));
+        var board = Boards.openBoard(topic == null ? req.board() : topic.board())
+                .orElseThrow(() -> ApiException.notFound("BOARD_CLOSED", "这个板块暂未开放"));
         if (!in(Boards.KINDS, req.kind())) throw ApiException.badRequest("KIND_INVALID", "请选择帖子类型");
         boolean hole = "HOLE".equals(req.kind());
         String want = "HELP".equals(req.kind()) ? req.want() : null;
@@ -408,9 +463,9 @@ public class CommunityService {
         String anonName = null;
         String visibility = "PUBLIC";
         if (hole) {
-            mood = req.mood();
-            if (!in(Boards.MOODS, mood)) throw ApiException.badRequest("MOOD_REQUIRED", "请选择此刻的心情");
-            replyMode = req.replyMode() == null ? "REACTIONS" : req.replyMode();
+            mood = topic == null ? req.mood() : null;
+            if (topic == null && !in(Boards.MOODS, mood)) throw ApiException.badRequest("MOOD_REQUIRED", "请选择此刻的心情");
+            replyMode = req.replyMode() != null ? req.replyMode() : topic == null ? "REACTIONS" : "REPLIES";
             if (!in(Boards.REPLY_MODES, replyMode)) throw ApiException.badRequest("REPLY_MODE_INVALID", "请选择想收到什么");
             visibility = req.visibility() == null ? "PUBLIC" : req.visibility();
             if (!in(List.of("PUBLIC", "DAY"), visibility)) throw ApiException.badRequest("VISIBILITY_INVALID", "请选择谁能看到");
@@ -431,16 +486,18 @@ public class CommunityService {
         var key = new GeneratedKeyHolder();
         db.sql("""
                         insert into post (author_id, request_id, board, kind, want, lang, title, body, tags, card, status, review_reason,
-                        version, published_at, created_at, updated_at, mood, reply_mode, anon_name, visibility, late_night, hide_counts, mail_reply)
-                        values (:u, :r, :b, :k, :w, :l, :title, :body, :tags, :card, :s, :reason, 1, :pub, :t, :t, :mood, :mode, :anon, :vis, :night, false, :mail)""")
+                        version, published_at, created_at, updated_at, mood, reply_mode, anon_name, visibility, late_night, hide_counts, mail_reply, topic)
+                        values (:u, :r, :b, :k, :w, :l, :title, :body, :tags, :card, :s, :reason, 1, :pub, :t, :t, :mood, :mode, :anon, :vis, :night, false, :mail, :topic)""")
                 .param("u", userId).param("r", req.requestId()).param("b", board.code()).param("k", req.kind()).param("w", want)
                 .param("l", req.lang()).param("title", title).param("body", body).param("tags", tags).param("card", card)
                 .param("s", status).param("reason", reason).param("pub", reason == null ? now : null).param("t", now)
                 .param("mood", mood).param("mode", replyMode).param("anon", anonName).param("vis", visibility)
-                .param("night", hole && night).param("mail", Boolean.TRUE.equals(req.mailReply()))
+                // 话题的回答是聊大家都看得到的问题，不标成深夜树洞；深夜命中危机词仍然先不公开
+                .param("night", hole && night && topic == null).param("mail", Boolean.TRUE.equals(req.mailReply()))
+                .param("topic", topic == null ? null : topic.code())
                 .update(key, "id");
         long id = key.getKey().longValue();
-        if (crisis) alerts.raise(id, null);
+        if (crisis) alerts.raise(id, null, CommunityAlertService.Source.WORDS);
         return new Created(id, status, reason, crisis);
     }
 
@@ -515,7 +572,7 @@ public class CommunityService {
                         .param("s", reason == null ? "APPROVED" : "PENDING").param("r", reason).param("t", now)
                         .param("d", reason == null ? now : null).update();
                 if (reason == null) applyRevision(id, title, body, tags, now);
-                if (crisis) alerts.raise(id, null);
+                if (crisis) alerts.raise(id, null, CommunityAlertService.Source.WORDS);
                 return new Created(id, reason == null ? "PUBLISHED" : "REVISION_PENDING", reason, crisis);
             }
             case "PENDING", "REJECTED", "SUSPENDED" -> {
@@ -529,7 +586,7 @@ public class CommunityService {
                                 published_at = coalesce(published_at, :pub), updated_at = :t where id = :id""")
                         .param("ti", title).param("b", body).param("tg", tags).param("s", status).param("r", why)
                         .param("pub", "PUBLISHED".equals(status) ? now : null).param("t", now).param("id", id).update();
-                if (crisis) alerts.raise(id, null);
+                if (crisis) alerts.raise(id, null, CommunityAlertService.Source.WORDS);
                 return new Created(id, status, why, crisis);
             }
             default -> throw gone();
@@ -562,6 +619,21 @@ public class CommunityService {
         }
     }
 
+    /**
+     * 作者说现在怎么样：MORE 仍想听听，HELPED 已得到帮助，PAUSED 暂停回应，OPEN 恢复成没有选过。
+     * 只有作者能确认得到了帮助，收到回应不会自动变成这个状态。
+     */
+    @Transactional
+    public void care(Viewer viewer, long id, String care) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        var p = open(id);
+        if (p.authorId() != userId) throw gone();
+        if (!p.asks() || !in(List.of("OPEN", "MORE", "HELPED", "PAUSED"), care)) throw ApiException.badRequest("CARE_INVALID", "这条帖子不能这样设置");
+        db.sql("update post set care = :c, care_at = :t where id = :id").param("c", care).param("t", times.nowUtc()).param("id", id).update();
+        if ("HELPED".equals(care) || "PAUSED".equals(care)) companions.done(id);
+    }
+
     /** 删帖同时隐藏详情、评论和搜索结果，旧链接提示不可用。到期的树洞作者仍可删除 */
     @Transactional
     public void delete(Viewer viewer, long id) {
@@ -577,7 +649,8 @@ public class CommunityService {
         features.requireCommunity();
         long userId = viewer.requireUser();
         return db.sql("""
-                        select p.id, p.kind, p.title, p.body, p.board, p.status, p.review_reason, p.created_at,
+                        select p.id, p.kind, p.title, p.body, p.board, p.status, p.review_reason, p.created_at, p.topic, p.care, p.answered_at, p.reply_mode,
+                        (select count(*) from post_comment c where c.post_id = p.id and c.status in ('VISIBLE', 'PENDING') and c.follow_up = true) as updates,
                         (p.visibility = 'DAY' and p.published_at is not null and p.published_at <= :cutoff) as expired,
                         (select r.status from post_revision r where r.post_id = p.id order by r.id desc limit 1) as revision_status,
                         (select count(*) from post_comment c where c.post_id = p.id and c.status = 'VISIBLE' and c.author_id <> p.author_id) as replies
@@ -585,7 +658,9 @@ public class CommunityService {
                 .param("u", userId).param("cutoff", cutoff())
                 .query((rs, i) -> new MyPost(rs.getLong("id"), rs.getString("kind"), rs.getString("title"), excerpt(rs.getString("body"), 40),
                         rs.getString("board"), rs.getString("status"), rs.getString("review_reason"), rs.getString("revision_status"),
-                        rs.getBoolean("expired"), Times.iso(rs.getObject("created_at", LocalDateTime.class)), rs.getInt("replies")))
+                        rs.getBoolean("expired"), Times.iso(rs.getObject("created_at", LocalDateTime.class)), rs.getInt("replies"),
+                        rs.getString("topic"), PostRules.care(asks(rs), rs.getString("care"), rs.getObject("answered_at") != null),
+                        rs.getInt("updates") > 0))
                 .list();
     }
 
@@ -650,7 +725,8 @@ public class CommunityService {
 
     /**
      * 评论。认证咨询师可以用认证身份回应求助帖：不诊断、不报价、不留联系方式或站外链接，提交时拦截；每天最多 10 条（拟定）。
-     * 版主的回复标记为运营回应。普通评论命中自动检查时先进入待审。“只收共鸣”的树洞只有作者本人可以补充。
+     * 版主的回复标记为运营回应，暖心陪伴者的回复带陪伴者标识。普通评论命中自动检查时先进入待审。
+     * “只收共鸣”的树洞只有作者本人可以补充；作者暂停回应时，除了作者只有版主能写。
      * 命中风险词时照常发出，同时提醒值班客服，并让前端给写的人看求助资源。
      */
     @Transactional
@@ -662,6 +738,10 @@ public class CommunityService {
         if (blockedEither(userId, p.authorId())) throw ApiException.conflict("BLOCKED", "你们之间不能互动");
         if (!p.takesReplies() && p.authorId() != userId) {
             throw ApiException.conflict("REPLIES_CLOSED", "这条树洞只收共鸣");
+        }
+        boolean moderator = moderator(userId);
+        if ("PAUSED".equals(p.care()) && p.authorId() != userId && !moderator) {
+            throw ApiException.conflict("REPLIES_PAUSED", "作者暂时不收新的回应");
         }
         CommentRow target = null;
         if (req.replyTo() != null) {
@@ -685,28 +765,75 @@ public class CommunityService {
             if (today >= CERTIFIED_PER_DAY) throw ApiException.conflict("CERTIFIED_LIMIT", "今天的认证回应已达上限");
             role = "COUNSELOR";
             providerId = talk.providerOfUser(userId).orElseThrow().id();
-        } else if (users.findById(userId).map(u -> u.hasRole("MODERATOR")).orElse(false)) {
+        } else if (moderator) {
             role = "MODERATOR";
             status = "VISIBLE";
+        } else if (p.authorId() != userId && companions.active(userId)) {
+            role = "COMPANION";
         }
+        // 太短的回应照常发出，但不算接住了对方，帖子仍在等
+        boolean effective = ContentCheck.meaningful(body);
         // 先认领再写评论：两个人同时回应时，后一个在这里等，不会互相锁住
-        boolean first = "VISIBLE".equals(status) && claimFirstReply(p, userId);
+        boolean first = "VISIBLE".equals(status) && effective && claimFirstReply(p, userId);
         var key = new GeneratedKeyHolder();
         db.sql("""
-                        insert into post_comment (post_id, author_id, reply_to, body, role, provider_id, status, helpful, created_at)
-                        values (:p, :u, :r, :b, :role, :pid, :s, false, :t)""")
+                        insert into post_comment (post_id, author_id, reply_to, body, role, provider_id, status, helpful, created_at, effective)
+                        values (:p, :u, :r, :b, :role, :pid, :s, false, :t, :e)""")
                 .param("p", postId).param("u", userId).param("r", req.replyTo()).param("b", body).param("role", role)
-                .param("pid", providerId).param("s", status).param("t", now).update(key, "id");
+                .param("pid", providerId).param("s", status).param("t", now).param("e", effective).update(key, "id");
         if ("VISIBLE".equals(status)) notifyReply(p, target, userId, first);
+        if (effective) companions.replied(postId, userId);
         var saved = commentRow(key.getKey().longValue()).orElseThrow();
         boolean crisis = safety.crisis(body);
-        if (crisis) alerts.raise(postId, saved.id());
+        if (crisis) alerts.raise(postId, saved.id(), CommunityAlertService.Source.WORDS);
         ReplyTo replyTo = null;
         if (target != null) {
             var who = commenter(p, target);
             replyTo = new ReplyTo(target.id(), who.nickname(), who.anonName(), excerpt(target.body(), 40));
         }
-        return view(p, saved, true, replyTo, false, crisis);
+        return sent(view(p, saved, true, replyTo, false, false, crisis), !effective && p.asks() && p.authorId() != userId);
+    }
+
+    private static CommentView sent(CommentView c, boolean brief) {
+        return new CommentView(c.id(), c.nickname(), c.anonName(), c.avatar(), c.role(), c.providerId(), c.body(), c.status(), c.mine(),
+                c.byAuthor(), c.helpful(), c.replyTo(), c.replyToRemoved(), c.createdAt(), c.crisis(), brief, c.followUp());
+    }
+
+    /**
+     * 后来怎么样了：作者在自己公开的帖子下写后续，告诉有效回应过的人。到期的树洞不能写，也不会因此重新公开。
+     * 自动检查和危机提醒与评论相同。
+     */
+    @Transactional
+    public CommentView followUp(Viewer viewer, long postId, String text) {
+        features.requireCommunity();
+        long userId = viewer.requireUser();
+        var p = open(postId);
+        if (p.authorId() != userId) throw gone();
+        String body = clean(text, 2, 1000, "COMMENT_INVALID", "后续为 2 到 1000 个字");
+        String status = ContentCheck.check(body).isEmpty() ? "VISIBLE" : "PENDING";
+        var key = new GeneratedKeyHolder();
+        db.sql("""
+                        insert into post_comment (post_id, author_id, body, role, status, helpful, created_at, effective, follow_up)
+                        values (:p, :u, :b, 'USER', :s, false, :t, false, true)""")
+                .param("p", postId).param("u", userId).param("b", body).param("s", status).param("t", times.nowUtc()).update(key, "id");
+        if ("VISIBLE".equals(status)) notifyFollowUp(p);
+        var saved = commentRow(key.getKey().longValue()).orElseThrow();
+        boolean crisis = safety.crisis(body);
+        if (crisis) alerts.raise(postId, saved.id(), CommunityAlertService.Source.WORDS);
+        return view(p, saved, true, null, false, false, crisis);
+    }
+
+    /** 告诉有效回应过的人有了后续：和回复提醒用同一个开关，同一帖每人每天最多一条，不写内容 */
+    void notifyFollowUp(PostRow p) {
+        var helpers = db.sql("select distinct c.author_id from post p join post_comment c on c.post_id = p.id where p.id = :p and" + PostRules.EFFECTIVE)
+                .param("p", p.id()).query(Long.class).list();
+        String link = "/community/p/" + p.id();
+        for (long to : helpers) {
+            if (!wantsNotice(to)) continue;
+            long sent = db.sql("select count(*) from notification where user_id = :u and kind = 'COMMUNITY_UPDATE' and link = :l and created_at >= :d")
+                    .param("u", to).param("l", link).param("d", Times.tokyoStartUtc(times.today())).query(Long.class).single();
+            if (sent == 0) notifications.send(to, "COMMUNITY_UPDATE", Map.of("postId", String.valueOf(p.id())), link, false);
+        }
     }
 
     private Optional<CommentRow> commentRow(long id) {
@@ -714,23 +841,11 @@ public class CommunityService {
                 .param("id", id).query(CommentRow.class).optional();
     }
 
-    /** 记下第一条他人回应的时间；只有真正的第一条返回 true */
+    /** 记下第一条有效回应的时间；只有真正的第一条返回 true。调用前先确认内容算有效 */
     boolean claimFirstReply(PostRow p, long from) {
         if (p.authorId() == from || p.answeredAt() != null) return false;
         return db.sql("update post set answered_at = :t where id = :id and answered_at is null")
                 .param("t", times.nowUtc()).param("id", p.id()).update() == 1;
-    }
-
-    /** 唯一的回应被下架后，帖子重新等第一条回应，也重新计入久等提醒 */
-    void reopenIfUnanswered(long postId) {
-        reopenIfUnanswered(db, postId);
-    }
-
-    public static void reopenIfUnanswered(JdbcClient db, long postId) {
-        db.sql("""
-                        update post set answered_at = null, nudged_at = null where id = :p and answered_at is not null and not exists
-                        (select 1 from post_comment c where c.post_id = :p and c.status = 'VISIBLE' and c.author_id <> post.author_id)""")
-                .param("p", postId).update();
     }
 
     /**
@@ -783,13 +898,14 @@ public class CommunityService {
         int n = db.sql("update post_comment set status = 'DELETED' where id = :id and author_id = :u and status in ('VISIBLE', 'PENDING')")
                 .param("id", id).param("u", userId).update();
         if (n == 0) throw ApiException.notFound("COMMENT_NOT_FOUND", "找不到这条评论");
-        if ("VISIBLE".equals(parent.getValue())) reopenIfUnanswered(parent.getKey());
+        if ("VISIBLE".equals(parent.getValue())) PostRules.refreshAnswered(db, parent.getKey());
     }
 
+    /** 社区答疑只看资质有效、并且开了答疑权限；现在能不能接预约是另一回事 */
     private boolean canCertify(long userId, PostRow p) {
         if (!"HELP".equals(p.kind()) || p.authorId() == userId) return false;
         return talk.providerOfUser(userId)
-                .filter(x -> x.kindEnum() == ServiceRules.Kind.COUNSELOR && x.certifiedReply() && x.sellable(times.today()))
+                .filter(x -> x.kindEnum() == ServiceRules.Kind.COUNSELOR && x.certifiedReply() && x.qualified(times.today()))
                 .isPresent();
     }
 
@@ -828,7 +944,9 @@ public class CommunityService {
         int reactions = db.sql("select count(*) from post_reaction where post_id = :p").param("p", p.id()).query(Integer.class).single();
         return new PostCard(p.id(), p.board(), p.kind(), p.want(), p.mood(), p.replyMode(), p.lang(), p.title(), excerpt(p.body(), 60), p.tagList(),
                 shown.nickname(), shown.anonName(), shown.avatar(), p.lateNight(), replies, p.hideCounts() ? null : reactions,
-                p.card() == null ? null : Json.read(p.card(), StoredCard.class).kind(), Times.iso(p.publishedAt()));
+                p.card() == null ? null : Json.read(p.card(), StoredCard.class).kind(), Times.iso(p.publishedAt()),
+                p.topic(), p.careStatus(), db.sql("select count(*) from post_comment where post_id = :p and status = 'VISIBLE' and follow_up = true")
+                .param("p", p.id()).query(Long.class).single() > 0);
     }
 
     /** 关注、拉黑都以社区昵称指代对方，不暴露账号编号 */
@@ -846,7 +964,10 @@ public class CommunityService {
         }
     }
 
-    /** 拉黑后双方不能新增互动，列表隐藏对方内容，取消相互关注，双方给对方帖子的共鸣也不再计数 */
+    /**
+     * 拉黑后双方不能新增互动，列表隐藏对方内容，取消相互关注，双方给对方帖子的共鸣也不再计数。
+     * 作者看不到对方的回应了，这些回应也不再算数：帖子没有别的有效回应时重新等；解除拉黑后恢复。
+     */
     @Transactional
     public void block(Viewer viewer, String nickname, boolean on) {
         features.requireCommunity();
@@ -863,7 +984,12 @@ public class CommunityService {
                             delete from post_reaction where (user_id = :a and post_id in (select id from post where author_id = :b))
                             or (user_id = :b and post_id in (select id from post where author_id = :a))""")
                     .param("a", userId).param("b", other).update();
+            companions.separate(userId, other);
         }
+        db.sql("""
+                        select distinct p.id from post p join post_comment c on c.post_id = p.id where p.status <> 'DELETED'
+                        and ((p.author_id = :a and c.author_id = :b) or (p.author_id = :b and c.author_id = :a))""")
+                .param("a", userId).param("b", other).query(Long.class).list().forEach(id -> PostRules.refreshAnswered(db, id));
     }
 
     @Transactional(readOnly = true)
@@ -873,29 +999,43 @@ public class CommunityService {
                 .param("u", userId).query(String.class).list();
     }
 
-    /** 举报：返回案件编号。同一人对同一内容的未结案件不重复创建。不公开举报者 */
+    /**
+     * 举报：返回案件编号。同一人对同一内容的未结案件不重复创建。不公开举报者。
+     * “可能有危险”（前端的“我担心 TA 的安全”）另外提醒值班客服；之前为别的原因举报过的，把那个案件升级，编号不变。
+     */
     @Transactional
     public ReportResult report(Viewer viewer, String targetType, long targetId, String reason, String note) {
         features.requireCommunity();
         long userId = viewer.requireUser();
         if (!in(List.of("POST", "COMMENT"), targetType)) throw ApiException.badRequest("TARGET_INVALID", "举报对象不正确");
         if (!in(Boards.REPORT_REASONS, reason)) throw ApiException.badRequest("REASON_INVALID", "请选择举报理由");
-        var cutoff = cutoff();
-        boolean exists = "POST".equals(targetType)
-                ? post(targetId).filter(p -> "PUBLISHED".equals(p.status()) && !expired(p, cutoff)).isPresent()
-                : db.sql("select count(*) from post_comment where id = :id and status = 'VISIBLE'").param("id", targetId).query(Long.class).single() > 0;
-        if (!exists) throw gone();
-        var open = db.sql("select case_no from community_report where reporter_id = :u and target_type = :t and target_id = :id and status = 'OPEN'")
-                .param("u", userId).param("t", targetType).param("id", targetId).query(String.class).optional();
-        if (open.isPresent()) return new ReportResult(open.get());
+        boolean onPost = "POST".equals(targetType);
+        long postId = onPost ? targetId : db.sql("select post_id from post_comment where id = :id and status = 'VISIBLE'").param("id", targetId)
+                .query(Long.class).optional().orElseThrow(CommunityService::gone);
+        // 同一条帖子（含它的回应）的举报排队处理：连点两次不会开出两个案件，几个人同时担心也只提醒值班的人一次
+        db.sql("select id from post where id = :p for update").param("p", postId).query(Long.class).optional();
+        open(postId);
+        String more = note == null || note.isBlank() ? null : note.strip().substring(0, Math.min(500, note.strip().length()));
+        boolean danger = "DANGER".equals(reason);
+        if (danger) alerts.raise(postId, onPost ? null : targetId, CommunityAlertService.Source.REPORT);
+        record Open(long id, String caseNo) {}
+        // 加锁之前可能已经留下重复的案件，取最早的一个
+        var open = db.sql("select id, case_no from community_report where reporter_id = :u and target_type = :t and target_id = :id and status = 'OPEN' order by id limit 1")
+                .param("u", userId).param("t", targetType).param("id", targetId).query(Open.class).optional();
+        if (open.isPresent()) {
+            if (danger) {
+                db.sql("update community_report set reason = 'DANGER', note = coalesce(:n, note) where id = :id")
+                        .param("n", more).param("id", open.get().id()).update();
+            }
+            return new ReportResult(open.get().caseNo());
+        }
         var now = times.nowUtc();
         String caseNo = Codes.next('R', now);
         db.sql("""
                         insert into community_report (case_no, reporter_id, target_type, target_id, reason, note, status, created_at)
                         values (:c, :u, :t, :id, :r, :n, 'OPEN', :now)""")
                 .param("c", caseNo).param("u", userId).param("t", targetType).param("id", targetId).param("r", reason)
-                .param("n", note == null || note.isBlank() ? null : note.strip().substring(0, Math.min(500, note.strip().length())))
-                .param("now", now).update();
+                .param("n", more).param("now", now).update();
         return new ReportResult(caseNo);
     }
 

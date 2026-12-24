@@ -4,17 +4,24 @@ import Link from "next/link";
 import { useState } from "react";
 import { NicknameForm } from "@/components/community/NicknameForm";
 import { Waterfall } from "@/components/community/PostTile";
+import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { Notice, Segmented } from "@/components/ui";
+import { caring } from "@/i18n/caring";
+import { companion } from "@/i18n/companion";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { formatDate, scratch, useApi } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
+import { features } from "@/lib/stage";
 import { reasonText, type CommunityProfile, type MyPost, type PostCard } from "@/lib/talk";
 
 type Tab = "posts" | "bookmarks" | "blocked" | "profile";
 
-/** 我的社区：已发布、待审及驳回的帖子，收藏，拉黑名单，昵称与通知 */
+/** 有人认真回应过、还没写后来怎么样了的帖子，提醒作者可以写一句 */
+const canTellLater = (p: MyPost) => p.status === "PUBLISHED" && !p.expired && !p.followedUp && (p.care === "ANSWERED" || p.care === "MORE" || p.care === "HELPED");
+
+/** 我的社区：已发布、待审及驳回的帖子，收藏，拉黑名单，昵称与通知，暖心陪伴者入口 */
 export default function CommunityMePage() {
   const { t, href, locale } = useI18n();
   const { user, ready } = useSession();
@@ -60,12 +67,19 @@ export default function CommunityMePage() {
                     </span>
                   </span>
                   <span className="text-[12px] text-soft">
-                    {formatDate(p.createdAt, locale)} · {t.community.kinds[p.kind]} · {t.directions[p.board]} · {fmt(t.community.replies, { n: p.replies })}
+                    {formatDate(p.createdAt, locale)} · {p.topic ? caring[locale].topic.title : t.community.kinds[p.kind]} · {t.directions[p.board]} · {fmt(t.community.replies, { n: p.replies })}
+                    {p.care && p.status === "PUBLISHED" && !p.expired && ` · ${caring[locale].care.status[p.care]}`}
                     {p.revisionStatus === "PENDING" && ` · ${t.community.detail.revision.PENDING}`}
                   </span>
                   {p.reviewReason && p.status !== "PUBLISHED" && (
                     <span className="text-[12px] text-muted">
                       {fmt(t.community.detail.reason, { reason: reasonText(t, p.reviewReason) })}
+                    </span>
+                  )}
+                  {canTellLater(p) && (
+                    <span className="flex items-center gap-1 pt-1 text-[13px] text-tab">
+                      <Icon name="pen" size={13} className="shrink-0" />
+                      {caring[locale].later.nudge}
                     </span>
                   )}
                 </Link>
@@ -103,6 +117,11 @@ export default function CommunityMePage() {
           <>
             {profile.data === undefined && <Notice>{t.community.nickname.lead}</Notice>}
             <NicknameForm current={profile.data ?? null} onSaved={() => profile.reload()} />
+            {features.companions && <Link href={href("/community/companion")} className="glass flex min-h-14 items-center gap-3 rounded-[18px] px-4">
+              <Icon name="heart" size={20} className="shrink-0 text-accent" />
+              <span className="flex-1 text-[14px] font-semibold">{companion[locale].title}</span>
+              <Icon name="chevronRight" size={16} className="shrink-0 text-soft" />
+            </Link>}
           </>
         )}
       </div>

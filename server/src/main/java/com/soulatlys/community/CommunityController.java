@@ -24,6 +24,10 @@ public class CommunityController {
 
     public record ReactionRequest(@NotNull String kind) {}
 
+    public record CareRequest(@NotNull String care) {}
+
+    public record FollowUpRequest(@NotNull String body) {}
+
     private final CommunityService community;
 
     public CommunityController(CommunityService community) {
@@ -49,8 +53,9 @@ public class CommunityController {
     @GetMapping("/posts")
     public List<CommunityService.PostCard> list(Viewer viewer, @RequestParam(defaultValue = "recommended") String tab,
                                                 @RequestParam(required = false) String board, @RequestParam(required = false) String lang,
-                                                @RequestParam(required = false) String tag, @RequestParam(defaultValue = "0") int page, Lang uiLang) {
-        return community.list(viewer, tab, board, lang, tag, page, uiLang);
+                                                @RequestParam(required = false) String tag, @RequestParam(required = false) String mood,
+                                                @RequestParam(required = false) String topic, @RequestParam(defaultValue = "0") int page, Lang uiLang) {
+        return community.list(viewer, tab, board, lang, tag, mood, topic, page, uiLang);
     }
 
     @GetMapping("/posts/{id}")
@@ -84,6 +89,19 @@ public class CommunityController {
     public ResponseEntity<Void> settings(Viewer viewer, @PathVariable long id, @RequestBody CommunityService.Settings req) {
         community.settings(viewer, id, req);
         return ResponseEntity.noContent().build();
+    }
+
+    /** 作者说现在怎么样：仍想听听、已得到帮助、暂停回应 */
+    @PutMapping("/posts/{id}/care")
+    public ResponseEntity<Void> care(Viewer viewer, @PathVariable long id, @RequestBody CareRequest req) {
+        community.care(viewer, id, req.care());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** 后来怎么样了 */
+    @PostMapping("/posts/{id}/follow-ups")
+    public CommunityService.CommentView followUp(Viewer viewer, @PathVariable long id, @RequestBody FollowUpRequest req) {
+        return community.followUp(viewer, id, req.body());
     }
 
     /** 共鸣：选一种或改选 */

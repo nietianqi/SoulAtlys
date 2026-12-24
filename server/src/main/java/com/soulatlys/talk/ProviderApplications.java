@@ -19,11 +19,15 @@ public class ProviderApplications {
                        String issuer, String status, String reason, int revision, LocalDateTime submittedAt) {}
     record Form(String kind, String name, List<String> languages, List<String> modes, List<String> directions,
                 String introLang, String intro, String limits, String qualification, String issuer, int revision) {}
+    /** certifiedReply：通过咨询师时，要不要同时开放社区答疑。答疑和接预约是两回事，之后可以单独改 */
     record Review(int revision, boolean approve, String reason, LocalDate verifiedOn, LocalDate expiresOn,
-                  LocalDate trainingOn, LocalDate supervisionDue) {}
+                  LocalDate trainingOn, LocalDate supervisionDue, boolean certifiedReply) {}
     /** due：倾听师是下次督导期限，咨询师是资质到期日 */
     record Term(long id, String kind, String name, LocalDate due) {}
     record Renewal(LocalDate previous, LocalDate due) {}
+    /** 三件事分开看：qualified 资质有效，community 可以在社区用认证身份答疑，bookable 现在能接预约 */
+    record Certified(long id, String name, boolean qualified, boolean community, boolean bookable) {}
+    record Switch(boolean on) {}
 
     private final TalkStore store;
     private final ProviderService providers;
@@ -156,13 +160,35 @@ public class ProviderApplications {
                     TalkStore.split(a.modes()).stream().map(ServiceRules.Mode::valueOf).toList(),TalkStore.split(a.directions()),
                     Map.of(a.introLang(),a.intro()),Map.of(a.introLang(),a.limits()),a.qualification(),a.issuer(),
                     listener?null:r.verifiedOn(),listener?null:r.expiresOn(),listener?r.trainingOn():null,
-                    listener?r.supervisionDue():null,false));
+                    listener?r.supervisionDue():null,!listener && r.certifiedReply()));
         } else require(r.reason()!=null && List.of("PROFILE","CREDENTIALS","TRAINING").contains(r.reason()));
         store.db.sql("""
                 update provider_application set status=:s,reason=:r,reviewed_by=:u,reviewed_at=:t where id=:id
                 """).param("s",r.approve()?"APPROVED":"RETURNED").param("r",r.approve()?null:r.reason())
                 .param("u",actor).param("t",times.nowUtc()).param("id",id).update();
         notifications.send(user, r.approve() ? "PROVIDER_APPROVED" : "PROVIDER_RETURNED", Map.of(), "/work", true);
+    }
+
+    @GetMapping("/ops/certified")
+    public List<Certified> certified(Viewer viewer) {
+        staff(viewer,"SUPPORT");
+        var today = times.today();
+        return store.providers().stream().filter(p -> p.kindEnum()==ServiceRules.Kind.COUNSELOR)
+                .map(p -> new Certified(p.id(),p.name(),p.qualified(today),p.certifiedReply(),p.sellable(today))).toList();
+    }
+
+    /** 单独开关社区答疑，不影响资质，也不影响接预约 */
+    @PostMapping("/ops/certified/{id}")
+    @Transactional
+    public void certify(Viewer viewer, @PathVariable long id, @RequestBody Switch s) {
+        long actor = staff(viewer,"SUPPORT");
+        if (store.db.sql("""
+                update provider set certified_reply=:on where id=:id and kind='COUNSELOR' and certified_reply<>:on
+                and (user_id is null or user_id<>:u)
+                """).param("on",s.on()).param("id",id).param("u",actor).update()!=1) throw stale();
+        store.db.sql("""
+                insert into moderation_log(actor_id,target_type,target_id,action,created_at) values(:u,'PROVIDER',:id,:a,:t)
+                """).param("u",actor).param("id",id).param("a",s.on()?"CERTIFY_ON":"CERTIFY_OFF").param("t",times.nowUtc()).update();
     }
 
     /** 倾听师的督导期限和咨询师的资质到期日。过期后不能再接单，所以快到期的排在前面 */

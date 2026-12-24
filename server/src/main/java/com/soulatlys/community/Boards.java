@@ -39,8 +39,8 @@ public final class Boards {
     /** 帖子类型：问答求助、经验分享、树洞。结果卡是求助或分享帖附带的卡片，从结果页带入 */
     public static final List<String> KINDS = List.of("HELP", "SHARE", "HOLE");
 
-    /** 树洞的心情，名称由前端按语言显示 */
-    public static final List<String> MOODS = List.of("SAD", "LONELY", "ANXIOUS", "TIRED", "CALM", "HAPPY");
+    /** 心情，树洞和今日心情共用，名称由前端按语言显示 */
+    public static final List<String> MOODS = List.of("CALM", "HAPPY", "SAD", "ANXIOUS", "ANGRY", "LONELY", "TIRED");
 
     /** 四种共鸣：抱抱你、理解你、陪伴你、祝福你 */
     public static final List<String> REACTIONS = List.of("HUG", "UNDERSTAND", "COMPANY", "BLESS");

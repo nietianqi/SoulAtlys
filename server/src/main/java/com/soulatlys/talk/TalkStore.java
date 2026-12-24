@@ -51,9 +51,14 @@ public class TalkStore {
             return sellable(Times.tokyoDate(start));
         }
 
-        /** 可售：资质或培训有效、督导未逾期、未暂停接单（PRD F09 详情与确认） */
+        /** 可售：专业资格有效，并且现在至少有一种能提供的会谈方式（PRD F09 详情与确认） */
         public boolean sellable(LocalDate today) {
-            if (modeList().isEmpty() || !"ACTIVE".equals(status) || !"JP".equals(region)) return false;
+            return !modeList().isEmpty() && qualified(today);
+        }
+
+        /** 专业资格有效：资质或培训有效、督导未逾期、没有停用。和现在开放哪些会谈方式无关 */
+        public boolean qualified(LocalDate today) {
+            if (!"ACTIVE".equals(status) || !"JP".equals(region)) return false;
             if (kindEnum() == ServiceRules.Kind.COUNSELOR) {
                 return qualification != null && verifiedOn != null && (expiresOn == null || !expiresOn.isBefore(today));
             }

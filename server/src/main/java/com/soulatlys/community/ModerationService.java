@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 社区审核（PRD F07 审核状态、F12 社区审核）：按原文语言看待审、修改待审、待审评论和举报。零回复列表见 WaitingService。
+ * 举报里“可能有危险”的排最前，同时进值班客服的危机提醒（CommunityAlertService）。
  * 处置及撤销都通知当事人并留下经办记录。申诉通过后恢复合规版本，作者已删除的帖子不恢复。
  * 首版未做：并排展示争议译文、申诉流程和“涉及原处理人的申诉转交他人”。
  */
@@ -65,7 +66,9 @@ public class ModerationService {
                 .params(lang == null ? Map.of() : Map.of("lang", lang))
                 .query((rs, i) -> new QueueComment(rs.getLong(1), rs.getLong(2), rs.getString(3), rs.getString(4), rs.getString(5),
                         Times.iso(rs.getObject(6, LocalDateTime.class)))).list();
-        var reports = db.sql("select id, case_no, target_type, target_id, reason, note, created_at from community_report where status = 'OPEN' order by created_at")
+        var reports = db.sql("""
+                        select id, case_no, target_type, target_id, reason, note, created_at from community_report where status = 'OPEN'
+                        order by case when reason = 'DANGER' then 0 else 1 end, created_at""")
                 .query((rs, i) -> {
                     String type = rs.getString(3);
                     long target = rs.getLong(4);
@@ -127,24 +130,32 @@ public class ModerationService {
 
     @Transactional
     public void decideComment(long actor, long commentId, boolean approve, String reason) {
-        record C(long postId, long authorId, String status) {}
-        var c = db.sql("select post_id, author_id, status from post_comment where id = :id").param("id", commentId).query(C.class)
+        record C(long postId, long authorId, String status, boolean effective, boolean followUp) {}
+        var c = db.sql("select post_id, author_id, status, effective, follow_up from post_comment where id = :id").param("id", commentId).query(C.class)
                 .optional().orElseThrow(() -> ApiException.notFound("COMMENT_NOT_FOUND", "找不到这条评论"));
         if (approve && !"PENDING".equals(c.status())) throw ApiException.conflict("NOT_PENDING", "这条评论不在待审状态");
-        db.sql("update post_comment set status = :s where id = :id").param("s", approve ? "VISIBLE" : "REMOVED").param("id", commentId).update();
+        db.sql("update post_comment set status = :s, approved_at = coalesce(:t, approved_at) where id = :id").param("s", approve ? "VISIBLE" : "REMOVED")
+                .param("t", approve ? times.nowUtc() : null).param("id", commentId).update();
         log(actor, "COMMENT", commentId, approve ? "APPROVE" : "REMOVE", reason);
         if (approve) {
-            community.post(c.postId()).ifPresent(p -> community.notifyReply(p, null, c.authorId(), community.claimFirstReply(p, c.authorId())));
+            community.post(c.postId()).ifPresent(p -> {
+                if (c.followUp()) community.notifyFollowUp(p);
+                else community.notifyReply(p, null, c.authorId(), c.effective() && community.claimFirstReply(p, c.authorId()));
+            });
         } else {
-            community.reopenIfUnanswered(c.postId());
+            PostRules.refreshAnswered(db, c.postId());
             notifications.send(c.authorId(), "COMMENT_REMOVED", Map.of("postId", String.valueOf(c.postId()), "reason", reason == null ? "" : reason),
                     "/community/p/" + c.postId(), true);
         }
     }
 
-    /** 举报成立时下架对象；结论通知举报者 */
+    /** UPHOLD 成立并下架；KEEP 成立但内容留着，用于“可能有危险”，不能因为有人担心就把求助的话删掉；DISMISS 不成立 */
+    public enum ReportAction { UPHOLD, KEEP, DISMISS }
+
+    /** 举报成立时下架对象；结论通知举报者。“可能有危险”的举报另有危机提醒，仍由值班的人处理 */
     @Transactional
-    public void decideReport(long actor, long reportId, boolean uphold, String reason) {
+    public void decideReport(long actor, long reportId, ReportAction action, String reason) {
+        boolean uphold = action != ReportAction.DISMISS;
         record R(String caseNo, long reporterId, String targetType, long targetId, String status) {}
         var r = db.sql("select case_no, reporter_id, target_type, target_id, status from community_report where id = :id")
                 .param("id", reportId).query(R.class).optional().filter(x -> "OPEN".equals(x.status()))
@@ -152,7 +163,7 @@ public class ModerationService {
         var now = times.nowUtc();
         db.sql("update community_report set status = :s, decided_by = :a, decided_at = :t where id = :id")
                 .param("s", uphold ? "UPHELD" : "DISMISSED").param("a", actor).param("t", now).param("id", reportId).update();
-        if (uphold) {
+        if (action == ReportAction.UPHOLD) {
             if ("POST".equals(r.targetType())) {
                 var p = community.post(r.targetId()).orElseThrow();
                 if (!List.of("DELETED", "REMOVED").contains(p.status())) decidePost(actor, r.targetId(), PostAction.REMOVE, reason);
@@ -160,7 +171,7 @@ public class ModerationService {
                 decideComment(actor, r.targetId(), false, reason);
             }
         }
-        log(actor, "REPORT", reportId, uphold ? "UPHOLD" : "DISMISS", reason);
+        log(actor, "REPORT", reportId, action.name(), reason);
         notifications.send(r.reporterId(), "REPORT_RESULT", Map.of("caseNo", r.caseNo(), "result", uphold ? "UPHELD" : "DISMISSED"),
                 null, true);
     }

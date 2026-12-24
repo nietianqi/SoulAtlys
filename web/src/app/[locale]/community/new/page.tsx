@@ -12,6 +12,7 @@ import { emptyText, reminderOff } from "@/components/journal/parts";
 import { TopBar } from "@/components/shell/TopBar";
 import { Avatar, Chip, Notice, Segmented } from "@/components/ui";
 import { answered } from "@/i18n/answered";
+import { caring } from "@/i18n/caring";
 import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { selectedShare } from "@/lib/divination";
@@ -34,6 +35,7 @@ import {
   type SessionLang,
   type ShareDraft,
   type SharedCard,
+  type TopicCode,
 } from "@/lib/talk";
 import { uuid } from "@/lib/uuid";
 
@@ -70,7 +72,8 @@ function randomAnon(avatars: string[]): string {
 /**
  * 发帖（PRD F07 发帖预览）：先选帖子类型（树洞、问答求助、经验分享），再选板块和话题，确认原文语言、标题和正文，预览后发布。
  * 树洞另选心情、想收到什么、显示名和谁能看到；“仅自己”不发到社区，带着文字去写心事。
- * 同一次发布重试只创建一帖（requestId）。从结果页进入时附上结果卡，可以去掉。?edit=id 修改已有帖子，?kind=HOLE 直接写树洞。
+ * 同一次发布重试只创建一帖（requestId）。从结果页进入时附上结果卡，可以去掉。?edit=id 修改已有帖子，?kind=HOLE 直接写树洞，
+ * ?mood= 带上今日心情。?topic= 回答每日话题：不选类型、板块和心情，默认匿名、收回应。
  */
 export default function NewPostPage() {
   const { t, href, locale } = useI18n();
@@ -88,22 +91,24 @@ export default function NewPostPage() {
   const me = nick ?? profile.data ?? null;
   const ready2 = query !== undefined && shareRaw !== undefined && meta.data && (!editId || editing.data);
   const share = selectedShare(query, parse<ShareDraft>(shareRaw));
-  const initialKind: PostKind = kindParam === "HOLE" || kindParam === "SHARE" ? kindParam : share ? "SHARE" : "HELP";
+  const topic = editId ? null : (meta.data?.topics.find((k) => k === query?.get("topic")) ?? null);
+  const mood = MOODS.find((m) => m === query?.get("mood")) ?? null;
+  const initialKind: PostKind = topic ? "HOLE" : kindParam === "HOLE" || kindParam === "SHARE" ? kindParam : share ? "SHARE" : "HELP";
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <TopBar title={editId ? t.community.detail.edit : t.community.new} backHref={href("/community")} />
+      <TopBar title={editId ? t.community.detail.edit : topic ? caring[locale].topic.title : t.community.new} backHref={href(topic ? `/community/topic?topic=${topic}` : "/community")} />
       <div className="flex flex-col gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
         {ready && !user && (
           <div className="mt-8 flex flex-col items-center gap-4 text-center">
             <p className="text-[14px] text-muted">{t.community.loginFirst}</p>
-            <Link href={href("/login")} onClick={() => scratch.set("returnTo", "/community/new")} className="btn-primary">
+            <Link href={href("/login")} onClick={() => scratch.set("returnTo", topic ? `/community/new?topic=${topic}` : "/community/new")} className="btn-primary">
               {t.login.submit}
             </Link>
           </div>
         )}
         {user && profile.data === undefined && !profile.loading && !nick && <NicknameForm current={null} onSaved={setNick} />}
-        {user && me && ready2 && <Composer key={[query, user.id, round, editing.data?.version].join()} onSaved={done} meta={meta.data!} profile={me} edit={editing.data ?? null} share={share} initialKind={initialKind} />}
+        {user && me && ready2 && <Composer key={[query, user.id, round, editing.data?.version].join()} onSaved={done} meta={meta.data!} profile={me} edit={editing.data ?? null} share={topic ? null : share} initialKind={initialKind} mood={mood} topic={topic ?? editing.data?.topic ?? null} />}
       </div>
     </main>
   );
@@ -115,6 +120,8 @@ function Composer({
   edit,
   share,
   initialKind,
+  mood,
+  topic,
   onSaved,
 }: {
   meta: CommunityMeta;
@@ -122,6 +129,8 @@ function Composer({
   edit: PostView | null;
   share: ShareDraft | null;
   initialKind: PostKind;
+  mood: Mood | null;
+  topic: TopicCode | null;
   onSaved: () => void;
 }) {
   const { t, href, locale } = useI18n();
@@ -152,8 +161,8 @@ function Composer({
           title: "",
           body: "",
           mailReply: false,
-          mood: null,
-          replyMode: "REACTIONS",
+          mood: topic ? null : mood,
+          replyMode: topic ? "REPLIES" : "REACTIONS",
           anonymous: true,
           anonName: randomAnon(meta.avatars),
           visibility: "PUBLIC",
@@ -181,7 +190,7 @@ function Composer({
   const toggleTag = (g: string) =>
     set({ tags: draft.tags.includes(g) ? draft.tags.filter((x) => x !== g) : draft.tags.length < 3 ? [...draft.tags, g] : draft.tags });
   const valid = hole
-    ? Boolean(draft.board && draft.mood && draft.body.trim().length >= 2 && draft.title.trim().length <= 60)
+    ? Boolean(draft.board && (draft.mood || topic) && draft.body.trim().length >= 2 && draft.title.trim().length <= 60)
     : Boolean(draft.board && draft.tags.length > 0 && draft.title.trim().length >= 4 && draft.body.trim().length >= 10 && (draft.kind === "SHARE" || draft.want));
   const shown = hole && draft.anonymous ? { nickname: null, anonName: draft.anonName } : { nickname: profile.nickname, anonName: null };
   const shownAvatar = hole && draft.anonymous ? draft.anonName.split("-")[0] : profile.avatar;
@@ -217,6 +226,7 @@ function Composer({
               anonName: hole && draft.anonymous ? draft.anonName : null,
               visibility: hole ? draft.visibility : null,
               mailReply: takesReplies && draft.mailReply,
+              topic,
             },
           });
       onSaved();
@@ -264,6 +274,7 @@ function Composer({
               {t.community.kinds.HOLE} · {t.community.moods[draft.mood]}
             </span>
           )}
+          {topic && <p className="text-[14px] leading-6 text-muted">{caring[locale].topic.questions[topic]}</p>}
           {draft.title.trim() && <h2 className="serif text-[20px] font-bold">{draft.title}</h2>}
           <p className="whitespace-pre-wrap text-[15px] leading-7">{draft.body}</p>
           {draft.tags.length > 0 && <p className="text-[12px] text-tab">{draft.tags.map((g) => `#${(t.tags as Record<string, string>)[g]}`).join(" ")}</p>}
@@ -297,7 +308,8 @@ function Composer({
 
   return (
     <div className="flex flex-col gap-4">
-      {!edit && (
+      {topic && <h2 className="serif text-[20px] font-semibold leading-8 break-keep [overflow-wrap:anywhere]">{caring[locale].topic.questions[topic]}</h2>}
+      {!edit && !topic && (
         <div role="radiogroup" aria-label={t.community.form.kind} className="grid grid-cols-3 gap-2">
           {KINDS.map((k) => (
             <button
@@ -317,7 +329,7 @@ function Composer({
         </div>
       )}
 
-      {!edit && (
+      {!edit && !topic && (
         <Field label={t.community.form.board}>
           {meta.boards.map((b) => (
             <Chip key={b.code} active={draft.board === b.code} onClick={() => set({ board: b.code, tags: [] })}>
@@ -327,7 +339,7 @@ function Composer({
         </Field>
       )}
 
-      {hole && !edit && (
+      {hole && !edit && !topic && (
         <div className="flex flex-col gap-1.5">
           <span className="text-[14px] text-muted">{t.community.hole.mood}</span>
           <div className="flex flex-wrap gap-1.5">
@@ -365,12 +377,14 @@ function Composer({
         <>
           <label className="flex flex-col gap-1 text-[14px] text-muted">
             {t.community.form.body}
-            <textarea value={draft.body} maxLength={2000} rows={6} onChange={(e) => set({ body: e.target.value })} placeholder={t.community.hole.bodyPh} className="field resize-y text-ink" />
+            <textarea value={draft.body} maxLength={2000} rows={6} onChange={(e) => set({ body: e.target.value })} placeholder={topic ? caring[locale].topic.placeholder : t.community.hole.bodyPh} className="field resize-y text-ink" />
           </label>
-          <label className="flex flex-col gap-1 text-[14px] text-muted">
-            {t.community.hole.title}
-            <input value={draft.title} maxLength={60} onChange={(e) => set({ title: e.target.value })} className="field text-ink" />
-          </label>
+          {!topic && (
+            <label className="flex flex-col gap-1 text-[14px] text-muted">
+              {t.community.hole.title}
+              <input value={draft.title} maxLength={60} onChange={(e) => set({ title: e.target.value })} className="field text-ink" />
+            </label>
+          )}
         </>
       ) : (
         <>
@@ -385,13 +399,15 @@ function Composer({
         </>
       )}
 
-      <Field label={hole ? t.community.hole.tagsOptional : t.community.form.tags}>
-        {board?.tags.map((g) => (
-          <Chip key={g} active={draft.tags.includes(g)} onClick={() => toggleTag(g)}>
-            # {(t.tags as Record<string, string>)[g] ?? g}
-          </Chip>
-        ))}
-      </Field>
+      {!topic && (
+        <Field label={hole ? t.community.hole.tagsOptional : t.community.form.tags}>
+          {board?.tags.map((g) => (
+            <Chip key={g} active={draft.tags.includes(g)} onClick={() => toggleTag(g)}>
+              # {(t.tags as Record<string, string>)[g] ?? g}
+            </Chip>
+          ))}
+        </Field>
+      )}
 
       {!edit && (
         <label className="flex items-center gap-3 text-[14px]">

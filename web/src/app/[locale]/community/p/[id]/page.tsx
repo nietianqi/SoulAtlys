@@ -6,37 +6,51 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cover, holeColor } from "@/components/community/PostTile";
 import { NicknameForm } from "@/components/community/NicknameForm";
+import { AuthorCare, CareBadge, FollowUps, SafetyBox } from "@/components/community/PostCare";
 import { HelpResources } from "@/components/HelpResources";
 import { Icon } from "@/components/icons";
 import { Avatar, Notice } from "@/components/ui";
 import { answered } from "@/i18n/answered";
+import { caring } from "@/i18n/caring";
 import { fmt, useI18n } from "@/i18n/provider";
 import { ApiError, api } from "@/lib/api";
 import { formatDate, scratch, useApi, useOnLeave } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { REACTIONS, errorText, reasonText, shownName, type CommentView, type PostView, type ReactionKind } from "@/lib/talk";
 
-const REASONS = ["PRIVACY", "HARASSMENT", "IMPERSONATION", "FORTUNE_SERVICE", "OFF_PLATFORM", "SPAM", "DANGER", "OTHER"] as const;
+// 担心安全另有入口（SafetyBox），不混在普通举报里
+const REASONS = ["PRIVACY", "HARASSMENT", "IMPERSONATION", "FORTUNE_SERVICE", "OFF_PLATFORM", "SPAM", "OTHER"] as const;
+
+type Target = { type: "POST" | "COMMENT"; id: number };
 
 /**
  * 帖子详情（PRD F07），参照笔记详情页：顶部作者栏，文字封面，正文和话题，四种共鸣，回应列表，底部固定的输入栏。
  * 树洞可能匿名显示：此时没有关注和拉黑入口，作者在评论区也用匿名名。
+ * 作者可以改求助状态、写后来怎么样了；别人担心作者的安全时有单独的入口，会提醒值班的人。
  */
 export default function PostPage() {
   const { id } = useParams<{ id: string }>();
   const { t, href, locale } = useI18n();
+  const c = caring[locale];
   const router = useRouter();
   const { user } = useSession();
   const post = useApi<PostView>(`/community/posts/${id}`, locale);
   const p = post.data;
   const [err, setErr] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
-  const [reporting, setReporting] = useState<{ type: "POST" | "COMMENT"; id: number } | null>(null);
+  const [reporting, setReporting] = useState<Target | null>(null);
+  const [safety, setSafety] = useState<Target | null>(null);
   const [composing, setComposing] = useState<{ replyTo: CommentView | null } | null>(null);
   const commentsRef = useRef<HTMLElement>(null);
   // 刚发出的回应命中风险词时，在回应列表上方显示求助资源；离开页面后收起
   const [worried, setWorried] = useState(false);
-  useOnLeave(() => setWorried(false));
+  // 刚发出的回应太短：照常公开，提示可以再写一句
+  const [brief, setBrief] = useState(false);
+  useOnLeave(() => {
+    setWorried(false);
+    setBrief(false);
+    setSafety(null);
+  });
 
   const needLogin = () => {
     scratch.set("returnTo", `/community/p/${id}`);
@@ -77,6 +91,23 @@ export default function PostPage() {
     act(() => (p?.myReaction === k ? api(`/community/posts/${id}/reaction`, { method: "DELETE" }) : api(`/community/posts/${id}/reaction`, { method: "PUT", body: { kind: k } })));
 
   const startReply = (replyTo: CommentView | null) => (user ? setComposing({ replyTo }) : needLogin());
+
+  const removeComment = async (commentId: number) => {
+    if (!window.confirm(t.community.detail.deleteConfirm)) return;
+    await api(`/community/comments/${commentId}`, { method: "DELETE" }).catch(() => undefined);
+    post.reload();
+  };
+
+  const report = (target: Target) => {
+    setSafety(null);
+    setReporting(target);
+  };
+  const worry = (target: Target) => {
+    setMenu(false);
+    setReporting(null);
+    setSafety(target);
+  };
+  const live = p?.status === "PUBLISHED" && !p.expired;
 
   return (
     <main className="flex min-h-dvh flex-col pb-[calc(76px+env(safe-area-inset-bottom))]">
@@ -129,7 +160,8 @@ export default function PostPage() {
                 </>
               ) : (
                 <>
-                  <MenuItem onClick={() => (user ? (setReporting({ type: "POST", id: p.id }), setMenu(false)) : needLogin())}>{t.community.detail.report}</MenuItem>
+                  <MenuItem onClick={() => worry({ type: "POST", id: p.id })}>{c.safety.entry}</MenuItem>
+                  <MenuItem onClick={() => (user ? (report({ type: "POST", id: p.id }), setMenu(false)) : needLogin())}>{t.community.detail.report}</MenuItem>
                   {p.nickname && (
                     <MenuItem danger onClick={block}>
                       {t.community.detail.block}
@@ -148,9 +180,16 @@ export default function PostPage() {
           )}
           {p.mine && p.pendingRevision && p.pendingRevision !== "APPROVED" && <Notice tone="accent">{t.community.detail.revision[p.pendingRevision]}</Notice>}
           {p.expired && <Notice tone="accent">{t.community.hole.expired}</Notice>}
+          {p.support && (
+            <section className="flex flex-col gap-3">
+              <Notice tone="accent">{c.care.support}</Notice>
+              <HelpResources compact />
+            </section>
+          )}
 
           <article className="flex flex-col gap-3">
             <PostCover post={p} />
+            {p.care && !p.mine && <CareBadge care={p.care} />}
             {p.kind !== "HOLE" && (
               <>
                 <h1 className="text-[18px] font-bold leading-7">{p.title}</h1>
@@ -170,25 +209,41 @@ export default function PostPage() {
               {p.publishedAt && formatDate(p.publishedAt, locale)} · {t.directions[p.board]} · {t.langs[p.lang]}
               {p.lang !== locale && ` · ${t.community.original}`}
             </p>
+            <FollowUps items={p.comments.filter((x) => x.followUp)} onRemove={removeComment} onReport={(cid) => report({ type: "COMMENT", id: cid })} />
           </article>
 
+          {p.mine && live && p.kind !== "SHARE" && !p.topic && <AuthorCare post={p} onChanged={post.reload} />}
+
           <ReactionBar post={p} onReact={react} />
+          {!p.mine && (
+            <button type="button" onClick={() => worry({ type: "POST", id: p.id })} className="-my-2 flex min-h-11 items-center gap-1.5 self-start text-[13px] text-muted">
+              <Icon name="lifebuoy" size={16} />
+              {c.safety.entry}
+            </button>
+          )}
 
           {p.mailReply !== null && (p.status === "PUBLISHED" || p.status === "PENDING") && (
             <MailFirstReply checked={p.mailReply} onChange={(on) => settings({ mailReply: on })} />
           )}
 
-          {reporting && <ReportBox target={reporting} onClose={() => setReporting(null)} />}
+          {safety && <SafetyPanel key={`${safety.type}${safety.id}`} target={safety} onLogin={needLogin} onClose={() => setSafety(null)} />}
+          {reporting && <ReportBox target={reporting} onSafety={() => worry(reporting)} onClose={() => setReporting(null)} />}
           {err && <Notice tone="danger">{err}</Notice>}
 
           {worried && <Worried onHide={() => setWorried(false)} />}
+          {brief && !worried && (
+            <div role="status">
+              <Notice tone="accent">{c.care.brief}</Notice>
+            </div>
+          )}
 
           <Comments
             ref={commentsRef}
             post={p}
             onChanged={post.reload}
             onReply={startReply}
-            onReport={(cid) => setReporting({ type: "COMMENT", id: cid })}
+            onRemove={removeComment}
+            onReport={(cid) => report({ type: "COMMENT", id: cid })}
             onError={setErr}
           />
         </div>
@@ -203,6 +258,7 @@ export default function PostPage() {
           onSent={(sent) => {
             setComposing(null);
             if (sent.crisis) setWorried(true);
+            setBrief(sent.brief);
             post.reload();
           }}
           onBookmark={() => act(() => api(`/community/posts/${id}/bookmark`, { method: p.bookmarked ? "DELETE" : "PUT" }))}
@@ -213,12 +269,28 @@ export default function PostPage() {
   );
 }
 
+/** 打开后滚到眼前：入口可能在很下面的一条回应上 */
+function SafetyPanel(props: { target: Target; onLogin: () => void; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  // 用大括号：新版浏览器的 scrollIntoView 会返回 Promise，直接返回会被当成清理函数，页面报错
+  useEffect(() => {
+    box.current?.scrollIntoView({ block: "center" });
+  }, []);
+  return (
+    <div ref={box} className="scroll-mt-16">
+      <SafetyBox {...props} />
+    </div>
+  );
+}
+
 /** 刚发出的回应命中风险词：回应照常发出，把求助资源放到眼前 */
 function Worried({ onHide }: { onHide: () => void }) {
   const { locale } = useI18n();
   const c = answered[locale];
   const box = useRef<HTMLElement>(null);
-  useEffect(() => box.current?.scrollIntoView({ block: "center" }), []);
+  useEffect(() => {
+    box.current?.scrollIntoView({ block: "center" });
+  }, []);
   return (
     <section ref={box} role="status" className="flex flex-col gap-3">
       <Notice tone="accent">{c.worried}</Notice>
@@ -253,16 +325,16 @@ function MenuItem({ onClick, danger, children }: { onClick: () => void; danger?:
   );
 }
 
-/** 文字封面：求助和分享用板块底色写标题；树洞用心情底色写正文，深夜发的用夜色 */
+/** 文字封面：求助和分享用板块底色写标题；树洞用心情底色写正文，深夜发的用夜色；每日话题先写问题 */
 function PostCover({ post: p }: { post: PostView }) {
-  const { t } = useI18n();
+  const { t, href, locale } = useI18n();
   if (p.kind === "HOLE") {
-    const c = holeColor(p.mood, p.lateNight);
+    const c = holeColor(p.mood, p.lateNight, p.topic !== null);
     return (
       <div style={{ background: c.bg, color: c.fg }} className="flex min-h-44 flex-col gap-3 rounded-[20px] px-5 py-4">
         <div className="flex flex-wrap gap-1.5 text-[12px]">
           <span className="rounded-full bg-white/40 px-2.5 py-0.5">
-            {t.community.kinds.HOLE}
+            {p.topic ? caring[locale].topic.title : t.community.kinds.HOLE}
             {p.mood && ` · ${t.community.moods[p.mood]}`}
           </span>
           {p.lateNight && (
@@ -272,6 +344,12 @@ function PostCover({ post: p }: { post: PostView }) {
             </span>
           )}
         </div>
+        {p.topic && (
+          <Link href={href(`/community/topic?topic=${p.topic}`)} className="flex min-h-11 items-center gap-1 text-[14px] leading-6 opacity-85">
+            <span>{caring[locale].topic.questions[p.topic]}</span>
+            <Icon name="chevronRight" size={15} className="shrink-0" />
+          </Link>
+        )}
         <p className="serif whitespace-pre-wrap text-[17px] leading-8">{p.body}</p>
       </div>
     );
@@ -326,6 +404,7 @@ function Comments({
   post,
   onChanged,
   onReply,
+  onRemove,
   onReport,
   onError,
 }: {
@@ -333,17 +412,15 @@ function Comments({
   post: PostView;
   onChanged: () => void;
   onReply: (c: CommentView) => void;
+  onRemove: (id: number) => void;
   onReport: (id: number) => void;
   onError: (msg: string) => void;
 }) {
   const { t, href, locale } = useI18n();
   const { user } = useSession();
 
-  const remove = async (id: number) => {
-    if (!window.confirm(t.community.detail.deleteConfirm)) return;
-    await api(`/community/comments/${id}`, { method: "DELETE" }).catch(() => undefined);
-    onChanged();
-  };
+  const comments = post.comments.filter((c) => !c.followUp);
+  const helped = comments.filter((c) => c.helpful).length;
 
   const helpful = async (c: CommentView) => {
     try {
@@ -356,9 +433,12 @@ function Comments({
 
   return (
     <section ref={ref} className="flex scroll-mt-16 flex-col gap-1 border-t border-line pt-3">
-      <h2 className="text-[14px] text-muted">{fmt(t.community.replies, { n: post.comments.filter((c) => c.status === "VISIBLE").length })}</h2>
+      <h2 className="text-[14px] text-muted">
+        {fmt(t.community.replies, { n: comments.filter((c) => c.status === "VISIBLE").length })}
+        {helped > 0 && ` · ${fmt(caring[locale].care.helpful, { n: helped })}`}
+      </h2>
       <ul className="flex flex-col">
-        {post.comments.map((c) => (
+        {comments.map((c) => (
           <li key={c.id} className={`flex gap-2.5 py-3 ${c.role === "COUNSELOR" ? "glass my-1 rounded-[18px] px-3" : ""}`}>
             <Avatar name={c.avatar} size={30} />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -398,7 +478,7 @@ function Comments({
                   </button>
                 )}
                 {c.mine ? (
-                  <button type="button" onClick={() => remove(c.id)} className="min-h-8">
+                  <button type="button" onClick={() => onRemove(c.id)} className="min-h-8">
                     {t.common.delete}
                   </button>
                 ) : (
@@ -458,7 +538,7 @@ function BottomBar({
   // 回应别人的求助或树洞时，按作者想要的给几句开头；回复某条评论、作者自己补充时不给
   const want = post.mine || replyTo ? null : (post.want ?? (post.kind === "HOLE" ? "LISTEN" : null));
   const unfinished = opener !== null && text.trim() === opener.trim();
-  const shownCount = post.comments.filter((c) => c.status === "VISIBLE").length;
+  const shownCount = post.comments.filter((x) => x.status === "VISIBLE" && !x.followUp).length;
 
   const send = async () => {
     setBusy(true);
@@ -538,7 +618,7 @@ function BottomBar({
             </button>
           ) : (
             <span className="flex min-h-10 flex-1 items-center px-2 text-[13px] text-soft">
-              {post.kind === "HOLE" && post.status === "PUBLISHED" && !post.expired ? t.community.hole.reactionsOnly : ""}
+              {post.status !== "PUBLISHED" || post.expired ? "" : post.care === "PAUSED" ? caring[locale].care.paused : post.kind === "HOLE" ? t.community.hole.reactionsOnly : ""}
             </span>
           )}
           <button
@@ -560,8 +640,8 @@ function BottomBar({
   );
 }
 
-function ReportBox({ target, onClose }: { target: { type: "POST" | "COMMENT"; id: number }; onClose: () => void }) {
-  const { t } = useI18n();
+function ReportBox({ target, onSafety, onClose }: { target: Target; onSafety: () => void; onClose: () => void }) {
+  const { t, locale } = useI18n();
   const [reason, setReason] = useState<(typeof REASONS)[number] | null>(null);
   const [note, setNote] = useState("");
   const [done, setDone] = useState<string | null>(null);
@@ -588,6 +668,11 @@ function ReportBox({ target, onClose }: { target: { type: "POST" | "COMMENT"; id
         <p className="text-[14px] leading-6 text-accent">{done}</p>
       ) : (
         <>
+          <button type="button" onClick={onSafety} className="flex min-h-11 items-center gap-2 rounded-[12px] bg-[var(--chip-on)] px-3 text-left text-[13px] font-semibold">
+            <Icon name="lifebuoy" size={16} className="shrink-0 text-danger" />
+            <span className="flex-1">{caring[locale].safety.fromReport}</span>
+            <Icon name="chevronRight" size={15} className="shrink-0 text-soft" />
+          </button>
           <div className="grid grid-cols-2 gap-2">
             {REASONS.map((r) => (
               <label key={r} className={`flex min-h-10 items-center gap-2 rounded-[12px] px-3 text-[13px] ${reason === r ? "bg-[var(--chip-on)] ring-1 ring-[var(--glass-border)]" : ""}`}>
