@@ -38,19 +38,6 @@ export function lifePathSteps(year: number, month: number, day: number): { digit
   return steps;
 }
 
-type SignRange = { code: string; from: string; to: string };
-
-/** 按固定日期表找星座。from、to 为 MM-DD；摩羯座跨年 */
-export function signFor(month: number, day: number, signs: SignRange[]): string | null {
-  const key = `${pad(month)}-${pad(day)}`;
-  for (const s of signs) {
-    const wraps = s.from > s.to;
-    const inside = wraps ? key >= s.from || key <= s.to : key >= s.from && key <= s.to;
-    if (inside) return s.code;
-  }
-  return null;
-}
-
 /** 文字里是否有危机词。和服务端一致：不区分大小写，包含即命中 */
 export function hitsCrisis(text: string, terms: string[]): boolean {
   const t = text.toLowerCase();

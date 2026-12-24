@@ -22,6 +22,7 @@ import { dayLabel } from "@/lib/matter";
 import { useSession } from "@/lib/session";
 import { askedBefore, nextStart, SPREAD_QUESTION, spreadPath, type PastSpread, type SpreadView } from "@/lib/spread";
 import { features } from "@/lib/stage";
+import { spreadGuide } from "@/lib/tarotCards";
 import { errorText } from "@/lib/talk";
 import { offerPath, type Offer } from "@/lib/unlock";
 
@@ -78,7 +79,7 @@ function Spread({ code }: { code: string }) {
     } catch (e) {
       if (e instanceof ApiError && e.code === "HELP") return help(true);
       fail(errorText(t, e));
-      if (e instanceof ApiError && e.code === "UNLOCK_REQUIRED") {
+      if (e instanceof ApiError && ["UNLOCK_REQUIRED", "SPREAD_USED"].includes(e.code)) {
         result.reload();
         offer.reload();
       }
@@ -117,7 +118,10 @@ function Spread({ code }: { code: string }) {
       <TopBar title={view?.title ?? c.title} backHref={href("/tarot/spread")} />
       <div ref={top} className="flex scroll-mt-20 flex-col gap-4 px-4">
         {result.loading ? <p className="text-center text-muted">{t.common.loading}</p> : !view ? <button type="button" className="btn-ghost glass" onClick={result.reload}>{t.common.retry}</button> : <>
-          <p className="px-1 text-center text-sm leading-6 text-muted">{view.lead}</p>
+          <p className="px-1 text-center text-sm leading-6 text-muted">
+            {view.lead}{" "}
+            <Link href={href(spreadGuide(code))} className="inline-block py-1 text-tab underline">{c.howTo}</Link>
+          </p>
           {view.sample && view.eligible && <section className="glass flex flex-col gap-4 rounded-[26px] p-5">
             {unlocked && <p role="status" className="text-sm text-accent">{c.unlocked}</p>}
             <label className="flex flex-col gap-2">
@@ -144,6 +148,7 @@ function Spread({ code }: { code: string }) {
             {error && <p role="alert" className="text-sm text-danger">{error}</p>}
             <button type="button" className="btn-primary" disabled={busy} onClick={draw}>{c.draw}</button>
           </section>}
+          {view.next && <p role="status" className="glass rounded-[22px] px-5 py-4 text-center text-[15px] leading-7">{fmt(c.removed, { date: label(view.next) })}</p>}
           <h2 className="serif text-center text-lg text-accent">{view.sample ? c.sample : span}</h2>
           {view.question && <p className="px-2 text-center text-[15px] leading-7">{fmt(c.yours, { q: view.question })}</p>}
           <SpreadBoard key={`${view.id ?? "sample"}:${round}`} view={view} dealt={round > 0} shown={view.id !== null && round === 0} busy={busy}>
@@ -153,7 +158,7 @@ function Spread({ code }: { code: string }) {
               <ResultExits recommendation={null} note={c.kept} journal={{ kind: "SPREAD", label: `${view.title} · ${span}`, prompt: spreadPrompt(view, c.reversed) }} />
             </>}
           </SpreadBoard>
-          {view.sample && !view.eligible && offer.data?.state === "LOCKED" && <Unlock offer={offer.data} back={spreadPath(code)}
+          {view.sample && !view.eligible && !view.next && offer.data?.state === "LOCKED" && <Unlock offer={offer.data} back={spreadPath(code)}
             reload={() => { offer.reload(); result.reload(); }}
             update={(o) => {
               offer.setData(o);

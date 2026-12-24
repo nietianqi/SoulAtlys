@@ -29,12 +29,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.IntStream;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 塔罗牌阵。一个牌阵在一个周期里只有一副牌，付费、看广告或开会员都不能重抽，免得反复抽到满意为止。
  * 抽一次任何一个牌阵用掉一次解锁，会员不用。抽过的一直能看，会员到期也不收回。
+ * 有没有抽过记在 spread_use 里，和可以删除的抽牌记录分开：删了记录，这个周期也不能再抽。
  */
 @Service
 public class SpreadService {
@@ -44,8 +46,8 @@ public class SpreadService {
     private static final int LIST_LIMIT = 200;
     static final List<Integer> SPANS = List.of(7, 30, 90, 365);
 
-    /** 牌阵列表里的一项。id 是这个周期里已经抽过的那一副 */
-    public record Brief(String code, String group, String period, int size, String title, String lead, Long id) {}
+    /** 牌阵列表里的一项。id 是这个周期里已经抽过的那一副；used 表示抽过了但记录已经删掉 */
+    public record Brief(String code, String group, String period, int size, String title, String lead, Long id, boolean used) {}
 
     /**
      * 一个位置和放在上面的牌。text 是这张牌在这个位置上说的话；kind 说明它取自哪一段（见 Spread）。
@@ -53,8 +55,11 @@ public class SpreadService {
      */
     public record Place(String name, String ask, Card card, boolean reversed, String kind, String text, String turn) {}
 
-    /** sample 是固定示例；eligible 表示现在就能抽自己的（会员，或者有付费、看广告换来的一次） */
-    public record View(Long id, String code, String title, String lead, String period, String start, String end, boolean sample, boolean eligible,
+    /**
+     * sample 是固定示例；eligible 表示现在就能抽自己的（会员，或者有付费、看广告换来的一次）。
+     * next 只在“抽过了但记录已经删掉”时有，是可以再抽的那一天
+     */
+    public record View(Long id, String code, String title, String lead, String period, String start, String end, boolean sample, boolean eligible, String next,
                        String deck, boolean reversals, String question, String createdAt, List<Place> places, List<String> combo, String close) {}
 
     public record Tag(int number, String name, boolean reversed) {}
@@ -115,7 +120,8 @@ public class SpreadService {
         if (viewer.loggedIn()) for (var s : Spread.values()) current(viewer.userId(), s).ifPresent(r -> mine.put(s, r.id()));
         return Arrays.stream(Spread.values()).map(s -> {
             var text = content.spread(s.name(), lang);
-            return new Brief(s.name(), s.group.name(), s.period.name(), s.size(), text.title(), text.lead(), mine.get(s));
+            boolean used = viewer.loggedIn() && !mine.containsKey(s) && used(viewer.userId(), s).isPresent();
+            return new Brief(s.name(), s.group.name(), s.period.name(), s.size(), text.title(), text.lead(), mine.get(s), used);
         }).toList();
     }
 
@@ -123,10 +129,19 @@ public class SpreadService {
     public View view(Viewer viewer, String code, Lang lang) {
         requireOpen();
         var s = spread(code);
-        if (!viewer.loggedIn()) return sample(s, false, lang);
+        if (!viewer.loggedIn()) return sample(s, false, null, lang);
         long u = viewer.userId();
-        return current(u, s).map(r -> build(s, r, lang))
-                .orElseGet(() -> sample(s, membership.access(u) != null || unlocks.credits(u, Item.SPREAD) > 0, lang));
+        var drawn = current(u, s);
+        if (drawn.isPresent()) return build(s, drawn.get(), lang);
+        var used = used(u, s);
+        if (used.isPresent()) return sample(s, false, used.get().plusDays(1), lang);
+        return sample(s, membership.access(u) != null || unlocks.credits(u, Item.SPREAD) > 0, null, lang);
+    }
+
+    /** 这个周期已经抽过的话，周期的最后一天 */
+    private java.util.Optional<LocalDate> used(long u, Spread s) {
+        return db.sql("select until_date from spread_use where user_id = :u and spread = :s and until_date >= :d")
+                .param("u", u).param("s", s.name()).param("d", times.today()).query(LocalDate.class).optional();
     }
 
     private java.util.Optional<Row> current(long u, Spread s) {
@@ -145,6 +160,8 @@ public class SpreadService {
         var drawn = current(u, s);
         // 这个周期已经抽过就原样返回，不再扣一次
         if (drawn.isPresent()) return build(s, drawn.get(), lang);
+        // 抽过又删掉了记录：不能重抽，也不扣次数
+        if (used(u, s).isPresent()) throw ApiException.conflict("SPREAD_USED", "这个周期已经抽过这个牌阵了");
         boolean majors = "MAJOR".equals(deck);
         if (!majors && !"FULL".equals(deck)) throw ApiException.badRequest("DECK_INVALID", "请选择全部的牌或只用大牌");
         String asked = question == null || question.isBlank() ? null : question.strip();
@@ -159,6 +176,9 @@ public class SpreadService {
                         values (:u, :s, :d, :deck, :r, :c, :q, :now)""")
                 .param("u", u).param("s", s.name()).param("d", start).param("deck", majors ? "MAJOR" : "FULL").param("r", reversals)
                 .param("c", String.join(",", picks.stream().map(Pick::toString).toList())).param("q", asked).param("now", times.nowUtc()).update();
+        db.sql("delete from spread_use where user_id = :u and spread = :s").param("u", u).param("s", s.name()).update();
+        db.sql("insert into spread_use (user_id, spread, until_date) values (:u, :s, :d)")
+                .param("u", u).param("s", s.name()).param("d", s.period.end(start)).update();
         return build(s, current(u, s).orElseThrow(), lang);
     }
 
@@ -193,9 +213,17 @@ public class SpreadService {
         return build(spread(r.spread()), r, lang);
     }
 
+    /** 只删记录。这个周期抽过，另外记在 spread_use */
     @Transactional
     public void delete(Viewer viewer, long id) {
         db.sql("delete from spread_draw where id = :id and user_id = :u").param("id", id).param("u", viewer.requireUser()).update();
+    }
+
+    /** 周期过了，抽过的标记就没有用了 */
+    @Scheduled(fixedDelay = 3_600_000, initialDelay = 80_000)
+    @Transactional
+    public void purgeUses() {
+        db.sql("delete from spread_use where until_date < :d").param("d", times.today()).update();
     }
 
     /** 收进牌历的每日一牌、问过的事和牌阵放在一起数。没有收进牌历的每日一牌不算 */
@@ -249,17 +277,17 @@ public class SpreadService {
 
     // ---------- 组成一页 ----------
 
-    private View sample(Spread s, boolean eligible, Lang lang) {
+    private View sample(Spread s, boolean eligible, LocalDate next, Lang lang) {
         // “现状·感受·下一步”的示例一直用这三张，换掉的话以前的截图和说明就对不上了
         var picks = s == Spread.NOW ? parse("17,6,14") : deal("sample|" + s, s.size(), false, false);
-        return build(s, null, s.period.start(times.today()), "FULL", false, picks, null, null, eligible, lang);
+        return build(s, null, s.period.start(times.today()), "FULL", false, picks, null, null, eligible, next, lang);
     }
 
     private View build(Spread s, Row r, Lang lang) {
-        return build(s, r.id(), r.startDate(), r.deck(), r.reversals(), parse(r.cards()), r.question(), Times.iso(r.createdAt()), true, lang);
+        return build(s, r.id(), r.startDate(), r.deck(), r.reversals(), parse(r.cards()), r.question(), Times.iso(r.createdAt()), true, null, lang);
     }
 
-    private View build(Spread s, Long id, LocalDate start, String deck, boolean reversals, List<Pick> picks, String question, String at, boolean eligible, Lang lang) {
+    private View build(Spread s, Long id, LocalDate start, String deck, boolean reversals, List<Pick> picks, String question, String at, boolean eligible, LocalDate next, Lang lang) {
         var text = content.spread(s.name(), lang);
         var cards = content.tarot(lang);
         var places = new ArrayList<Place>();
@@ -272,7 +300,7 @@ public class SpreadService {
             places.add(new Place(name(s, start, i, position.name(), lang), position.ask(), Card.of(card), p.reversed(), kind.name(),
                     p.reversed() ? card.watch() : upright, !p.reversed() ? null : kind == Spread.Text.WATCH ? card.act() : upright));
         }
-        return new View(id, s.name(), text.title(), text.lead(), s.period.name(), start.toString(), s.period.end(start).toString(), id == null, eligible,
+        return new View(id, s.name(), text.title(), text.lead(), s.period.name(), start.toString(), s.period.end(start).toString(), id == null, eligible, next == null ? null : next.toString(),
                 deck, reversals, question, at, places, combo(s, picks, places, "MAJOR".equals(deck), lang), text.close());
     }
 

@@ -8,8 +8,8 @@ export const SPREAD_GROUPS: SpreadGroup[] = ["DAILY", "LOVE", "LIFE", "SELF"];
 export const SPREAD_QUESTION = "spreadQuestion";
 export const SPANS = [7, 30, 90, 365] as const;
 
-/** id 是这个周期里已经抽过的那一副 */
-export type SpreadBrief = { code: string; group: SpreadGroup; period: SpreadPeriod; size: number; title: string; lead: string; id: number | null };
+/** id 是这个周期里已经抽过的那一副；used 表示抽过了但记录已经删掉 */
+export type SpreadBrief = { code: string; group: SpreadGroup; period: SpreadPeriod; size: number; title: string; lead: string; id: number | null; used?: boolean };
 
 /** kind 说明 text 取自牌的哪一段；逆位时 text 是要留意的地方，turn 是可以转回来的方向 */
 export type SpreadPlace = {
@@ -17,8 +17,9 @@ export type SpreadPlace = {
   kind: "LOVE" | "PEOPLE" | "WORK" | "SELF" | "MEANING" | "WATCH" | "ACT"; text: string; turn: string | null;
 };
 
+/** next 只在“抽过了但记录已经删掉”时有，是可以再抽的那一天 */
 export type SpreadView = {
-  id: number | null; code: string; title: string; lead: string; period: SpreadPeriod; start: string; end: string; sample: boolean; eligible: boolean;
+  id: number | null; code: string; title: string; lead: string; period: SpreadPeriod; start: string; end: string; sample: boolean; eligible: boolean; next?: string | null;
   deck: "FULL" | "MAJOR"; reversals: boolean; question: string | null; createdAt: string | null; places: SpreadPlace[]; combo: string[]; close: string;
 };
 

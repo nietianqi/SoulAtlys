@@ -45,7 +45,7 @@ export default function SpreadsPage() {
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <b className="text-[16px]">{s.title}</b>
                   <span className="text-[13px] leading-5 text-muted">{s.lead}</span>
-                  <span className={`text-[12px] ${s.id ? "text-tab" : "text-soft"}`}>{fmt(c.count, { n: s.size })} · {s.id ? c.drawn : c.period[s.period]}</span>
+                  <span className={`text-[12px] ${s.id ? "text-tab" : "text-soft"}`}>{fmt(c.count, { n: s.size })} · {s.id ? c.drawn : s.used ? c.used : c.period[s.period]}</span>
                 </span>
                 <Icon name="chevronRight" size={18} className="shrink-0" />
               </Link>

@@ -23,7 +23,7 @@ export const topics: LoveTopics = {
   },
   crush: {
     name: "Secret crush",
-    title: "You like someone quietly. Do you make a move?",
+    title: "You like someone from a distance. Should you make a move?",
     lead: "Liking them is yours, and answering is theirs. Look carefully first, then decide how close to go.",
     items: [
       ["Should I tell them?", "Why do you want to say it: to be together, or to feel lighter? Both are fine, but you will be hoping for different things.", "Before any confession, suggest something small: “I'm going to that exhibition on Saturday. Want to come?”"],
@@ -61,7 +61,7 @@ export const topics: LoveTopics = {
   },
   dating: {
     name: "New couple",
-    title: "You are together. Now find your way of being together",
+    title: "Now that you're together, find your own way",
     lead: "Even the warm days can go a little slowly. Keep what feels good.",
     items: [
       ["If we don't talk every day, is it love?", "You may not need more messages but more peace of mind. What kind of contact calms you most?", "“When you're busy, just send ‘talk later’. That's enough for me.”"],
@@ -99,7 +99,7 @@ export const topics: LoveTopics = {
   },
   breakup: {
     name: "After a breakup",
-    title: "It is over. Why can't I let go?",
+    title: "It's over. Why can't I let go?",
     lead: "Holding on isn't weakness. That time meant something.",
     items: [
       ["Why do I keep thinking of them?", "You may miss the person, or who you were and the habits you had. When does it come up most?", "Put something small and new in that hour, such as a walk or a call to a friend."],
@@ -137,7 +137,7 @@ export const topics: LoveTopics = {
   },
   marriage: {
     name: "Married life",
-    title: "Living together for years, how do you say what has changed?",
+    title: "After years together, how do you talk about what has changed?",
     lead: "Life changes, and so does what you need. Saying it again is not complaining.",
     items: [
       ["We talk less since we got married", "When did you last talk about something other than chores or children? Often it isn't words that are missing, but time.", "Twenty minutes a week without household topics. One small thing each from your week."],

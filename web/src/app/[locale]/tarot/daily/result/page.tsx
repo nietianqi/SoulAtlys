@@ -25,6 +25,7 @@ import { fitFontSize, isSameName } from "@/lib/divination";
 import { useFresh } from "@/lib/fresh";
 import { parse, scratch, useBrowserValue } from "@/lib/hooks";
 import { features } from "@/lib/stage";
+import { cardPath } from "@/lib/tarotCards";
 import type { ShareDraft } from "@/lib/talk";
 import type { DailyCard } from "@/lib/types";
 
@@ -152,6 +153,10 @@ export default function DailyResultPage() {
               // 选过角度时上面已经有对应的行动，不再给第二个
               [t.divination.card.act, prompt ? null : data.card.act],
             ]} />
+            <Link href={href(cardPath(data.card.code))} className="mt-2 flex min-h-11 items-center gap-1 text-[14px] font-medium text-tab">
+              {t.result.cardPage}
+              <Icon name="chevronRight" size={16} />
+            </Link>
           </section>
           <DailyBridge card={data.card.code} />
           <SaveCard key={data.date + data.card.code} draw={data} />

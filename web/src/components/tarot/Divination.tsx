@@ -109,6 +109,7 @@ export function Divination({games}: {games:Game[]}) {
       <div className={styles.chart}>
         <Link href={href("/chart")}><Icon name="orbit" size={56}/><b>{d.chart}</b><small>{d.pilot}</small></Link>
         {tile(features.divinationBatch2?"/zodiac":"/outlook")}{tile("/astro-dice")}
+        {tile("/sky")}{tile("/sky/retrograde")}
       </div>
     </section>
     <section>

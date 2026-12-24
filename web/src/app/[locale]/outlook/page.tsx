@@ -2,7 +2,9 @@
 import { useDayApi } from "@/lib/dayApi";
 
 import { useQuery } from "@/lib/talk";
+import Link from "next/link";
 import { useState } from "react";
+import { Icon } from "@/components/icons";
 import { discovery } from "@/i18n/discovery";
 import { useI18n } from "@/i18n/provider";
 import { TopBar } from "@/components/shell/TopBar";
@@ -52,6 +54,11 @@ export default function Page() {
             <div key={label} className="mt-4"><h3 className="text-sm text-accent">{label}</h3><p className="leading-7">{line}</p></div>)}
           <p className="mt-4 text-xs text-muted">{d.editorial}</p>
         </section>
+        {!period && <Link href={href(`/zodiac/${code?.toLowerCase()}`)} className="glass flex min-h-14 items-center gap-3 rounded-[22px] px-4 py-3">
+          <Icon name="orbit" size={22} className="shrink-0 text-accent"/>
+          <span className="flex-1 text-[15px] font-semibold">{t.zodiac.live.replace("{sign}",o.sign)}</span>
+          <Icon name="chevronRight" size={18} className="shrink-0"/>
+        </Link>}
         <ResultExits recommendation={null} journal={{kind:"OUTLOOK", label:o.sign+" · "+o.start+" — "+o.end, prompt:o.step}} />
       </>}
       <p className="text-center text-xs text-muted">{t.common.entertainment}</p>

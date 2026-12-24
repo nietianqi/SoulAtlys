@@ -13,6 +13,9 @@ type Copy = {
   count: string;
   period: Record<SpreadPeriod, string>;
   drawn: string;
+  /** 抽过了，但记录已经删掉 */
+  used: string;
+  removed: string;
   credits: string;
   member: string;
   /** 抽之前 */
@@ -43,6 +46,7 @@ type Copy = {
   stuck: string;
   turn: string;
   together: string;
+  howTo: string;
   question: string;
   yours: string;
   next: string;
@@ -75,6 +79,8 @@ const zh: Copy = {
   count: "{n} 张",
   period: { DAY: "每天一副", WEEK: "每周一副", YEAR: "十二个月一副" },
   drawn: "抽过了，回去看",
+  used: "这个周期抽过了",
+  removed: "这个牌阵你已经抽过，记录也删掉了。{date}起可以再抽。",
   credits: "你还能抽 {n} 次，选一个牌阵就可以。",
   member: "会员期间，每个牌阵都能抽。",
   sample: "固定示例，不是你的牌",
@@ -102,6 +108,7 @@ const zh: Copy = {
   stuck: "卡住或用过头时",
   turn: "可以转回来的方向",
   together: "连起来看",
+  howTo: "怎么读这个牌阵",
   question: "留给自己的问题",
   yours: "你问的是：{q}",
   next: "{date}起可以抽下一副。",
@@ -119,7 +126,7 @@ const zh: Copy = {
   past: "抽过的牌阵",
   pastEmpty: "抽过的牌阵会留在这里。",
   remove: "删除这一次",
-  removeAsk: "删除后不能恢复。确定删除吗？",
+  removeAsk: "删除后不能恢复。如果还在这一副的周期里，删了也不能重抽。确定删除吗？",
   signin: "登录后查看",
 };
 
@@ -133,6 +140,8 @@ const ja: Copy = {
   count: "{n}枚",
   period: { DAY: "1日1回", WEEK: "週に1回", YEAR: "12か月に1回" },
   drawn: "引きました。見返す",
+  used: "この期間は引き終わりました",
+  removed: "このスプレッドはもう引いていて、記録は削除されています。次は{date}から引けます。",
   credits: "あと{n}回引けます。並べ方を1つ選んでください。",
   member: "会員の間は、どの並べ方も引けます。",
   sample: "固定の見本です。あなたのカードではありません",
@@ -160,6 +169,7 @@ const ja: Copy = {
   stuck: "つかえているとき・使いすぎのとき",
   turn: "戻していける方向",
   together: "まとめて見ると",
+  howTo: "このスプレッドの読み方",
   question: "自分への問い",
   yours: "聞いたこと：{q}",
   next: "次は{date}から引けます。",
@@ -177,7 +187,7 @@ const ja: Copy = {
   past: "引いたスプレッド",
   pastEmpty: "引いたスプレッドはここに残ります。",
   remove: "この回を削除",
-  removeAsk: "削除すると元に戻せません。削除しますか？",
+  removeAsk: "削除すると元に戻せません。この期間のうちは、削除しても引き直せません。削除しますか？",
   signin: "ログインして見る",
 };
 
@@ -191,6 +201,8 @@ const en: Copy = {
   count: "{n} cards",
   period: { DAY: "One set a day", WEEK: "One set a week", YEAR: "One set for twelve months" },
   drawn: "Drawn. Look again",
+  used: "Already drawn this period",
+  removed: "You've already drawn this spread, and the record was deleted. You can draw again from {date}.",
   credits: "Draws left: {n}. Choose any spread.",
   member: "As a member you can draw every spread.",
   sample: "A fixed sample, not your cards",
@@ -218,6 +230,7 @@ const en: Copy = {
   stuck: "When it is stuck or overused",
   turn: "A way to turn it around",
   together: "Read together",
+  howTo: "How to read this spread",
   question: "A question for yourself",
   yours: "You asked: {q}",
   next: "Next draw from {date}.",
@@ -235,7 +248,7 @@ const en: Copy = {
   past: "Your spreads",
   pastEmpty: "Spreads you draw will stay here.",
   remove: "Delete this draw",
-  removeAsk: "This can't be undone. Delete it?",
+  removeAsk: "This can't be undone, and deleting it doesn't let you draw again before the period ends. Delete it?",
   signin: "Sign in to see",
 };
 
@@ -249,6 +262,8 @@ const ko: Copy = {
   count: "{n}장",
   period: { DAY: "하루 한 번", WEEK: "한 주에 한 번", YEAR: "열두 달에 한 번" },
   drawn: "뽑았어요. 다시 보기",
+  used: "이번 기간에는 이미 뽑았어요",
+  removed: "이 스프레드는 이미 뽑았고 기록은 지워졌어요. {date}부터 다시 뽑을 수 있어요.",
   credits: "{n}번 더 뽑을 수 있어요. 배열을 하나 고르세요.",
   member: "멤버십 동안에는 모든 배열을 뽑을 수 있어요.",
   sample: "고정된 예시예요. 내 카드가 아니에요",
@@ -276,6 +291,7 @@ const ko: Copy = {
   stuck: "막혔거나 지나칠 때",
   turn: "되돌려 볼 방향",
   together: "이어서 보면",
+  howTo: "이 배열 읽는 법",
   question: "나에게 남기는 질문",
   yours: "내가 물은 것: {q}",
   next: "다음은 {date}부터 뽑을 수 있어요.",
@@ -293,7 +309,7 @@ const ko: Copy = {
   past: "뽑은 스프레드",
   pastEmpty: "뽑은 스프레드가 여기에 남아요.",
   remove: "이번 기록 지우기",
-  removeAsk: "지우면 되돌릴 수 없어요. 지울까요?",
+  removeAsk: "지우면 되돌릴 수 없어요. 기간이 끝나기 전에는 지워도 다시 뽑을 수 없어요. 지울까요?",
   signin: "로그인하고 보기",
 };
 
