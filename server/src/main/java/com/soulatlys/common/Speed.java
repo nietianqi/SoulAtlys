@@ -65,7 +65,12 @@ public class Speed implements HandlerInterceptor {
     }
 
     void add(String route, long ms) {
-        routes.computeIfAbsent(route, r -> new Recent()).add(ms);
+        // 第一次写入也要先记录样本再发布，避免同时读取时对空数组计算分位数。
+        routes.compute(route, (key, recent) -> {
+            if (recent == null) recent = new Recent();
+            recent.add(ms);
+            return recent;
+        });
         if (ms >= SLOW_MS) log.warn("慢请求 {}，{} 毫秒", route, ms);
     }
 

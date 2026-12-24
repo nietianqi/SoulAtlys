@@ -11,6 +11,7 @@ import com.soulatlys.auth.AppUser;
 import com.soulatlys.auth.AppUserRepository;
 import com.soulatlys.auth.Viewer;
 import com.soulatlys.common.Features;
+import com.soulatlys.common.Speed;
 import com.soulatlys.common.Times;
 import com.soulatlys.community.CommunityAlertService;
 import com.soulatlys.community.CommunityService;
@@ -62,6 +63,7 @@ class CommunityFlowTest {
     @Autowired ModerationService moderation;
     @Autowired WaitingService waitingPosts;
     @Autowired OpsController ops;
+    @Autowired Speed speed;
     @Autowired QuizService quizzes;
     @Autowired TarotService tarot;
     @Autowired ProviderService providers;
@@ -106,9 +108,16 @@ class CommunityFlowTest {
     @Test
     void onlyStaffSeeHowLongEndpointsTakeAndNoPostNumbersAreKept() throws Exception {
         long id = community.create(member(), help("这几天总是睡不好，想找人说说话"), Lang.ZH_HANS).id();
+        // 运营页只展示最慢的 30 项，帖子详情可能不在其中。用完整统计核对这次请求。
+        String template = "GET /api/community/posts/{id}";
+        long before = speed.slowest(Integer.MAX_VALUE).stream().filter(r -> r.route().equals(template))
+                .mapToLong(Speed.Route::count).sum();
         mvc.perform(get("/api/community/posts/" + id)).andExpect(status().isOk());
-        assertThat(ops.speed(moderator())).extracting(com.soulatlys.common.Speed.Route::route)
-                .contains("GET /api/community/posts/{id}").noneMatch(r -> r.contains(String.valueOf(id)));
+        var routes = speed.slowest(Integer.MAX_VALUE);
+        assertThat(routes).filteredOn(r -> r.route().equals(template)).singleElement()
+                .satisfies(r -> assertThat(r.count()).isEqualTo(before + 1));
+        assertThat(routes).extracting(Speed.Route::route).doesNotContain("GET /api/community/posts/" + id);
+        assertThat(ops.speed(moderator())).isNotEmpty().hasSizeLessThanOrEqualTo(30);
         assertThat(err(() -> ops.speed(member()))).isEqualTo("FORBIDDEN");
         mvc.perform(get("/api/ops/speed")).andExpect(status().isUnauthorized());
     }
