@@ -64,7 +64,22 @@ class ApiFlowTest {
 
         mvc.perform(get("/api/auth/me").header("Authorization", bearer))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.user.displayName").value("flow"));
+                .andExpect(jsonPath("$.user.displayName").value("flow"))
+                .andExpect(jsonPath("$.user.locale").value("ja"));
+
+        // 自己切换语言后账号跟着改；不支持的语言、没有登录的都不改
+        mvc.perform(put("/api/me/locale").header("Authorization", bearer)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"locale\":\"ko\"}"))
+                .andExpect(status().isNoContent());
+        for (String bad : new String[] {"{\"locale\":\"fr\"}", "{}"}) {
+            mvc.perform(put("/api/me/locale").header("Authorization", bearer).contentType(MediaType.APPLICATION_JSON).content(bad))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("LOCALE_INVALID"));
+        }
+        mvc.perform(put("/api/me/locale").contentType(MediaType.APPLICATION_JSON).content("{\"locale\":\"en\"}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/auth/me").header("Authorization", bearer))
+                .andExpect(jsonPath("$.user.locale").value("ko"));
 
         mvc.perform(get("/api/tarot/daily").header("Authorization", bearer))
                 .andExpect(status().isNotFound())

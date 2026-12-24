@@ -31,7 +31,7 @@ class OperationsFlowTest {
     }
     private long approved(Viewer v, Viewer staff) {
         var a=apps.submit(v,form(0));
-        var r=new ProviderApplications.Review(a.revision(),true,null,null,null,times.today(),times.today().plusDays(5));
+        var r=new ProviderApplications.Review(a.revision(),true,null,null,null,times.today(),times.today().plusDays(5),false);
         assertThatThrownBy(()->apps.review(v,a.id(),r)).isInstanceOf(ApiException.class);
         apps.review(staff,a.id(),r);
         assertThatThrownBy(()->apps.review(staff,a.id(),r)).isInstanceOf(ApiException.class);
@@ -99,9 +99,9 @@ class OperationsFlowTest {
         var a=apps.submit(v,form(0));
         assertThat(apps.queue(staff)).contains(a);
         assertThatThrownBy(()->apps.queue(account("FINANCE"))).isInstanceOf(ApiException.class);
-        var invalid=new ProviderApplications.Review(1,true,null,null,null,null,null);
+        var invalid=new ProviderApplications.Review(1,true,null,null,null,null,null,false);
         assertThatThrownBy(()->apps.review(staff,a.id(),invalid)).isInstanceOf(ApiException.class);
-        apps.review(staff,a.id(),new ProviderApplications.Review(1,false,"TRAINING",null,null,null,null));
+        apps.review(staff,a.id(),new ProviderApplications.Review(1,false,"TRAINING",null,null,null,null,false));
         assertThat(apps.mine(v).orElseThrow().reason()).isEqualTo("TRAINING");
         assertThatThrownBy(()->apps.submit(v,form(0))).isInstanceOf(ApiException.class);
         assertThat(apps.submit(v,form(1)).revision()).isEqualTo(2);
@@ -143,13 +143,13 @@ class OperationsFlowTest {
         var v=account(""); var staff=account("SUPPORT");
         assertThatThrownBy(()->apps.withdraw(v)).isInstanceOf(ApiException.class);
         var a=apps.submit(v,form(0));
-        apps.review(staff,a.id(),new ProviderApplications.Review(1,false,"PROFILE",null,null,null,null));
+        apps.review(staff,a.id(),new ProviderApplications.Review(1,false,"PROFILE",null,null,null,null,false));
         assertThat(told(v)).containsExactly("PROVIDER_RETURNED");
         apps.withdraw(v);
         assertThat(apps.mine(v)).isEmpty();
         // 撤回后可以重新申请，之前打开的审核页不能再处理旧的那份
         approved(v,staff);
-        assertThatThrownBy(()->apps.review(staff,a.id(),new ProviderApplications.Review(1,false,"PROFILE",null,null,null,null)))
+        assertThatThrownBy(()->apps.review(staff,a.id(),new ProviderApplications.Review(1,false,"PROFILE",null,null,null,null,false)))
                 .isInstanceOf(ApiException.class);
         assertThat(told(v)).containsExactly("PROVIDER_RETURNED","PROVIDER_APPROVED");
         assertThatThrownBy(()->apps.withdraw(v)).isInstanceOf(ApiException.class);
@@ -161,8 +161,9 @@ class OperationsFlowTest {
         var today=times.today();
         var a=apps.submit(v,new ProviderApplications.Form("COUNSELOR","测试",List.of("ja"),List.of("VIDEO"),List.of("LOVE"),
                 "ja","紹介","範囲","公認心理師","発行元",0));
-        apps.review(staff,a.id(),new ProviderApplications.Review(1,true,null,today.minusYears(1),today,null,null));
+        apps.review(staff,a.id(),new ProviderApplications.Review(1,true,null,today.minusYears(1),today,null,null,true));
         long p=store.providerOfUser(v.userId()).orElseThrow().id();
+        assertThat(store.requireProvider(p).certifiedReply()).isTrue();
         var past=today.minusDays(1);
         store.db.sql("update provider set expires_on=:d where id=:p").param("d",past).param("p",p).update();
         assertThat(store.requireProvider(p).sellable(today)).isFalse();
@@ -175,6 +176,12 @@ class OperationsFlowTest {
         var now=store.requireProvider(p);
         assertThat(now.sellable(today)).isTrue();
         assertThat(now.verifiedOn()).isEqualTo(today);
+        // 社区答疑单独开关，资质和接预约都不受影响；本人不能给自己开
+        assertThatThrownBy(()->apps.certify(v,p,new ProviderApplications.Switch(false))).isInstanceOf(ApiException.class);
+        apps.certify(staff,p,new ProviderApplications.Switch(false));
+        assertThat(apps.certified(staff)).filteredOn(c->c.id()==p).singleElement()
+                .satisfies(c->{ assertThat(c.community()).isFalse(); assertThat(c.qualified()).isTrue(); assertThat(c.bookable()).isTrue(); });
+        assertThatThrownBy(()->apps.certify(staff,p,new ProviderApplications.Switch(false))).isInstanceOf(ApiException.class);
         assertThat(store.db.sql("select count(*) from supervision_log where provider_id=:p").param("p",p).query(Long.class).single()).isOne();
     }
 

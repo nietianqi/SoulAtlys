@@ -220,4 +220,47 @@ class SpreadFlowTest {
         assertThat(privacy.clear(v.userId(), "RECORDS")).isEqualTo(2);
         assertThat(spreads.history(v, ZH)).isEmpty();
     }
+
+    /** 删记录、清空记录都不能换来重抽，也不会再用掉一次解锁 */
+    @Test
+    void deletingTheRecordDoesNotAllowAnotherDraw() {
+        on(LocalDate.of(2028, 12, 27)); // 星期三
+        var v = user();
+        for (int i = 0; i < 4; i++) {
+            db.sql("""
+                            insert into unlock_grant (user_id, item, target, via, uses, used, revoked, created_at, expires_at)
+                            values (:u, 'SPREAD', '', 'PAID', 1, 0, false, :now, :end)""")
+                    .param("u", v.userId()).param("now", times.nowUtc()).param("end", times.nowUtc().plusDays(900)).update();
+        }
+        var day = draw(v, "NOW");
+        var week = draw(v, "WEEK");
+        var year = draw(v, "YEAR");
+        spreads.delete(v, day.id());
+        spreads.delete(v, week.id());
+        assertThat(privacy.clear(v.userId(), "RECORDS")).isEqualTo(1);
+        assertThat(err(() -> spreads.past(v, year.id(), ZH))).isEqualTo("DRAW_NOT_FOUND");
+
+        for (String code : List.of("NOW", "WEEK", "YEAR")) {
+            assertThat(err(() -> spreads.draw(v, code, "MAJOR", false, null, ZH))).isEqualTo("SPREAD_USED");
+        }
+        assertThat(used(v)).isEqualTo(3);
+        assertThat(spreads.view(v, "NOW", ZH)).matches(s -> s.sample() && !s.eligible() && s.next().equals("2028-12-28"));
+        assertThat(spreads.view(v, "WEEK", ZH).next()).isEqualTo("2029-01-01");
+        assertThat(spreads.view(v, "YEAR", ZH).next()).isEqualTo("2029-12-01");
+        assertThat(spreads.list(v, ZH)).filteredOn(SpreadService.Brief::used).extracting(SpreadService.Brief::code).containsExactlyInAnyOrder("NOW", "WEEK", "YEAR");
+        // 没抽过的牌阵不受影响
+        assertThat(spreads.view(v, "LOVE", ZH)).matches(s -> s.eligible() && s.next() == null);
+
+        // 到了下一个周期就能抽，过期的标记会清掉
+        on(LocalDate.of(2028, 12, 28));
+        spreads.purgeUses();
+        assertThat(db.sql("select spread from spread_use where user_id = :u").param("u", v.userId()).query(String.class).list()).containsExactlyInAnyOrder("WEEK", "YEAR");
+        assertThat(draw(v, "NOW").sample()).isFalse();
+        assertThat(used(v)).isEqualTo(4);
+        assertThat(err(() -> draw(v, "WEEK"))).isEqualTo("SPREAD_USED");
+    }
+
+    private int used(Viewer v) {
+        return db.sql("select coalesce(sum(used), 0) from unlock_grant where user_id = :u").param("u", v.userId()).query(Integer.class).single();
+    }
 }

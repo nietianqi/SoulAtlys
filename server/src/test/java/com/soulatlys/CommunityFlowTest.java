@@ -158,7 +158,7 @@ class CommunityFlowTest {
         assertThat(err(() -> community.detail(reader, id, Lang.ZH_HANS))).isEqualTo("POST_GONE");
         assertThat(err(() -> community.detail(author, id, Lang.ZH_HANS))).isEqualTo("POST_GONE");
         assertThat(err(() -> community.comment(reader, id, new NewComment("还在吗", null, false)))).isEqualTo("POST_GONE");
-        assertThat(community.list(reader, "recommended", null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).doesNotContain(id);
+        assertThat(community.list(reader, "recommended", null, null, null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).doesNotContain(id);
     }
 
     @Test
@@ -175,7 +175,7 @@ class CommunityFlowTest {
                 .isEqualTo("CONTACT_NOT_ALLOWED");
         var ok = community.comment(counselor, id, new NewComment("想起对方是很常见的，可以留意它是否影响到睡眠和工作。", null, true));
         assertThat(ok.role()).isEqualTo("COUNSELOR");
-        assertThat(ok.providerId()).isNotNull();
+        assertThat(community.detail(author, id, Lang.ZH_HANS).comments()).singleElement().satisfies(c -> assertThat(c.providerId()).isNotNull());
         assertThat(err(() -> community.comment(member(), id, new NewComment("我也是专业的", null, true)))).isEqualTo("CERTIFIED_NOT_ALLOWED");
     }
 
@@ -258,7 +258,7 @@ class CommunityFlowTest {
         long postOfA = community.create(a, help("最近工作压力好大，下班只想躺着"), Lang.ZH_HANS).id();
         long postOfB = community.create(b, help("周末去镰仓走了走，心情好多了"), Lang.ZH_HANS).id();
         community.block(b, community.profile(a).nickname(), true);
-        assertThat(community.list(b, "recommended", null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).doesNotContain(postOfA);
+        assertThat(community.list(b, "recommended", null, null, null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).doesNotContain(postOfA);
         assertThat(err(() -> community.detail(b, postOfA, Lang.ZH_HANS))).isEqualTo("POST_GONE");
         assertThat(err(() -> community.comment(a, postOfB, new NewComment("真好", null, false)))).isEqualTo("BLOCKED");
     }
@@ -272,7 +272,7 @@ class CommunityFlowTest {
         assertThat(report.caseNo()).startsWith("R");
         assertThat(community.report(reporter, "POST", id, "SPAM", null).caseNo()).isEqualTo(report.caseNo());
         long reportId = db.sql("select id from community_report where case_no = :c").param("c", report.caseNo()).query(Long.class).single();
-        moderation.decideReport(moderator().userId(), reportId, true, "SPAM");
+        moderation.decideReport(moderator().userId(), reportId, ModerationService.ReportAction.UPHOLD, "SPAM");
         assertThat(err(() -> community.detail(reporter, id, Lang.ZH_HANS))).isEqualTo("POST_GONE");
     }
 
@@ -362,7 +362,7 @@ class CommunityFlowTest {
         assertThat(err(() -> community.settings(author, help, new Settings(null, "REACTIONS", null)))).isEqualTo("REPLY_MODE_INVALID");
         // 树洞要选心情
         var noMood = new NewPost(UUID.randomUUID().toString(), "JAPAN_LIFE", "HOLE", null, "zh-Hans", "", "有点累", List.of(), null,
-                null, "REPLIES", false, null, "PUBLIC", null);
+                null, "REPLIES", false, null, "PUBLIC", null, null);
         assertThat(err(() -> community.create(author, noMood, Lang.ZH_HANS))).isEqualTo("MOOD_REQUIRED");
     }
 
@@ -388,7 +388,7 @@ class CommunityFlowTest {
         var seen = community.detail(reader, id, Lang.ZH_HANS);
         assertThat(seen.reactions()).isNull();
         assertThat(seen.myReaction()).isEqualTo("COMPANY");
-        assertThat(community.list(reader, "recommended", null, null, null, 0, Lang.ZH_HANS)).filteredOn(c -> c.id() == id)
+        assertThat(community.list(reader, "recommended", null, null, null, null, null, 0, Lang.ZH_HANS)).filteredOn(c -> c.id() == id)
                 .singleElement().satisfies(c -> assertThat(c.reactions()).isNull());
         assertThat(community.detail(author, id, Lang.ZH_HANS).reactions()).containsEntry("COMPANY", 1);
         community.settings(author, id, new Settings(false, null, null));
@@ -403,7 +403,7 @@ class CommunityFlowTest {
         for (int i = 0; i < 3; i++) community.react(member(), older, "UNDERSTAND");
         var reader = member();
         // T07-11：共鸣多的帖子不会排前，也不算有效回应
-        var ids = community.list(reader, "recommended", null, null, null, 0, Lang.ZH_HANS).stream().map(CommunityService.PostCard::id).toList();
+        var ids = community.list(reader, "recommended", null, null, null, null, null, 0, Lang.ZH_HANS).stream().map(CommunityService.PostCard::id).toList();
         assertThat(ids.indexOf(newer)).isLessThan(ids.indexOf(older));
         assertThat(waiting(reader)).contains(older);
         assertThat(community.detail(reader, older, Lang.ZH_HANS).replies()).isZero();
@@ -441,9 +441,9 @@ class CommunityFlowTest {
         assertThat(view.comments()).filteredOn(CommunityService.CommentView::byAuthor)
                 .hasSize(2).allSatisfy(c -> assertThat(c.anonName()).isEqualTo(view.anonName()));
         assertThat(json.writeValueAsString(view)).doesNotContain(nickname);
-        assertThat(json.writeValueAsString(community.list(reader, "holes", null, null, null, 0, Lang.ZH_HANS))).doesNotContain(nickname);
+        assertThat(json.writeValueAsString(community.list(reader, "holes", null, null, null, null, null, 0, Lang.ZH_HANS))).doesNotContain(nickname);
         // 关注作者也不会在“关注”里看到匿名树洞
-        assertThat(community.list(reader, "following", null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).doesNotContain(id);
+        assertThat(community.list(reader, "following", null, null, null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).doesNotContain(id);
 
         // 版主后台仍能看到账号
         long flagged = community.create(author, hole("想找人聊聊，可以加我 LINE: hole123", "REPLIES", true, "PUBLIC"), Lang.ZH_HANS).id();
@@ -467,7 +467,7 @@ class CommunityFlowTest {
         long stays = community.create(author, hole("今天被领导说了几句，不过说开了。", "REPLIES", false, "PUBLIC"), Lang.ZH_HANS).id();
         clock.reset();
         // T07-13：第 25 小时起列表、直接链接对他人不可见，作者仍可查看和删除
-        var holes = community.list(reader, "holes", null, null, null, 0, Lang.ZH_HANS).stream().map(CommunityService.PostCard::id).toList();
+        var holes = community.list(reader, "holes", null, null, null, null, null, 0, Lang.ZH_HANS).stream().map(CommunityService.PostCard::id).toList();
         assertThat(holes).doesNotContain(id);
         assertThat(err(() -> community.detail(reader, id, Lang.ZH_HANS))).isEqualTo("POST_GONE");
         assertThat(err(() -> community.react(reader, id, "HUG"))).isEqualTo("POST_GONE");
@@ -497,8 +497,8 @@ class CommunityFlowTest {
         assertThat(risky.crisis()).isTrue();
         assertThat(err(() -> community.detail(reader, risky.id(), Lang.ZH_HANS))).isEqualTo("POST_GONE");
         // 深夜树洞只在树洞分栏出现
-        assertThat(community.list(reader, "recommended", null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).doesNotContain(calm.id());
-        assertThat(community.list(reader, "holes", null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).contains(calm.id());
+        assertThat(community.list(reader, "recommended", null, null, null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).doesNotContain(calm.id());
+        assertThat(community.list(reader, "holes", null, null, null, null, null, 0, Lang.ZH_HANS)).extracting(CommunityService.PostCard::id).contains(calm.id());
     }
 
     // ---------- 有人接住：等你回应的顺序、第一条回应的邮件、有帮助的感谢、久等提醒、危机提醒 ----------
@@ -704,7 +704,7 @@ class CommunityFlowTest {
 
     private static NewPost mailed(NewPost p) {
         return new NewPost(p.requestId(), p.board(), p.kind(), p.want(), p.lang(), p.title(), p.body(), p.tags(), p.card(), p.mood(),
-                p.replyMode(), p.anonymous(), p.anonName(), p.visibility(), true);
+                p.replyMode(), p.anonymous(), p.anonName(), p.visibility(), true, p.topic());
     }
 
     private long publishedAgo(Viewer author, NewPost p, Duration ago) {
@@ -737,7 +737,7 @@ class CommunityFlowTest {
     private List<Long> waiting(Viewer v, Lang lang) {
         var all = new ArrayList<Long>();
         for (int page = 0; ; page++) {
-            var ids = community.list(v, "waiting", null, null, null, page, lang).stream().map(CommunityService.PostCard::id).toList();
+            var ids = community.list(v, "waiting", null, null, null, null, null, page, lang).stream().map(CommunityService.PostCard::id).toList();
             all.addAll(ids);
             if (ids.size() < 20) return all;
         }
@@ -745,12 +745,12 @@ class CommunityFlowTest {
 
     private static NewPost newPost(String requestId, String board, String kind, String want, String lang, String title, String body,
                                    List<String> tags, NewCard card) {
-        return new NewPost(requestId, board, kind, want, lang, title, body, tags, card, null, null, false, null, null, false);
+        return new NewPost(requestId, board, kind, want, lang, title, body, tags, card, null, null, false, null, null, false, null);
     }
 
     private static NewPost hole(String body, String replyMode, boolean anonymous, String visibility) {
         return new NewPost(UUID.randomUUID().toString(), "JAPAN_LIFE", "HOLE", null, "zh-Hans", "", body, List.of(), null,
-                "SAD", replyMode, anonymous, null, visibility, false);
+                "SAD", replyMode, anonymous, null, visibility, false, null);
     }
 
     private void atTokyo23() {

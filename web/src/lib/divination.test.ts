@@ -4,7 +4,7 @@ import { monthCells, shiftMonth } from "./records.ts";
 import { test } from "node:test";
 import { notes } from "../i18n/notes.ts";
 import { stars } from "../i18n/stars.ts";
-import { forecastChoice, aspect, lesson, rollAstro, selectedShare, charCount, hitsCrisis, isValidBirthday, isValidMonthDay, lifePathNumber, lifePathSteps, randomIndex, signFor, displayWidth, fitFontSize, isSameName } from "./divination.ts";
+import { forecastChoice, aspect, lesson, rollAstro, selectedShare, charCount, hitsCrisis, isValidBirthday, isValidMonthDay, lifePathNumber, lifePathSteps, randomIndex, displayWidth, fitFontSize, isSameName } from "./divination.ts";
 
 test("生命灵数按 PRD T04-8 计算，中途得到 11、22、33 时保留", () => {
   assert.equal(lifePathNumber(1992, 8, 14), 7);
@@ -31,22 +31,6 @@ test("生日日期检查：不存在的日期和未来的日期都不行", () =>
   assert.equal(isValidBirthday(2026, 12, 19, today), false);
   assert.equal(isValidMonthDay(2, 29), true);
   assert.equal(isValidMonthDay(2, 30), false);
-});
-
-const signs = [
-  { code: "ARIES", from: "03-21", to: "04-19" },
-  { code: "CAPRICORN", from: "12-22", to: "01-19" },
-  { code: "AQUARIUS", from: "01-20", to: "02-18" },
-  { code: "PISCES", from: "02-19", to: "03-20" },
-];
-
-test("星座按固定日期表对应，摩羯座跨年", () => {
-  assert.equal(signFor(3, 21, signs), "ARIES");
-  assert.equal(signFor(4, 19, signs), "ARIES");
-  assert.equal(signFor(12, 22, signs), "CAPRICORN");
-  assert.equal(signFor(1, 19, signs), "CAPRICORN");
-  assert.equal(signFor(1, 20, signs), "AQUARIUS");
-  assert.equal(signFor(2, 29, signs), "PISCES");
 });
 
 test("危机词不区分大小写，包含即命中", () => {

@@ -576,7 +576,7 @@ class RulesTest {
     void entityTimesAreStoredExactlyAsUtc() {
         var at = java.time.LocalDateTime.of(2026, 12, 18, 23, 30, 5, 123_456_000);
         var saved = quizAttempts.saveAndFlush(new com.soulatlys.quiz.QuizAttempt(null, "time-check", "intimacy", "v2", null, "WAIT:10", at, null));
-        assertThat(jdbc.sql("select cast(created_at as varchar(26)) from quiz_attempt where id = :id").param("id", saved.getId())
+        assertThat(jdbc.sql("select cast(created_at as char(26)) from quiz_attempt where id = :id").param("id", saved.getId())
                 .query(String.class).single()).isEqualTo("2026-12-18 23:30:05.123456");
         assertThat(quizAttempts.findById(saved.getId()).orElseThrow().getCreatedAt()).isEqualTo(at);
     }

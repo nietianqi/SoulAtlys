@@ -76,16 +76,16 @@ class SocialLoginTest {
         String email=UUID.randomUUID()+"@example.test";
         var google=new Profile(Name.google,UUID.randomUUID().toString(),email);
         var apple=new Profile(Name.apple,UUID.randomUUID().toString(),email);
-        var first=accounts.login(google,Lang.JA,null).orElseThrow();
-        assertThat(accounts.login(apple,Lang.EN,null)).isEmpty();
+        var first=accounts.login(google,"ja",null).orElseThrow();
+        assertThat(accounts.login(apple,"en",null)).isEmpty();
         String code=auth.start(email);
         assertThatThrownBy(()->accounts.confirm(apple,"bad",null)).isInstanceOf(ApiException.class);
-        assertThat(accounts.login(apple,Lang.EN,null)).isEmpty();
+        assertThat(accounts.login(apple,"en",null)).isEmpty();
         assertThat(accounts.confirm(apple,code,null).user().id()).isEqualTo(first.user().id());
-        assertThat(accounts.login(new Profile(Name.apple,apple.subject(),""),Lang.KO,null).orElseThrow().user().id())
+        assertThat(accounts.login(new Profile(Name.apple,apple.subject(),""),"ko",null).orElseThrow().user().id())
             .isEqualTo(first.user().id());
         assertThatThrownBy(()->auth.verify(email,code,true,"ja",null)).isInstanceOf(ApiException.class);
-        assertThatThrownBy(()->accounts.login(new Profile(Name.google,"unknown",""),Lang.EN,null)).isInstanceOf(ApiException.class);
+        assertThatThrownBy(()->accounts.login(new Profile(Name.google,"unknown",""),"en",null)).isInstanceOf(ApiException.class);
     }
 
     @Test void bothCallbacksRequireSameBrowserAndAreSingleUse(){
@@ -96,15 +96,18 @@ class SocialLoginTest {
         for(Name name:Name.values()){
             var profile=new Profile(name,UUID.randomUUID().toString(),UUID.randomUUID()+"@example.test");
             doReturn(profile).when(idp).exchange(eq(name),eq("code"),anyString(),anyString());
-            assertThatThrownBy(()->social.start(name,Lang.EN,browser,new SocialController.Start(false))).isInstanceOf(ApiException.class);
-            var flow=social.start(name,Lang.EN,browser,new SocialController.Start(true));
+            assertThatThrownBy(()->social.start(name,Lang.EN,browser,new SocialController.Start(false,"ko"))).isInstanceOf(ApiException.class);
+            var flow=social.start(name,Lang.EN,browser,new SocialController.Start(true,"ko"));
             assertThat(flow.url()).contains("nonce=",name==Name.apple?"response_mode=form_post":"code_challenge_method=S256");
             assertThat(social.callback(name,flow.state(),"code").getHeaders().getLocation().toString()).endsWith("/en/login?social=finish");
             assertThat(social.callback(name,flow.state(),"code").getHeaders().getLocation().toString()).endsWith("failed");
             var finish=new SocialController.Finish(flow.state(),flow.proof(),null);
             assertThatThrownBy(()->social.finish(new Viewer(null,"other-device"),finish)).isInstanceOf(ApiException.class);
             assertThatThrownBy(()->social.finish(browser,new SocialController.Finish(flow.state(),"wrong",null))).isInstanceOf(ApiException.class);
-            assertThat(social.finish(browser,finish).session().user().email()).isEqualTo(profile.email());
+            var user=social.finish(browser,finish).session().user();
+            assertThat(user.email()).isEqualTo(profile.email());
+            // 页面是英文，常用语言是韩文：账号里存常用语言
+            assertThat(user.locale()).isEqualTo("ko");
             assertThatThrownBy(()->social.finish(browser,finish)).isInstanceOf(ApiException.class);
         }
     }

@@ -86,6 +86,12 @@ class QuizReviewFlowTest {
         assertThat(live.list(Lang.JA)).anyMatch(QuizService.Summary::open);
         assertThat(live.list(Lang.EN)).noneMatch(QuizService.Summary::open);
         assertThat(live.open("belonging")).isTrue();
+        // 搜索引擎只收录有真人复核的语言，结果说明也跟着开放
+        assertThat(live.list(ZH)).filteredOn(QuizService.Summary::reviewed).extracting(QuizService.Summary::slug).containsExactly("belonging");
+        assertThat(live.list(Lang.EN)).noneMatch(QuizService.Summary::reviewed);
+        assertThat(live.outcomes("belonging", Lang.JA).outcomes()).hasSize(9).allSatisfy(o -> assertThat(o.key()).matches("[a-z]+-(low|mid|high)"));
+        assertThat(err(() -> live.outcomes("belonging", Lang.EN))).isEqualTo("QUIZ_NOT_FOUND");
+        assertThat(err(() -> live.outcomes("intimacy", ZH))).isEqualTo("QUIZ_NOT_FOUND");
         var guest = new Viewer(null, "guest");
         assertThat(live.detail("belonging", guest, ZH).reviewer().name()).isEqualTo("测试复核人");
         assertThat(err(() -> live.detail("belonging", guest, Lang.EN))).isEqualTo("QUIZ_NOT_FOUND");
@@ -94,6 +100,25 @@ class QuizReviewFlowTest {
         db.sql("update quiz_review set version = 'v0'").update();
         strict.overview(ZH);
         assertThat(live.open("belonging")).isFalse();
+    }
+
+    /** 每一次作答得到的解读，都能找到对应的结果说明，而且说的是同一段话 */
+    @Test
+    void everyReadingHasItsOwnPublicExplanation() {
+        var guest = new Viewer(null, "outcome-" + UUID.randomUUID());
+        for (var q : content.quizzes(Lang.JA)) {
+            var known = quizzes.outcomes(q.slug(), Lang.JA).outcomes().stream().collect(java.util.stream.Collectors.toMap(QuizService.Outcome::key, o -> o));
+            assertThat(known).hasSize(q.results().size());
+            for (int pick : new int[] {0, 1, 2}) {
+                var result = quizzes.submit(q.slug(), guest, Collections.nCopies(q.questions().size(), pick), q.version(), Lang.JA);
+                assertThat(result.readings()).allSatisfy(r -> {
+                    var o = known.get(r.outcome());
+                    assertThat(o.condition()).isEqualTo(r.condition());
+                    assertThat(o.label()).isEqualTo(r.position() == null ? r.label() : r.position());
+                    assertThat(o.observation()).isNotBlank();
+                });
+            }
+        }
     }
 
     @Test
@@ -112,10 +137,85 @@ class QuizReviewFlowTest {
         assertThat(live.open("intimacy")).isFalse();
         strict.pause(editor, "intimacy", false);
         assertThat(live.open("intimacy", ZH)).isTrue();
-        // 文字改过会提醒，但不会自动关掉
+        // 只动了标点、标题或介绍：提醒一下，不影响复核
         db.sql("update quiz_review set fingerprint = 'old'").update();
-        assertThat(strict.overview(ZH).items().stream().filter(i -> i.slug().equals("intimacy")).findFirst().orElseThrow().langs())
-                .allMatch(QuizReviews.LangState::changed).filteredOn(QuizReviews.LangState::live).hasSize(3);
+        assertThat(item("intimacy").langs()).allMatch(QuizReviews.LangState::changed).filteredOn(QuizReviews.LangState::live).hasSize(3);
+    }
+
+    private QuizReviews.Item item(String slug) {
+        return strict.overview(ZH).items().stream().filter(i -> i.slug().equals(slug)).findFirst().orElseThrow();
+    }
+
+    private State state(String slug, Lang lang) {
+        return item(slug).langs().stream().filter(l -> l.lang().equals(lang.tag())).findFirst().orElseThrow().state();
+    }
+
+    /** 版本没换，题目或解读的文字却改了：这种语言先关掉，编辑写明只是错别字才恢复 */
+    @Test
+    void changedWordingClosesOnlyThatLanguageUntilAnEditorConfirmsItWasATypo() {
+        var editor = user("EDITOR");
+        for (String slug : List.of("intimacy", "pair")) {
+            strict.record(editor.userId(), slug, approve(slug.equals("pair") ? "v1" : "v3", "zh-Hans", "ja"));
+            db.sql("update quiz_review_text set wording = 'old' where lang = 'ja'").update();
+            assertThat(state(slug, Lang.JA)).isEqualTo(State.REWORDED);
+            assertThat(state(slug, ZH)).isEqualTo(State.APPROVED);
+        }
+        assertThat(live.open("intimacy", Lang.JA)).isFalse();
+        assertThat(live.open("intimacy", ZH)).isTrue();
+        assertThat(strict.pairOpen(Lang.JA)).isFalse();
+        // 复核人没看过现在的文字，不能再挂着名字，搜索引擎也不收录
+        assertThat(strict.reviewer("intimacy", "v3", Lang.JA)).isEmpty();
+        assertThat(strict.pairReviewed(Lang.JA)).isFalse();
+        assertThat(strict.pairReviewed(ZH)).isTrue();
+
+        assertThat(err(() -> strict.minor(editor.userId(), "intimacy", Lang.JA, " "))).isEqualTo("REVIEW_MINOR_REQUIRED");
+        assertThat(err(() -> strict.minor(editor.userId(), "intimacy", ZH, "没有改过"))).isEqualTo("STATE_CHANGED");
+        assertThat(err(() -> api.minor(user("SUPPORT"), "intimacy", new QuizReviewController.MinorRequest("ja", "错字"), ZH))).isEqualTo("FORBIDDEN");
+        strict.minor(editor.userId(), "intimacy", Lang.JA, "第 2 题「連洛」改成「連絡」");
+        assertThat(live.open("intimacy", Lang.JA)).isTrue();
+        assertThat(strict.reviewer("intimacy", "v3", Lang.JA)).isPresent();
+        assertThat(item("intimacy").history().getFirst().minors()).singleElement()
+                .matches(m -> m.lang().equals("ja") && m.note().contains("連絡"));
+    }
+
+    /** 计分变了，四种语言都要重新复核，不能当成错别字放过 */
+    @Test
+    void changedScoringAlwaysNeedsANewReview() {
+        long editor = user("EDITOR").userId();
+        strict.record(editor, "intimacy", approve("v3", "zh-Hans", "ja"));
+        db.sql("update quiz_review_text set rules = 'old'").update();
+        assertThat(state("intimacy", ZH)).isEqualTo(State.REVISED);
+        assertThat(live.open("intimacy")).isFalse();
+        assertThat(err(() -> strict.minor(editor, "intimacy", ZH, "只是错别字"))).isEqualTo("STATE_CHANGED");
+        strict.record(editor, "intimacy", approve("v3", "zh-Hans"));
+        assertThat(live.open("intimacy", ZH)).isTrue();
+        assertThat(live.open("intimacy", Lang.JA)).isFalse();
+
+        // 早先登记的记录没有分开的指纹：正文一点没动才算
+        db.sql("delete from quiz_review_text").update();
+        assertThat(state("intimacy", ZH)).isEqualTo(State.APPROVED);
+        db.sql("update quiz_review set fingerprint = 'old'").update();
+        assertThat(state("intimacy", ZH)).isEqualTo(State.REVISED);
+    }
+
+    @Test
+    void punctuationAndSpacesDoNotCountAsAChange() {
+        assertThat(words("我会 先等一等。")).isEqualTo(words("我会先等一等，")).isNotEqualTo(words("我不会先等一等。"));
+        assertThat(words("I'd wait 1–3 days.")).isEqualTo(words("I’d wait 1-3 days")).isNotEqualTo(words("I'd wait 13 days."));
+        // 顺序由内容决定，和 Map 怎么放无关
+        var a = new java.util.LinkedHashMap<String, String>();
+        a.put("x", "一");
+        a.put("y", "二");
+        var b = new java.util.LinkedHashMap<String, String>();
+        b.put("y", "二");
+        b.put("x", "一");
+        assertThat(words(a)).isEqualTo(words(b));
+    }
+
+    private static String words(Object value) {
+        var out = new StringBuilder();
+        QuizReviews.words(out, value);
+        return out.toString();
     }
 
     @Test

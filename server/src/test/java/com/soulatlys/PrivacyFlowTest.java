@@ -267,7 +267,7 @@ class PrivacyFlowTest {
             org.springframework.test.util.ReflectionTestUtils.setField(service,k,val));
         service.action(v,com.soulatlys.content.Lang.ZH_HANS,"checkout");
         assertThat(service.status(v).pending()).isTrue();
-        var privacy=new com.soulatlys.privacy.PrivacyController(growthPrivacy,growthUsers,service,growthOrders);
+        var privacy=new com.soulatlys.privacy.PrivacyController(growthPrivacy,growthUsers,service,growthOrders,null,null);
         // 未通过再验证时不动外部结账页
         assertThat(ServicesFlowTest.err(()->privacy.close(v,new com.soulatlys.privacy.PrivacyController.CloseRequest("wrong")))).isEqualTo("REAUTH_REQUIRED");
         assertThat(expired.get()).isFalse();

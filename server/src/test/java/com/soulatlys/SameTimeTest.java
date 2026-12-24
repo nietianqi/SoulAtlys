@@ -104,6 +104,30 @@ class SameTimeTest {
         assertThat(community.blocked(a)).containsExactly(name);
     }
 
+    /** 连点两次举报只开一个案件；几个人同时担心同一条帖子，只提醒值班的人一次 */
+    @Test
+    void reportingTwiceAtOnceOpensOneCaseAndOneAlert() throws Exception {
+        var author = member();
+        assertThat(save(author, "帖" + author.userId())).isEqualTo("ok");
+        for (int round = 0; round < 10; round++) {
+            var now = times.nowUtc();
+            db.sql("""
+                            insert into post (author_id, request_id, board, kind, want, lang, title, body, tags, status, version, published_at, created_at, updated_at)
+                            values (:a, :r, 'LOVE', 'HELP', 'LISTEN', 'zh-Hans', '标题', '正文', '', 'PUBLISHED', 1, :t, :t, :t)""")
+                    .param("a", author.userId()).param("r", UUID.randomUUID().toString()).param("t", now).update();
+            long post = db.sql("select max(id) from post where author_id = :a").param("a", author.userId()).query(Long.class).single();
+
+            var one = member();
+            var cases = together(6, i -> community.report(one, "POST", post, "SPAM", null).caseNo());
+            assertThat(cases).hasSize(6).containsOnly(cases.getFirst());
+
+            var people = new ArrayList<Viewer>();
+            for (int i = 0; i < 6; i++) people.add(member());
+            together(6, i -> community.report(people.get(i), "POST", post, "DANGER", null).caseNo());
+            assertThat(db.sql("select count(*) from community_alert where post_id = :p").param("p", post).query(Long.class).single()).isEqualTo(1);
+        }
+    }
+
     /** 同时发很多个请求猜密码，也只能试 5 次 */
     @Test
     void guessingAPasswordInParallelStillStopsAfterFive() throws Exception {

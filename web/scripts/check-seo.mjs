@@ -1,0 +1,222 @@
+// 检查搜索引擎实际看到的网页：先 pnpm build，再 pnpm seo。
+// 不带参数时自己启动刚构建好的网站；也可以检查线上：pnpm seo https://soulatlys.com（只读，不改任何东西）。
+// 不需要后端，看的是第一次返回的网页，和不运行脚本的爬虫看到的一样。
+import { spawn } from "node:child_process";
+import { readdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const remote = process.argv[2]?.replace(/\/+$/, "");
+const port = 3917;
+const base = remote ?? `http://127.0.0.1:${port}`;
+const LOCALES = ["zh-Hans", "ja", "en", "ko"];
+
+/** 正文太少、已经知道要改的页面。只提醒，不算失败；改好以后从这里删掉 */
+const THIN = [];
+const MIN_TEXT = 60;
+
+const problems = [];
+const notes = [];
+const bad = (where, what) => problems.push(`${where}：${what}`);
+
+async function get(url, headers = {}) {
+  for (let left = 3; ; left--) {
+    try {
+      const res = await fetch(url, { redirect: "manual", headers, signal: AbortSignal.timeout(15_000) });
+      return { status: res.status, headers: res.headers, body: await res.text() };
+    } catch (error) {
+      if (left <= 1) throw error;
+    }
+  }
+}
+
+/** 同时最多跑 8 个，别把网站压垮 */
+async function each(items, work) {
+  const queue = [...items];
+  await Promise.all(Array.from({ length: 8 }, async () => { for (let item; (item = queue.shift()) !== undefined; ) await work(item); }));
+}
+
+const decode = (s) => s.replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+  .replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+
+function read(html) {
+  const tags = (name) => [...html.matchAll(new RegExp(`<${name}\\b((?:[^>"]|"[^"]*")*)>`, "gi"))].map(([, raw]) =>
+    Object.fromEntries([...raw.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k.toLowerCase(), decode(v ?? "")])));
+  const metas = tags("meta");
+  const links = tags("link");
+  const meta = (key) => metas.find((m) => m.name === key || m.property === key)?.content ?? "";
+  const main = /<main\b[^>]*>([\s\S]*)<\/main>/i.exec(html)?.[1] ?? "";
+  const strip = (s) => decode(s.replace(/<(script|style|template)\b[\s\S]*?<\/\1>/gi, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  return {
+    lang: tags("html")[0]?.lang,
+    title: decode(/<title>([^<]*)<\/title>/i.exec(html)?.[1] ?? ""),
+    description: meta("description"),
+    // 有的响应会带多个 robots 标记，有一个写了 noindex 就算不收录
+    noindex: metas.some((m) => m.name === "robots" && /noindex/i.test(m.content ?? "")),
+    canonical: links.filter((l) => l.rel === "canonical").map((l) => l.href),
+    alternates: Object.fromEntries(links.filter((l) => l.rel === "alternate" && l.hreflang).map((l) => [l.hreflang, l.href])),
+    og: { title: meta("og:title"), url: meta("og:url"), image: meta("og:image") },
+    h1: [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(([, s]) => strip(s)),
+    text: strip(main),
+    hrefs: tags("a").map((a) => a.href).filter((h) => h?.startsWith("/")).map((h) => h.split(/[?#]/)[0] || "/"),
+    noAlt: tags("img").filter((i) => i.alt === undefined).length,
+    json: [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map(([, s]) => s),
+  };
+}
+
+async function check() {
+  // robots.txt 和站点地图
+  const robots = await get(`${base}/robots.txt`);
+  const mapUrl = /^sitemap:\s*(\S+)/im.exec(robots.body)?.[1];
+  if (robots.status !== 200 || !mapUrl) bad("/robots.txt", `状态 ${robots.status}，${mapUrl ? "有" : "没有"}站点地图地址`);
+  const shut = blocked(robots.body);
+  if (shut.length) bad("/robots.txt", `对 ${shut.join("、")} 拦住了整个网站。构建时要有 NEXT_PUBLIC_SITE_URL`);
+  const site = mapUrl ? new URL(mapUrl).origin : (remote ?? "");
+  const xml = (await get(`${base}/sitemap.xml`)).body;
+  const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, s]) => ({
+    url: /<loc>([^<]+)/.exec(s)?.[1] ?? "",
+    alternates: Object.fromEntries([...s.matchAll(/hreflang="([^"]+)"\s+href="([^"]+)"/g)].map(([, l, h]) => [l, h])),
+  }));
+  const listed = new Map(entries.map((e) => [e.url, e]));
+  if (!entries.length) bad("/sitemap.xml", "是空的");
+  if (listed.size !== entries.length) bad("/sitemap.xml", "有重复的网址");
+
+  // 清单里的每一页
+  const pages = new Map();
+  await each(entries, async ({ url, alternates }) => {
+    if (!url.startsWith(`${site}/`)) return bad(url, "不是正式域名");
+    const at = url.slice(site.length);
+    const res = await get(base + at);
+    if (res.status !== 200) return bad(at, `状态 ${res.status}`);
+    const p = read(res.body);
+    pages.set(at, p);
+    const locale = at.split("/")[1];
+    const route = at.slice(locale.length + 1);
+    if (p.lang !== locale) bad(at, `html lang 是 ${p.lang}`);
+    if (p.noindex || /noindex/i.test(res.headers.get("x-robots-tag") ?? "")) bad(at, "在站点地图里，却写了 noindex");
+    if (p.canonical.length !== 1 || p.canonical[0] !== url) bad(at, `canonical 应该是自己，现在是 ${p.canonical.join("、") || "空"}`);
+    if (JSON.stringify(sort(p.alternates)) !== JSON.stringify(sort(alternates))) bad(at, "网页里的语言对照和站点地图不一致");
+    if (alternates[locale] !== url) bad(at, "语言对照里没有自己");
+    for (const [l, href] of Object.entries(alternates)) {
+      if (l === "x-default") continue;
+      if (!listed.has(href)) bad(at, `语言对照指向没有发布的 ${href}`);
+      else if (listed.get(href).alternates[locale] !== url) bad(at, `${href} 没有指回来`);
+    }
+    if (!p.description) bad(at, "没有说明");
+    if (p.h1.filter(Boolean).length !== 1) bad(at, `应该有一个主标题，现在是 ${JSON.stringify(p.h1)}`);
+    if (!p.og.title || p.og.url !== url || !p.og.image) bad(at, "分享卡片的信息不全");
+    if (p.noAlt) bad(at, `有 ${p.noAlt} 张图片没有 alt`);
+    if (!p.json.length) bad(at, "没有结构化数据");
+    for (const text of p.json) {
+      try {
+        const data = JSON.parse(text);
+        for (const { item } of data.itemListElement ?? []) if (!listed.has(item)) bad(at, `面包屑指向没有发布的 ${item}`);
+      } catch {
+        bad(at, "结构化数据不是合法的 JSON");
+      }
+    }
+    if (p.text.length < MIN_TEXT) (THIN.includes(route) ? notes : problems).push(`${at}：正文只有 ${p.text.length} 个字，搜索引擎看不到内容`);
+    const missing = LOCALES.filter((l) => l !== locale && alternates[l] && !p.hrefs.includes(alternates[l].slice(site.length)));
+    if (missing.length) bad(at, `页面上没有到 ${missing.join("、")} 的链接`);
+  });
+  for (const field of ["title", "description"]) {
+    const seen = new Map();
+    for (const [at, p] of pages) {
+      if (seen.has(p[field])) bad(at, `${field === "title" ? "标题" : "说明"}和 ${seen.get(p[field])} 一样`);
+      seen.set(p[field], at);
+    }
+  }
+
+  // 从首页点链接能不能走到每一页；顺便找死链
+  for (const locale of LOCALES) {
+    const reached = new Set([`/${locale}`]);
+    for (const at of reached) for (const href of pages.get(at)?.hrefs ?? []) if (pages.has(href) && href.split("/")[1] === locale) reached.add(href);
+    for (const at of pages.keys()) if (at.split("/")[1] === locale && !reached.has(at)) bad(at, "从首页点不到");
+  }
+  const inside = new Set([...pages.values()].flatMap((p) => p.hrefs).filter((h) => !pages.has(h)));
+  await each(inside, async (href) => {
+    const { status } = await get(base + href);
+    if (status >= 400) bad(href, `站内链接打不开，状态 ${status}`);
+  });
+
+  // 没有列进清单的页面都不能收录
+  const hidden = routes(path.join(web, "src/app/[locale]")).filter((r) => !pages.has(`/ja${r}`));
+  await each(hidden, async (route) => {
+    const at = `/ja${route}`;
+    const res = await get(base + at);
+    if (res.status >= 300) return; // 跳走或者不存在，本来就不会收录
+    if (!read(res.body).noindex) bad(at, "没有列进公开清单，却允许收录");
+  });
+  // 只发布了部分语言的页面：其他语言照常能打开，但不能收录
+  const paths = new Set([...pages.keys()].map((at) => at.replace(/^\/[^/]+/, "")));
+  const waiting = [...paths].flatMap((route) => LOCALES.map((l) => `/${l}${route}`)).filter((at) => !pages.has(at));
+  await each(waiting, async (at) => {
+    const res = await get(base + at);
+    if (res.status !== 200) bad(at, `这种语言还没发布，但应该能打开，现在是 ${res.status}`);
+    else if (!read(res.body).noindex) bad(at, "这种语言还没发布，却允许收录");
+  });
+
+  // 根路径按浏览器语言跳转；不存在的网址是 404
+  for (const [accept, to] of [["", "/en"], ["ja,en;q=0.8", "/ja"], ["ko-KR", "/ko"], ["zh-CN", "/zh-Hans"]]) {
+    const res = await get(`${base}/`, { "accept-language": accept });
+    if (res.status !== 307 || res.headers.get("location") !== to) bad("/", `浏览器语言“${accept}”应该跳到 ${to}，现在是 ${res.status} ${res.headers.get("location") ?? ""}`);
+  }
+  for (const at of ["/ja/no-such-page", "/ja/love/no-such-topic", "/ja/zodiac/no-such-sign", "/ja/tarot/cards/no-such-card", "/ja/tarot/spreads/no-such-spread", "/ja/japan/no-such-article", "/ja/quiz/no-such-quiz", "/ja/quiz/attachment/results/no-such-result", "/fr"]) {
+    const res = await get(base + at);
+    // 流式输出的页面开始发送后改不了状态码，Next.js 会改为写上 noindex，效果一样
+    if (res.status !== 404 && !read(res.body).noindex) bad(at, `不存在的网址既不是 404 也没有 noindex，现在是 ${res.status}`);
+  }
+  return `站点地图 ${entries.length} 条，其他页面 ${hidden.length} 个，还没发布的语言版本 ${waiting.length} 个，站内链接 ${inside.size} 个`;
+}
+
+/** robots.txt 里被整站拦住的搜索引擎。Cloudflare 会另外拦一些训练 AI 的爬虫，那些不算 */
+function blocked(robots) {
+  const engines = ["*", "googlebot", "bingbot", "yeti", "baiduspider", "360spider", "sogou web spider"];
+  const found = new Set();
+  let agents = [];
+  let rules = false;
+  for (const line of robots.split(/\r?\n/)) {
+    const [, key, value] = /^\s*(user-agent|allow|disallow)\s*:\s*([^#]*)/i.exec(line) ?? [];
+    if (!key) continue;
+    if (/user-agent/i.test(key)) {
+      if (rules) agents = [];
+      rules = false;
+      agents.push(value.trim().toLowerCase());
+    } else {
+      rules = true;
+      if (/^disallow$/i.test(key) && value.trim() === "/") for (const a of agents) if (engines.includes(a)) found.add(a);
+    }
+  }
+  return [...found];
+}
+
+const sort = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
+
+/** 语言目录下的所有页面；[id] 这样的位置随便填一个 */
+function routes(dir, at = "") {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    if (e.isDirectory()) return routes(path.join(dir, e.name), /^\(.*\)$/.test(e.name) ? at : `${at}/${/^\[/.test(e.name) ? "1" : e.name}`);
+    return e.name === "page.tsx" ? [at] : [];
+  });
+}
+
+let server;
+if (!remote) {
+  server = spawn(process.execPath, [path.join(web, "node_modules/next/dist/bin/next"), "start", "-p", String(port), "-H", "127.0.0.1"], { cwd: web, stdio: ["ignore", "ignore", "inherit"] });
+  for (let i = 0; ; i++) {
+    if (server.exitCode !== null) throw new Error("网站没有启动，先运行 pnpm build");
+    if (await fetch(`${base}/robots.txt`).then((r) => r.ok, () => false)) break;
+    if (i > 60) { server.kill(); throw new Error("网站 30 秒内没有启动"); }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+}
+try {
+  const summary = await check();
+  for (const n of notes.sort()) console.log(`提醒  ${n}`);
+  for (const p of problems.sort()) console.log(`问题  ${p}`);
+  console.log(`${summary}；问题 ${problems.length} 个，提醒 ${notes.length} 个`);
+  process.exitCode = problems.length ? 1 : 0;
+} finally {
+  server?.kill();
+}

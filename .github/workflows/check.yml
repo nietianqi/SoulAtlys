@@ -1,0 +1,98 @@
+# 每次推到 main 或开合并请求时自动检查。不部署，也不用任何密钥。
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 同一个分支又推了新的，旧的那次就不用跑完了
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: 后端（${{ matrix.database }}）
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # H2 是本机跑测试用的；MySQL 和正式环境一样，迁移、加锁和排序规则以它为准
+        database: [H2, MySQL]
+    services:
+      mysql:
+        # 选 H2 时名字为空，GitHub 就不会启动它
+        image: ${{ matrix.database == 'MySQL' && 'mysql:8.4' || '' }}
+        env:
+          MYSQL_DATABASE: soulatlys
+          MYSQL_USER: soulatlys
+          # 只在这次检查里存在的临时数据库
+          MYSQL_PASSWORD: check
+          MYSQL_ROOT_PASSWORD: check
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -usoulatlys -pcheck"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 30
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: 改用 MySQL
+        if: matrix.database == 'MySQL'
+        run: |
+          {
+            echo "SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:3306/soulatlys?characterEncoding=UTF-8&connectionTimeZone=UTC&allowPublicKeyRetrieval=true&useSSL=false"
+            echo "SPRING_DATASOURCE_USERNAME=soulatlys"
+            echo "SPRING_DATASOURCE_PASSWORD=check"
+          } >> "$GITHUB_ENV"
+      - name: 测试
+        run: sh ./mvnw -B -ntp test
+
+  web:
+    name: 网页
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: 类型
+        run: pnpm exec next typegen && pnpm exec tsc --noEmit
+      - name: 代码规范
+        run: pnpm lint
+      - name: 测试
+        run: pnpm test
+      # 分别按线上的全部开放和默认的 M1 各来一遍，没开放的页面不能被收录
+      - name: 构建并检查搜索引擎看到的网页（M4）
+        run: pnpm build && pnpm seo
+        env:
+          NEXT_PUBLIC_STAGE: M4
+      - name: 构建并检查搜索引擎看到的网页（M1）
+        run: pnpm build && pnpm seo
+        env:
+          NEXT_PUBLIC_STAGE: M1
