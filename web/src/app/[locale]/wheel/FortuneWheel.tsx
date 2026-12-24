@@ -1,12 +1,13 @@
 "use client";
 
 import { animate, useMotionValue, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ResultExits } from "@/components/divination/ResultExits";
 import { targetRotation, Wheel } from "@/components/divination/Wheel";
 import { HelpResources } from "@/components/HelpResources";
 import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
+import { Folded } from "@/components/tools/GuideFold";
 import { fmt, useI18n } from "@/i18n/provider";
 import { charCount, hitsCrisis, randomIndex } from "@/lib/divination";
 import { useApi, usePrivateVisit } from "@/lib/hooks";
@@ -22,12 +23,12 @@ type Problem = "tooFew" | "tooLong" | "checkFailed" | null;
  * 命运转盘（PRD F04、T04-9）。选项只存在这个页面的状态里：不上传、不存到设备，离开页面即清空。
  * 危机检查用服务端提供的词表在设备上完成；命中时不转动，只显示求助资源。
  */
-export function FortuneWheel() {
+export function FortuneWheel({ children }: { children?: ReactNode }) {
   // 离开时停掉没转完的转盘，并清空选项
-  return <WheelGame key={usePrivateVisit()} />;
+  return <WheelGame key={usePrivateVisit()}>{children}</WheelGame>;
 }
 
-function WheelGame() {
+function WheelGame({ children }: { children?: ReactNode }) {
   const { t, href, locale } = useI18n();
   const reduceMotion = useReducedMotion();
   const terms = useApi<{ terms: string[] }>("/safety/terms");
@@ -175,6 +176,7 @@ function WheelGame() {
         </p>
         {!picked && <p className="text-[12px] text-soft">{t.wheel.smallThings}</p>}
       </div>
+      <Folded value={!!picked}>{children}</Folded>
     </main>
   );
 }

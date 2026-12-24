@@ -6,7 +6,7 @@ import { locales } from "../i18n/config.ts";
 import { draft } from "../i18n/legal/facts.ts";
 import { seo, SEO_PATHS } from "../i18n/seo.ts";
 import { isLoveTopic } from "./love.ts";
-import { DIRECTORY, isPublished, PUBLIC_PAGES, publishedLocales, trail } from "./pages.ts";
+import { DIRECTORY, isPublished, PUBLIC_PAGES, publishedLocales, REVIEWED, trail } from "./pages.ts";
 import { QUIZ_SLUGS } from "./quizSlugs.ts";
 
 const paths = PUBLIC_PAGES.map((p) => p.path);
@@ -52,6 +52,25 @@ test("构建时准备的测评和后端的测评一致", () => {
 test("双人测评和其他测评一样，不能只凭清单就收录", () => {
   assert.equal(PUBLIC_PAGES.find((p) => p.path === "/pair")?.review, "pair");
   assert.deepEqual(publishedLocales("/pair"), []);
+});
+
+test("天象三页四种语言都收录，牌页、牌阵和星座页收录中文和日语，在日生活的文章只收录日语", () => {
+  for (const path of ["/sky", "/sky/moon-phases", "/sky/retrograde"]) assert.deepEqual(publishedLocales(path), [...locales], path);
+  const waiting = paths.filter((p) => !REVIEWED[p]);
+  for (const path of waiting.filter((p) => /^\/(tarot\/cards|zodiac)\//.test(p))) assert.deepEqual(publishedLocales(path), ["zh-Hans", "ja"], path);
+  // 牌阵页跟着会员功能一起开放，测试时没有开，只看清单里写的语言
+  for (const page of PUBLIC_PAGES.filter((p) => p.path.startsWith("/tarot/spreads/") && !REVIEWED[p.path])) assert.deepEqual(page.locales, ["zh-Hans", "ja"], page.path);
+  for (const path of waiting.filter((p) => p.startsWith("/japan/"))) assert.deepEqual(publishedLocales(path), ["ja"], path);
+  assert.deepEqual(publishedLocales("/lenormand"), [...locales]);
+  // 其他语言的名称还没定，见 pages.ts
+  assert.deepEqual(publishedLocales("/answer-book"), ["zh-Hans"]);
+});
+
+test("单独复核过的页面都在清单里，写的语言确实收录了", () => {
+  for (const [path, list] of Object.entries(REVIEWED)) {
+    assert.ok(paths.includes(path), path);
+    for (const locale of list) assert.ok(isPublished(path, locale), `${path} ${locale}`);
+  }
 });
 
 test("条款和隐私政策还有待填内容时不收录", () => {

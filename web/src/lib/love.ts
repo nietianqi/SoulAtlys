@@ -35,3 +35,14 @@ export function needsHelp(topic: LoveTopic, index: number): boolean {
 export function isLoveTopic(value: string): value is LoveTopic {
   return (LOVE_TOPICS as readonly string[]).includes(value);
 }
+
+/** 按别人会搜的问题写的开头：先给一句能用的话，再依次回答。写了这个的专题，网页标题和说明用 search 里的 */
+export type LoveGuide = {
+  search: { title: string; description: string };
+  title: string;
+  say: readonly [when: string, line: string];
+  /** 正文是一段话，或者一个有顺序的清单 */
+  sections: readonly (readonly [heading: string, body: string | readonly string[]])[];
+};
+export const LOVE_GUIDES = ["crush", "silence", "breakup", "again"] as const satisfies readonly LoveTopic[];
+export type LoveGuides = { cases: string; topics: Record<(typeof LOVE_GUIDES)[number], LoveGuide> };

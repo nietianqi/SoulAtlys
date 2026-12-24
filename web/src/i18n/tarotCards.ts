@@ -11,6 +11,11 @@ type Copy = {
   upright: string;
   reversed: string;
   reversedNote: string;
+  /** 抽到这张牌，想知道对方怎么想 */
+  feel: string;
+  feelNote: string;
+  feelLook: string;
+  feelAsk: string;
   question: string;
   near: string;
   nearMajor: string;
@@ -40,13 +45,17 @@ type Copy = {
 export const tarotCards: Record<Locale, Copy> = {
   "zh-Hans": {
     title: "塔罗牌{name}的含义：正位、逆位、感情与工作",
-    description: "看看它在正位和逆位、单恋、交往中、分开以后，以及工作里分别提醒什么。",
+    description: "看看它在正位和逆位、感情和工作里分别提醒什么，以及想知道对方怎么想时可以留意什么。",
     spreadTitle: "塔罗牌阵“{name}”：{n} 张牌怎么摆、怎么读",
     spreadDescription: "什么时候适合用、每个位置问什么、怎样把几张牌连起来看。",
     pick: "你在想哪方面的事？",
     upright: "正位的意思",
     reversed: "逆位的意思",
     reversedNote: "逆位不是坏兆头，只是提醒这股力量可能卡住了，或者用过了头。",
+    feel: "抽到{name}，想知道对方怎么想？",
+    feelNote: "牌看不到对方心里的想法。能帮上忙的，是看对方做了什么，再问一句。",
+    feelLook: "可以留意",
+    feelAsk: "可以这样问",
     question: "这张牌想问你",
     near: "一起看看这些牌",
     nearMajor: "和它意思相近，或者正好相对的牌。",
@@ -73,13 +82,17 @@ export const tarotCards: Record<Locale, Copy> = {
   },
   ja: {
     title: "タロット「{name}」の意味｜正位置・逆位置、恋愛と仕事",
-    description: "正位置と逆位置、片思い・交際中・別れたあと、仕事での読み方をまとめました。",
+    description: "正位置と逆位置、恋愛と仕事での読み方、相手の気持ちが気になるときのヒントをまとめました。",
     spreadTitle: "タロット「{name}」{n}枚の並べ方と読み方",
     spreadDescription: "向いている場面、それぞれの位置の意味、カードをつなげて読むコツをまとめました。",
     pick: "どんなことで読みたいですか？",
     upright: "正位置の意味",
     reversed: "逆位置の意味",
     reversedNote: "逆位置は悪い知らせではありません。その力がつかえているか、使いすぎているかもしれないという目印です。",
+    feel: "「{name}」が出て、相手の気持ちが気になるとき",
+    feelNote: "カードで相手の心の中は見えません。頼りになるのは、相手の行動を見ることと、ひとこと聞いてみることです。",
+    feelLook: "見てみたいところ",
+    feelAsk: "こう聞いてみる",
     question: "このカードからの問い",
     near: "あわせて見たいカード",
     nearMajor: "意味が近い、または対になるカードです。",
@@ -106,13 +119,17 @@ export const tarotCards: Record<Locale, Copy> = {
   },
   en: {
     title: "{name} Tarot Meaning: Upright, Reversed, Love",
-    description: "What it means upright and reversed, in love, after a breakup and at work.",
+    description: "Upright, reversed, in love and at work, plus what to notice when you wonder how they feel.",
     spreadTitle: "{name}: {n}-Card Tarot Spread",
     spreadDescription: "When to use it, what each position asks, and how to read the cards together.",
     pick: "What are you thinking about?",
     upright: "Upright meaning",
     reversed: "Reversed meaning",
     reversedNote: "A reversed card is not a bad sign. It only suggests that this strength may be stuck or overused.",
+    feel: "Drew {name} and wondering how they feel about you?",
+    feelNote: "A card can't show you what's in someone else's mind. What helps is noticing what they do, then asking.",
+    feelLook: "What to notice",
+    feelAsk: "What you could ask",
     question: "A question from this card",
     near: "Cards to compare",
     nearMajor: "Cards that are close to it in meaning, or its opposite.",
@@ -139,13 +156,17 @@ export const tarotCards: Record<Locale, Copy> = {
   },
   ko: {
     title: "{name} 타로 카드 의미: 정방향·역방향, 연애와 일",
-    description: "정방향과 역방향, 짝사랑·연애 중·이별 후, 일에서 어떻게 읽는지 정리했어요.",
+    description: "정방향과 역방향, 연애와 일에서의 의미, 상대의 속마음이 궁금할 때 살펴볼 점을 정리했어요.",
     spreadTitle: "타로 배열 ‘{name}’: {n}장 놓는 법과 읽는 법",
     spreadDescription: "언제 쓰면 좋은지, 자리마다 무엇을 묻는지, 카드를 어떻게 이어 읽는지 정리했어요.",
     pick: "어떤 일로 읽어 볼까요?",
     upright: "정방향 의미",
     reversed: "역방향 의미",
     reversedNote: "역방향은 나쁜 징조가 아니에요. 그 힘이 막혔거나 지나치게 쓰였을 수 있다는 표시예요.",
+    feel: "{name} 카드, 상대의 속마음이 궁금할 때",
+    feelNote: "카드로 상대의 마음속을 볼 수는 없어요. 도움이 되는 것은 상대의 행동을 보고, 한마디 물어보는 일이에요.",
+    feelLook: "살펴볼 점",
+    feelAsk: "이렇게 물어봐요",
     question: "이 카드가 묻는 것",
     near: "함께 보면 좋은 카드",
     nearMajor: "뜻이 가깝거나 서로 짝이 되는 카드예요.",

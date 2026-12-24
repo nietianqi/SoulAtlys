@@ -5,7 +5,7 @@ import { Icon } from "@/components/icons";
 import { LoveActions } from "@/components/love/LoveActions";
 import { PublicPage } from "@/components/seo/PublicPage";
 import { TopBar } from "@/components/shell/TopBar";
-import { love } from "@/content/love";
+import { love, loveGuide, loveGuides } from "@/content/love";
 import { isLocale, type Locale } from "@/i18n/config";
 import { loveCopy } from "@/i18n/love";
 import { isLoveTopic, LOVE_LINKS, LOVE_TOPICS, needsHelp, type LoveTopic } from "@/lib/love";
@@ -41,12 +41,13 @@ export default async function LoveTopicPage({ params }: PageProps<"/[locale]/lov
 function Situations({ locale, topic }: { locale: Locale; topic: LoveTopic }) {
   const c = loveCopy[locale];
   const { name, title, lead, items } = love[locale][topic];
+  const guide = loveGuide(locale, topic);
   return (
     <>
       <TopBar title={name} backHref={`/${locale}/love`} />
       <div className="flex flex-col gap-5 px-4">
         <header className="flex flex-col gap-1.5 px-1">
-          <h2 className="serif text-[22px] font-bold leading-snug [&:lang(ko)]:break-keep">{title}</h2>
+          <h2 className="serif text-[22px] font-bold leading-snug [&:lang(ko)]:break-keep">{guide?.title ?? title}</h2>
           <p className="text-sm leading-6 text-muted">{lead}</p>
         </header>
         {topic === "boundaries" && (
@@ -55,6 +56,28 @@ function Situations({ locale, topic }: { locale: Locale; topic: LoveTopic }) {
             <span className="flex-1 text-sm leading-6">{c.safety}</span>
             <Icon name="chevronRight" size={18} className="shrink-0" />
           </Link>
+        )}
+        {guide && (
+          <>
+            <figure className="glass-strong rounded-[24px] px-5 py-4">
+              <figcaption className="text-[13px] text-muted">{guide.say[0]}</figcaption>
+              <p className="serif mt-1.5 text-[18px] font-semibold leading-8 [&:lang(ko)]:break-keep">{guide.say[1]}</p>
+            </figure>
+            {guide.sections.map(([heading, body]) => (
+              <section key={heading} className="px-1">
+                <h2 className="serif text-[18px] font-semibold leading-snug [&:lang(ko)]:break-keep">{heading}</h2>
+                {typeof body === "string" ? <p className="mt-1.5 text-[15px] leading-7">{body}</p> : (
+                  <ol className="glass mt-2.5 flex list-decimal flex-col gap-2.5 rounded-[22px] py-4 pl-10 pr-5 text-[15px] leading-7 marker:text-accent">
+                    {body.map((item) => <li key={item} className="pl-1">{item}</li>)}
+                  </ol>
+                )}
+              </section>
+            ))}
+            {(topic === "silence" || topic === "breakup") && (
+              <Link href={`/${locale}/help`} className="btn-ghost glass !text-[15px]"><Icon name="lifebuoy" size={18} />{c.helpGo}</Link>
+            )}
+            <h2 className="serif -mb-2 px-1 pt-2 text-[18px] font-semibold">{loveGuides[locale].cases}</h2>
+          </>
         )}
         <ul className="flex flex-col gap-2.5">
           {items.map(([question, look, act], i) => (

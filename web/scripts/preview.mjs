@@ -34,6 +34,6 @@ if (!(await fetch(`${api}/actuator/health`, { signal: AbortSignal.timeout(3000) 
 }
 const phone = Object.values(networkInterfaces()).flat().find((n) => n && n.family === "IPv4" && !n.internal && n.address.startsWith("192.168."));
 console.log(`\n电脑上打开 http://localhost:${port}${phone ? `，同一个无线网里的手机打开 http://${phone.address}:${port}` : ""}\n`);
-const site = spawn(process.execPath, [next, "start", "-p", String(port)], { cwd: web, stdio: "inherit", env });
+const site = spawn(process.execPath, [next, "start", "-p", String(port)], { cwd: web, stdio: "inherit", env: { ...env, KEEP_BUILD: "1" } });
 site.on("exit", (code) => process.exit(code ?? 0));
 for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => site.kill(signal));

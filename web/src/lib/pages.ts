@@ -23,8 +23,27 @@ export type PublicPage = {
 
 const explore = "/explore";
 const batch2 = features.divinationBatch2;
-/** 牌页、牌阵说明、星座页、天象页和在日生活文章四种语言都能打开，先只让搜索引擎收录日语版（SEO.md：一个市场一个市场来）。要放开就在这里加语言 */
-const japanFirst: readonly Locale[] = ["ja"];
+/**
+ * 各组内容让搜索引擎收录哪些语言。四种语言都能打开，译文没有母语者复核过的先不收录（SEO.md 第 10.2 节）。
+ * 整组复核完就在这里加语言；只复核了其中几页时，写在下面的 REVIEWED 里。没有列在这里的页面四种语言都收录。
+ */
+const RELEASED = {
+  // 中文由用户 2026-12-25 决定放开，英语和韩语还在等母语者复核
+  cards: ["zh-Hans", "ja"],
+  spreads: ["zh-Hans", "ja"],
+  signs: ["zh-Hans", "ja"],
+  articles: ["ja"],
+  // 英语名称有注册商标，日语和韩语名称还是暂定名，名称定下来再加
+  answerBook: ["zh-Hans"],
+} as const satisfies Record<string, readonly Locale[]>;
+
+/** 整组没放开、单独复核过的页面多收录哪些语言，例如 { "/japan/make-friends": ["en", "ko"] } */
+export const REVIEWED: Readonly<Record<string, readonly Locale[]>> = {};
+
+function released(group: keyof typeof RELEASED, path: string): readonly Locale[] {
+  const open: readonly Locale[] = [...RELEASED[group], ...(REVIEWED[path] ?? [])];
+  return locales.filter((l) => open.includes(l));
+}
 
 /**
  * 能写进来的条件：不登录就能看，内容和个人无关，第一次返回的网页里就有说明文字。
@@ -36,21 +55,23 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
   { path: "/library" },
   { path: "/tarot/daily", parent: explore },
   { path: "/tarot/guide", parent: explore },
-  ...CARD_CODES.map((code) => ({ path: cardPath(code), parent: "/tarot/guide", locales: japanFirst })),
-  ...SPREADS.map(({ code }) => ({ path: spreadGuide(code), parent: "/tarot/guide", open: features.membership, locales: japanFirst })),
+  ...CARD_CODES.map((code) => ({ path: cardPath(code), parent: "/tarot/guide", locales: released("cards", cardPath(code)) })),
+  ...SPREADS.map(({ code }) => ({ path: spreadGuide(code), parent: "/tarot/guide", open: features.membership, locales: released("spreads", spreadGuide(code)) })),
   { path: "/zodiac", parent: explore },
-  ...SIGN_SLUGS.map((sign) => ({ path: `/zodiac/${sign}`, parent: "/zodiac", locales: japanFirst })),
-  { path: "/sky", parent: explore, locales: japanFirst },
-  { path: "/sky/moon-phases", parent: "/sky", locales: japanFirst },
-  { path: "/sky/retrograde", parent: "/sky", locales: japanFirst },
+  ...SIGN_SLUGS.map((sign) => ({ path: `/zodiac/${sign}`, parent: "/zodiac", locales: released("signs", `/zodiac/${sign}`) })),
+  { path: "/sky", parent: explore },
+  { path: "/sky/moon-phases", parent: "/sky" },
+  { path: "/sky/retrograde", parent: "/sky" },
   { path: "/match", parent: explore, open: batch2 },
   { path: "/numerology", parent: explore },
   { path: "/lot", parent: explore, open: batch2 },
   { path: "/astro-dice", parent: explore },
+  { path: "/lenormand", parent: explore },
   { path: "/wheel", parent: explore },
+  { path: "/answer-book", parent: explore, locales: released("answerBook", "/answer-book") },
   { path: "/pair", parent: explore, review: "pair" },
   { path: "/japan", parent: explore },
-  ...ARTICLES.map(({ slug }) => ({ path: articlePath(slug), parent: "/japan", locales: japanFirst })),
+  ...ARTICLES.map(({ slug }) => ({ path: articlePath(slug), parent: "/japan", locales: released("articles", articlePath(slug)) })),
   { path: "/love", parent: explore, open: batch2 },
   ...LOVE_TOPICS.map((topic) => ({ path: `/love/${topic}`, parent: "/love", open: batch2 })),
   // 条款和隐私政策还有待填的内容时不收录，填完（facts.ts 的 draft 改成 false）就自动放开
@@ -61,7 +82,7 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
 /** 知识库页的分类。清单里的每一页都要能从这里走到：写在这里，或者上一级写在这里 */
 export type Group = "cards" | "sky" | "love" | "japan" | "assess" | "site";
 export const DIRECTORY: readonly { key: Group; paths: readonly string[] }[] = [
-  { key: "cards", paths: ["/tarot/daily", "/tarot/guide", "/numerology", "/lot", "/astro-dice", "/wheel"] },
+  { key: "cards", paths: ["/tarot/daily", "/tarot/guide", "/lenormand", "/numerology", "/lot", "/astro-dice", "/wheel", "/answer-book"] },
   { key: "sky", paths: ["/zodiac", "/sky", "/sky/moon-phases", "/sky/retrograde", "/match"] },
   { key: "love", paths: ["/love"] },
   { key: "japan", paths: ["/japan"] },

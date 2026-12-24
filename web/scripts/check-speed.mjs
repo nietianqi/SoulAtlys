@@ -13,10 +13,12 @@ const base = `http://127.0.0.1:${port}`;
 
 /** 压缩后的 KB。比现在的数字略宽一点；要调高之前，先看看是不是多引入了东西 */
 const LIMIT = { js: 168, html: 20, text: 56, css: 24 };
+/** 个别页面的网页可以大一点：雷诺曼把 36 张牌的含义都写在网页里，这正是它要给人看的内容 */
+const HTML_LIMIT = { "/lenormand": 22 };
 /** 服务器在本机给出网页的时间（毫秒），20 次里第 19 慢的 */
 const LIMIT_MS = 200;
 
-const PAGES = ["", "/explore", "/community", "/talk", "/me", "/tarot/guide", "/tarot/cards/lovers", "/zodiac", "/zodiac/aries", "/outlook", "/library", "/sky", "/quiz/boundaries", "/tarot/daily", "/love"];
+const PAGES = ["", "/explore", "/community", "/talk", "/me", "/tarot/guide", "/tarot/cards/lovers", "/zodiac", "/zodiac/aries", "/outlook", "/library", "/sky", "/quiz/boundaries", "/tarot/daily", "/astro-dice", "/lenormand", "/match", "/numerology", "/love", "/love/silence"];
 const problems = [];
 const kb = (body) => gzipSync(body).length / 1024;
 const show = (n) => n.toFixed(0).padStart(4);
@@ -47,7 +49,8 @@ async function check() {
     const now = { js: size(of("script", "src", "js")), html: kb(html), css: size(of("link", "href", "css")) };
     console.log(`${(page || "/").padEnd(22)}${show(now.js)}   ${show(now.html)}  ${show(now.css)}                ${show(p95)}`);
     for (const [what, name] of [["js", "脚本"], ["html", "网页"], ["css", "样式"]]) {
-      if (now[what] > LIMIT[what]) problems.push(`${page || "/"}：${name} ${now[what].toFixed(0)} KB，上限 ${LIMIT[what]} KB`);
+      const limit = (what === "html" && HTML_LIMIT[page]) || LIMIT[what];
+      if (now[what] > limit) problems.push(`${page || "/"}：${name} ${now[what].toFixed(1)} KB，上限 ${limit} KB`);
     }
     if (p95 > LIMIT_MS) problems.push(`${page || "/"}：响应 ${p95.toFixed(0)} 毫秒，上限 ${LIMIT_MS} 毫秒`);
     if (now.js === 0) problems.push(`${page || "/"}：没有找到脚本，检查的办法可能失效了`);
@@ -73,7 +76,7 @@ async function check() {
 }
 
 if (!existsSync(path.join(out, "BUILD_ID"))) throw new Error("先运行 pnpm build");
-const server = spawn(process.execPath, [path.join(web, "node_modules/next/dist/bin/next"), "start", "-p", String(port), "-H", "127.0.0.1"], { cwd: web, stdio: ["ignore", "ignore", "inherit"] });
+const server = spawn(process.execPath, [path.join(web, "node_modules/next/dist/bin/next"), "start", "-p", String(port), "-H", "127.0.0.1"], { cwd: web, env: { ...process.env, KEEP_BUILD: "1" }, stdio: ["ignore", "ignore", "inherit"] });
 try {
   for (let i = 0; ; i++) {
     if (server.exitCode !== null) throw new Error("网站没有启动，先运行 pnpm build");

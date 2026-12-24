@@ -2,7 +2,7 @@ import type { Locale } from "./config";
 
 /** 搜索结果里显示的标题和说明。只在服务端引用，不进浏览器的脚本包。写用户会搜的词，不写页面做不到的事 */
 type Copy = { title: string; description: string };
-export const SEO_PATHS = ["", "/explore", "/tarot/daily", "/tarot/guide", "/zodiac", "/match", "/numerology", "/lot", "/astro-dice", "/wheel", "/pair", "/love", "/japan", "/library"] as const;
+export const SEO_PATHS = ["", "/explore", "/tarot/daily", "/tarot/guide", "/zodiac", "/match", "/numerology", "/lot", "/astro-dice", "/lenormand", "/wheel", "/answer-book", "/pair", "/love", "/japan", "/library"] as const;
 export type SeoPath = (typeof SEO_PATHS)[number];
 
 export const seo: Record<Locale, Record<SeoPath, Copy>> = {
@@ -16,8 +16,8 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       description: "塔罗、星座、生命灵数、占星骰子，以及依恋关系、人际边界、大五人格等心理测评，都从这里开始。占卜供娱乐和自我探索，测评不是诊断。",
     },
     "/tarot/daily": {
-      title: "每日塔罗：免费抽一张今天的牌",
-      description: "选一个想聊的方向，感情、人际、工作或自己，抽一张大阿尔卡那，看看牌面的意思和今天可以问自己的一个问题。每天一张，不用登录。",
+      title: "塔罗牌在线抽牌：免费抽一张每日塔罗牌",
+      description: "选感情、人际、工作或自己，从 78 张塔罗牌里抽一张，看看牌面的意思和今天可以问自己的一个问题。每天免费一张，不用登录，也写了怎么抽、怎么看正位和逆位。",
     },
     "/tarot/guide": {
       title: "塔罗牌含义：78 张牌的牌义和关键词",
@@ -32,20 +32,28 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       description: "选你和对方的星座，看看作为恋人、朋友、同事或家人时的相处节奏和可以留意的地方。只看两个星座，不需要对方的生日。",
     },
     "/numerology": {
-      title: "生命灵数计算和含义",
-      description: "输入生日，一步步算出你的生命灵数，看看 1 到 9 以及 11、22、33 各代表什么。计算在你的设备上完成。",
+      title: "生命灵数计算：查询你的数字和含义",
+      description: "输入生日，一步步算出你的生命灵数，再看 1 到 9 以及 11、22、33 各代表什么。附两个计算例子，计算在你的设备上完成。",
     },
     "/lot": {
       title: "在线抽签：今日一签和恋爱签",
       description: "每天抽一支签，看看愿望、人际、工作和感情的提示，以及今天可以做的一小步。签文是原创的，供娱乐参考。",
     },
     "/astro-dice": {
-      title: "占星骰子：行星、星座和宫位",
-      description: "心里想一件小事，掷出行星、星座和宫位三枚骰子，按主题、做法和场景的顺序读结果。不用输入问题，不限次数。",
+      title: "占星骰子符号对照表：36 个面的含义和在线掷骰",
+      description: "行星、星座、宫位三枚占星骰子，36 个面的符号和意思都列在这里。也可以直接在线掷一次，按主题、做法、场景的顺序读结果。免费，不限次数。",
+    },
+    "/lenormand": {
+      title: "雷诺曼在线抽牌：免费，附 36 张牌的含义",
+      description: "每天免费抽一组两张雷诺曼牌，主题牌加提示牌，连起来读。36 张牌的图案、感情和工作里的意思都列在这里，还讲了两张牌怎么连、和塔罗有什么不同。",
     },
     "/wheel": {
       title: "命运转盘：拿不定主意时帮你选",
       description: "写下 2 到 6 个选项，转一下就选出一个。适合决定吃什么、去哪里这样的小事。选项只留在当前页面，离开就消失。",
+    },
+    "/answer-book": {
+      title: "答案之书在线翻页：免费翻一句今天的答案",
+      description: "心里想一个问题，翻开一页，读到的那句话就是今天的答案。不用登录，也不用写出问题，每天可以翻 3 次。200 句话都是原创，供娱乐和自我反思。",
     },
     "/pair": {
       title: "双人关系测评：情侣、朋友、家人各答一份",
@@ -74,8 +82,8 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       description: "タロット、星座、数秘術、アストロダイスなどの占いと、愛着スタイル、人との境界線、ビッグファイブなどのセルフチェックをまとめています。占いは楽しみとしてどうぞ。チェックは診断ではありません。",
     },
     "/tarot/daily": {
-      title: "今日のタロット占い｜無料・1日1枚",
-      description: "恋愛、人間関係、仕事、自分からテーマを選んで大アルカナを1枚。カードの意味と、今日の自分に向ける問いを読めます。1日1枚、登録なしで引けます。",
+      title: "今日のタロット占い 無料｜ワンオラクルで1枚引く",
+      description: "恋愛、人間関係、仕事、自分からテーマを選び、78枚のタロットから1枚を引くワンオラクルです。カードの意味と、今日の自分への問いを読めます。1日1枚、無料、登録なし。",
     },
     "/tarot/guide": {
       title: "タロットカードの意味一覧｜78枚のキーワード",
@@ -86,24 +94,32 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       description: "12星座それぞれの性格、恋愛、仕事、付き合い方のヒントと、毎週更新の運勢。自分の星座がわからないときは、誕生日の月と日から調べられます。登録なし、回数制限なし。",
     },
     "/match": {
-      title: "星座の相性占い｜恋人・友だち・同僚・家族",
+      title: "星座の相性占い 無料｜恋人・友だち・同僚・家族",
       description: "あなたと相手の星座を選ぶと、恋人、友だち、同僚、家族として、どんなペースで付き合うと心地よいか、どこに気をつけたいかがわかります。相手の誕生日は必要ありません。",
     },
     "/numerology": {
-      title: "数秘術｜生年月日から自分の数字を計算",
-      description: "生年月日を入れると、1桁になるまで足していく計算の流れと、1〜9、11、22、33の意味がわかります。計算はお使いの端末の中で行います。",
+      title: "数秘術の計算｜生年月日でわかる数字と意味",
+      description: "生年月日を入れると、1桁になるまで足していく計算の流れと、1〜9、11、22、33の意味がわかります。計算の例つき。計算はお使いの端末の中で行います。",
     },
     "/lot": {
       title: "無料おみくじ・恋みくじ｜1日1回オンラインで引ける",
       description: "願い事、人間関係、仕事・学び、恋愛のひとことと、今日できる小さな一歩が書かれたおみくじです。文章はすべて、楽しむために書いたオリジナルです。",
     },
     "/astro-dice": {
-      title: "アストロダイス占い｜天体・星座・ハウス",
-      description: "気になる小さな出来事を思い浮かべて、天体・星座・ハウスの3つのダイスを振ります。テーマ、取り組み方、場面の順に読み解きます。質問の入力は不要、回数制限なし。",
+      title: "アストロダイス早見表｜36面の記号と意味",
+      description: "天体・星座・ハウスの3つのアストロダイス、36面の記号と意味を一覧にしました。そのままオンラインで振って、テーマ、取り組み方、場面の順に読めます。無料、回数制限なし。",
+    },
+    "/lenormand": {
+      title: "ルノルマンカード無料占い｜36枚の意味一覧",
+      description: "1日1回、テーマとヒントの2枚を無料で引けます。ルノルマンカード36枚の絵柄の意味、恋愛と仕事での読み方、2枚のつなげ方、タロットとの違いもまとめました。登録なし。",
     },
     "/wheel": {
       title: "運命のルーレット｜迷ったときの小さな決め手",
       description: "選択肢を2〜6個書いて回すと、1つ選んでくれるルーレット。ランチや行き先など小さなこと向けです。書いた内容はこのページを離れると消えます。",
+    },
+    "/answer-book": {
+      title: "今日のひとことを開く本｜質問を思い浮かべて1ページ",
+      description: "心の中で質問をひとつ思い浮かべてページを開くと、今日のひとことが出ます。質問の入力も登録もいりません。1日3回まで。200の言葉はすべてオリジナルです。",
     },
     "/pair": {
       title: "ふたりの関係チェック｜恋人・友だち・家族で18問",
@@ -132,8 +148,8 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       description: "Tarot, zodiac, numerology and astro dice, plus quizzes on attachment, boundaries and the Big Five. Readings are for entertainment, and quizzes are not a diagnosis.",
     },
     "/tarot/daily": {
-      title: "Free Daily Tarot Card Reading",
-      description: "Pick love, people, work or yourself, then draw one Major Arcana card. Read what it means and take one question into your day. One card a day, no sign-up.",
+      title: "One Card Tarot Reading: Free Daily Tarot Card",
+      description: "Pick love, people, work or yourself, then draw one card from the full 78-card deck. Read what it means and take one question into your day. One free card a day, no sign-up.",
     },
     "/tarot/guide": {
       title: "Tarot Card Meanings: All 78 Cards",
@@ -148,7 +164,7 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       description: "Choose two signs to see how they tend to get along as partners, friends, coworkers or family, and what to watch for. No birthday of the other person needed.",
     },
     "/numerology": {
-      title: "Numerology: Life Path Number Calculator",
+      title: "Life Path Number Calculator and Meanings",
       description: "Enter your birthday to see your life path number worked out step by step, and what 1 to 9, 11, 22 and 33 stand for. The calculation runs on your own device.",
     },
     "/lot": {
@@ -156,12 +172,20 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       description: "Draw one fortune slip a day for a word on wishes, people, work and love, plus one small step to try. All slips are original and written for entertainment.",
     },
     "/astro-dice": {
-      title: "Astro Dice: Planet, Sign and House",
-      description: "Think of something small, then roll three dice for a planet, a sign and a house. Read them as theme, approach and setting. No question to type, no limit on rolls.",
+      title: "Astrology Dice Symbols and Meanings: All 36 Faces",
+      description: "Every symbol on the planet, sign and house dice, with its meaning. Roll the three dice online, then read them as what, how and where. Free, with no limit on rolls.",
+    },
+    "/lenormand": {
+      title: "Lenormand Cards Online: Free Draw and 36 Meanings",
+      description: "Draw a free pair of Lenormand cards each day, a theme and a hint. See what all 36 cards mean in love and work, how to read two cards together, and how the deck differs from tarot.",
     },
     "/wheel": {
       title: "Decision Wheel for Small Choices",
       description: "Write 2 to 6 options, spin, and let the wheel pick one. Good for lunch or where to go next. Your options stay on this page and vanish when you leave.",
+    },
+    "/answer-book": {
+      title: "Online Answer Book: Think of a Question, Open a Page",
+      description: "Hold a question in your mind, open a page and read one line. No sign-up and nothing to type. Three pages a day from 200 original lines, for fun and reflection.",
     },
     "/pair": {
       title: "Two of Us: A Relationship Quiz for Two People",
@@ -190,8 +214,8 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       description: "타로, 별자리, 수비학, 점성술 주사위와 애착유형, 관계의 경계, 빅파이브 같은 심리 테스트를 한곳에 모았어요. 운세는 재미로 봐 주세요. 테스트는 진단이 아니에요.",
     },
     "/tarot/daily": {
-      title: "오늘의 타로 | 하루 한 장 무료",
-      description: "연애, 인간관계, 일, 나 자신 중에서 주제를 고르고 메이저 아르카나 한 장을 뽑아요. 카드의 의미와 오늘 나에게 던질 질문을 읽어 보세요. 가입 없이 하루 한 장.",
+      title: "무료 타로 카드 뽑기 | 오늘의 운세 타로 한 장",
+      description: "연애, 인간관계, 일, 나 자신 중에서 주제를 고르고 78장 가운데 한 장을 뽑아요. 카드의 의미와 오늘 나에게 던질 질문을 읽어 보세요. 가입 없이 하루 한 장 무료예요.",
     },
     "/tarot/guide": {
       title: "타로 카드 의미 | 78장 해석과 키워드",
@@ -206,20 +230,28 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       description: "나와 상대의 별자리를 고르면 연인, 친구, 동료, 가족으로 어떻게 지내면 편한지, 무엇을 조심하면 좋은지 알려 드려요. 상대의 생일은 필요 없어요.",
     },
     "/numerology": {
-      title: "수비학 | 생년월일로 나의 숫자 계산",
+      title: "수비학 계산기 | 생년월일로 보는 나의 숫자",
       description: "생일을 넣으면 한 자리가 될 때까지 더하는 과정과 1~9, 11, 22, 33의 의미를 볼 수 있어요. 계산은 사용하는 기기 안에서만 해요.",
     },
     "/lot": {
-      title: "오미쿠지 온라인 뽑기 | 오늘의 운세와 연애운",
+      title: "오늘의 운세 뽑기 | 온라인 오미쿠지와 연애운",
       description: "하루 한 번 뽑는 쪽지에서 소원, 인간관계, 일, 연애에 대한 한마디와 오늘 해 볼 작은 한 걸음을 읽어 보세요. 모든 글은 재미로 보는 창작이에요.",
     },
     "/astro-dice": {
-      title: "점성술 주사위 | 행성·별자리·하우스",
-      description: "작은 일 하나를 떠올리고 행성, 별자리, 하우스 주사위 세 개를 굴려요. 주제, 방법, 장면 순서로 읽어요. 질문을 입력하지 않아도 되고 횟수 제한도 없어요.",
+      title: "점성술 주사위 해석 | 36면 기호와 의미",
+      description: "행성, 별자리, 하우스 점성술 주사위 36면의 기호와 의미를 표로 정리했어요. 바로 온라인으로 굴려서 무엇을, 어떻게, 어느 부분에서 순서로 읽어 보세요. 무료이고 횟수 제한도 없어요.",
+    },
+    "/lenormand": {
+      title: "레노먼드 카드 무료 뽑기 | 36장 의미 한눈에",
+      description: "하루 한 번, 주제와 힌트 두 장을 무료로 뽑아요. 르노르망(레노먼드) 카드 36장의 그림, 연애와 일에서의 의미, 두 장을 잇는 방법, 타로와 다른 점도 정리했어요.",
     },
     "/wheel": {
       title: "운명의 룰렛 | 고민될 때 골라 주는 룰렛",
       description: "선택지를 2~6개 적고 돌리면 하나를 골라 줘요. 점심 메뉴나 갈 곳 같은 작은 일에 어울려요. 적은 내용은 이 페이지를 떠나면 사라져요.",
+    },
+    "/answer-book": {
+      title: "질문을 떠올리고 한 페이지 펼치기 | 온라인 무료",
+      description: "마음속으로 질문 하나를 떠올리고 페이지를 펼치면 오늘의 한마디가 나와요. 질문 입력도 가입도 필요 없어요. 하루 3번까지, 200개의 말은 모두 직접 쓴 글이에요.",
     },
     "/pair": {
       title: "두 사람 관계 테스트 | 연인·친구·가족 18문항",

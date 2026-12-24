@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
 for (const locale of ["zh-Hans", "ja", "en", "ko"]) {
   mkdirSync(at(`../src/content/shared/${locale}`), { recursive: true });
-  for (const name of ["tarot", "spreads"]) {
+  for (const name of ["tarot", "spreads", "lenormand", "lots", "match", "numerology"]) {
     copyFileSync(at(`../../server/src/main/resources/content/${locale}/${name}.json`), at(`../src/content/shared/${locale}/${name}.json`));
   }
 }

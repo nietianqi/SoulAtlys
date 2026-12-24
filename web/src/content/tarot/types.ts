@@ -4,3 +4,6 @@
  * 写法：只说这张牌在提醒什么，不预言结果，不替对方说心意，不写“注定”“凶”这类词。
  */
 export type CardText = [lead: string, upright: string, reversed: string, love: string, work: string];
+
+/** 想知道对方怎么想时：可以观察对方的什么，以及一句能问出口的话。牌不能读心，不写“对方喜欢你”这类话 */
+export type Feelings = Record<string, [look: string, ask: string]>;

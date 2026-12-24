@@ -101,6 +101,9 @@ export function forecastChoice(signs: readonly {code:string}[], requested?: stri
   return [requested, recent].find(code => code && signs.some(s => s.code === code)) ?? signs[0]?.code;
 }
 
+/** 占星骰子前两枚的符号：行星与交点、星座。宫位骰子是数字 */
+export const ASTRO_GLYPHS = ["☉☽☿♀♂♃♄♅♆♇☊☋", "♈♉♊♋♌♍♎♏♐♑♒♓"];
+
 /** Three independent twelve-sided dice, always rolled on the device. */
 export function rollAstro(pick = randomIndex): [number, number, number] {
   return [pick(12), pick(12), pick(12)];

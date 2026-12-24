@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: lanAddresses,
   cacheComponents: true,
   partialPrefetching: true,
+  // 网站运行时会把更新过的网页写回 .next。检查脚本和本机预览用的是假的或本机的后端，写回去会弄脏构建结果，所以它们设 KEEP_BUILD，只留在内存里
+  experimental: { isrFlushToDisk: !process.env.KEEP_BUILD },
   turbopack: {
     rules: {
       // 文字不打进网页脚本，每种语言一个文件，见 src/i18n/dict.ts

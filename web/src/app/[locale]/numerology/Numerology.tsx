@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Orb, RollingNumber } from "@/components/divination/fx/Orb";
 import { ProfileSections } from "@/components/divination/ProfileSections";
 import { ResultExits } from "@/components/divination/ResultExits";
 import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
+import { Folded } from "@/components/tools/GuideFold";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { fitFontSize, isValidBirthday, lifePathSteps } from "@/lib/divination";
@@ -21,7 +22,7 @@ type Result = { number: number; steps: { digits: string; sum: number }[] };
  * 生命灵数（PRD F04、F13）。生日只在设备上计算，接口只收到算好的数字。
  * 登录用户勾选“记住生日”时才把生日存进账户，取消勾选即删除。
  */
-export function Numerology() {
+export function Numerology({ children }: { children?: ReactNode }) {
   const { t, href, locale } = useI18n();
   const { user } = useSession();
   const saved = useApi<{ birthday: string | null }>(user ? "/me/birthday" : null);
@@ -203,6 +204,7 @@ export function Numerology() {
           )}
         </div>
       )}
+      <Folded value={!!result}>{children}</Folded>
     </main>
   );
 }

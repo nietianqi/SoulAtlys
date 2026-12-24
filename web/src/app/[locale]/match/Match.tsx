@@ -1,13 +1,14 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import fx from "@/components/divination/fx/fx.module.css";
 import { Halo } from "@/components/divination/fx/Halo";
 import { Sparks } from "@/components/divination/fx/Sparks";
 import { ResultExits } from "@/components/divination/ResultExits";
 import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
+import { Folded } from "@/components/tools/GuideFold";
 import { fmt, useI18n } from "@/i18n/provider";
 import { useApi } from "@/lib/hooks";
 import type { MatchSide, MatchView, Relation, ZodiacSign } from "@/lib/types";
@@ -19,7 +20,7 @@ type Slot = "me" | "other";
  * 星座配对（PRD F04 第二批·缘分类）：选自己和对方的星座，看两个元素组合的相处节奏。
  * 不要对方的生日或任何个人信息，不打分，不限次，不保存。关系只影响推荐哪套测评。
  */
-export function Match() {
+export function Match({ children }: { children?: ReactNode }) {
   const { t, href, locale } = useI18n();
   const signs = useApi<ZodiacSign[]>("/zodiac", locale);
   const [picked, setPicked] = useState<Record<Slot, string | null>>({ me: null, other: null });
@@ -205,15 +206,15 @@ export function Match() {
           )}
         </div>
       )}
+      <Folded value={!!query}>{children}</Folded>
     </main>
   );
 }
 
 /** 两边的星座从两侧靠拢，碰到一起时迸出星屑 */
 function SideBadge({ side, from }: { side: MatchSide; from: number }) {
-  const reduce = useReducedMotion();
   return (
-    <motion.div initial={reduce ? false : { x: from, opacity: 0 }} animate={{ x: [from, from * -0.1, 0], opacity: 1 }} transition={{ duration: reduce ? 0 : 0.85, ease: "easeInOut", x: { duration: reduce ? 0 : 0.85, times: [0, 0.62, 1], ease: "easeInOut" } }} className="flex w-[120px] flex-col items-center gap-1">
+    <div className={`flex w-[120px] flex-col items-center gap-1 ${fx.meet}`} style={{ "--from": `${from}px` } as CSSProperties}>
       <span
         aria-hidden="true"
         className="serif flex size-[84px] items-center justify-center rounded-full bg-[linear-gradient(160deg,var(--hero-from),var(--hero-to))] text-[40px] text-[#f3dfaa] shadow-[0_12px_30px_rgba(40,50,120,0.28)] ring-2 ring-[#d9b878]/60 [font-variant-emoji:text]"
@@ -227,7 +228,7 @@ function SideBadge({ side, from }: { side: MatchSide; from: number }) {
         <br />
         {side.modeName}
       </span>
-    </motion.div>
+    </div>
   );
 }
 

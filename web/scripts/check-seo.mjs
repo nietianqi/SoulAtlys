@@ -3,7 +3,7 @@
 // 不需要后端（检查测评开放和下线时用一个假的），看的是第一次返回的网页，和不运行脚本的爬虫看到的一样。
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -246,11 +246,28 @@ function routes(dir, at = "") {
   });
 }
 
+/** 构建好的网页，每个文件的大小和修改时间 */
+function built() {
+  const dir = path.join(web, ".next/server/app");
+  if (!existsSync(dir)) throw new Error("先运行 pnpm build");
+  return new Map(readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => {
+    const file = path.join(e.parentPath, e.name);
+    const { size, mtimeMs } = statSync(file);
+    return [path.relative(dir, file), { size, mtimeMs }];
+  }));
+}
+
 let server;
+let before;
 const backend = fakeBackend();
 if (!remote) {
+  before = built();
+  // 清单是构建时最后写的。比它还新的网页，是网站运行时写回去的，里面可能是别的后端的内容，查出来的结果不算数
+  const done = statSync(path.join(web, ".next/prerender-manifest.json")).mtimeMs + 5000;
+  const late = [...before].filter(([, f]) => f.mtimeMs > done);
+  if (late.length) throw new Error(`构建之后有 ${late.length} 个网页文件被改写过，例如 ${late[0][0]}。先重新运行 pnpm build`);
   await new Promise((ready) => backend.server.listen(0, "127.0.0.1", ready));
-  const env = { ...process.env, API_ORIGIN: `http://127.0.0.1:${backend.server.address().port}` };
+  const env = { ...process.env, KEEP_BUILD: "1", API_ORIGIN: `http://127.0.0.1:${backend.server.address().port}` };
   server = spawn(process.execPath, [path.join(web, "node_modules/next/dist/bin/next"), "start", "-p", String(port), "-H", "127.0.0.1"], { cwd: web, env, stdio: ["ignore", "ignore", "inherit"] });
   for (let i = 0; ; i++) {
     if (server.exitCode !== null) throw new Error("网站没有启动，先运行 pnpm build");
@@ -261,7 +278,12 @@ if (!remote) {
 }
 try {
   const summary = await check();
-  if (!remote) await checkSwitch();
+  if (!remote) {
+    await checkSwitch();
+    // 假的后端给的内容不能留在构建结果里，不然下一次检查和部署都会带上它
+    const touched = [...built()].filter(([name, f]) => f.size !== before.get(name)?.size || f.mtimeMs !== before.get(name).mtimeMs);
+    if (touched.length) bad(".next", `检查改写了 ${touched.length} 个构建好的文件，例如 ${touched[0][0]}。看看 next.config.ts 里的 KEEP_BUILD`);
+  }
   for (const n of notes.sort()) console.log(`提醒  ${n}`);
   for (const p of problems.sort()) console.log(`问题  ${p}`);
   console.log(`${summary}；问题 ${problems.length} 个，提醒 ${notes.length} 个`);

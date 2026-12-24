@@ -16,8 +16,8 @@ const server = "../../../server/src/main";
 /** 搜索结果按宽度截断：中日韩文字算 2，其他算 1 */
 const width = (text: string) => [...text].reduce((n, c) => n + (/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/.test(c) ? 2 : 1), 0);
 
-test("网页里的牌和牌阵与后端一致；不一致时跑一次 pnpm sync", () => {
-  for (const locale of locales) for (const name of ["tarot", "spreads"]) {
+test("网页里的牌、牌阵和工具页的对照表与后端一致；不一致时跑一次 pnpm sync", () => {
+  for (const locale of locales) for (const name of ["tarot", "spreads", "lenormand", "lots", "match", "numerology"]) {
     const [web, api] = [read(`../content/shared/${locale}/${name}.json`), read(`${server}/resources/content/${locale}/${name}.json`)];
     assert.deepEqual(JSON.parse(web), JSON.parse(api), `${locale} ${name}`);
   }

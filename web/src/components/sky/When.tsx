@@ -5,8 +5,8 @@ import type { Locale } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { useBrowserValue } from "@/lib/hooks";
 
-/** 网页先按这个时区写好，打开以后换成访问的人自己的时区 */
-const HOME: Record<Locale, string> = { "zh-Hans": "Asia/Tokyo", ja: "Asia/Tokyo", ko: "Asia/Seoul", en: "UTC" };
+/** 网页先按这个时区写好，搜索引擎看到的就是它；打开以后换成访问的人自己的时区 */
+const HOME: Record<Locale, string> = { "zh-Hans": "Asia/Shanghai", ja: "Asia/Tokyo", ko: "Asia/Seoul", en: "UTC" };
 
 function ownZone(): string | null {
   try {

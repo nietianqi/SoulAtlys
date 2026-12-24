@@ -51,6 +51,12 @@
 .face {display:grid;place-items:center;border-radius:11px;border:1.5px solid #dcb675;background:linear-gradient(145deg,#4a58ad,#161c4a);color:#ffe9b8;font-size:28px;line-height:1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 :global([data-theme=night]) .face {background:linear-gradient(145deg,#3a3120,#0d0c0a)}
 
+/* 骰子滚过来：tumble 管转圈和横移，bounce 管弹跳。--t 是滚多久，--y 是从哪个角度开始转 */
+.rest {transform:rotateX(-14deg) rotateY(20deg)}
+.tumble {animation:tumble var(--t) cubic-bezier(.16,.6,.3,1) both,bounce var(--t) ease-in-out both}
+/* 两边靠拢，碰一下再停住。--from 是从多远过来 */
+.meet {animation:meet .85s ease-in-out both}
+
 .bulbs circle {fill:#fff4cf}
 .running circle {animation:blink .5s steps(2,jump-none) infinite alternate}
 .running circle:nth-child(2n) {animation-delay:-.5s}
@@ -70,6 +76,12 @@
 @keyframes fade {from {opacity:0}}
 @keyframes rise {from {opacity:0;transform:translateY(12px)}}
 @keyframes turnIn {from {opacity:0;transform:translateY(16px) rotateY(90deg)}}
+@keyframes tumble {
+  from {transform:translateX(-70px) rotateX(-914deg) rotateY(var(--y)) rotateZ(200deg)}
+  to {transform:translateX(0) rotateX(-14deg) rotateY(20deg) rotateZ(0)}
+}
+@keyframes bounce {0% {translate:0 -50px} 24% {translate:0 6px} 44% {translate:0 -34px} 64% {translate:0 4px} 82% {translate:0 -12px} 100% {translate:0 0}}
+@keyframes meet {from {opacity:0;transform:translateX(var(--from))} 62% {transform:translateX(calc(var(--from)*-.1))}}
 @keyframes float {50% {transform:translateY(-5px)}}
 @keyframes deal {from {transform:translateX(var(--from))}}
 @keyframes turn {to {transform:rotate(360deg)}}

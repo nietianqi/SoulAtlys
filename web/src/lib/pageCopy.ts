@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { articles } from "@/content/japan/articles";
-import { love } from "@/content/love";
+import { love, loveGuide } from "@/content/love";
 import { sharedSpreads } from "@/content/spreads";
 import { cards, cardText } from "@/content/tarot";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -33,6 +33,8 @@ export function pageCopy(locale: Locale, path: string): PageCopy {
   const topic = path.startsWith("/love/") ? path.slice("/love/".length) : "";
   if (isLoveTopic(topic)) {
     const { name, title, lead, items } = love[locale][topic];
+    const guide = loveGuide(locale, topic);
+    if (guide) return { name, ...guide.search };
     return { name, title, description: `${lead} ${items.slice(0, 2).map((item) => item[0]).join(" ")}` };
   }
   const article = ARTICLES.find(({ slug }) => articlePath(slug) === path);
@@ -73,7 +75,9 @@ export function pageCopy(locale: Locale, path: string): PageCopy {
     case "/numerology": return own(t.numerology.title);
     case "/lot": return own(discovery[locale].lot);
     case "/astro-dice": return own(stars[locale].dice);
+    case "/lenormand": return own(t.lenormand.title);
     case "/wheel": return own(t.wheel.title);
+    case "/answer-book": return own(t.answerBook.title);
     case "/pair": return own(pairCopy[locale].title);
     case "/japan": return own(japanCopy[locale].title);
     case "/love": return own(discovery[locale].love);

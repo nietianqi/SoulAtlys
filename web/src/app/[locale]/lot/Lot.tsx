@@ -5,13 +5,14 @@ import { discovery } from "@/i18n/discovery";
 import { useQuery } from "@/lib/talk";
 import { reading } from "@/i18n/reading";
 import { motion, useAnimate, useReducedMotion } from "motion/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { StarField } from "@/components/art/StarField";
 import { Halo } from "@/components/divination/fx/Halo";
 import { Sparks } from "@/components/divination/fx/Sparks";
 import { ResultExits } from "@/components/divination/ResultExits";
 import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
+import { Folded } from "@/components/tools/GuideFold";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { sleep } from "@/lib/fresh";
@@ -22,7 +23,7 @@ import type { DailyLot } from "@/lib/types";
  * 今日一签（PRD F04 第二批·抽签类）：每天一支原创签，签号由服务端按东京日期决定，同一天重开不变。
  * 签文不分吉凶、不用神佛名号、不收费，也不出售重抽。
  */
-export function Lot() {
+export function Lot({ children }: { children?: ReactNode }) {
   const { t, href, locale } = useI18n();
   const d = discovery[locale];
   const query = useQuery();
@@ -109,7 +110,7 @@ export function Lot() {
               <LotBox shaking={busy && !out && !reduce} out={out} />
             </motion.div>
           </div>
-          <div className="mt-auto flex flex-col items-center gap-3 pb-[max(24px,env(safe-area-inset-bottom))] pt-8">
+          <div className="mt-auto flex flex-col items-center gap-3 pb-[max(24px,env(safe-area-inset-bottom))] pt-14">
             {failed && (
               <p role="alert" className="text-sm text-danger">
                 {t.common.error}
@@ -182,6 +183,7 @@ export function Lot() {
           />
         </div>
       )}
+      <Folded value={!!data}>{children}</Folded>
     </main>
   );
 }

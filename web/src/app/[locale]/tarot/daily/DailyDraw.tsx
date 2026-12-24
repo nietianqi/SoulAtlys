@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { StarField } from "@/components/art/StarField";
 import { ThemedArt } from "@/components/art/ThemedArt";
 import { TopBar } from "@/components/shell/TopBar";
+import { Folded } from "@/components/tools/GuideFold";
 import fx from "@/components/divination/fx/fx.module.css";
 import { Ritual, SHUFFLE } from "@/components/divination/fx/Shuffle";
 import { ThemeChips } from "@/components/tarot/ThemeChips";
@@ -20,7 +21,7 @@ import { readingTheme } from "@/lib/reading";
 import { useReducedMotion } from "@/lib/reducedMotion";
 import type { DailyCard, ThemeKey } from "@/lib/types";
 
-export function DailyDraw() {
+export function DailyDraw({children}:{children?:ReactNode}) {
   const {t,href,locale}=useI18n();
   const router=useRouter();
   const copy=reading[locale];
@@ -138,6 +139,7 @@ export function DailyDraw() {
         <p className="text-center text-xs leading-5 text-muted">{t.draw.footer} · {t.draw.onePerDay}</p>
       </div>
     </div>
+    <Folded value={guided}>{children}</Folded>
     {casting&&<Ritual label={t.lenormand.drawing}/>}
   </main>;
 }

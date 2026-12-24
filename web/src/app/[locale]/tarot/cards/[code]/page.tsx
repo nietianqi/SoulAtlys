@@ -9,7 +9,7 @@ import { SkyLinks } from "@/components/sky/SkyLinks";
 import { Angles } from "@/components/tarot/Angles";
 import { TarotCardFace } from "@/components/tarot/TarotCardFace";
 import { sharedSpreads } from "@/content/spreads";
-import { cards, cardText } from "@/content/tarot";
+import { cards, cardText, feelings } from "@/content/tarot";
 import { isLocale, type Locale } from "@/i18n/config";
 import { discovery } from "@/i18n/discovery";
 import { getMessages } from "@/i18n/messages";
@@ -45,6 +45,9 @@ export default async function CardPage({ params }: PageProps<"/[locale]/tarot/ca
   );
 }
 
+/** 一句可以说出口的话，加上各语言的引号 */
+const quote = (locale: Locale, line: string) => (locale === "ja" ? `「${line}」` : `“${line}”`);
+
 /** 一张牌的全部内容。这里不放广告：网址能看出是哪张牌，而我们答应过抽到的牌不会给广告方 */
 function Card({ locale, index }: { locale: Locale; index: number }) {
   const t = getMessages(locale);
@@ -52,6 +55,7 @@ function Card({ locale, index }: { locale: Locale; index: number }) {
   const deck = cards[locale];
   const card = deck[index];
   const [lead, upright, reversed, love, work] = cardText[locale][card.code];
+  const [look, ask] = feelings[locale][card.code];
   const suit = suitOf(card.number);
   const suitName = discovery[locale].themes[suit + 1];
   const rank = suit ? (card.number - 22) % 14 : -1;
@@ -85,6 +89,11 @@ function Card({ locale, index }: { locale: Locale; index: number }) {
           <h2 id="reversed" className="text-[16px] font-semibold">{c.reversed}</h2>
           <p className="mt-1.5 text-[16px] leading-7">{reversed}</p>
           <p className="mt-2 text-[13px] leading-6 text-muted">{c.reversedNote}</p>
+        </section>
+        <section aria-labelledby="feel" className="glass w-full rounded-[22px] px-5 py-4">
+          <h2 id="feel" className="text-[16px] font-semibold leading-snug [&:lang(ko)]:break-keep">{c.feel.replace("{name}", card.name)}</h2>
+          <p className="mb-3 mt-1.5 text-[14px] leading-6 text-muted">{c.feelNote}</p>
+          <DetailRows rows={[[c.feelLook, look], [c.feelAsk, quote(locale, ask)]]} />
         </section>
         <div className="glass w-full rounded-[22px] px-5 py-4">
           <DetailRows rows={[
