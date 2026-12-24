@@ -32,7 +32,8 @@ public class PairController {
 
     public record ConsentRequest(boolean agree) {}
 
-    public record OpenResponse(boolean open) {}
+    /** reviewed：有真人复核，搜索引擎可以收录。和其他测评一样，开发环境没有复核也开放，但不算 */
+    public record OpenResponse(boolean open, boolean reviewed) {}
 
     private final PairService pairs;
 
@@ -43,7 +44,7 @@ public class PairController {
     /** 现在能不能发起。没有复核或临时下线时，入口不显示 */
     @GetMapping("/open")
     public OpenResponse open(Lang lang) {
-        return new OpenResponse(pairs.open(lang));
+        return new OpenResponse(pairs.open(lang), pairs.reviewed(lang));
     }
 
     @GetMapping("/questions")

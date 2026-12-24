@@ -10,6 +10,7 @@ import { formatDate, scratch, useApi } from "@/lib/hooks";
 import { dayLabel } from "@/lib/matter";
 import { blank, moodCounts, RECAP_DAYS, type Recap, type RecapDay } from "@/lib/recap";
 import { useSession } from "@/lib/session";
+import { useQuery } from "@/lib/talk";
 
 const STEP = { PLAN: "/plan", MOOD: "/journal/calendar", PORTRAIT: "/portrait" } as const;
 
@@ -18,12 +19,14 @@ export default function RecapPage() {
   const { t, href, locale } = useI18n();
   const c = recapCopy[locale];
   const { user, ready } = useSession();
+  // 从「我的成长」点进来时已经选好了七天还是三十天
+  const first = useQuery()?.get("days") === "30" ? 30 : 7;
   return (
     <main className="min-h-dvh pb-10">
-      <TopBar title={c.title} backHref={href("/me")} />
+      <TopBar title={c.title} backHref={href("/my-growth")} />
       <div className="flex flex-col gap-4 px-4">
         <p className="px-1 text-sm leading-6 text-muted">{c.lead}</p>
-        {!ready ? <p className="text-center text-muted">{t.common.loading}</p> : user ? <Report key={user.id} />
+        {!ready ? <p className="text-center text-muted">{t.common.loading}</p> : user ? <Report key={`${user.id}-${first}`} first={first} />
           : <Link href={href("/login")} onClick={() => scratch.set("returnTo", "/recap")} className="btn-primary">{c.signin}</Link>}
         <Link href={href("/help")} className="min-h-11 text-center text-sm leading-[44px] text-muted">{t.common.help}</Link>
       </div>
@@ -31,10 +34,10 @@ export default function RecapPage() {
   );
 }
 
-function Report() {
+function Report({ first }: { first: number }) {
   const { t, href, locale } = useI18n();
   const c = recapCopy[locale];
-  const [days, pick] = useState<number>(7);
+  const [days, pick] = useState(first);
   const { data: r, error, reload } = useApi<Recap>(`/recap?days=${days}`, locale);
   const next = r && <Link href={href(STEP[r.next])} className="btn-primary">{c.steps[r.next]}</Link>;
   return <>

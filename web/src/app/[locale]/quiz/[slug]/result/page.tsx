@@ -1,15 +1,17 @@
 "use client";
 import { QuizSteps } from "@/components/QuizReview";
+import { ShareResult } from "@/components/quiz/ShareResult";
+import { StudyConsent } from "@/components/quiz/StudyConsent";
 import { quizFlow } from "@/i18n/quizFlow";
 import { pause } from "@/i18n/pause";
 import { portrait } from "@/i18n/portrait";
-
+import { quizResult } from "@/i18n/quizResult";
 import { care } from "@/i18n/care";
 import { SmallStep } from "@/components/SmallStep";
 import { ReportOffer } from "@/components/unlock/ReportOffer";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { fmt, useI18n } from "@/i18n/provider";
@@ -30,6 +32,7 @@ export default function QuizResultPage() {
   const c = care[locale];
   const flow = quizFlow[locale];
   const mine = portrait[locale];
+  const words = quizResult[locale];
   const [keeping, setKeeping] = useState<"idle" | "busy" | "failed">("idle");
   const raw = useBrowserValue(() => scratch.raw(`quizResult.${slug}`));
   const stored = useMemo(() => raw === undefined ? undefined : parse<QuizResult>(raw), [raw]);
@@ -43,7 +46,7 @@ export default function QuizResultPage() {
   const [conflict, setConflict] = useState(false);
   const [busy, setBusy] = useState(false);
   const [tip, setTip] = useState<string | null>(null);
-  const action = useRef<HTMLDivElement>(null);
+  const action = useRef<HTMLElement>(null);
   const feedback = confirmed?.value ?? result?.feedback ?? null;
   const reason = confirmed ? confirmed.reason : result?.feedbackReason;
   if (!ready || result === undefined || fresh.loading) return null;
@@ -72,6 +75,9 @@ export default function QuizResultPage() {
   // 情境测评的首选做法已经写在“一个具体观察”里，这里只补其他做法；并列时全部列出
   const approaches = scaled ? [] : readings.filter(r => tied || !result.top.includes(r.key));
   const standout = scaled && result.top.length === 1 ? readings.find(r => r.key === result.top[0]) : undefined;
+  // 只突出一个做法，其他的收起来，点一下就换成它
+  const step = tip ?? result.tip;
+  const otherSteps = readings.filter(r => r.tip !== step);
   const takeTip = (text: string) => {
     setTip(text);
     action.current?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -103,13 +109,33 @@ export default function QuizResultPage() {
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <TopBar title={t.quiz.resultTitle} backHref={href("/explore#assess")} />
+      <TopBar title={t.quiz.resultTitle} backHref={href("/explore#assess")} right={<>
+        <ShareResult key={result.attemptId} result={result}>
+          {features.community && result.saved && (
+            <Link href={href("/community/new?attach=QUIZ")} className="flex min-h-11 items-center gap-2 text-[14px] text-tab"
+              onClick={() => scratch.set("communityCard", { kind: "QUIZ", attemptId: result.attemptId, label: result.title } satisfies ShareDraft)}>
+              <Icon name="people" size={17} />{t.quiz.share} ›
+            </Link>
+          )}
+        </ShareResult>
+        <Link href={href("/help")} aria-label={t.common.help} className="flex size-11 items-center justify-center rounded-full"><Icon name="lifebuoy" size={21} /></Link>
+      </>} />
       <div className="flex flex-col gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
         <QuizSteps step={2}/>
         <div>
           <h2 className="serif text-[26px] font-bold">{result.title}</h2>
           <p className="text-[13px] text-muted">{result.version}</p>
         </div>
+
+        <section className="glass-strong rounded-[24px] px-5 py-4">
+          <h3 className="flex items-center gap-2 text-[13px] text-muted">
+            <Icon name="sparkle" size={12} className="text-accent" />
+            {standout ? `${flow.standout} · ${standout.label}` : t.quiz.observation}
+          </h3>
+          <p className="serif mt-1 text-[18px] font-semibold leading-8">{result.observation}</p>
+          <h3 className="mt-3 text-[13px] text-muted">{t.quiz.condition}</h3>
+          <p className="mt-1 text-[14px] leading-6">{result.condition}</p>
+        </section>
 
         <section aria-labelledby="counts" className="glass rounded-[24px] px-5 py-4">
           <h3 id="counts" className="text-[13px] text-muted">
@@ -146,23 +172,13 @@ export default function QuizResultPage() {
           </details>
         </section>
 
-        <section className="glass-strong rounded-[24px] px-5 py-4">
-          <h3 className="flex items-center gap-2 text-[13px] text-muted">
-            <Icon name="sparkle" size={12} className="text-accent" />
-            {standout ? `${flow.standout} · ${standout.label}` : t.quiz.observation}
-          </h3>
-          <p className="serif mt-1 text-[18px] font-semibold leading-8">{result.observation}</p>
-          <h3 className="mt-3 text-[13px] text-muted">{t.quiz.condition}</h3>
-          <p className="mt-1 text-[14px] leading-6">{result.condition}</p>
-        </section>
-
         {scaled && <section aria-labelledby="readings" className="flex flex-col gap-3">
           <h3 id="readings" className="px-1 text-[17px] font-semibold">{flow.readings}</h3>
           {readings.filter(r => r !== standout).map(r => <article key={r.key} className="glass rounded-[22px] px-5 py-4">
             <h4 className="flex flex-wrap items-baseline gap-x-2 text-[16px] font-semibold">{r.label}
               <span className="text-[13px] font-medium text-tab">{r.position}</span></h4>
             <p className="mt-2 text-[15px] leading-7">{r.observation}</p>
-            <Advice reading={r} take={takeTip}/>
+            <p className="mt-1 text-[14px] leading-6 text-muted">{r.condition}</p>
           </article>)}
         </section>}
         {approaches.length > 0 && <section aria-labelledby="approaches" className="glass rounded-[24px] px-5 pt-4 pb-1">
@@ -171,17 +187,106 @@ export default function QuizResultPage() {
             {approaches.map(r => <article key={r.key} className="py-3">
               <h4 className="flex justify-between gap-3 text-[15px] font-semibold">{r.label}
                 <span className="shrink-0 text-[13px] font-medium tabular-nums text-muted">{r.count} / {max}</span></h4>
-              <Advice reading={r} take={takeTip}/>
+              <p className="mt-1 text-[14px] leading-6 text-muted">{r.condition}</p>
             </article>)}
           </div>
         </section>}
+
+        <section ref={action} aria-labelledby="step" className="flex flex-col gap-2">
+          <h3 id="step" className="px-1 text-[17px] font-semibold">{words.step}</h3>
+          <p aria-live="polite" className="glass-strong rounded-[22px] px-5 py-4 text-[16px] leading-7">{step}</p>
+          <SmallStep key={result.attemptId + step} tip={step} label={flow.use} quiz={result.title} back={`/quiz/${slug}/result`} />
+          {otherSteps.length > 0 && <Fold title={words.others}>
+            <ul className="divide-y divide-line">
+              {otherSteps.map(r => <li key={r.key}>
+                <button type="button" onClick={() => takeTip(r.tip)} className="flex min-h-11 w-full flex-col gap-0.5 py-3 text-left">
+                  <span className="text-[13px] text-muted">{r.label}</span>
+                  <span className="text-[14px] leading-6">{r.tip}</span>
+                </button>
+              </li>)}
+            </ul>
+          </Fold>}
+        </section>
+
+        <ReportOffer slug={slug} attempt={result.saved ? result.attemptId : null}/>
         <p className="text-[13px] leading-6 text-soft">{t.quiz.notDiagnosis}</p>
         {result.source && <p className="text-[13px] leading-6 text-soft"><strong className="font-semibold">{flow.source}</strong> · {result.source}</p>}
-        <div ref={action} className="flex flex-col gap-4">
-          <p className="text-sm leading-6 text-muted">{flow.suggestion}</p>
-          <SmallStep key={result.attemptId + (tip ?? "")} tip={tip ?? result.tip} quiz={result.title} back={`/quiz/${slug}/result`} />
+
+        {!user ? (
+          <p className="rounded-[18px] bg-[var(--chip-on)] px-4 py-3 text-[13px] leading-6 text-muted">
+            {t.quiz.guestNote}{" "}
+            <Link href={href("/login")} onClick={() => scratch.set("returnTo", `/quiz/${slug}/result`)} className="text-tab underline">
+              {t.login.submit}
+            </Link>
+          </p>
+        ) : !result.saved && (
+          <section className="flex flex-col gap-2 rounded-[18px] bg-[var(--chip-on)] px-4 py-3">
+            <p className="text-[13px] leading-6 text-muted">{mine.keepHint}</p>
+            <button type="button" disabled={keeping === "busy"} onClick={keep} className="btn-ghost glass">{mine.keep}</button>
+            {keeping === "failed" && <p role="alert" className="text-[13px] text-danger">{t.common.error}</p>}
+          </section>
+        )}
+        {features.study && result.saved && typeof result.study === "boolean" && <StudyConsent key={`study-${result.attemptId}`} attempt={result.attemptId} agreed={result.study} />}
+
+        <div className="flex flex-col gap-2">
+          {features.services && quiz.data && <Fold title={t.quiz.talk}>
+            <p className="text-[13px] leading-6 text-muted">{c.match}</p>
+            <div className="grid grid-cols-2 gap-2 py-3">
+              {(["LISTENER", "COUNSELOR"] as const).map(kind => (
+                <Link key={kind} href={href(`/talk?kind=${kind}&direction=${quiz.data!.area}&source=QUIZ`)}
+                  className="btn-ghost glass-strong !px-2 !text-sm">{kind === "LISTENER" ? t.talk.listen : t.talk.counsel}</Link>
+              ))}
+            </div>
+          </Fold>}
+          <Fold title={words.more}>
+            <nav aria-label={words.more} className="flex flex-col divide-y divide-line text-[14px]">
+              {[
+                ...(result.saved && user ? [[`/quiz/${slug}/history`, t.quiz.history], ["/portrait", mine.title]] : []),
+                [`/quiz/${slug}/take`, t.quiz.redo],
+                ["/pause", `${pause[locale].title} · ${pause[locale].reflect}`],
+              ].map(([path, label]) => (
+                <Link key={path} href={href(path)} className="flex min-h-12 items-center justify-between gap-3">
+                  {label}
+                  <Icon name="chevronRight" size={16} className="shrink-0" />
+                </Link>
+              ))}
+            </nav>
+            <section aria-labelledby="fb" className="flex flex-col gap-2 border-t border-line pb-3 pt-4">
+              <h3 id="fb" className="text-[14px] font-semibold">
+                {t.quiz.feedbackQ}
+              </h3>
+              <div role="radiogroup" aria-labelledby="fb" className="grid grid-cols-3 gap-2">
+                {feedbackKeys.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="radio"
+                    aria-checked={feedback === key}
+                    disabled={busy || conflict} onClick={() => sendFeedback(key)}
+                    className={`glass min-h-11 rounded-full text-[14px] ${feedback === key ? "!bg-[var(--chip-on)] font-semibold ring-2 ring-[var(--tab-active)]" : ""}`}
+                  >
+                    {t.quiz[key]}
+                  </button>
+                ))}
+              </div>
+              {feedback === "NOT_HELPFUL" && (
+                <fieldset className="flex flex-wrap gap-2" disabled={busy || conflict}>
+                  <legend className="mb-2 text-xs text-muted">{c.why}</legend>
+                  {(["SITUATION", "DIFFICULT", "UNCLEAR", "OTHER"] as const).map(r => (
+                    <button key={r} type="button" aria-pressed={reason === r}
+                      className="glass min-h-11 rounded-full px-3 text-sm aria-pressed:ring-2 aria-pressed:ring-tab"
+                      onClick={() => sendFeedback("NOT_HELPFUL", reason === r ? null : r)}>{c[r]}</button>
+                  ))}
+                </fieldset>
+              )}
+              {conflict ? <button className="min-h-11 text-danger" onClick={() => window.location.reload()}>{c.changed}</button>
+                : failed ? <div role="alert" className="text-sm text-danger">{c.failed}
+                    <button className="min-h-11 px-2 underline" onClick={() => sendFeedback(failed.value, failed.reason)}>{t.common.retry}</button></div>
+                : feedback && !busy && <p role="status" className="text-[12px] text-soft">{t.quiz.feedbackThanks}</p>}
+            </section>
+          </Fold>
         </div>
-        <ReportOffer slug={slug} attempt={result.saved ? result.attemptId : null}/>
+
         {result.next && <Link href={href(`/quiz/${result.next.slug}`)} className="glass flex min-h-14 items-center gap-3 rounded-[18px] px-4 py-3 text-[14px]">
           <Icon name="compass" size={18} className="shrink-0 text-tab"/>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5"><small className="text-muted">{mine.next}</small>
@@ -189,105 +294,22 @@ export default function QuizResultPage() {
             {result.next.note && <span className="text-[13px] leading-5 text-muted">{result.next.note}</span>}</span>
           <Icon name="chevronRight" size={16}/>
         </Link>}
-
-        {(features.services || (features.community && result.saved)) && (
-          <div className="flex flex-col gap-2">
-            {features.services && quiz.data && (
-              <section className="glass rounded-[22px] p-4">
-                <h3 className="font-semibold">{t.quiz.talk}</h3>
-                <p className="my-2 text-[13px] leading-6 text-muted">{c.match}</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {(["LISTENER", "COUNSELOR"] as const).map(kind => (
-                    <Link key={kind} href={href(`/talk?kind=${kind}&direction=${quiz.data!.area}&source=QUIZ`)}
-                      className="btn-ghost glass-strong !px-2 !text-sm">{kind === "LISTENER" ? t.talk.listen : t.talk.counsel}</Link>
-                  ))}
-                </div>
-              </section>
-            )}
-            {features.community && result.saved && (
-              <Link
-                href={href("/community/new?attach=QUIZ")}
-                onClick={() => scratch.set("communityCard", { kind: "QUIZ", attemptId: result.attemptId, label: result.title } satisfies ShareDraft)}
-                className="glass flex min-h-13 items-center gap-3 rounded-[18px] px-4 text-[14px]"
-              >
-                <Icon name="people" size={18} />
-                <span className="flex-1">{t.quiz.share}</span>
-                <Icon name="chevronRight" size={16} />
-              </Link>
-            )}
-          </div>
-        )}
-
-        {result.saved && user ? (
-          <nav aria-label={mine.title} className="glass flex flex-col divide-y divide-line rounded-[18px] px-4 text-[14px]">
-            {[["/portrait", mine.title], [`/quiz/${slug}/history`, t.quiz.history]].map(([path, label]) => (
-              <Link key={path} href={href(path)} className="flex min-h-13 items-center justify-between">
-                {label}
-                <Icon name="chevronRight" size={16} />
-              </Link>
-            ))}
-          </nav>
-        ) : user ? (
-          <section className="flex flex-col gap-2 rounded-[18px] bg-[var(--chip-on)] px-4 py-3">
-            <p className="text-[13px] leading-6 text-muted">{mine.keepHint}</p>
-            <button type="button" disabled={keeping === "busy"} onClick={keep} className="btn-ghost glass">{mine.keep}</button>
-            {keeping === "failed" && <p role="alert" className="text-[13px] text-danger">{t.common.error}</p>}
-          </section>
-        ) : (
-          <p className="rounded-[18px] bg-[var(--chip-on)] px-4 py-3 text-[13px] leading-6 text-muted">
-            {t.quiz.guestNote}{" "}
-            <Link href={href("/login")} onClick={() => scratch.set("returnTo", `/quiz/${slug}/result`)} className="text-tab underline">
-              {t.login.submit}
-            </Link>
-          </p>
-        )}
-
-        <Link href={href("/pause")} className="glass flex min-h-14 items-center rounded-[22px] px-5">{pause[locale].title} · {pause[locale].reflect} ›</Link>
-        <section aria-labelledby="fb" className="flex flex-col gap-2 border-t border-[var(--line)] pt-4">
-          <h3 id="fb" className="text-[14px] font-semibold">
-            {t.quiz.feedbackQ}
-          </h3>
-          <div role="radiogroup" aria-labelledby="fb" className="grid grid-cols-3 gap-2">
-            {feedbackKeys.map((key) => (
-              <button
-                key={key}
-                type="button"
-                role="radio"
-                aria-checked={feedback === key}
-                disabled={busy || conflict} onClick={() => sendFeedback(key)}
-                className={`glass min-h-11 rounded-full text-[14px] ${feedback === key ? "!bg-[var(--chip-on)] font-semibold ring-2 ring-[var(--tab-active)]" : ""}`}
-              >
-                {t.quiz[key]}
-              </button>
-            ))}
-          </div>
-          {feedback === "NOT_HELPFUL" && (
-            <fieldset className="flex flex-wrap gap-2" disabled={busy || conflict}>
-              <legend className="mb-2 text-xs text-muted">{c.why}</legend>
-              {(["SITUATION", "DIFFICULT", "UNCLEAR", "OTHER"] as const).map(r => (
-                <button key={r} type="button" aria-pressed={reason === r}
-                  className="glass min-h-11 rounded-full px-3 text-sm aria-pressed:ring-2 aria-pressed:ring-tab"
-                  onClick={() => sendFeedback("NOT_HELPFUL", reason === r ? null : r)}>{c[r]}</button>
-              ))}
-            </fieldset>
-          )}
-          {conflict ? <button className="min-h-11 text-danger" onClick={() => window.location.reload()}>{c.changed}</button>
-            : failed ? <div role="alert" className="text-sm text-danger">{c.failed}
-                <button className="min-h-11 px-2 underline" onClick={() => sendFeedback(failed.value, failed.reason)}>{t.common.retry}</button></div>
-            : feedback && !busy && <p role="status" className="text-[12px] text-soft">{t.quiz.feedbackThanks}</p>}
-        </section>
-
-        <Link className="btn-primary px-2 text-base tracking-normal" href={href("/explore#assess")}>{flow.end}</Link>
-        <div className="flex items-center justify-center gap-6 text-[14px]">
-          <Link href={href(`/quiz/${slug}/take`)} className="min-h-11 content-center text-muted">
-            {t.quiz.redo}
-          </Link>
-          <Link href={href("/help")} className="min-h-11 content-center text-danger">
-            {t.common.help}
-          </Link>
-        </div>
+        <Link className="btn-ghost glass px-2" href={href("/explore#assess")}>{flow.end}</Link>
       </div>
     </main>
+  );
+}
+
+/** 不常用的内容先收起来，点了才展开 */
+function Fold({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="group glass rounded-[20px] px-4">
+      <summary className="flex min-h-13 cursor-pointer list-none items-center gap-3 text-[15px] font-semibold">
+        <span className="flex-1">{title}</span>
+        <Icon name="chevronRight" size={16} className="shrink-0 transition group-open:rotate-90" />
+      </summary>
+      {children}
+    </details>
   );
 }
 
@@ -307,14 +329,4 @@ function ScaleRow({ reading: r, strong }: { reading: QuizReading; strong: boolea
     </div>
     <div aria-hidden className="flex justify-between gap-4 text-[12px] text-muted"><span>{r.low}</span><span className="text-right">{r.high}</span></div>
   </li>;
-}
-
-/** 什么时候合适，以及一个可以带到“小行动”里的做法 */
-function Advice({ reading: r, take }: { reading: QuizReading; take: (tip: string) => void }) {
-  const { t, locale } = useI18n();
-  return <>
-    <p className="mt-1 text-[14px] leading-6 text-muted">{r.condition}</p>
-    <p className="mt-2 text-[14px] leading-6"><strong className="font-semibold">{t.quiz.tip}</strong> · {r.tip}</p>
-    <button type="button" className="min-h-11 text-[13px] font-semibold text-tab" onClick={() => take(r.tip)}>{quizFlow[locale].use} ›</button>
-  </>;
 }

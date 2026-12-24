@@ -20,7 +20,7 @@ export default function JournalPage() {
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <TopBar title={t.journal.title} backHref={href("/")} />
+      <TopBar title={t.journal.title} backHref={href("/my-growth")} />
       <div className="flex flex-col gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
         <Link href={href("/journal/new")} onClick={() => scratch.remove("journalSource")} className="glass-strong flex min-h-14 items-center gap-3 rounded-full px-5">
           <Icon name="pen" size={20} />

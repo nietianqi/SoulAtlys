@@ -12,9 +12,10 @@ import { quizFlow } from "@/i18n/quizFlow";
 import { fmt, useI18n } from "@/i18n/provider";
 import { unlock } from "@/i18n/unlock";
 import { useDayApi } from "@/lib/dayApi";
-import { formatDate } from "@/lib/hooks";
+import { formatDate, parse, scratch, useBrowserValue } from "@/lib/hooks";
 import { features } from "@/lib/stage";
 import { useQuery } from "@/lib/talk";
+import type { QuizResult } from "@/lib/types";
 import { offerPath, type Offer, type QuizReport, type ReportPart } from "@/lib/unlock";
 
 export default function ReportPage() {
@@ -32,6 +33,9 @@ export default function ReportPage() {
   const code = report.error?.code;
   const locked = code === "UNLOCK_REQUIRED" || code === "LOGIN_REQUIRED";
   const again = code === "QUIZ_VERSION_CHANGED" ? u.report.changed : code === "ATTEMPT_NOT_FOUND" ? u.report.first : null;
+  // 从结果页点过来的就回到结果页
+  const from = parse<QuizResult>(useBrowserValue(() => scratch.raw(`quizResult.${slug}`)));
+  const back = from && (!attempt || String(from.attemptId) === attempt) ? "/result" : sample || !report.data ? "" : "/history";
   const unlocked = (o: Offer) => {
     offer.setData(o);
     report.reload();
@@ -39,7 +43,7 @@ export default function ReportPage() {
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <TopBar title={u.name.REPORT} backHref={href(sample || !report.data ? `/quiz/${slug}` : `/quiz/${slug}/history`)} />
+      <TopBar title={u.name.REPORT} backHref={href(`/quiz/${slug}${back}`)} />
       <div className="flex flex-col gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
         {report.data ? <Body report={report.data} offer={offer.data} />
           : report.loading || (locked && offer.loading) ? <p className="mt-16 text-center text-muted">{t.common.loading}</p>
@@ -48,7 +52,8 @@ export default function ReportPage() {
               <Link href={href(`/quiz/${slug}/take`)} className="btn-primary">{t.quiz.redo}</Link>
             </>
           : locked && offer.data?.state === "LOCKED"
-            ? <Unlock offer={offer.data} update={unlocked} reload={offer.reload} back={`/quiz/${slug}/report${attempt ? `?attempt=${attempt}` : ""}`} />
+            ? <Unlock offer={offer.data} update={unlocked} reload={offer.reload} back={`/quiz/${slug}/report${attempt ? `?attempt=${attempt}` : ""}`}
+                extra={<Link href={href(`/quiz/${slug}/report?sample=1`)} className="flex min-h-11 items-center text-[14px] text-tab">{u.sample} ›</Link>} />
           : <button type="button" className="btn-ghost glass mt-16" onClick={() => {
               report.reload();
               offer.reload();

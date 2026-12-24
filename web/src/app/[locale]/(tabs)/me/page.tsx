@@ -3,7 +3,7 @@ import { operations } from "@/i18n/operations";
 import { growth } from "@/i18n/growth";
 import { discovery } from "@/i18n/discovery";
 import { passwordCopy } from "@/i18n/password";
-import { recapCopy } from "@/i18n/recap";
+import { myGrowth } from "@/i18n/myGrowth";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,6 +17,7 @@ import { useApi } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { features, stage } from "@/lib/stage";
 import { applyTheme, currentTheme, subscribeTheme, type AppTheme } from "@/lib/theme";
+import { switchLocale } from "@/lib/usualLocale";
 
 export default function MePage() {
   const { t, href, locale } = useI18n();
@@ -40,16 +41,11 @@ export default function MePage() {
     birthday.setData({ birthday: null });
   };
 
-  // 换语言时整页重新加载：根布局（html lang、标题、主题脚本）按新语言重新输出
-  const pickLocale = (next: Locale) => {
-    window.location.assign(pathname.replace(`/${locale}`, `/${next}`) + window.location.hash);
-  };
+  const pickLocale = (next: Locale) =>
+    switchLocale(next, !!user, pathname.replace(`/${locale}`, `/${next}`) + window.location.hash);
 
   const rows: { icon: IconName; label: string; path: string }[] = [
-    { icon: "book", label: t.me.journal, path: "/journal" },
-    { icon: "calendar", label: t.mood.title, path: "/journal/calendar" },
-    { icon: "refresh", label: recapCopy[locale].title, path: "/recap" },
-    { icon: "bookmark", label: t.me.quizzes, path: "/portrait" },
+    { icon: "book", label: myGrowth[locale].title, path: "/my-growth" },
     ...(features.services ? [{ icon: "calendar" as const, label: t.me.bookings, path: "/bookings" }] : []),
     ...(user ? [{ icon: "bell" as const, label: t.me.notifications, path: "/notifications" }] : []),
     ...(features.community ? [{ icon: "people" as const, label: t.me.community, path: "/community/me" }] : []),

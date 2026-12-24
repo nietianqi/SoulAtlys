@@ -12,6 +12,9 @@ type Copy = {
   closed: string;
   paused: string;
   changed: string;
+  minor: string;
+  minorHint: string;
+  minorSave: string;
   sheet: string;
   pause: string;
   resume: string;
@@ -52,15 +55,18 @@ type Copy = {
 export const reviewCopy: Record<Locale, Copy> = {
   "zh-Hans": {
     title: "测评复核和发布",
-    hint: "正式环境里，某种语言没有通过的复核，这种语言就不开放。复核人不需要账号：把全文发给对方看，再在这里登记结果。",
+    hint: "正式环境里，某种语言没有通过的复核，这种语言就不开放。通过之后又改了题目或结果文字的，也要先确认；改了计分的要重新复核。复核人不需要账号：把全文发给对方看，再在这里登记结果。",
     preview: "这个环境不要求复核，所以没有登记的也开放。",
     pairTitle: "双人关系测评",
     questions: "{n} 题",
-    states: { NONE: "没有复核", CHANGES: "需要修改", APPROVED: "已通过" },
+    states: { NONE: "没有复核", CHANGES: "需要修改", APPROVED: "已通过", REWORDED: "文字改过，要确认", REVISED: "内容改过，要重新复核" },
     live: "开放中",
     closed: "没有开放",
     paused: "已临时下线",
     changed: "复核后文字改过",
+    minor: "只改了错别字",
+    minorHint: "意思没有变才能这样确认，并写明改了什么。意思变了，请找人重新复核。",
+    minorSave: "确认并恢复开放",
     sheet: "看全文",
     pause: "临时下线",
     resume: "重新开放",
@@ -98,15 +104,18 @@ export const reviewCopy: Record<Locale, Copy> = {
   },
   ja: {
     title: "テストの監修と公開",
-    hint: "本番環境では、監修が済んでいない言語は公開されません。監修者にアカウントは不要です。全文を見てもらい、結果をここに登録してください。",
+    hint: "本番環境では、監修が済んでいない言語は公開されません。承認後に設問や結果の文章を変えたときは確認が、採点を変えたときは再監修が必要です。監修者にアカウントは不要です。全文を見てもらい、結果をここに登録してください。",
     preview: "この環境では監修が必須ではないため、登録がなくても公開されています。",
     pairTitle: "ふたりの関係チェック",
     questions: "{n}問",
-    states: { NONE: "未監修", CHANGES: "修正が必要", APPROVED: "承認済み" },
+    states: { NONE: "未監修", CHANGES: "修正が必要", APPROVED: "承認済み", REWORDED: "文章が変わったため確認が必要", REVISED: "内容が変わったため再監修が必要" },
     live: "公開中",
     closed: "非公開",
     paused: "一時停止中",
     changed: "監修後に文章が変わりました",
+    minor: "誤字だけを直した",
+    minorHint: "意味が変わっていないときだけ、直した箇所を書いて確認してください。意味が変わったときは、もう一度監修を受けてください。",
+    minorSave: "確認して公開を再開",
     sheet: "全文を見る",
     pause: "一時停止",
     resume: "公開を再開",
@@ -144,15 +153,18 @@ export const reviewCopy: Record<Locale, Copy> = {
   },
   en: {
     title: "Assessment review and publishing",
-    hint: "In production, a language stays closed until someone has approved it. Reviewers don't need an account: send them the full text, then record the result here.",
+    hint: "In production, a language stays closed until someone has approved it. If questions or results are reworded later, confirm the change first. If scoring changes, it needs a new review. Reviewers don't need an account: send them the full text, then record the result here.",
     preview: "This environment doesn't require a review, so assessments without a record are open too.",
     pairTitle: "Two of Us",
     questions: "{n} questions",
-    states: { NONE: "Not reviewed", CHANGES: "Needs changes", APPROVED: "Approved" },
+    states: { NONE: "Not reviewed", CHANGES: "Needs changes", APPROVED: "Approved", REWORDED: "Text changed, needs a check", REVISED: "Changed, needs a new review" },
     live: "Open",
     closed: "Closed",
     paused: "Paused",
     changed: "Text changed since the review",
+    minor: "Typos only",
+    minorHint: "Confirm this only if the meaning is the same, and say what you fixed. If the meaning changed, ask for a new review.",
+    minorSave: "Confirm and reopen",
     sheet: "Full text",
     pause: "Pause",
     resume: "Reopen",
@@ -190,15 +202,18 @@ export const reviewCopy: Record<Locale, Copy> = {
   },
   ko: {
     title: "테스트 감수와 공개",
-    hint: "운영 환경에서는 감수를 통과하지 않은 언어는 공개되지 않아요. 감수자는 계정이 필요 없어요. 전체 글을 보여 드리고 결과를 여기에 등록하세요.",
+    hint: "운영 환경에서는 감수를 통과하지 않은 언어는 공개되지 않아요. 통과한 뒤 문항이나 결과 글을 고치면 확인이, 채점을 바꾸면 새 감수가 필요해요. 감수자는 계정이 필요 없어요. 전체 글을 보여 드리고 결과를 여기에 등록하세요.",
     preview: "이 환경에서는 감수가 필수가 아니어서, 기록이 없어도 공개돼 있어요.",
     pairTitle: "두 사람 관계 테스트",
     questions: "{n}문항",
-    states: { NONE: "감수 전", CHANGES: "수정 필요", APPROVED: "통과" },
+    states: { NONE: "감수 전", CHANGES: "수정 필요", APPROVED: "통과", REWORDED: "글이 바뀌어 확인 필요", REVISED: "내용이 바뀌어 다시 감수 필요" },
     live: "공개 중",
     closed: "비공개",
     paused: "잠시 내림",
     changed: "감수 후 글이 바뀜",
+    minor: "오타만 고쳤어요",
+    minorHint: "뜻이 그대로일 때만 고친 곳을 적고 확인하세요. 뜻이 바뀌었다면 다시 감수를 받으세요.",
+    minorSave: "확인하고 다시 공개",
     sheet: "전체 글 보기",
     pause: "잠시 내리기",
     resume: "다시 공개",

@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n/config";
 
-export type ReviewState = "NONE" | "CHANGES" | "APPROVED";
+/** REWORDED：通过之后文字改过，可以确认只是错别字。REVISED：计分改过，要重新复核 */
+export type ReviewState = "NONE" | "CHANGES" | "APPROVED" | "REWORDED" | "REVISED";
 
 export type ReviewItem = {
   slug: string;
@@ -13,6 +14,7 @@ export type ReviewItem = {
   history: {
     id: number; version: string; langs: Locale[]; name: string; qualification: string; reviewedOn: string;
     conclusion: "APPROVED" | "CHANGES"; note: string | null; createdAt: string;
+    minors: { lang: Locale; note: string; createdAt: string }[];
   }[];
 };
 
@@ -39,4 +41,13 @@ export type ReviewSheet = {
     parts: { key: string; name: string; high: string; mid: string; low: string; questions: PairQuestion[]; texts: Record<string, DuoText> }[];
     care: { name: string; kinds: Record<string, { label: string; action: string }>; questions: PairQuestion[]; texts: Record<string, DuoText> };
   } | null;
+};
+
+/** 在日适应报告的汇总。averages 人数不够时为空；维度测评是 1–5 的平均分，情境测评是百分比 */
+export type StudySummary = {
+  minPeople: number;
+  items: {
+    slug: string; title: string; version: string; kind: "CHOICE" | "SCALE";
+    groups: { lang: Locale; people: number; averages: { label: string; average: number }[] }[];
+  }[];
 };

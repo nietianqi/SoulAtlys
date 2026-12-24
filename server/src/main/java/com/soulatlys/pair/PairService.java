@@ -64,6 +64,9 @@ public class PairService {
 
     public record Brief(long id, boolean owner, Relation relation, State state, String theirName, String createdAt) {}
 
+    /** 我同意让对方看的一份，给隐私中心用 */
+    public record Agreed(long id, Relation relation, String theirName, String createdAt) {}
+
     /** 打开邀请链接看到的 */
     public record Invite(Relation relation, String name, boolean own) {}
 
@@ -164,6 +167,15 @@ public class PairService {
                 .map(r -> new Brief(r.id(), r.owned(u), Relation.valueOf(r.relation()), state(r, u), r.owned(u) ? r.guestName() : r.ownerName(),
                         Times.iso(r.createdAt())))
                 .toList();
+    }
+
+    /** 本人现在同意给对方看的。测评下线了也照样列，撤回不受影响 */
+    @Transactional(readOnly = true)
+    public List<Agreed> agreed(Viewer viewer) {
+        long u = viewer.requireUser();
+        return db.sql(FIELDS + "where (owner_id = :u and owner_agree = true) or (guest_id = :u and guest_agree = true) order by id desc").param("u", u)
+                .query(Row.class).list().stream()
+                .map(r -> new Agreed(r.id(), Relation.valueOf(r.relation()), r.owned(u) ? r.guestName() : r.ownerName(), Times.iso(r.createdAt()))).toList();
     }
 
     @Transactional(readOnly = true)
@@ -273,6 +285,21 @@ public class PairService {
                 c.care().texts().get(a.equals(b) ? "SAME" : "DIFF").text(), kinds.get(b).action(), kinds.get(a).action()));
     }
 
+    /** 每一种答法各算成什么，接成一串。复核时记下它的指纹，计分方式一改就要重新复核 */
+    public static String rules() {
+        var all = new StringBuilder();
+        for (int a = 0; a < 4; a++) {
+            for (int b = 0; b < 4; b++) {
+                for (int c = 0; c < 4; c++) {
+                    var picks = List.of(a, b, c);
+                    all.append(care(picks)).append(a < 3 && b < 3 && c < 3 ? level(picks, 0) : "").append(',');
+                }
+            }
+        }
+        for (Level a : Level.values()) for (Level b : Level.values()) all.append(result(a, b)).append(',');
+        return all.toString();
+    }
+
     /** 一高一低才说“不一样”；差一档不算差别 */
     static String result(Level a, Level b) {
         if (a == b && a != Level.MID) return a.name();
@@ -303,6 +330,11 @@ public class PairService {
 
     public boolean open(Lang lang) {
         return reviews.pairOpen(lang);
+    }
+
+    /** 这种语言有没有仍然有效的真人复核 */
+    public boolean reviewed(Lang lang) {
+        return reviews.pairReviewed(lang);
     }
 
     public List<PairQuestion> questions(Lang lang) {

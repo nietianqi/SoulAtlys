@@ -11,9 +11,10 @@ import { api } from "@/lib/api";
 import { hitsCrisis } from "@/lib/divination";
 import { reflectionBody } from "@/lib/records";
 import { uuid } from "@/lib/uuid";
+import type { Mood } from "@/lib/talk";
 import type { JournalSaved } from "@/lib/types";
 
-type Week = { days: {date:string; mood?:number|null; reflections:number}[]; recorded:number; reflections:number };
+type Week = { days: {date:string; mood?:number|null; feeling?:Mood|null; reflections:number}[]; recorded:number; reflections:number };
 
 function Minute(){
   const {locale}=useI18n();
@@ -59,7 +60,7 @@ function Review(){
     <ol className="grid gap-2">{week.days.map(day=><li key={day.date} className="flex flex-wrap items-center gap-2 text-sm">
       <time dateTime={day.date}>{day.date.slice(5)}</time>
       <span className="flex gap-1" aria-hidden="true">{t.mood.levels.map((label,i)=><span key={label} className={`size-2.5 rounded-full ${day.mood===i?"bg-indigo-500":"bg-slate-400/20"}`}/>)}</span>
-      {day.mood==null?p.missing:t.mood.levels[day.mood]}
+      {[day.mood!=null&&t.mood.levels[day.mood],day.feeling&&t.community.moods[day.feeling]].filter(Boolean).join(" · ")||p.missing}
       {day.reflections>0 && <span className="ml-auto text-xs text-tab">{p.reflect} × {day.reflections}</span>}
     </li>)}</ol>
     <p className="text-sm leading-6 text-muted">{week.recorded+week.reflections===0?p.empty:p.hint}</p>

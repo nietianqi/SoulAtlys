@@ -32,10 +32,12 @@ public class QuizController {
 
     private final QuizService quizzes;
     private final QuizReport reports;
+    private final QuizStudy study;
 
-    public QuizController(QuizService quizzes, QuizReport reports) {
+    public QuizController(QuizService quizzes, QuizReport reports, QuizStudy study) {
         this.quizzes = quizzes;
         this.reports = reports;
+        this.study = study;
     }
 
     public record RecommendResponse(Recommendation recommendation) {}
@@ -54,6 +56,12 @@ public class QuizController {
     @GetMapping("/quizzes/{slug}")
     public Detail detail(@PathVariable String slug, Viewer viewer, Lang lang) {
         return quizzes.detail(slug, viewer, lang);
+    }
+
+    /** 每种结果的一般说明，分享出去的链接指向它。不涉及任何人的作答 */
+    @GetMapping("/quizzes/{slug}/outcomes")
+    public QuizService.Outcomes outcomes(@PathVariable String slug, Lang lang) {
+        return quizzes.outcomes(slug, lang);
     }
 
     @PostMapping("/quizzes/{slug}/attempts")
@@ -103,6 +111,12 @@ public class QuizController {
     @PutMapping("/quiz-attempts/{id}/feedback")
     public QuizService.Feedback feedback(@PathVariable long id, Viewer viewer, @Valid @RequestBody FeedbackRequest req) {
         return quizzes.feedback(id, viewer, req.value(), req.reason(), req.version());
+    }
+
+    /** 同意或撤回：把这次作答计入在日适应报告的汇总。只有登录用户自己能选 */
+    @PutMapping("/quiz-attempts/{id}/study")
+    public QuizStudy.Agreement study(@PathVariable long id, Viewer viewer, Lang lang, @RequestBody QuizStudy.Agreement req) {
+        return study.agree(id, viewer, req.agree(), lang);
     }
 
     @DeleteMapping("/quiz-attempts/{id}")

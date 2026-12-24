@@ -6,10 +6,10 @@ import { fmt, useI18n } from "@/i18n/provider";
 import { useApi } from "@/lib/hooks";
 import type { QuizSummary } from "@/lib/types";
 
-/** 在日生活方向里开放的测评。一套都没开放时不显示 */
-export function JapanQuizzes({ title }: { title: string }) {
+/** 在日生活方向里开放的测评；写了 only 就只放那一套。一套都没开放时不显示 */
+export function JapanQuizzes({ title, only }: { title: string; only?: string }) {
   const { t, href, locale } = useI18n();
-  const quizzes = useApi<QuizSummary[]>("/quizzes", locale).data?.filter((q) => q.open && q.area === "JAPAN_LIFE") ?? [];
+  const quizzes = useApi<QuizSummary[]>("/quizzes", locale).data?.filter((q) => q.open && (only ? q.slug === only : q.area === "JAPAN_LIFE")) ?? [];
   if (!quizzes.length) return null;
   return (
     <section aria-labelledby="japan-quizzes" className="flex flex-col gap-2.5">

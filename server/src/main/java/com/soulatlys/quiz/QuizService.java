@@ -30,8 +30,18 @@ public class QuizService {
 
     public static final Set<String> FEEDBACK = Set.of("HELPFUL", "NEUTRAL", "NOT_HELPFUL");
 
+    /** reviewed：这种语言有真人复核记录。开发环境没有复核也开放，但搜索引擎只收录复核过的 */
     public record Summary(
-            String slug, String title, String direction, String area, String topic, int questionCount, int minutes, String version, String glyph, boolean open, String kind) {}
+            String slug, String title, String direction, String area, String topic, int questionCount, int minutes, String version, String glyph, boolean open,
+            String kind, boolean reviewed) {}
+
+    /**
+     * 一种结果的一般说明，和谁做过无关。key 用在网址里：情境测评是做法（pursue），维度测评是维度加档位（worry-high）。
+     * trait 是维度的名字，情境测评为 null；label 是做法或档位的名字。
+     */
+    public record Outcome(String key, String trait, String about, String label, String observation, String condition, String tip) {}
+
+    public record Outcomes(String slug, String title, String kind, int questionCount, int minutes, String source, List<Outcome> outcomes) {}
 
     /** 分享到社区的测评结果卡：只有标题和各做法的次数，不含答题记录（PRD T07-6） */
     public record SharedQuiz(String slug, String title, List<Count> counts, List<String> top) {}
@@ -73,7 +83,9 @@ public class QuizService {
      */
     public record Reading(
             String key, String label, String about, int count, Double score, String low, String high, String position,
-            String observation, String condition, String tip) {}
+            String observation, String condition, String tip,
+            /** 对应哪一篇结果说明（Outcome 的 key），分享时用 */
+            String outcome) {}
 
     public record Result(
             long attemptId,
@@ -93,7 +105,9 @@ public class QuizService {
             List<Reading> readings,
             String source,
             /** 接下来可以做的另一套，note 说明能多看到什么（PRD F04 推荐关系）；登录用户都做过时为 null */
-            Recommendation next) {}
+            Recommendation next,
+            /** 有没有同意计入适应报告；不问的测评和游客结果为 null */
+            Boolean study) {}
 
     public record Feedback(String value, String reason, long version) {}
 
@@ -164,6 +178,17 @@ public class QuizService {
                 q.slug(), q.title(), q.direction(), q.area(), q.topic(), q.questions().size(), q.minutes(), q.version(), q.glyph(), true,
                 q.intro(), reviews.reviewer(slug, q.version(), lang).orElse(null), questions, last,
                 kind(q), q.scaled() ? q.behaviors().stream().map(b -> new Dimension(b.label(), b.about())).toList() : List.of(), q.source());
+    }
+
+    /** 每种结果是什么意思，给分享出去的说明页用。没有开放的测评拿不到 */
+    public Outcomes outcomes(String slug, Lang lang) {
+        QuizDef q = openQuiz(slug, lang);
+        var list = q.behaviors().stream().flatMap(b -> (q.scaled() ? List.of(".LOW", ".MID", ".HIGH") : List.of("")).stream().map(level -> {
+            ResultText t = q.results().get(b.key() + level);
+            return new Outcome(outcomeKey(b.key() + level), q.scaled() ? b.label() : null, b.about(), q.scaled() ? t.label() : b.label(),
+                    t.observation(), t.condition(), t.tip());
+        })).toList();
+        return new Outcomes(q.slug(), q.title(), kind(q), q.questions().size(), q.minutes(), q.source(), list);
     }
 
     public Result submit(String slug, Viewer viewer, List<Integer> answers, String version, Lang lang) {
@@ -462,7 +487,7 @@ public class QuizService {
         return new Result(
                 attempt.getId(), q.slug(), q.title(), q.version(), Times.iso(attempt.getCreatedAt()), counts(q, counts, Map.of()), top(q, counts),
                 main.observation(), main.condition(), main.tip(), basis, viewer.loggedIn(), attempt.getFeedback(), attempt.getFeedbackReason(), attempt.getFeedbackVersion(),
-                kind(q), readings(q, counts), q.source(), next(q.slug(), done, true, lang));
+                kind(q), readings(q, counts), q.source(), next(q.slug(), done, true, lang), QuizStudy.state(attempt));
     }
 
     static String kind(QuizDef q) {
@@ -478,7 +503,15 @@ public class QuizService {
     }
 
     private static ResultText text(QuizDef q, String key, Map<String, Integer> counts) {
-        return q.results().get(q.scaled() ? key + "." + q.level(key, counts.getOrDefault(key, 0)) : key);
+        return q.results().get(textKey(q, key, counts));
+    }
+
+    private static String textKey(QuizDef q, String key, Map<String, Integer> counts) {
+        return q.scaled() ? key + "." + q.level(key, counts.getOrDefault(key, 0)) : key;
+    }
+
+    private static String outcomeKey(String textKey) {
+        return textKey.toLowerCase(java.util.Locale.ROOT).replace('.', '-');
     }
 
     /**
@@ -516,7 +549,7 @@ public class QuizService {
             boolean s = q.scaled();
             return new Reading(b.key(), b.label(), b.about(), n, score(q, b.key(), n),
                     s ? q.results().get(b.key() + ".LOW").label() : null, s ? q.results().get(b.key() + ".HIGH").label() : null,
-                    t.label(), s ? t.observation() : null, t.condition(), t.tip());
+                    t.label(), s ? t.observation() : null, t.condition(), t.tip(), outcomeKey(textKey(q, b.key(), counts)));
         });
         if (q.scaled() && !q.highest()) return list.toList();
         return list.sorted(java.util.Comparator.comparingDouble(
@@ -566,7 +599,8 @@ public class QuizService {
     }
 
     private Summary summary(QuizDef q, Lang lang) {
-        return new Summary(q.slug(), q.title(), q.direction(), q.area(), q.topic(), q.questions().size(), q.minutes(), q.version(), q.glyph(), isOpen(q, lang), kind(q));
+        return new Summary(q.slug(), q.title(), q.direction(), q.area(), q.topic(), q.questions().size(), q.minutes(), q.version(), q.glyph(), isOpen(q, lang), kind(q),
+                reviews.reviewer(q.slug(), q.version(), lang).isPresent());
     }
 
     /** 第一个无效的选择在哪一题，都有效时为 -1。题数要先核对 */
@@ -607,7 +641,7 @@ public class QuizService {
                 .collect(Collectors.joining(","));
     }
 
-    private static Map<String, Integer> decode(String text) {
+    static Map<String, Integer> decode(String text) {
         return numbers(text, 0);
     }
 

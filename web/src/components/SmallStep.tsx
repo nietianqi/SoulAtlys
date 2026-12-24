@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { HelpResources } from "@/components/HelpResources";
 import { care } from "@/i18n/care";
 import { fmt, useI18n } from "@/i18n/provider";
@@ -19,6 +19,8 @@ type Props = {
   area?: string | null;
   tip?: string;
   quick?: boolean;
+  /** 写着就先收起来，用这句话做标题 */
+  label?: string;
   /** 这个行动来自哪套测评，记在心事里，之后看得出出处 */
   quiz?: string;
   /** 登录后回到哪一页接着存 */
@@ -31,14 +33,15 @@ export function SmallStep(props: Props) {
   return <Editor key={`${user?.id ?? "guest"}-${round}`} onSaved={done} {...props} />;
 }
 
-function Editor({ area, tip, quick, quiz, back, onSaved }: Props & { onSaved: () => void }) {
+function Editor({ area, tip, quick, label, quiz, back, onSaved }: Props & { onSaved: () => void }) {
   const { user } = useSession();
   const { t, href, locale } = useI18n();
   const c = care[locale];
   const router = useRouter();
   const initial = tip ?? (area === "LOVE" || area === "PEOPLE" || area === "JAPAN_LIFE" ? c[area] : c.general);
   const [step, setStep] = useState(initial);
-  const [clientKey] = useState(uuid);
+  // 保存时才生成：渲染时用随机数会让 Next.js 中断预先输出，测评介绍页后半页就不在网页里了
+  const clientKey = useRef<string>(null);
   // 默认不约。约了就在那天发站内提醒，邮件要另外勾选
   const [days, setDays] = useState<number | null>(null);
   const [mail, setMail] = useState(false);
@@ -51,7 +54,7 @@ function Editor({ area, tip, quick, quiz, back, onSaved }: Props & { onSaved: ()
       // 只发送这个行动和测评的名字，重试沿用同一个幂等键。
       const saved = await api<JournalSaved>("/entries", {
         method: "POST", body: {
-          clientKey, nextStep: step.trim(),
+          clientKey: (clientKey.current ??= uuid()), nextStep: step.trim(),
           ...(quiz ? { sourceKind: "QUIZ", sourceLabel: quiz } : {}),
           remindAt: days === null ? null : new Date(Date.now() + days * 86_400_000).toISOString(),
           remindMail: days !== null && mail,
@@ -64,8 +67,8 @@ function Editor({ area, tip, quick, quiz, back, onSaved }: Props & { onSaved: ()
   }
 
   return (
-    <details className="glass-strong rounded-[22px] px-4 py-2" open={!quick}>
-      <summary className="min-h-11 cursor-pointer content-center text-[15px] font-semibold text-tab">{quick ? c.quick : c.action}</summary>
+    <details className="glass-strong rounded-[22px] px-4 py-2" open={!quick && !label}>
+      <summary className="min-h-11 cursor-pointer content-center text-[15px] font-semibold text-tab">{label ?? (quick ? c.quick : c.action)}</summary>
       <div className="flex flex-col gap-3 pb-2">
         <textarea className="field" rows={3} aria-label={c.action} maxLength={500} value={step}
           disabled={status !== "ready"} onChange={e => setStep(e.target.value)} />

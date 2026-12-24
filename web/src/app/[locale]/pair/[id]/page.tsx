@@ -12,6 +12,7 @@ import { useDayApi } from "@/lib/dayApi";
 import { formatDate, scratch } from "@/lib/hooks";
 import { startWith, type Pair, type PairReport } from "@/lib/pair";
 import { useSession } from "@/lib/session";
+import { copyLink, shareLink } from "@/lib/share";
 import { errorText } from "@/lib/talk";
 
 export default function PairDetailPage() {
@@ -116,26 +117,13 @@ function Send({ pair: p, code }: { pair: Pair; code: string }) {
   const c = pairCopy[locale];
   const [copied, mark] = useState(false);
   const url = () => location.origin + href(`/pair/invite/${code}`);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url());
-      mark(true);
-    } catch {
-      // 复制被浏览器拦住时，把链接放进输入框让人自己复制
-      window.prompt(c.copy, url());
-    }
-  }
+  const copy = async () => mark(await copyLink(url(), c.copy));
   return (
     <section aria-labelledby="send" className="glass-strong flex flex-col gap-3 rounded-[24px] px-5 py-4">
       <h2 id="send" className="serif text-[20px] font-bold">{c.sent}</h2>
       <p className="text-[15px] leading-7">{c.sentBody}</p>
       <button type="button" className="btn-primary" onClick={async () => {
-        if (!navigator.share) return copy();
-        try {
-          await navigator.share({ text: c.shareText, url: url() });
-        } catch (e) {
-          if ((e as Error).name !== "AbortError") await copy();
-        }
+        if (await shareLink(c.shareText, url(), c.copy)) mark(true);
       }}>{c.share}</button>
       <button type="button" onClick={copy} className="btn-ghost glass">{copied ? <><Icon name="check" size={16} />{c.copied}</> : c.copy}</button>
       <p className="text-center text-[12px] text-soft">{p.expiresAt && fmt(c.until, { date: formatDate(p.expiresAt, locale) })}</p>

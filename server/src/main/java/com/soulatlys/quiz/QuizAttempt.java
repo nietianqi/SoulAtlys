@@ -48,6 +48,14 @@ public class QuizAttempt {
     private String feedbackReason;
     private long feedbackVersion;
 
+    /** 本人同意把这次作答计入适应报告的时间，没有同意或撤回后为 null（见 QuizStudy） */
+    @Column(name = "study_at")
+    private LocalDateTime studyAt;
+
+    /** 同意时页面用的语言 */
+    @Column(name = "study_lang", length = 8)
+    private String studyLang;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -110,6 +118,15 @@ public class QuizAttempt {
         this.feedback = feedback;
         this.feedbackReason = reason;
         this.feedbackVersion++;
+    }
+
+    public LocalDateTime getStudyAt() {
+        return studyAt;
+    }
+
+    public void study(LocalDateTime at, String lang) {
+        this.studyAt = at;
+        this.studyLang = lang;
     }
 
     public LocalDateTime getCreatedAt() {

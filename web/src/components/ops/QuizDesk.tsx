@@ -83,6 +83,14 @@ function Item({ item, busy, send }: { item: ReviewItem; busy: boolean; send: (pa
           <Link href={href(`/ops/quiz/${item.slug}`)} className="btn-ghost glass grow !text-[14px]">{c.sheet}</Link>
           <button type="button" disabled={busy} onClick={pause} className="btn-ghost glass grow !text-[14px]">{item.paused ? c.resume : c.pause}</button>
         </div>
+        {item.langs.filter((l) => l.state === "REWORDED").map((l) => (
+          <form key={l.lang} className="flex flex-col gap-2 rounded-[16px] bg-[var(--chip)] p-3" aria-label={`${c.minor} · ${t.langs[l.lang]}`}
+            onSubmit={(e) => { e.preventDefault(); void send(`${item.slug}/minor`, "POST", { lang: l.lang, note: new FormData(e.currentTarget).get("what") }); }}>
+            <label className="flex flex-col gap-1 text-[13px] leading-6 text-muted"><b className="text-ink">{t.langs[l.lang]} · {c.minor}</b>{c.minorHint}
+              <input name="what" required maxLength={200} autoComplete="off" className="field text-ink" /></label>
+            <button className="btn-ghost glass !text-[14px]" disabled={busy}>{c.minorSave}</button>
+          </form>
+        ))}
         <form onSubmit={register} className="flex flex-col gap-3" aria-label={`${c.register} · ${title}`}>
           <h3 className="text-[15px] font-semibold">{c.register}</h3>
           <fieldset className="flex flex-wrap gap-x-4 gap-y-1">
@@ -108,6 +116,7 @@ function Item({ item, busy, send }: { item: ReviewItem; busy: boolean; send: (pa
             <p key={h.id} className="border-t border-[var(--line)] pt-2 [overflow-wrap:anywhere]">
               <b>{c.conclusions[h.conclusion]}</b> · {h.version} · {h.langs.map((l) => t.langs[l]).join(" / ")}<br />
               {h.name}「{h.qualification}」 · {h.reviewedOn}{h.note && <span className="block whitespace-pre-wrap text-muted">{h.note}</span>}
+              {h.minors.map((m) => <span key={m.createdAt + m.lang} className="block text-muted">{c.minor} · {t.langs[m.lang]} · {m.note}</span>)}
             </p>
           ))}
         </div>

@@ -1,9 +1,11 @@
 // 与 server 的接口约定（见 server/README 或各 Controller）
 import type { Topic } from "./records";
+import type { Mood } from "./talk";
 
 export type ThemeKey = "LOVE" | "PEOPLE" | "WORK" | "SELF";
 
-export type User = { id: number; email: string; displayName: string };
+/** locale 是账号里的常用语言，决定通知邮件的语言；页面显示哪种语言看网址 */
+export type User = { id: number; email: string; displayName: string; locale: string };
 
 export type TarotCard = {
   code: string;
@@ -143,6 +145,16 @@ export type QuizSummary = {
   open: boolean;
   /** CHOICE 情境测评，按做法计次；SCALE 维度测评，按同意度计 1–5 分 */
   kind: "CHOICE" | "SCALE";
+  /** 这种语言有真人复核记录 */
+  reviewed: boolean;
+};
+
+/** 一种结果的一般说明，和谁做过无关。key 用在网址里；trait 只有维度测评有 */
+export type QuizOutcome = {
+  key: string; trait: string | null; about: string | null; label: string; observation: string; condition: string; tip: string;
+};
+export type QuizOutcomes = {
+  slug: string; title: string; kind: "CHOICE" | "SCALE"; questionCount: number; minutes: number; source: string | null; outcomes: QuizOutcome[];
 };
 
 export type QuizDetail = QuizSummary & {
@@ -166,6 +178,8 @@ export type QuizReading = {
   observation: string | null;
   condition: string;
   tip: string;
+  /** 对应哪一篇结果说明；改版前存在标签页里的结果没有 */
+  outcome?: string;
 };
 
 /** score 只有维度测评有：1–5 分的平均分 */
@@ -195,6 +209,8 @@ export type QuizResult = {
   readings?: QuizReading[];
   source?: string | null;
   next?: QuizRecommendation | null;
+  /** 有没有同意计入在日适应报告；不问的测评和游客结果没有 */
+  study?: boolean | null;
 };
 
 /** 我的画像。traits 是最能说明这次结果的几项：情境测评看 count，维度测评看 position */
@@ -264,7 +280,8 @@ export type JournalEvent = { id: number; entryId: number; kind: JournalEventKind
 export type JournalDetail = { entry: JournalEntry; events: JournalEvent[] };
 export type JournalSaved = { entry: JournalEntry; crisis: boolean };
 export type TimelineItem = JournalEvent & { title: string | null; topic: Topic | null };
-export type MoodDay = { date: string; mood: number; note: string | null };
+/** mood 是五档状态，feeling 是社区里签到的心情，各记各的，至少有一个 */
+export type MoodDay = { date: string; mood: number | null; note: string | null; feeling: Mood | null };
 
 /** themes 是四个主题各一句解读 */
 export type GuideCard = { card: TarotCard; question: string; themes: Record<ThemeKey, string> };

@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { moodColor } from "@/components/community/PostTile";
 import { HelpResources } from "@/components/HelpResources";
 import { Icon } from "@/components/icons";
 import { formatLocal, MoodButtons, MoodDot } from "@/components/journal/parts";
 import { TopBar } from "@/components/shell/TopBar";
+import type { Messages } from "@/i18n/messages";
 import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { scratch, useApi, useBrowserValue } from "@/lib/hooks";
@@ -43,7 +45,7 @@ function Calendar({ today }: { today: string }) {
   if (guest) {
     for (const [d, mood] of Object.entries(EXAMPLE)) {
       const date = `${ym}-${String(d).padStart(2, "0")}`;
-      if (date <= today) byDate.set(date, { date, mood, note: null });
+      if (date <= today) byDate.set(date, { date, mood, note: null, feeling: null });
     }
   }
   for (const m of moods.data ?? []) byDate.set(m.date, m);
@@ -63,7 +65,7 @@ function Calendar({ today }: { today: string }) {
 
   return (
     <main className="flex min-h-dvh flex-col">
-      <TopBar title={t.mood.title} backHref={href("/journal")} />
+      <TopBar title={t.mood.title} backHref={href("/my-growth")} />
       <div className="flex flex-col gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
         <section className="glass-strong flex flex-col gap-3 rounded-[24px] px-3 py-4">
           <div className="flex items-center justify-between px-1">
@@ -95,7 +97,7 @@ function Calendar({ today }: { today: string }) {
               const md = byDate.get(date);
               const future = date > today;
               const selected = !guest && date === day;
-              const label = `${dayLabel(date)} · ${md ? t.mood.levels[md.mood] : t.mood.unrecorded}`;
+              const label = `${dayLabel(date)} · ${said(t, md)}`;
               return (
                 <button
                   key={date}
@@ -110,7 +112,14 @@ function Calendar({ today }: { today: string }) {
                   } ${future ? "opacity-30" : ""} ${date === today ? "font-bold" : ""}`}
                 >
                   {Number(date.slice(8))}
-                  {md ? <MoodDot level={md.mood} size={9} /> : <span className="size-[9px]" />}
+                  {md?.mood != null ? (
+                    <MoodDot level={md.mood} size={9} />
+                  ) : md?.feeling ? (
+                    // 只在社区签到过心情的日子：用心情的颜色画一个圈，不换算成五档状态
+                    <span aria-hidden="true" style={{ background: moodColor[md.feeling].bg, borderColor: moodColor[md.feeling].fg }} className="size-[9px] rounded-full border-[1.5px]" />
+                  ) : (
+                    <span className="size-[9px]" />
+                  )}
                   {actionDays.has(date) && <span aria-hidden="true" className="absolute bottom-0.5 h-0.5 w-3 rounded-full bg-[var(--ink)] opacity-40" />}
                 </button>
               );
@@ -193,6 +202,12 @@ function Calendar({ today }: { today: string }) {
   );
 }
 
+/** 这一天记了什么：五档状态和社区里签到的心情都有时一起写 */
+function said(t: Messages, day: MoodDay | null | undefined): string {
+  const parts = [day?.mood != null && t.mood.levels[day.mood], day?.feeling && t.community.moods[day.feeling]].filter(Boolean);
+  return parts.length ? parts.join(" · ") : t.mood.unrecorded;
+}
+
 /** 选中日期的状态：五选一，备注可空；保存后同一天只留最后的值，删除后回到“未记录” */
 function DaySheet({ date, label, current, onChanged }: { date: string; label: string; current: MoodDay | null; onChanged: (crisis: boolean) => void }) {
   const { t } = useI18n();
@@ -230,7 +245,7 @@ function DaySheet({ date, label, current, onChanged }: { date: string; label: st
     <section aria-labelledby="day" className="glass flex flex-col gap-3 rounded-[22px] px-4 py-4">
       <h2 id="day" className="flex items-baseline justify-between">
         <span className="text-[16px] font-semibold">{label}</span>
-        <span className="text-[12px] text-muted">{current ? t.mood.levels[current.mood] : t.mood.unrecorded}</span>
+        <span className="text-[12px] text-muted">{said(t, current)}</span>
       </h2>
       <MoodButtons value={mood} onPick={setMood} disabled={busy} />
       <label className="flex flex-col gap-1.5">

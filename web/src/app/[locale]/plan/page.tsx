@@ -19,7 +19,7 @@ export default function PlansPage() {
   const { data, loading, error, reload } = useDayApi<PlanBrief[]>(user ? "/plans" : null, locale);
   return (
     <main className="min-h-dvh pb-10">
-      <TopBar title={c.mine} backHref={href("/portrait")} />
+      <TopBar title={c.mine} backHref={href("/my-growth")} />
       <div className="flex flex-col gap-5 px-4">
         <p className="px-1 text-sm leading-6 text-muted">{c.lead}</p>
         {ready && !user && <>

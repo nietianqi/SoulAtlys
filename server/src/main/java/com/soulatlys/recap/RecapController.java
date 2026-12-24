@@ -63,7 +63,7 @@ public class RecapController {
         var since = Times.tokyoStartUtc(from);
 
         var moods = new HashMap<LocalDate, Integer>();
-        db.sql("select mood_date, mood from mood_day where user_id = :u and mood_date between :a and :b").param("u", u).param("a", from).param("b", today)
+        db.sql("select mood_date, mood from mood_day where user_id = :u and mood is not null and mood_date between :a and :b").param("u", u).param("a", from).param("b", today)
                 .query((rs, i) -> moods.put(rs.getObject(1, LocalDate.class), rs.getInt(2))).list();
         var practised = new HashSet<LocalDate>();
         int[] marks = new int[2];
