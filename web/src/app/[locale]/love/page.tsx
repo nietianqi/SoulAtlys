@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LoveCard } from "@/components/love/LoveCard";
+import { PublicPage } from "@/components/seo/PublicPage";
 import { TopBar } from "@/components/shell/TopBar";
 import { love } from "@/content/love";
 import { isLocale } from "@/i18n/config";
@@ -9,17 +9,21 @@ import { discovery } from "@/i18n/discovery";
 import { loveCopy } from "@/i18n/love";
 import { PairEntry } from "@/components/pair/PairEntry";
 import { LOVE_TOPICS } from "@/lib/love";
-import { pageMetadata } from "@/lib/site";
+import { metadataFor } from "@/lib/pageCopy";
 import { features } from "@/lib/stage";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/love">): Promise<Metadata> {
-  const { locale } = await params;
-  const l = isLocale(locale) ? locale : "zh-Hans";
-  return pageMetadata(l, "/love", discovery[l].love, loveCopy[l].lead);
+export const generateMetadata = metadataFor("/love");
+
+export default function LovePage({ params }: PageProps<"/[locale]/love">) {
+  return (
+    <PublicPage params={params} path="/love">
+      <Love params={params} />
+    </PublicPage>
+  );
 }
 
 /** 恋爱专题：十类情境，下面是感情主题的每日一牌。不登录也能看 */
-export default async function LovePage({ params }: PageProps<"/[locale]/love">) {
+async function Love({ params }: Pick<PageProps<"/[locale]/love">, "params">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const c = loveCopy[locale];

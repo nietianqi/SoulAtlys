@@ -8,7 +8,7 @@ import { showDisplay } from "@/lib/displayAd";
 
 /**
  * 页尾的固定广告位。只放在塔罗图鉴、星座运势和十二星座的正文之后，不放进首页、测评、倾诉、社区、日记、求助和付款页。
- * 正文出来以后（ready）才请求一次；换星座、换牌时留着同一条，不重复请求。没填编号、没有广告或脚本被拦时整块不显示。
+ * 正文出来以后（ready）才请求一次；页内换牌、换星座时留着同一条，不重复请求。没填编号、没有广告或脚本被拦时整块不显示。
  */
 export function AdSlot({ ready }: { ready: boolean }) {
   const { locale } = useI18n();

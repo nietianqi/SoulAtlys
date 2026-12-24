@@ -4,12 +4,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Icon } from "@/components/icons";
 import { LoveActions } from "@/components/love/LoveActions";
+import { PublicPage } from "@/components/seo/PublicPage";
 import { TopBar } from "@/components/shell/TopBar";
 import { love } from "@/content/love";
-import { isLocale } from "@/i18n/config";
+import { isLocale, type Locale } from "@/i18n/config";
 import { loveCopy } from "@/i18n/love";
-import { isLoveTopic, LOVE_LINKS, LOVE_TOPICS, needsHelp } from "@/lib/love";
-import { pageMetadata } from "@/lib/site";
+import { isLoveTopic, LOVE_LINKS, LOVE_TOPICS, needsHelp, type LoveTopic } from "@/lib/love";
+import { metadataFor } from "@/lib/pageCopy";
 import { features } from "@/lib/stage";
 
 export function generateStaticParams() {
@@ -19,24 +20,31 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[locale]/love/[topic]">): Promise<Metadata> {
   const { locale, topic } = await params;
   if (!isLocale(locale) || !isLoveTopic(topic)) return {};
-  const { title, lead, items } = love[locale][topic];
-  return pageMetadata(locale, `/love/${topic}`, title, `${lead} ${items.slice(0, 2).map((item) => item[0]).join(" ")}`);
+  return metadataFor(`/love/${topic}`)({ params });
 }
 
 /** 一类恋爱情境：点开一个问题，先分清看到的和猜的，再给一句可以说的话 */
 export default function LoveTopicPage({ params }: PageProps<"/[locale]/love/[topic]">) {
   return (
-    <main className="min-h-dvh pb-10">
-      <Suspense fallback={null}>
-        <Topic params={params} />
-      </Suspense>
-    </main>
+    <Suspense fallback={null}>
+      <Topic params={params} />
+    </Suspense>
   );
 }
 
 async function Topic({ params }: Pick<PageProps<"/[locale]/love/[topic]">, "params">) {
   const { locale, topic } = await params;
   if (!isLocale(locale) || !isLoveTopic(topic)) notFound();
+  return (
+    <PublicPage params={params} path={`/love/${topic}`}>
+      <main className="min-h-dvh pb-10">
+        <Situations locale={locale} topic={topic} />
+      </main>
+    </PublicPage>
+  );
+}
+
+function Situations({ locale, topic }: { locale: Locale; topic: LoveTopic }) {
   const c = loveCopy[locale];
   const { name, title, lead, items } = love[locale][topic];
   return (

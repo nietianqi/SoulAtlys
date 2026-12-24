@@ -1,27 +1,35 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icons";
 import { JapanQuizzes } from "@/components/JapanQuizzes";
 import { PairEntry } from "@/components/pair/PairEntry";
+import { PublicPage } from "@/components/seo/PublicPage";
 import { TopBar } from "@/components/shell/TopBar";
 import { japan } from "@/content/japan";
+import { articles } from "@/content/japan/articles";
 import { isLocale } from "@/i18n/config";
 import { japanCopy } from "@/i18n/japan";
-import { pageMetadata } from "@/lib/site";
+import { japanArticles } from "@/i18n/japanArticles";
+import { articlePath, ARTICLES, GROUPS } from "@/lib/japan";
+import { metadataFor } from "@/lib/pageCopy";
 import { features } from "@/lib/stage";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/japan">): Promise<Metadata> {
-  const { locale } = await params;
-  const l = isLocale(locale) ? locale : "zh-Hans";
-  return pageMetadata(l, "/japan", japanCopy[l].title, japanCopy[l].lead);
+export const generateMetadata = metadataFor("/japan");
+
+export default function JapanPage({ params }: PageProps<"/[locale]/japan">) {
+  return (
+    <PublicPage params={params} path="/japan">
+      <Japan params={params} />
+    </PublicPage>
+  );
 }
 
-/** 在日生活与跨文化专题：测评、双人测评和十二个常见情境，每个情境给一句能直接用的日语 */
-export default async function JapanPage({ params }: PageProps<"/[locale]/japan">) {
+/** 在日生活与跨文化专题：测评、双人测评、二十篇文章和十二个常见情境，每个情境给一句能直接用的日语 */
+async function Japan({ params }: Pick<PageProps<"/[locale]/japan">, "params">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const c = japanCopy[locale];
+  const a = japanArticles[locale];
   return (
     <main className="min-h-dvh pb-10">
       <TopBar title={c.title} backHref={`/${locale}/explore#assess`} />
@@ -29,6 +37,19 @@ export default async function JapanPage({ params }: PageProps<"/[locale]/japan">
         <p className="px-1 text-sm leading-6 text-muted">{c.lead}</p>
         <JapanQuizzes title={c.quizzes} />
         <PairEntry title={c.pair} />
+        <nav aria-labelledby="japan-articles" className="flex flex-col gap-3">
+          <h2 id="japan-articles" className="serif px-1 text-lg font-semibold">{a.list}</h2>
+          {GROUPS.map((group) => (
+            <div key={group} className="flex flex-col gap-2">
+              <h3 className="px-1 text-[13px] text-muted">{a.groups[group]}</h3>
+              <ul className="flex flex-wrap gap-2">
+                {ARTICLES.filter((x) => x.group === group).map(({ slug }) => (
+                  <li key={slug}><Link href={`/${locale}${articlePath(slug)}`} className="glass flex min-h-11 items-center rounded-full px-4 text-[14px]">{articles[locale][slug].name}</Link></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
         <section aria-labelledby="japan-scenes" className="flex flex-col gap-2.5">
           <h2 id="japan-scenes" className="serif px-1 text-lg font-semibold">{c.scenes}</h2>
           <ul className="flex flex-col gap-2.5">
