@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PublicPage } from "@/components/seo/PublicPage";
 import { isLocale } from "@/i18n/config";
-import { quizPages } from "@/i18n/quizPages";
+import { quizSearch } from "@/i18n/quizSearch";
 import { quizDetail, quizLocales } from "@/lib/quizPublic";
 import { pageMetadata } from "@/lib/site";
 import { QuizIntro } from "./QuizIntro";
@@ -15,11 +15,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLocale(locale)) return {};
   const quiz = await quizDetail(slug, locale);
   if (quiz.state !== "OK") return {};
-  const { title, intro, questionCount, minutes } = quiz.data;
-  const c = quizPages[locale];
-  const fill = (text: string) => text.replace("{title}", title).replace("{n}", String(questionCount)).replace("{m}", String(minutes));
-  const gap = locale === "en" || locale === "ko" ? " " : "";
-  return pageMetadata(locale, `/quiz/${slug}`, fill(c.title), intro + gap + fill(c.minutes), await quizLocales(slug));
+  const { questionCount, minutes } = quiz.data;
+  // 每套测评都有自己的标题和说明（quizSearch.test.ts 会核对），万一没有就用产品里的名字和介绍
+  const [title, description] = quizSearch[locale][slug] ?? [quiz.data.title, quiz.data.intro];
+  const fill = (text: string) => text.replace("{n}", String(questionCount)).replace("{m}", String(minutes));
+  return pageMetadata(locale, `/quiz/${slug}`, fill(title), fill(description), await quizLocales(slug));
 }
 
 export default async function Page({ params }: Props) {
@@ -29,9 +29,10 @@ export default async function Page({ params }: Props) {
   if (quiz.state === "NONE") notFound();
   // 后端没有回应时照样打开，由浏览器再取一次，取不到就显示重试按钮
   if (quiz.state === "DOWN") return <QuizIntro slug={slug} initial={null} />;
+  const faq = quizSearch[locale][slug];
   return (
     <PublicPage params={params} path={`/quiz/${slug}`} quiz={{ name: quiz.data.title, locales: await quizLocales(slug) }}>
-      <QuizIntro slug={slug} initial={quiz.data} />
+      <QuizIntro slug={slug} initial={quiz.data} faq={faq && [faq[2], faq[3]]} />
     </PublicPage>
   );
 }

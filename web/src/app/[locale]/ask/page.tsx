@@ -14,30 +14,32 @@ import { api } from "@/lib/api";
 import { hitsCrisis } from "@/lib/divination";
 import { loadCard, markFresh, sleep, useFresh } from "@/lib/fresh";
 import { parse, scratch, useApi, useBrowserValue, useFormRound } from "@/lib/hooks";
-import { ASK_QUESTION, isScene, matterDraft, SCENES, type MatterDraft, type MatterDraw, type MatterSaved, type Scene } from "@/lib/matter";
+import { ASK_QUESTION, MATTER_DRAFT, isScene, matterDraft, SCENES, type MatterDraft, type MatterDraw, type MatterSaved, type Scene } from "@/lib/matter";
 import { useSession } from "@/lib/session";
 import { errorText } from "@/lib/talk";
 import { uuid } from "@/lib/uuid";
 
-const DRAFT = "matterDraft";
 
 /** 问一件事：选场景，可以写一句，为它抽一张牌，再约几天后回来看看 */
 export default function AskPage() {
-  const draft = useBrowserValue(() => scratch.raw(DRAFT));
+  const draft = useBrowserValue(() => scratch.raw(MATTER_DRAFT));
   // 恋爱专题会带着场景过来
   const preset = useBrowserValue(() => new URLSearchParams(window.location.search).get("scene"));
   const { user, ready } = useSession();
   const [round, done] = useFormRound();
-  // 从恋爱专题带着问题过来：算一件新的事，重新开始，换一张新的牌
+  // 从恋爱专题、塔罗提问页带着问题过来：算一件新的事，重新开始，换一张新的牌。上次没登录时留下的草稿就此作废，
+  // 不然页面会接着恢复旧的那件事，登录了还会把它自动存下来
+  const asked = useBrowserValue(() => scratch.raw(ASK_QUESTION));
   const [brought, bring] = useState<{ no: string; round: number; text: string } | null>(null);
   useEffect(() => {
     const question = scratch.get<string>(ASK_QUESTION);
     if (!question) return;
     scratch.remove(ASK_QUESTION);
+    scratch.remove(MATTER_DRAFT);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 只在打开时读一次浏览器里的内容
     bring({ no: uuid(), round, text: String(question).slice(0, 200) });
   }, [round]);
-  if (draft === undefined || preset === undefined || !ready) return <main className="min-h-dvh" />;
+  if (draft === undefined || preset === undefined || asked || !ready) return <main className="min-h-dvh" />;
   const d = matterDraft(parse(draft));
   // 换了账号、带来新的草稿或换了场景入口时重新开始，不显示上一个人写的内容
   const now = brought?.round === round ? brought : null;
@@ -73,7 +75,7 @@ function Ask({ draft, question, preset, onSaved }: { draft: MatterDraft | null; 
     api<MatterSaved>("/matters", { method: "POST", body: { key, scene: s, question: text, askIn, mail }, locale });
 
   function saved(result: MatterSaved, live: boolean) {
-    scratch.remove(DRAFT);
+    scratch.remove(MATTER_DRAFT);
     onSaved();
     if (result.crisis) return setCrisis(true);
     if (!here.current) return;
@@ -140,7 +142,7 @@ function Ask({ draft, question, preset, onSaved }: { draft: MatterDraft | null; 
   async function book(askIn: number | null, mail: boolean) {
     if (!scene || locked.current) return;
     if (!user) {
-      scratch.set(DRAFT, { key, scene, question: text, askIn, mail } satisfies MatterDraft);
+      scratch.set(MATTER_DRAFT, { key, scene, question: text, askIn, mail } satisfies MatterDraft);
       scratch.set("returnTo", "/ask");
       return router.push(href("/login"));
     }

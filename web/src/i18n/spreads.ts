@@ -50,6 +50,8 @@ type Copy = {
   question: string;
   yours: string;
   next: string;
+  /** 年度牌阵抽之前：看的是哪十二个月，下次什么时候能抽 */
+  covers: string;
   kept: string;
   /** 档案 */
   archive: string;
@@ -112,6 +114,7 @@ const zh: Copy = {
   question: "留给自己的问题",
   yours: "你问的是：{q}",
   next: "{date}起可以抽下一副。",
+  covers: "现在抽，看的是 {span}。下一副要到 {date}才能抽；想看一月到十二月，就等到一月再来。",
   kept: "这副牌已存进占卜档案，只有你能看到，可以随时删除。",
   archive: "占卜档案",
   archiveLead: "只数抽过的牌和问过的事，不评价准不准。",
@@ -173,6 +176,7 @@ const ja: Copy = {
   question: "自分への問い",
   yours: "聞いたこと：{q}",
   next: "次は{date}から引けます。",
+  covers: "いま引くと、{span}の12か月分です。次に引けるのは{date}から。1月から12月までを見たいときは、1月に引いてください。",
   kept: "このカードは占いの記録に保存されました。見られるのは自分だけで、いつでも削除できます。",
   archive: "占いの記録",
   archiveLead: "引いたカードと聞いたことを数えるだけです。当たり外れは評価しません。",
@@ -234,6 +238,7 @@ const en: Copy = {
   question: "A question for yourself",
   yours: "You asked: {q}",
   next: "Next draw from {date}.",
+  covers: "Drawing now covers {span}. You can draw the next set from {date}. For January to December, come back in January.",
   kept: "This draw is kept in your reading archive. Only you can see it, and you can delete it any time.",
   archive: "Reading archive",
   archiveLead: "This only counts the cards you drew and what you asked about. It does not judge whether they came true.",
@@ -295,6 +300,7 @@ const ko: Copy = {
   question: "나에게 남기는 질문",
   yours: "내가 물은 것: {q}",
   next: "다음은 {date}부터 뽑을 수 있어요.",
+  covers: "지금 뽑으면 {span}의 열두 달을 봐요. 다음은 {date}부터 뽑을 수 있어요. 1월부터 12월까지 보고 싶다면 1월에 뽑으세요.",
   kept: "이 카드는 타로 기록에 저장됐어요. 나만 볼 수 있고 언제든 지울 수 있어요.",
   archive: "타로 기록",
   archiveLead: "뽑은 카드와 물은 일을 세기만 해요. 맞았는지는 따지지 않아요.",

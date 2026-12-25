@@ -1,10 +1,13 @@
 "use client";
 
-import { motion, useTransform, type MotionValue } from "motion/react";
+import { useImperativeHandle, useRef, type Ref } from "react";
 import fx from "./fx/fx.module.css";
 import { Sparks } from "./fx/Sparks";
 
 const R = 100;
+
+/** spin 转到第 index 格，停下以后才返回；calm 是用户关掉了动画，只转一圈 */
+export type WheelHandle = { spin: (index: number, calm: boolean) => Promise<void> };
 
 /** 转盘上最多显示 6 个字，完整文字在选项列表和结果里 */
 function short(label: string): string {
@@ -18,29 +21,48 @@ function point(angle: number, radius: number): [number, number] {
 }
 
 /**
- * 命运转盘的盘面。第 i 格从正上方顺时针占 [i, i+1) × 360/n 度；rotate 顺时针转动，
- * 指针固定在正上方。颜色跟随月白、夜空两套主题。
+ * 命运转盘的盘面。第 i 格从正上方顺时针占 [i, i+1) × 360/n 度，盘面顺时针转动，
+ * 指针固定在正上方。颜色跟随月白、夜空两套主题。用浏览器自带的动画，不为这一页装动画库。
  * 转动时边上的灯闪烁、指针被每一格拨动；won 是停下的那一格，会亮起来。
  */
-export function Wheel({ labels, rotate, size = 280, spinning = false, won = null }: { labels: string[]; rotate: MotionValue<number>; size?: number; spinning?: boolean; won?: number | null }) {
+export function Wheel({ labels, ref, size = 280, spinning = false, won = null }: { labels: string[]; ref: Ref<WheelHandle>; size?: number; spinning?: boolean; won?: number | null }) {
   const n = Math.max(labels.length, 2);
   const seg = 360 / n;
-  const tick = useTransform(rotate, (r) => {
-    const near = (((r % seg) + seg) % seg) / seg;
-    return near > 0.86 ? (near - 0.86) * -170 : 0;
-  });
+  const board = useRef<HTMLDivElement>(null);
+  const hand = useRef<SVGSVGElement>(null);
+  const turned = useRef(0);
+  useImperativeHandle(ref, () => ({
+    async spin(index, calm) {
+      const from = turned.current;
+      const to = targetRotation(from, index, n, calm ? 1 : 6, Math.random() * 2 - 1);
+      const disc = board.current;
+      if (!disc) return;
+      turned.current = to;
+      disc.style.transform = `rotate(${to}deg)`;
+      const move = disc.animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }], { duration: calm ? 600 : 3400, easing: "cubic-bezier(0.12, 0.8, 0.2, 1)" });
+      const follow = () => {
+        const done = move.playState === "finished";
+        const angle = done ? to : from + (to - from) * (move.effect?.getComputedTiming().progress ?? 0);
+        const near = (angle % seg) / seg;
+        if (hand.current) hand.current.style.transform = `translateX(-50%) rotate(${near > 0.86 ? (near - 0.86) * -170 : 0}deg)`;
+        if (!done) requestAnimationFrame(follow);
+      };
+      follow();
+      await move.finished;
+    },
+  }), [n, seg]);
   const fontSize = n <= 3 ? 15 : n <= 4 ? 13 : 11.5;
 
   return (
     <div className="relative" style={{ width: size, height: size + 14 }}>
       {/* 指针 */}
-      <motion.svg aria-hidden="true" viewBox="0 0 24 28" width="26" height="30" style={{ rotate: tick, x: "-50%", originY: 0.25 }} className="absolute left-1/2 top-0 z-10 drop-shadow-md">
+      <svg ref={hand} aria-hidden="true" viewBox="0 0 24 28" width="26" height="30" style={{ transform: "translateX(-50%)", transformOrigin: "50% 25%" }} className="absolute left-1/2 top-0 z-10 drop-shadow-md">
         <path d="M12 27 2 6a10 10 0 0 1 20 0z" className="fill-[var(--primary-to)] night:fill-[#e7c78d]" />
         <circle cx="12" cy="8" r="3.5" className="fill-white night:fill-[#1c150a]" />
-      </motion.svg>
+      </svg>
       {won !== null && <Sparks />}
 
-      <motion.div className="absolute inset-x-0 bottom-0" style={{ rotate, width: size, height: size }}>
+      <div ref={board} className="absolute inset-x-0 bottom-0" style={{ width: size, height: size }}>
         <svg aria-hidden="true" viewBox="-110 -110 220 220" width={size} height={size} className="drop-shadow-[0_18px_40px_rgba(40,50,120,0.25)] night:drop-shadow-[0_18px_40px_rgba(0,0,0,0.6)]">
           <defs>
             <linearGradient id="wheel-gold" x1="0" y1="0" x2="1" y2="1">
@@ -96,7 +118,7 @@ export function Wheel({ labels, rotate, size = 280, spinning = false, won = null
           <circle r="16" fill="url(#wheel-gold)" />
           <circle r="10" className="fill-[#f4f2fb] night:fill-[#0b0b0e]" />
         </svg>
-      </motion.div>
+      </div>
     </div>
   );
 }

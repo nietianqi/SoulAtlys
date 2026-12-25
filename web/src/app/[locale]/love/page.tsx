@@ -3,13 +3,14 @@ import { notFound } from "next/navigation";
 import { LoveCard } from "@/components/love/LoveCard";
 import { PublicPage } from "@/components/seo/PublicPage";
 import { TopBar } from "@/components/shell/TopBar";
+import { SkyLinks } from "@/components/sky/SkyLinks";
 import { love } from "@/content/love";
 import { isLocale } from "@/i18n/config";
 import { discovery } from "@/i18n/discovery";
 import { loveCopy } from "@/i18n/love";
 import { PairEntry } from "@/components/pair/PairEntry";
 import { LOVE_TOPICS } from "@/lib/love";
-import { metadataFor } from "@/lib/pageCopy";
+import { metadataFor, pageCopy } from "@/lib/pageCopy";
 import { features } from "@/lib/stage";
 
 export const generateMetadata = metadataFor("/love");
@@ -47,6 +48,10 @@ async function Love({ params }: Pick<PageProps<"/[locale]/love">, "params">) {
           </ul>
         </section>
         <PairEntry />
+        <SkyLinks items={[
+          { href: `/${locale}/comfort`, icon: "chat", name: pageCopy(locale, "/comfort").title },
+          { href: `/${locale}/tarot/questions`, icon: "cards", name: pageCopy(locale, "/tarot/questions").title },
+        ]} />
         {features.divinationBatch2 && (
           <section aria-labelledby="love-daily" className="flex flex-col gap-2.5">
             <h2 id="love-daily" className="serif px-1 text-lg font-semibold">{c.daily}</h2>

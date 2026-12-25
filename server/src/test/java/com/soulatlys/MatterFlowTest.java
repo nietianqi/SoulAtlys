@@ -65,7 +65,7 @@ class MatterFlowTest {
         JsonNode first = read(guest(guest, post("/api/matters/draw"), "{\"key\":\"" + key + "\",\"scene\":\"JOB\"}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.reading.reading").isNotEmpty()).andExpect(jsonPath("$.reading.question").isNotEmpty()));
         // 刷新、重试和换场景都还是这张牌
-        for (String scene : List.of("JOB", "CRUSH", "UNSURE")) {
+        for (String scene : List.of("JOB", "STUDY", "CRUSH", "UNSURE")) {
             guest(guest, post("/api/matters/draw"), "{\"key\":\"" + key + "\",\"scene\":\"" + scene + "\"}")
                     .andExpect(jsonPath("$.reading.card.code").value(code(first)));
         }

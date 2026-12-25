@@ -13,8 +13,9 @@ import { scratch, useApi, usePrivateVisit } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { usualLocale } from "@/lib/usualLocale";
 import type { User } from "@/lib/types";
+import { countJoin } from "@/lib/visits";
 
-type Session = {token:string; user:User; offerPassword:boolean};
+type Session = {token:string; user:User; offerPassword:boolean; created:boolean};
 type Provider = "google" | "apple";
 type Options = {google:boolean; apple:boolean; demo:boolean; mail:boolean; origin:string};
 type Challenge = {proof:string; state:string};
@@ -55,6 +56,7 @@ function LoginForm(){
   },[href,router]);
 
   const complete=useCallback(async(session:Session)=>{
+    if(session.created) countJoin();
     await signIn(session.token,session.user);
     if(session.offerPassword) setOffer(session.user.email);
     else leave();

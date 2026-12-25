@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { answers } from "@/content/answers";
 import { articles } from "@/content/japan/articles";
-import { love, loveGuide } from "@/content/love";
+import { love, loveGuides } from "@/content/love";
 import { sharedSpreads } from "@/content/spreads";
+import { yearText } from "@/content/spreads/year";
 import { cards, cardText } from "@/content/tarot";
 import { isLocale, type Locale } from "@/i18n/config";
 import { discovery } from "@/i18n/discovery";
@@ -15,6 +17,7 @@ import { skyCopy } from "@/i18n/sky";
 import { stars } from "@/i18n/stars";
 import { tarotCards } from "@/i18n/tarotCards";
 import { dateRange, zodiacCopy } from "@/i18n/zodiac";
+import { isAnswer } from "@/lib/answers";
 import { articlePath, ARTICLES } from "@/lib/japan";
 import { isLoveTopic } from "@/lib/love";
 import { openLocales } from "@/lib/quizPublic";
@@ -30,13 +33,9 @@ type PageCopy = { name: string; title: string; description: string };
 export function pageCopy(locale: Locale, path: string): PageCopy {
   const t = getMessages(locale);
   const own = (name: string): PageCopy => ({ name, ...seo[locale][path as SeoPath] });
+  if (isAnswer(path)) return { name: answers[locale][path].name, ...answers[locale][path].search };
   const topic = path.startsWith("/love/") ? path.slice("/love/".length) : "";
-  if (isLoveTopic(topic)) {
-    const { name, title, lead, items } = love[locale][topic];
-    const guide = loveGuide(locale, topic);
-    if (guide) return { name, ...guide.search };
-    return { name, title, description: `${lead} ${items.slice(0, 2).map((item) => item[0]).join(" ")}` };
-  }
+  if (isLoveTopic(topic)) return { name: love[locale][topic].name, ...loveGuides[locale].topics[topic].search };
   const article = ARTICLES.find(({ slug }) => articlePath(slug) === path);
   if (article) {
     const { name, title, answer } = articles[locale][article.slug];
@@ -57,6 +56,7 @@ export function pageCopy(locale: Locale, path: string): PageCopy {
   const spread = SPREADS.find(({ code }) => spreadGuide(code) === path);
   if (spread) {
     const { title: name, lead } = sharedSpreads[locale].spreads[spread.code];
+    if (spread.code === "YEAR") return { name, title: yearText[locale].title, description: yearText[locale].description };
     const c = tarotCards[locale];
     return { name, title: c.spreadTitle.replace("{name}", name).replace("{n}", String(spread.size)), description: join(locale, lead, c.spreadDescription) };
   }
@@ -72,6 +72,7 @@ export function pageCopy(locale: Locale, path: string): PageCopy {
     case "/sky/moon-phases": return skyCopy[locale].phases;
     case "/sky/retrograde": return { name: t.sky.retro, ...skyCopy[locale].retro };
     case "/match": return own(t.match.title);
+    case "/chart": return own(discovery[locale].chart);
     case "/numerology": return own(t.numerology.title);
     case "/lot": return own(discovery[locale].lot);
     case "/astro-dice": return own(stars[locale].dice);

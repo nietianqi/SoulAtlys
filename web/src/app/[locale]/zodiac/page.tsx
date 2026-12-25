@@ -6,7 +6,7 @@ import { SignGrid } from "@/components/zodiac/SignGrid";
 import { isLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { zodiacCopy } from "@/i18n/zodiac";
-import { metadataFor } from "@/lib/pageCopy";
+import { metadataFor, pageCopy } from "@/lib/pageCopy";
 import { FindSign } from "./FindSign";
 
 export const generateMetadata = metadataFor("/zodiac");
@@ -38,7 +38,10 @@ async function Zodiac({ params }: Pick<PageProps<"/[locale]/zodiac">, "params">)
           <SignGrid locale={locale} />
         </section>
         <FindSign />
-        <SkyLinks items={[{ href: `/${locale}/sky`, icon: "moon", name: c.sky }]} />
+        <SkyLinks items={[
+          { href: `/${locale}/chart`, icon: "orbit", name: pageCopy(locale, "/chart").title },
+          { href: `/${locale}/sky`, icon: "moon", name: c.sky },
+        ]} />
         <p className="px-1 text-center text-[12px] text-soft">{t.common.entertainment}</p>
       </div>
     </main>

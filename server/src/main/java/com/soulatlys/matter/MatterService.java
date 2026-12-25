@@ -30,7 +30,7 @@ public class MatterService {
     /** 场景只决定用哪个主题的牌义，场景自己的提问和做法在网页里（web/src/i18n/scenes.ts） */
     public enum Scene {
         CRUSH(Theme.LOVE), TOGETHER(Theme.LOVE), CONFLICT(Theme.LOVE), LETGO(Theme.LOVE),
-        JOB(Theme.WORK), PEOPLE(Theme.PEOPLE), UNSURE(Theme.SELF);
+        JOB(Theme.WORK), STUDY(Theme.WORK), PEOPLE(Theme.PEOPLE), UNSURE(Theme.SELF);
 
         final Theme theme;
 

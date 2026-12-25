@@ -14,6 +14,7 @@ import { fitFontSize, isValidBirthday, lifePathSteps } from "@/lib/divination";
 import { useApi } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import type { LifePathProfile } from "@/lib/types";
+import { countUse } from "@/lib/visits";
 
 type Fields = { year: string; month: string; day: string };
 type Result = { number: number; steps: { digits: string; sum: number }[] };
@@ -54,6 +55,7 @@ export function Numerology({ children }: { children?: ReactNode }) {
     }
     const steps = lifePathSteps(y, m, d);
     show({ number: steps[steps.length - 1].sum, steps });
+    countUse();
 
     // 只有勾选时才保存；取消勾选时删除已保存的生日。失败不影响在设备上看到结果
     if (!user) return;

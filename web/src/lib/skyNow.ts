@@ -15,6 +15,14 @@ export async function twoYears(): Promise<[number, number]> {
   return [year, year + 1];
 }
 
+/** 大家现在说的“新的一年”是哪一年：十月起算下一年 */
+export async function comingYear(): Promise<number> {
+  "use cache";
+  cacheLife("hours");
+  const tokyo = new Date(Date.now() + 9 * 3_600_000);
+  return tokyo.getUTCFullYear() + (tokyo.getUTCMonth() >= 9 ? 1 : 0);
+}
+
 export async function moonToday() {
   "use cache";
   cacheLife("hours");

@@ -4,14 +4,16 @@ import { topics as en } from "../content/love/en.ts";
 import { topics as ja } from "../content/love/ja.ts";
 import { topics as ko } from "../content/love/ko.ts";
 import { topics as zh } from "../content/love/zh-Hans.ts";
-import { isLoveTopic, LOVE_LINKS, LOVE_TOPICS, needsHelp } from "./love.ts";
+import { isLoveTopic, isSafetyTopic, LOVE_LINKS, LOVE_TOPICS, needsHelp } from "./love.ts";
 
 test("every language has the same ten topics with twelve different situations", () => {
   for (const topics of [zh, ja, en, ko]) {
     assert.deepEqual(Object.keys(topics), [...LOVE_TOPICS]);
     const questions = LOVE_TOPICS.flatMap((k) => {
       assert.equal(topics[k].items.length, 12);
-      assert.ok(LOVE_LINKS[k].scene && LOVE_LINKS[k].spread);
+      // 讲关系安全的专题不能带着问题去抽牌
+      if (isSafetyTopic(k)) assert.equal(k in LOVE_LINKS, false);
+      else assert.ok(LOVE_LINKS[k].scene && LOVE_LINKS[k].spread);
       return topics[k].items.map((item) => {
         assert.ok(item.every((text) => text.trim()));
         return item[0];

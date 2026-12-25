@@ -14,7 +14,7 @@ import { formatDate, useApi } from "@/lib/hooks";
 import type { QuizDetail } from "@/lib/types";
 
 /** initial 是服务端已经取到的内容，搜索引擎和刚打开的人直接看到。登录的人再取一次，才知道上次什么时候做过 */
-export function QuizIntro({ slug, initial }: { slug: string; initial: QuizDetail | null }) {
+export function QuizIntro({ slug, initial, faq }: { slug: string; initial: QuizDetail | null; /** 这套测评常被问到的一个问题 */ faq?: readonly [question: string, answer: string] }) {
   const { t, href, locale } = useI18n();
   const {ready,user} = useSession();
   const c = quizFlow[locale];
@@ -84,6 +84,11 @@ export function QuizIntro({ slug, initial }: { slug: string; initial: QuizDetail
               </p>
             ))}
           </section>
+
+          {faq && <section aria-labelledby="faq" className="flex flex-col gap-1.5">
+            <h2 id="faq" className="text-[15px] font-semibold leading-6 [&:lang(ko)]:break-keep">{faq[0]}</h2>
+            <p className="text-[14px] leading-7 text-muted">{faq[1]}</p>
+          </section>}
 
           <section aria-labelledby="review" className="glass rounded-[20px] px-4 py-3">
             <h2 id="review" className="text-[14px] font-semibold">

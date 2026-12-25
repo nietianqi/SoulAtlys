@@ -15,6 +15,7 @@ import com.soulatlys.community.ModerationService;
 import com.soulatlys.community.WaitingService;
 import com.soulatlys.talk.NoShowService;
 import com.soulatlys.talk.SafetyAlertService;
+import com.soulatlys.visit.VisitCounts;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -64,10 +65,11 @@ public class OpsController {
     private final Features features;
     private final Switches switches;
     private final Speed speed;
+    private final VisitCounts visits;
 
     public OpsController(AppUserRepository users, ModerationService moderation, NoShowService noShows, SafetyAlertService alerts,
                          CommunityAlertService communityAlerts, WaitingService waiting, CompanionService companions,
-                         CommunityStats stats, Features features, Switches switches, Speed speed) {
+                         CommunityStats stats, Features features, Switches switches, Speed speed, VisitCounts visits) {
         this.users = users;
         this.moderation = moderation;
         this.noShows = noShows;
@@ -79,6 +81,7 @@ public class OpsController {
         this.features = features;
         this.switches = switches;
         this.speed = speed;
+        this.visits = visits;
     }
 
     @GetMapping("/me")
@@ -95,6 +98,13 @@ public class OpsController {
     public List<Speed.Route> speed(Viewer viewer) {
         me(viewer);
         return speed.slowest(30);
+    }
+
+    /** 最近 28 天从哪里来、先看哪一页、有多少用了工具和注册，只有总数。运营人员都能看 */
+    @GetMapping("/visits")
+    public VisitCounts.Summary visits(Viewer viewer) {
+        me(viewer);
+        return visits.summary();
     }
 
     @GetMapping("/community")

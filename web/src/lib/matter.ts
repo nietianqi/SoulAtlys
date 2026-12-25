@@ -1,12 +1,14 @@
 // 问一件事用到的数据和日期计算（服务端见 MatterService）。只用 Date 和 Intl，方便在 Node 里直接测试。
 import type { TarotCard, ThemeKey } from "./types";
 
-export const SCENES = ["CRUSH", "TOGETHER", "CONFLICT", "LETGO", "JOB", "PEOPLE", "UNSURE"] as const;
+export const SCENES = ["CRUSH", "TOGETHER", "CONFLICT", "LETGO", "JOB", "STUDY", "PEOPLE", "UNSURE"] as const;
 export type Scene = (typeof SCENES)[number];
 export const OUTCOMES = ["BETTER", "SAME", "HARDER", "OVER"] as const;
 export type Outcome = (typeof OUTCOMES)[number];
 
 /** 恋爱专题带着问题过来时，放在 scratch 里的名字 */
+/** 没登录时写到一半的那件事。带着新的问题或新的场景过来时要先删掉，不然会接着旧的那件 */
+export const MATTER_DRAFT = "matterDraft";
 export const ASK_QUESTION = "askQuestion";
 
 /** 约几天后回来看看 */
@@ -52,7 +54,7 @@ export type MatterSaved = { matter: Matter; crisis: boolean };
 export type LookBackItem = { matter: MatterBrief | null; yesterday: { date: string; card: TarotCard } | null };
 
 const themes: Record<Scene, ThemeKey> = {
-  CRUSH: "LOVE", TOGETHER: "LOVE", CONFLICT: "LOVE", LETGO: "LOVE", JOB: "WORK", PEOPLE: "PEOPLE", UNSURE: "SELF",
+  CRUSH: "LOVE", TOGETHER: "LOVE", CONFLICT: "LOVE", LETGO: "LOVE", JOB: "WORK", STUDY: "WORK", PEOPLE: "PEOPLE", UNSURE: "SELF",
 };
 
 /** 场景用哪个主题的牌义，和服务端一致 */

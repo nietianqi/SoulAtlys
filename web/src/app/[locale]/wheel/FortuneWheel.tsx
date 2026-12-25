@@ -1,34 +1,37 @@
 "use client";
 
-import { animate, useMotionValue, useReducedMotion } from "motion/react";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ResultExits } from "@/components/divination/ResultExits";
-import { targetRotation, Wheel } from "@/components/divination/Wheel";
+import { Wheel, type WheelHandle } from "@/components/divination/Wheel";
 import { HelpResources } from "@/components/HelpResources";
 import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { Folded } from "@/components/tools/GuideFold";
+import type { WheelPresets } from "@/content/tools/wheel";
 import { fmt, useI18n } from "@/i18n/provider";
 import { charCount, hitsCrisis, randomIndex } from "@/lib/divination";
 import { useApi, usePrivateVisit } from "@/lib/hooks";
+import { useReducedMotion } from "@/lib/reducedMotion";
 import type { QuizRecommendation } from "@/lib/types";
+import { countUse } from "@/lib/visits";
 
 const MIN = 2;
 const MAX = 6;
 const MAX_CHARS = 12;
 
+type Props = { presets: WheelPresets; children?: ReactNode };
 type Problem = "tooFew" | "tooLong" | "checkFailed" | null;
 
 /**
  * 命运转盘（PRD F04、T04-9）。选项只存在这个页面的状态里：不上传、不存到设备，离开页面即清空。
  * 危机检查用服务端提供的词表在设备上完成；命中时不转动，只显示求助资源。
  */
-export function FortuneWheel({ children }: { children?: ReactNode }) {
+export function FortuneWheel({ presets, children }: Props) {
   // 离开时停掉没转完的转盘，并清空选项
-  return <WheelGame key={usePrivateVisit()}>{children}</WheelGame>;
+  return <WheelGame key={usePrivateVisit()} presets={presets}>{children}</WheelGame>;
 }
 
-function WheelGame({ children }: { children?: ReactNode }) {
+function WheelGame({ presets, children }: Props) {
   const { t, href, locale } = useI18n();
   const reduceMotion = useReducedMotion();
   const terms = useApi<{ terms: string[] }>("/safety/terms");
@@ -39,7 +42,7 @@ function WheelGame({ children }: { children?: ReactNode }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [won, land] = useState(0);
   const [crisis, setCrisis] = useState(false);
-  const rotate = useMotionValue(0);
+  const wheel = useRef<WheelHandle>(null);
 
   const filled = options.map((o) => o.trim()).filter(Boolean);
   const labels = filled.length >= MIN ? filled : [fmt(t.wheel.option, { n: 1 }), fmt(t.wheel.option, { n: 2 })];
@@ -62,11 +65,11 @@ function WheelGame({ children }: { children?: ReactNode }) {
     setPicked(null);
     setSpinning(true);
     const index = randomIndex(filled.length);
-    const target = targetRotation(rotate.get(), index, filled.length, reduceMotion ? 1 : 6, Math.random() * 2 - 1);
-    await animate(rotate, target, { duration: reduceMotion ? 0.6 : 3.4, ease: [0.12, 0.8, 0.2, 1] });
+    await wheel.current?.spin(index, reduceMotion);
     setSpinning(false);
     land(index);
     setPicked(filled[index]);
+    countUse();
   };
 
   if (crisis) {
@@ -90,7 +93,7 @@ function WheelGame({ children }: { children?: ReactNode }) {
 
       <div className="relative flex flex-col items-center gap-4 px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
         <p className="text-center text-[14px] leading-6 text-muted">{t.wheel.lead}</p>
-        <Wheel labels={labels} rotate={rotate} spinning={spinning} won={picked ? won : null} />
+        <Wheel labels={labels} ref={wheel} spinning={spinning} won={picked ? won : null} />
 
         <div aria-live="polite" className="w-full">
           {picked && (
@@ -120,6 +123,12 @@ function WheelGame({ children }: { children?: ReactNode }) {
             {t.wheel[problem]}
           </p>
         )}
+
+        <div role="group" aria-label={presets.label} className="flex w-full flex-wrap justify-center gap-2">
+          {presets.sets.map(([name, list]) => (
+            <button key={name} type="button" disabled={spinning} onClick={() => update([...list])} className="glass min-h-11 rounded-full px-4 text-[14px]">{name}</button>
+          ))}
+        </div>
 
         <fieldset disabled={spinning} className="glass flex w-full flex-col gap-2.5 rounded-[24px] px-4 py-4">
           <legend className="sr-only">{t.wheel.lead}</legend>

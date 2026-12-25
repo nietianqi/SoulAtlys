@@ -2,7 +2,7 @@ import type { Locale } from "./config";
 
 /** 搜索结果里显示的标题和说明。只在服务端引用，不进浏览器的脚本包。写用户会搜的词，不写页面做不到的事 */
 type Copy = { title: string; description: string };
-export const SEO_PATHS = ["", "/explore", "/tarot/daily", "/tarot/guide", "/zodiac", "/match", "/numerology", "/lot", "/astro-dice", "/lenormand", "/wheel", "/answer-book", "/pair", "/love", "/japan", "/library"] as const;
+export const SEO_PATHS = ["", "/explore", "/tarot/daily", "/tarot/guide", "/zodiac", "/match", "/chart", "/numerology", "/lot", "/astro-dice", "/lenormand", "/wheel", "/answer-book", "/pair", "/love", "/japan", "/library"] as const;
 export type SeoPath = (typeof SEO_PATHS)[number];
 
 export const seo: Record<Locale, Record<SeoPath, Copy>> = {
@@ -31,6 +31,10 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       title: "星座配对：两个星座怎么相处",
       description: "选你和对方的星座，看看作为恋人、朋友、同事或家人时的相处节奏和可以留意的地方。只看两个星座，不需要对方的生日。",
     },
+    "/chart": {
+      title: "免费星盘查询：上升星座、月亮星座和双人合盘",
+      description: "填出生日期、当地时间和出生地，算出上升星座、月亮星座、金星星座等十颗行星的位置和宫位，也可以两个人合盘看相位。免费，不用登录，计算在你的设备上完成，出生资料不上传。",
+    },
     "/numerology": {
       title: "生命灵数计算：查询你的数字和含义",
       description: "输入生日，一步步算出你的生命灵数，再看 1 到 9 以及 11、22、33 各代表什么。附两个计算例子，计算在你的设备上完成。",
@@ -48,8 +52,8 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       description: "每天免费抽一组两张雷诺曼牌，主题牌加提示牌，连起来读。36 张牌的图案、感情和工作里的意思都列在这里，还讲了两张牌怎么连、和塔罗有什么不同。",
     },
     "/wheel": {
-      title: "命运转盘：拿不定主意时帮你选",
-      description: "写下 2 到 6 个选项，转一下就选出一个。适合决定吃什么、去哪里这样的小事。选项只留在当前页面，离开就消失。",
+      title: "转盘决定器：今天吃什么，转一下就定",
+      description: "在线转盘，点一下就有“今天吃什么”“喝什么”“周末做什么”“要不要”的现成选项，也可以自己写 2 到 6 个。每个选项机会一样，不用登录，选项不上传，离开就清空。",
     },
     "/answer-book": {
       title: "答案之书在线翻页：免费翻一句今天的答案",
@@ -97,6 +101,10 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       title: "星座の相性占い 無料｜恋人・友だち・同僚・家族",
       description: "あなたと相手の星座を選ぶと、恋人、友だち、同僚、家族として、どんなペースで付き合うと心地よいか、どこに気をつけたいかがわかります。相手の誕生日は必要ありません。",
     },
+    "/chart": {
+      title: "ホロスコープ無料作成｜アセンダント・月星座と相性",
+      description: "生年月日と出生時刻、出生地から、アセンダント、月星座、金星星座など10天体の位置とハウスを計算します。ふたりの相性のアスペクトも見られます。無料、登録なし。計算は端末の中だけで、出生データは送信しません。",
+    },
     "/numerology": {
       title: "数秘術の計算｜生年月日でわかる数字と意味",
       description: "生年月日を入れると、1桁になるまで足していく計算の流れと、1〜9、11、22、33の意味がわかります。計算の例つき。計算はお使いの端末の中で行います。",
@@ -114,8 +122,8 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       description: "1日1回、テーマとヒントの2枚を無料で引けます。ルノルマンカード36枚の絵柄の意味、恋愛と仕事での読み方、2枚のつなげ方、タロットとの違いもまとめました。登録なし。",
     },
     "/wheel": {
-      title: "運命のルーレット｜迷ったときの小さな決め手",
-      description: "選択肢を2〜6個書いて回すと、1つ選んでくれるルーレット。ランチや行き先など小さなこと向けです。書いた内容はこのページを離れると消えます。",
+      title: "ご飯を決めるルーレット｜迷ったら回して1つに決める",
+      description: "今日のごはん、飲みもの、週末の予定、「する？しない？」をすぐ回せるルーレットです。選択肢を2〜6個、自分で書くこともできます。どれも同じ確率で、登録はいりません。書いた内容は送信されません。",
     },
     "/answer-book": {
       title: "今日のひとことを開く本｜質問を思い浮かべて1ページ",
@@ -163,6 +171,10 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       title: "Zodiac Compatibility for Love, Friends and Work",
       description: "Choose two signs to see how they tend to get along as partners, friends, coworkers or family, and what to watch for. No birthday of the other person needed.",
     },
+    "/chart": {
+      title: "Free Birth Chart Calculator: Rising, Moon, Venus Sign",
+      description: "Enter your birth date, local time and birthplace to find your rising sign, moon sign, Venus sign and all ten planets with houses. Compare two charts for synastry too. Free, no sign-up, and your birth data never leaves your device.",
+    },
     "/numerology": {
       title: "Life Path Number Calculator and Meanings",
       description: "Enter your birthday to see your life path number worked out step by step, and what 1 to 9, 11, 22 and 33 stand for. The calculation runs on your own device.",
@@ -180,8 +192,8 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       description: "Draw a free pair of Lenormand cards each day, a theme and a hint. See what all 36 cards mean in love and work, how to read two cards together, and how the deck differs from tarot.",
     },
     "/wheel": {
-      title: "Decision Wheel for Small Choices",
-      description: "Write 2 to 6 options, spin, and let the wheel pick one. Good for lunch or where to go next. Your options stay on this page and vanish when you leave.",
+      title: "Spin the Wheel: What to Eat, Yes or No, and More",
+      description: "A free decision wheel with ready-made options for what to eat, what to drink, weekend plans and yes or no. Or type 2 to 6 choices of your own. Every option has the same chance, and nothing you type is uploaded.",
     },
     "/answer-book": {
       title: "Online Answer Book: Think of a Question, Open a Page",
@@ -229,6 +241,10 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       title: "별자리 궁합 | 연인·친구·동료·가족",
       description: "나와 상대의 별자리를 고르면 연인, 친구, 동료, 가족으로 어떻게 지내면 편한지, 무엇을 조심하면 좋은지 알려 드려요. 상대의 생일은 필요 없어요.",
     },
+    "/chart": {
+      title: "무료 네이탈 차트 | 상승궁·달 별자리·금성 별자리",
+      description: "생년월일과 태어난 시간, 태어난 곳으로 상승궁, 달 별자리, 금성 별자리 등 열 개 천체의 위치와 하우스를 계산해요. 두 사람의 궁합 각도도 볼 수 있어요. 무료이고 가입도 필요 없으며, 출생 정보는 전송하지 않아요.",
+    },
     "/numerology": {
       title: "수비학 계산기 | 생년월일로 보는 나의 숫자",
       description: "생일을 넣으면 한 자리가 될 때까지 더하는 과정과 1~9, 11, 22, 33의 의미를 볼 수 있어요. 계산은 사용하는 기기 안에서만 해요.",
@@ -246,8 +262,8 @@ export const seo: Record<Locale, Record<SeoPath, Copy>> = {
       description: "하루 한 번, 주제와 힌트 두 장을 무료로 뽑아요. 르노르망(레노먼드) 카드 36장의 그림, 연애와 일에서의 의미, 두 장을 잇는 방법, 타로와 다른 점도 정리했어요.",
     },
     "/wheel": {
-      title: "운명의 룰렛 | 고민될 때 골라 주는 룰렛",
-      description: "선택지를 2~6개 적고 돌리면 하나를 골라 줘요. 점심 메뉴나 갈 곳 같은 작은 일에 어울려요. 적은 내용은 이 페이지를 떠나면 사라져요.",
+      title: "점심 메뉴 룰렛 | 뭐 먹을지 돌려서 정하기",
+      description: "점심 메뉴, 마실 것, 주말 계획, ‘할까 말까’를 바로 돌려 볼 수 있는 룰렛이에요. 선택지를 2~6개 직접 적어도 돼요. 확률은 모두 같고 로그인도 필요 없어요. 적은 내용은 전송하지 않아요.",
     },
     "/answer-book": {
       title: "질문을 떠올리고 한 페이지 펼치기 | 온라인 무료",

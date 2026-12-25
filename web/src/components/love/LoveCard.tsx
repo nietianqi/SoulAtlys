@@ -7,7 +7,7 @@ import { FlipCard } from "@/components/divination/fx/FlipCard";
 import { Curtain, Ritual, SHUFFLE } from "@/components/divination/fx/Shuffle";
 import { discovery } from "@/i18n/discovery";
 import { scenes as asks } from "@/i18n/scenes";
-import { SCENES } from "@/lib/matter";
+import { MATTER_DRAFT, SCENES } from "@/lib/matter";
 import { useI18n } from "@/i18n/provider";
 import { ResultExits } from "@/components/divination/ResultExits";
 import { TarotCardBack, TarotCardFace } from "@/components/tarot/TarotCardFace";
@@ -83,7 +83,7 @@ export function LoveCard() {
           today.error ? <button className="btn-ghost glass" onClick={today.reload}>{t.common.retry}</button> :
           card && <Link className="btn-primary" href={href("/tarot/daily/result")} onClick={()=>{scratch.set("dailyTheme","LOVE");scratch.remove("readingFocus")}}>{t.draw.view}</Link>}
         {failed&&!card&&<p role="alert">{t.common.error}</p>}
-        <Link className="btn-ghost glass mt-3 w-full" href={href("/ask?scene="+SCENES[scene])}>{asks[locale].bridgeGo}</Link>
+        <Link className="btn-ghost glass mt-3 w-full" href={href("/ask?scene="+SCENES[scene])} onClick={()=>scratch.remove(MATTER_DRAFT)}>{asks[locale].bridgeGo}</Link>
         <button className="mt-3 min-h-11 text-sm text-tab" onClick={copy}>{d.copy}</button> <span role="status">{status}</span>
       </section>
       <div className="grid grid-cols-2 gap-2">{[["/lot?love=1",d.koi],["/match",t.match.title]].map(([path,name])=>

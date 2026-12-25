@@ -27,8 +27,8 @@ public class AuthService {
         }
     }
 
-    /** offerPassword：刚用验证码注册，页面上问一次要不要设置密码 */
-    public record Session(String token, UserDto user, boolean offerPassword) {}
+    /** offerPassword：刚用验证码注册，页面上问一次要不要设置密码。created：账号是这次登录新建的 */
+    public record Session(String token, UserDto user, boolean offerPassword, boolean created) {}
 
     private final AppUserRepository users;
     private final LoginCodeRepository codes;
@@ -101,7 +101,8 @@ public class AuthService {
         return issue(user, clientId, false, false);
     }
 
-    private Session issue(AppUser user, String clientId, boolean byCode, boolean offerPassword) {
+    /** created：账号是刚刚新建的 */
+    Session issue(AppUser user, String clientId, boolean byCode, boolean created) {
         if (!user.isActive()) throw ApiException.unauthorized();
         var now = times.nowUtc();
         byte[] raw = new byte[32];
@@ -112,7 +113,7 @@ public class AuthService {
             // 登录前在这台设备上抽的牌、翻的答案并入账号，牌面和次数登录前后一致
             usage.mergeGuest(Viewer.guestKey(clientId), Viewer.userKey(user.getId()), times.today());
         }
-        return new Session(token, UserDto.of(user), offerPassword);
+        return new Session(token, UserDto.of(user), byCode && created, created);
     }
 
     /**

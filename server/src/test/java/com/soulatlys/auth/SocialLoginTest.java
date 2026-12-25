@@ -77,6 +77,9 @@ class SocialLoginTest {
         var google=new Profile(Name.google,UUID.randomUUID().toString(),email);
         var apple=new Profile(Name.apple,UUID.randomUUID().toString(),email);
         var first=accounts.login(google,"ja",null).orElseThrow();
+        assertThat(first.created()).isTrue();
+        assertThat(first.offerPassword()).isFalse();
+        assertThat(accounts.login(google,"ja",null).orElseThrow().created()).isFalse();
         assertThat(accounts.login(apple,"en",null)).isEmpty();
         String code=auth.start(email);
         assertThatThrownBy(()->accounts.confirm(apple,"bad",null)).isInstanceOf(ApiException.class);

@@ -46,7 +46,7 @@ public class SocialAccounts {
         AppUser user=users.saveAndFlush(new AppUser(email,"Soul-"+java.util.UUID.randomUUID().toString().substring(0,8),
             AuthService.safeLocale(locale),times.nowUtc()));
         bind(profile,user);
-        return Optional.of(auth.issue(user,clientId));
+        return Optional.of(auth.issue(user,clientId,false,true));
     }
 
     @Transactional(noRollbackFor=ApiException.class)

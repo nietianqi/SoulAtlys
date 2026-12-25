@@ -18,8 +18,8 @@ import css from "./guide.module.css";
 type Props = { params: Promise<{ locale: string }>; path: ToolPath };
 
 const ICONS: Record<string, IconName> = {
-  "/tarot/daily": "sparkle", "/tarot/guide": "book", "/lenormand": "cards", "/love": "heart", "/match": "pair",
-  "/astro-dice": "orbit", "/zodiac": "moon", "/sky": "moon", "/lot": "lot", "/wheel": "wheel",
+  "/tarot/daily": "sparkle", "/tarot/guide": "book", "/tarot/questions": "chat", "/lenormand": "cards", "/love": "heart", "/match": "pair",
+  "/astro-dice": "orbit", "/chart": "orbit", "/zodiac": "moon", "/sky": "moon", "/lot": "lot", "/wheel": "wheel",
 };
 
 /**

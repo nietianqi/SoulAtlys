@@ -39,7 +39,7 @@ async function Library({ params }: Pick<PageProps<"/[locale]/library">, "params"
             <section key={key} aria-labelledby={`lib-${key}`} className="flex flex-col gap-2.5">
               <h2 id={`lib-${key}`} className="serif px-1 text-[19px] font-semibold">{c.groups[key]}</h2>
               <ul className="flex flex-col gap-2">
-                {listed.map((path) => <Entry key={path} href={`/${locale}${path}`} name={pageCopy(locale, path).name} about={pageCopy(locale, path).description} />)}
+                {listed.map((path) => <Entry key={path} href={`/${locale}${path}`} name={pageCopy(locale, path).name} about={brief(pageCopy(locale, path).description)} />)}
                 {key === "assess" && <>
                   <Suspense fallback={null}><Quizzes locale={locale} /></Suspense>
                   <Entry href={`/${locale}/explore#assess`} name={c.quizzes} />
@@ -64,8 +64,19 @@ async function Quizzes({ locale }: { locale: Locale }) {
   const two = pageCopy(locale, "/pair");
   return <>
     {quizzes.map((q) => <Entry key={q.slug} href={`/${locale}/quiz/${q.slug}`} name={q.title} />)}
-    {pair.includes(locale) && <Entry href={`/${locale}/pair`} name={two.name} about={two.description} />}
+    {pair.includes(locale) && <Entry href={`/${locale}/pair`} name={two.name} about={brief(two.description)} />}
   </>;
+}
+
+/** 目录里只显示两行：取到第一句说完，太短就多取一句，引号里的问号不算 */
+function brief(text: string) {
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    if ("「“".includes(text[i])) quoted = true;
+    else if ("」”".includes(text[i])) quoted = false;
+    else if (!quoted && i >= 23 && "。？！.?!".includes(text[i])) return text.slice(0, i + 1);
+  }
+  return text;
 }
 
 function Entry({ href, name, about }: { href: string; name: ReactNode; about?: string }) {

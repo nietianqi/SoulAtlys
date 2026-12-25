@@ -122,6 +122,8 @@ function Spread({ code }: { code: string }) {
             {view.lead}{" "}
             <Link href={href(spreadGuide(code))} className="inline-block py-1 text-tab underline">{c.howTo}</Link>
           </p>
+          {/* 付费或看广告之前就说清楚包括哪几个月 */}
+          {view.sample && !view.next && view.period === "YEAR" && <p className="px-1 text-center text-sm leading-6">{fmt(c.covers, { span: span ?? "", date: label(nextStart(view.end)) })}</p>}
           {view.sample && view.eligible && <section className="glass flex flex-col gap-4 rounded-[26px] p-5">
             {unlocked && <p role="status" className="text-sm text-accent">{c.unlocked}</p>}
             <label className="flex flex-col gap-2">

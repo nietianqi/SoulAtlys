@@ -4,7 +4,7 @@
 
 **本轮交接 · 2026-12-25**　Google 已经收录本站的一部分页面，但看到的多是旧版页面。重要的业务页有没有收录还不知道，要看 Search Console。域名 12 月 23 日才注册。原因、先做哪些词、谁来做什么，见[第 10 节](#10-四语搜索获客与收录排查)的 10.1、10.6 和 10.7。
 
-现状：`98d98d0` 已合入 `main` 并上线，后续修复 `171ce46` 的[自动检查](https://github.com/nietianqi/SoulAtlys/actions/runs/51576972576)通过。公网地图共 217 个网址，日语 148，简中、英语、韩语各 23。站长后台还没有核实。SEO-16～20 已合入 `main`，还没有上线。上线后地图是 333 个网址，日语 149，简中 130，英语和韩语各 27。SEO-15 等用户操作。第 2 节是旧版数据，供对照。
+现状（2026-12-25 用公网响应核对）：SEO-16～20 已经上线。公网地图 333 个网址，日语 149，简中 130，英语和韩语各 27。`/` 已按浏览器语言跳转。`robots.txt` 仍是 Cloudflare 存着的旧版，没有 `Sitemap:` 一行，等用户清缓存。站长后台还没有核实。SEO-21 和 SEO-22 已合入 main，还没有上线，都上线后地图是 435 个网址，日语 156，简中 137，英语和韩语各 71。第 2 节是旧版数据，供对照。
 
 **目标**　让用户通过自己的语言搜到能解决具体问题的公开页面，读完后可以直接使用合适的工具。先看每个市场有多少人通过非品牌搜索进入、开始使用和再次访问，再看合适页面的广告收入。不以页面数量作为成功标准。
 
@@ -30,6 +30,10 @@
 | 专业测评页 | 分类用图标网格，不收成一行 |
 | 运营者名称、地址、生效日期等 | 先不填，条款和隐私政策保持草案 |
 | SEO 规划 | 按下面的“新方向”走，不以页面数量为目标（2026-12-24） |
+| 产品定位 | 帮助用户理解自己、处理情绪、改善关系、找到支持的多语言心理与自我探索平台。占卜是入口之一，不是全部（2026-12-25） |
+| 占卜和真人服务 | 占卜结果不直接推销真人服务。命中危机词时只显示求助，不出现收费入口。关系安全的页面不放抽牌和付费入口 |
+| 转盘、骰子等泛娱乐工具 | 保留现有的，不再加新的。新内容优先做情感、情绪和在日生活 |
+| 英语和韩语 | 分批放开。第一批没有母语者看过，由 Claude 通读，发现问题就单独撤回那一页（2026-12-25） |
 
 ### 新方向
 
@@ -74,25 +78,27 @@
 |---|---|---|---|
 | SEO-00 | V5.1 | 已验证 / Codex，Claude 复核 | 第 2 节基线。源码、本地构建和线上抽查一致。收录量和搜索数据还没有 |
 | SEO-01 | 第 1 批 · P0 | 已合入 main / Claude | 收录清单在 `web/src/lib/pages.ts`，默认不收录，写进清单才放开。清单外的页面逐个查 noindex，后端 `LoginRequiredTest` 逐个查读取接口要不要登录。跨账号的权限沿用各模块原有测试，没有另写 |
-| SEO-02 | 第 1 批 · P0 | 已合入 main / Claude | 清单里的每一页都有自己的四语标题、描述、canonical、语言关联和分享图。根入口的语言规则已合入，线上仍跳简中，见 SEO-15。日、英、韩的标题和描述由 Claude 通读改过一遍（2026-12-24），但**没有经过母语者复核** |
+| SEO-02 | 第 1 批 · P0 | 已合入 main / Claude | 清单里的每一页都有自己的四语标题、描述、canonical、语言关联和分享图。根入口的语言规则已上线。日、英、韩的标题和描述由 Claude 通读改过一遍（2026-12-24），但**没有经过母语者复核** |
 | SEO-03 | 第 1 批 · P0 | 已合入 main / Claude | 站点地图、知识库目录、面包屑都从同一份清单生成，robots.txt 已提供。首页和探索页的页尾只放一个「知识库」入口（`/library`），全部公开页面在那里按主题列出，每个公开页面的页尾有面包屑。最新 CI 中 M4 有 217 条，M1 有 153 条。条款和隐私政策还是草案，暂不收录，填完待填项后自动放开 |
 | SEO-04 | 第 1 批 · P0 | 已合入 main / Claude | `pnpm seo` 检查构建后的网页，已接进 `check.yml`，GitHub Actions 已通过 M1 和 M4 检查。性能基线见第 8 节 |
 | SEO-05 | 第 1 批 · P0 | 公网复查完成 / Codex，后台待核实 | 按第 7 节和第 10.5 节核实 Google、Bing、Naver、百度的验证状态，分别登记地图读取与重点页索引结果 |
 | SEO-06 | 第 2 批 · P1 | 已合入 main / Claude | 图鉴改为服务端输出，78 张牌各一页，四种语言都能打开，先只收录日语。原计划先做 10 张看数据再扩，用户在 2026-12-24 要求一并做完。上线后仍要看 2～3 个月数据，再决定哪些牌要改写。中文 2026-12-25 由用户决定放开，英语和韩语等复核 |
 | SEO-07 | 第 2 批 · P1 | 已合入 main / Claude | `/zodiac/aries` 等 12 个星座页，`/tarot/spreads/celtic` 等 12 个牌阵说明页。星座配对维持 `/match` 一个工具页。四种语言都能打开，先只收录日语。日语没有经过母语者复核。中文 2026-12-25 由用户决定放开，英语和韩语等复核 |
-| SEO-08 | 第 3 批 · P1 | 已合入 main / Claude。等真人复核 | 17 套测评的介绍页改为服务端输出，写明来源、看哪几项、题数和耗时。收录跟着后端的复核记录走：这种语言有真人复核、版本一致、没有暂停才收录，撤回后几分钟内网页跟着变。双人测评 `/pair` 用同一套判断。改了题目、选项或结果解释的文字会先失效，只是错别字的由编辑写明后恢复；改了计分规则必须重新复核。本次线上地图未列测评，待核实真实复核记录 |
+| SEO-08 | 第 3 批 · P1 | 已合入 main / Claude。等真人复核 | 17 套测评的介绍页改为服务端输出，写明来源、看哪几项、题数和耗时。收录跟着后端的复核记录走：这种语言有真人复核、版本一致、没有暂停才收录，撤回后几分钟内网页跟着变。双人测评 `/pair` 用同一套判断。改了题目、选项或结果解释的文字会先失效，只是错别字的由编辑写明后恢复；改了计分规则必须重新复核。搜索用的标题、说明和一问一答已另写好，在 `web/src/i18n/quizSearch.ts`，复核的人要连这个文件一起看。本次线上地图未列测评，待核实真实复核记录 |
 | SEO-09 | 第 3 批 · P1 | 已合入 main / Claude | 在日生活 20 篇，网址 `/japan/{编号}`，分孤独和归属感、和人相处、工作和语言、恋人和家人、手续和安心五组。四种语言都能打开，先只收录日语。官方窗口的链接核对于 2026-12-24，要定期重查。恋爱维持 10 个专题 |
 | SEO-10 | 第 4 批 · P2 | 待做 / — | 百度提交、IndexNow、Naver RSS、失败重试与撤稿通知，按各平台实际权限启用 |
-| SEO-11 | 第 4 批 · P2 | 待做 / — | 分市场统计与复盘。精选问答和内容管理后台等有实际需要再做 |
+| SEO-11 | 第 4 批 · P2 | 来访统计已合入 main，未上线 / Claude。其余待做 | 从来访到注册的每日总数见第 7 节“来访统计”。搜索词只能在 Search Console 看，要先登记。精选问答不做，原因见第 5 节。内容管理后台等有实际需要再做 |
 | SEO-12 | 第 2 批 · P1 | 已合入 main / Claude | `/sky`、`/sky/moon-phases`、`/sky/retrograde` 三页，见第 6 节。已和 NASA JPL 的历表核对 2026～2027 年。四种语言都能打开。原来只收录日语，SEO-18 放开了中、英、韩 |
 | SEO-13 | 第 3 批 · P1 | 测评部分已合入 main / Claude | 每种测评结果一个公开说明页，结果页可以选一项发给朋友，见第 6 节。说明页不收录，只供分享。没做的：每日抽牌和御神签的分享 |
 | SEO-14 | 第 4 批 · P2 | 收集和汇总已合入 main / Claude。报告等样本 | 隐私政策、单独同意、撤回和运营汇总都写好了，见第 6 节。**2026-12-24 起默认关闭收集**，用 `STUDY_ENABLED` 和 `NEXT_PUBLIC_STUDY` 打开；撤回在隐私中心的「我的授权」，关着也能用。报告页还没有，等有样本再写 |
-| SEO-15 | P0 | 原因已查清 / Claude，等用户在服务器和 Cloudflare 上操作 | robots.txt 是 Cloudflare 存着旧版，根路径是服务器上单独放的静态文件。做法见第 10.7 节，用公网响应验收 |
-| SEO-16 | P0 | 已合入 main，未上线 / Claude。真人复核没有开始 | 收录语言改成按组、按页配置：`web/src/lib/pages.ts` 的 `RELEASED` 管整组，`REVIEWED` 管单独复核过的几页，收录标记、canonical、hreflang、地图和知识库都跟着变。新增、未开放和撤回的情况由 `pnpm seo` 每次检查，检查用的模拟测评不会留在构建结果里。测评沿用 SEO-08 |
-| SEO-17 | P1 | 已合入 main，未上线 / Claude，按 Codex 的方案 | `/love/silence`、`/love/breakup`、`/love/again`、`/love/crush` 四种语言都写了：开头一句能直接用的话，再依次回答五个问题，原来的 12 个处境放在后面。标题和描述已换，见第 10.4 节。没有母语者看过。上线满 28 天按 SEO-11 复盘 |
-| SEO-18 | P0 | 已合入 main，未上线 / Claude | 用户 2026-12-25 同意不等母语者复核。`/sky`、`/sky/moon-phases`、`/sky/retrograde` 四种语言都收录。中文首份网页改用北京时间（原来是日本时间），中文水逆页标题改用“水逆时间表”。四种语言的每个时刻已逐一比对，完全一致 |
-| SEO-19 | P1 | 已合入 main，未上线 / Claude | 六个工具页都在工具下面加了说明、对照表和常见问题，首份网页就有，按钮仍在第一屏，抽完以后收成一行，点开还能看。占星骰子列出 36 个面，生命灵数列出 12 个数，星座配对列出 10 种组合，抽签列出 48 支的题目。顺便改正一处错误：每日塔罗的描述原来写“只抽大阿尔卡那”，实际是从 78 张里抽 |
-| SEO-20 | P1 | 已合入 main，未上线 / Claude。答案之书的英、日、韩等名称 | 雷诺曼改为服务端输出，列出 36 张牌的含义，四种语言都收录。答案之书也改好了，**只放开简中**：英语名称有注册商标，日语和韩语名称还标着“暂定”，名称定下来后改 `pages.ts` 的 `answerBook` 一行就能放开。78 张牌页都加了“想知道对方怎么想”，收录中文和日语 |
+| SEO-15 | P0 | 根路径已修好。robots.txt 等用户在 Cloudflare 上操作 | 2026-12-25 用公网核对：日、英、中、韩、法五种浏览器语言分别到 `/ja`、`/en`、`/zh-Hans`、`/ko`、`/en`。robots.txt 仍是旧缓存，做法见第 10.7 节。存着一年的那份是更早的版本留下的，现在的程序每次都让 Cloudflare 重新确认，清一次就够，以后改了不用再手动清 |
+| SEO-16 | P0 | 已上线 / Claude。真人复核没有开始 | 收录语言改成按组、按页配置：`web/src/lib/pages.ts` 的 `RELEASED` 管整组，`OPENED`（原名 `REVIEWED`）管先放开的几页，收录标记、canonical、hreflang、地图和知识库都跟着变。新增、未开放和撤回的情况由 `pnpm seo` 每次检查，检查用的模拟测评不会留在构建结果里。测评沿用 SEO-08 |
+| SEO-17 | P1 | 已上线 / Claude，按 Codex 的方案 | `/love/silence`、`/love/breakup`、`/love/again`、`/love/crush` 四种语言都写了：开头一句能直接用的话，再依次回答五个问题，原来的 12 个处境放在后面。标题和描述已换，见第 10.4 节。没有母语者看过。上线满 28 天按 SEO-11 复盘 |
+| SEO-18 | P0 | 已上线 / Claude | 用户 2026-12-25 同意不等母语者复核。`/sky`、`/sky/moon-phases`、`/sky/retrograde` 四种语言都收录。中文首份网页改用北京时间（原来是日本时间），中文水逆页标题改用“水逆时间表”。四种语言的每个时刻已逐一比对，完全一致 |
+| SEO-19 | P1 | 已上线 / Claude | 六个工具页都在工具下面加了说明、对照表和常见问题，首份网页就有，按钮仍在第一屏，抽完以后收成一行，点开还能看。占星骰子列出 36 个面，生命灵数列出 12 个数，星座配对列出 10 种组合，抽签列出 48 支的题目。顺便改正一处错误：每日塔罗的描述原来写“只抽大阿尔卡那”，实际是从 78 张里抽 |
+| SEO-20 | P1 | 已上线 / Claude。答案之书的英、日、韩等名称 | 雷诺曼改为服务端输出，列出 36 张牌的含义，四种语言都收录。答案之书也改好了，**只放开简中**：英语名称有注册商标，日语和韩语名称还标着“暂定”，名称定下来后改 `pages.ts` 的 `answerBook` 一行就能放开。78 张牌页都加了“想知道对方怎么想”，收录中文和日语 |
+| SEO-21 | P1 | 已合入 main，未上线 / Claude | 新增两页：`/tarot/questions`（塔罗怎么提问，附 100 个问题）和 `/comfort`（怎么安慰人，附 32 句能直接发的话）。`/chart` 有了标题、说明和首份网页正文，四语可收录。年度牌阵标题跟着年份走，加了年度牌和新年用法。转盘标题改成人们的搜法，加了四组现成选项。其余六个恋爱专题也按 10.4 的写法改好，十个专题都写完了。转盘不再带动画库，星盘的计算库等开始填表再下载，知识库目录的说明只留第一句。英语和韩语没有母语者看过 |
+| SEO-22 | P0～P2 | 已合入 main，未上线 / Claude | 用户转来一份审查报告，要求逐条完善。做了：17 套测评的四语搜索标题、说明和一问一答；学业单独成一个场景，不再归到工作；带着新问题来时不再被旧草稿盖住；年度牌阵的标题改成“未来 12 个月”，抽牌前写明包括哪几天、下次什么时候能抽；`/love/boundaries` 去掉抽牌、付费牌阵、社区和倾诉入口，只留求助；新增 `/letting-go`、`/attachment-styles`、`/overthinking`、`/someone-to-talk-to` 四页；放开第一批英语和韩语（12 个星座、22 张大牌、3 篇在日生活）；从来访到注册的匿名统计。没做的：测评真人复核、母语者复核、精选社区问答 |
 
 ## 2. 已核对的 V5.1 基线
 
@@ -332,6 +338,16 @@ robots.txt 不拦任何路径，因为拦了抓取，搜索引擎就看不到 no
 - 下线时同步移除导航、语言关联、地图和公开缓存，按平台能力通知更新。已收录敏感内容先阻断访问，再申请移除并复查。
 - 保留 M1–M4 业务限制。未开放付费牌阵时，不展示可购买或可免费使用的虚假按钮。危机信号出现时先提供求助支持，关闭广告和付费入口。
 
+### 精选社区问答为什么不做
+
+2026-12-25 的审查意见建议增加符合隐私要求的精选问答。Claude 的判断是现在不做，等用户定：
+
+- 条款和隐私政策只告诉用户，帖子在社区里公开，访客也能看到。没有说会被挑出来做成文章、让搜索引擎收录。本文档也早就定了帖子永远不收录。
+- 社区还没有正式开放，线上是演示数据，没有真实的问答可挑。
+- 真要做，先改隐私政策，再逐条征得发帖人和回应人同意，改写到认不出是谁，并且随时能撤回。
+
+同样的需求先由 `/comfort`、`/letting-go`、`/overthinking`、`/someone-to-talk-to` 这类自己写的页面承接。
+
 ## 6. 内容建设与样板页
 
 ### 第一批可复用内容
@@ -455,7 +471,7 @@ flowchart TD
 - 和 NASA JPL Horizons 核对了 2026～2027 年：新月、上弦、满月、下弦 99 次最多差 0.9 分钟，月亮换星座 320 次最多差 0.5 分钟，水星逆行起止 12 次最多差约 4 分钟。越慢的行星越不准，冥王星最多差约 1.7 小时，所以水星以外只写日期。
 - 本周运势把自己的星座当第 1 宫，看太阳、水星、金星、火星和月亮这周走到第几宫，每宫各有一句。新月、满月和逆行转向另外提示。周一到周日按东京日期。
 - 天象三页四种语言都收录（2026-12-25 起，等上线）。搜索引擎看到的时间：日语用日本时间，中文用北京时间，韩语用韩国时间，英语用协调世界时。打开后换成访问者自己的时区。写在 `web/src/components/sky/When.tsx`。
-- 其他页面要放开语言：在 `web/src/lib/pages.ts` 里改，再跑 `pnpm seo`。整组复核完，改 `RELEASED` 里那一组；只复核了几页，写进 `REVIEWED`，例如 `"/japan/make-friends": ["en", "ko"]`。
+- 其他页面要放开语言：在 `web/src/lib/pages.ts` 里改，再跑 `pnpm seo`。整组复核完，改 `RELEASED` 里那一组；只先放开几页，写进 `OPENED`。要撤回一页，从 `OPENED` 里拿掉它，重新构建后它就不再收录，也不进地图。
 
 ### 结果说明页和分享
 
@@ -514,6 +530,16 @@ flowchart TD
 | [Naver Search Advisor](https://searchadvisor.naver.com/) | 验证站点、地图、韩语正文，持续有新内容时提供 RSS | 收集和索引报告、代表页结果 |
 | [360](https://zhanzhang.so.com/) / [搜狗](https://zhanzhang.sogou.com/) | 依大陆实际引荐流量和可用能力决定投入 | 平台可用性与引荐数据 |
 
+### 来访统计
+
+2026-12-25 写好，跟 SEO-22 一起上线。代码在 `web/src/lib/visits.ts` 和后端 `visit` 包，数字在运营后台的「从来访到注册」。
+
+- 看什么：最近 28 天，每种语言、每种来源（Google、Bing、Yahoo、百度、Naver、其他搜索、AI 对话工具、其他网站、直接打开）和每个先打开的公开页面，有多少来访、多少人用了工具、多少人注册。
+- 怎么算：同一个标签页里三个数各算一次。用了工具指抽牌、抽签、做完测评、写下心事、转转盘这类做完的动作，只看内容不算。
+- 不记什么：只给当天的总数加一，不存设备编号、账号、IP 和来源网址。不收录的页面不记是哪一页。浏览器设了不要跟踪的不算。四种语言的隐私政策已同步写明。
+- 看不到的：搜了什么词、排第几、展示多少次，只有 Search Console 有。网页自己报的数可能被人伪造，只用来看趋势。
+- 数字不写进本文档，仓库是公开的。
+
 ### AI 搜索
 
 - Google 的 AI 摘要用的还是普通搜索的收录和排名，要做的事和 SEO 一样。
@@ -523,7 +549,6 @@ flowchart TD
 ### 每周复盘
 
 四个搜索平台后台状态待核实。先用站长平台的索引和效果报告建立基线。新增站内统计工具前先核实隐私政策。
-
 
 按国家、语言、引擎、设备、页面类型拆分。对照最近 28 天与之前 28 天，新站样本不足时标明观察天数。不要合并各引擎的索引量当作唯一页面数。
 
@@ -641,9 +666,13 @@ pnpm seo
 | 2026-12-24 · Codex | 主分支和线上 SEO 复查，补充四语获客方案 | 核对 main 的 171ce46 与 CI。公网地图 217 条，抽查语言收录差异、根入口和 robots.txt。第 10 节新增四语词表和页面样板。只更新手册，未修改网站、DNS 或提交搜索引擎 |
 | 2026-12-25 · Claude | 用户问为什么搜不到、该加哪些关键词、怎么用 | 直接打开 Google 和 Yahoo! JAPAN，确认已有收录，更正 10.1。查到域名注册日、robots.txt 的旧缓存和服务器上的静态首页。用搜索框联想词核对 10.3 的词（百度和 Google），换掉没人搜的。新增 10.6 和 10.7，新增 SEO-18～20，改了“在日生活”先做哪种语言的看法。没有改代码、服务器或 Cloudflare，没有登记任何平台。未验证：搜索量和竞争程度、百度和 Naver 的收录情况 |
 | 2026-12-25 · Claude | 用户同意放开天象三页的中、英、韩 | 做了 SEO-18。站点地图 M4 有 226 条，M1 有 162 条，两次检查问题都是 0。中文首份网页从日本时间改为北京时间，中文水逆页换了标题。改动在 `claude/community-v52`，未提交、未上线。译文只由 Claude 通读过，没有母语者看过 |
-| 2026-12-25 · Claude | 用户要求按本文档里 Codex 和 Claude 的建议完善代码 | 做了 SEO-16、17、19、20。站点地图 M4 有 231 条，M1 有 167 条，两次检查问题都是 0。工具页的说明在 `web/src/content/tools/`，恋爱专题在 `content/love/guides/`，牌页新增的一段在 `content/tarot/feelings/`，都只在服务端渲染。和建议不同的一处：答案之书只放开简中，原因见 SEO-20。改动在 `claude/community-v52`，未提交、未上线。四种语言都由 Claude 写，没有母语者看过；搜索量没有查。雷诺曼、占星骰子和星座配对三页去掉了动画库，脚本从约 200 KB 降到 152～162 KB。抽签、转盘和答案之书还带着它，约 200 KB，以后再减 |
+| 2026-12-25 · Claude | 用户要求按本文档里 Codex 和 Claude 的建议完善代码 | 做了 SEO-16、17、19、20。站点地图 M4 有 231 条，M1 有 167 条，两次检查问题都是 0。工具页的说明在 `web/src/content/tools/`，恋爱专题在 `content/love/guides/`，牌页新增的一段在 `content/tarot/feelings/`，都只在服务端渲染。和建议不同的一处：答案之书只放开简中，原因见 SEO-20。改动在 `claude/community-v52`，未提交、未上线。四种语言都由 Claude 写，没有母语者看过；搜索量没有查。雷诺曼、占星骰子和星座配对三页去掉了动画库，脚本从约 200 KB 降到 152～162 KB。抽签、转盘和答案之书还带着它，约 200 KB，以后再减（转盘已在 SEO-21 减掉） |
 | 2026-12-25 · Claude | 用户转来一份对 SEO-16～20 的复查，要求修复问题 | 修了两处。一是 `pnpm seo` 会把模拟的测评写进 `.next`，接着再跑就多出测评页、报一堆问题；现在检查、测速和本机预览都不改构建结果，检查结束会自己核对，连跑两次都是 231 条、问题 0。二是抽完牌后说明会消失，改成收起来，写明“雷诺曼 36 张牌的含义”这类名字，点开就能看。第 10.1 节把“已收录，只是排不上”改成目前能确认的说法，加了五个阶段的统计方法。线上再查一次没有变化：根路径仍跳中文，robots.txt 仍是旧缓存，地图 217 条，都要等第 10.7 节的操作和这批代码上线。没有放开更多语言，仍等母语者复核 |
 | 2026-12-25 · Claude | 用户决定放开中文的牌页、牌阵和星座页 | 中文新增 102 个可收录网址：78 张牌、12 个牌阵、12 个星座。放开前通读了全部中文正文，改了 11 处，例如“趁还小说出来”容易看成“小说”。站点地图 M4 有 333 条，M1 有 257 条（M1 没有牌阵页），检查问题都是 0。在日生活的中文、全部英语和韩语仍然不收录 |
+| 2026-12-25 · Claude | 用户要求梳理整个项目可能涉及的关键词 | 第 10.3 节补齐了牌阵、星座、转盘、星盘、六个恋爱专题、测评、在日生活、咨询和社区的词，加了成组页面的搜法和不做的词。第 10.6 节加了新的先后顺序。补查 497 个词，中文用百度，日、英、韩用 Google，没有查 Naver。只改了本文档，没有改代码 |
+| 2026-12-25 · Claude | 用户要求把占卜、心理测评、心理咨询倾诉、社区树洞四类的词梳理完整 | 新增第 10.8 节：四类各一张四语词表，共 528 个词，另有每类不做的词和五处值得补的内容。查了 873 个起始词，每个入选的词都有联想词。只改文档，没有改代码。未验证：搜索量、竞争程度、Naver；英语和韩语的词没有请母语者看过 |
+| 2026-12-25 · Claude | 用户要求写塔罗提问和安慰人两篇，并把 SEO 做到底 | 做了 SEO-21。新增 `/tarot/questions` 和 `/comfort`，正文在 `web/src/content/answers/`，四种语言一起改。改好年度牌阵、转盘、星盘和六个恋爱专题的标题与正文。站点地图 M4 有 345 条，M1 有 269 条，检查问题都是 0。标题用词先查过联想词，中文用百度，日、英、韩用 Google。改动已合入 main，未上线。未验证：母语者没有看过英语和韩语，搜索量和竞争程度没有查，上线后能排到第几位没法保证 |
+| 2026-12-25 · Claude | 用户转来一份审查报告，要求逐条完善 | 做了 SEO-22。先用公网核对现状：SEO-16～20 已上线，地图 333 条，根路径语言正确，robots.txt 仍是旧缓存。站点地图 M4 有 435 条，M1 有 359 条，检查问题都是 0。`REVIEWED` 改名为 `OPENED`，因为第一批英语和韩语没有母语者看过，叫“复核过”不对。改动已合入 main，未上线。未验证：母语者复核、测评真人复核、搜索量、Naver |
 
 后续按日期追加记录。若结论变化，更新对应章节并在这里写明依据。
 
@@ -724,17 +753,17 @@ Codex 在 12 月 24 日抽查了下面四组业务词，没有看到本站。这
 
 ### 10.2 四语开放顺序与验收
 
-牌页、牌阵和星座页收录中文和日语，在日生活只收录日语（`web/src/lib/pages.ts` 的 `RELEASED`）。中文 102 页由用户在 2026-12-25 决定放开，Claude 放开前通读过一遍，改了 11 处不顺的句子。按当前 M4 内容，还没放开的有：英语和韩语各 122 页（78 张牌、12 个牌阵、12 个星座、20 篇在日生活文章），中文 20 篇在日生活文章，合计 264 页。若全部达标，其他条件保持不变，地图将从 333 增至 597。这个估算不含后续复核通过的测评，也不适用于 M1。第 6 节的 149 是选题规划，统计范围不同。
+星座页四种语言都收录。牌页和牌阵收录中文和日语，在日生活收录日语（`web/src/lib/pages.ts` 的 `RELEASED`）。英语和韩语另外先放开 25 页（同一个文件的 `OPENED`）：22 张大牌，加 `/japan/make-friends`、`/japan/lonely`、`/japan/student-lonely`。中文 102 页由用户在 2026-12-25 决定放开。英语和韩语第一批各 37 页，Claude 通读过全文，改了 6 处不自然的韩语，**没有母语者看过**。按 M4 内容，还没放开的有：英语和韩语各 85 页（56 张小牌、12 个牌阵、17 篇在日生活），中文 20 篇在日生活，合计 190 页。第一批上线满 28 天，看有没有展示、有没有读者反馈，再决定开不开下一批。
 
 1. 四语并行做关键词研究。建议先验证已开放的恋爱专题和每日一牌，同时复核一批在日生活文章。日语重点试星座、天象与牌义。其他市场的投放顺序仍待定。
-2. 在日生活优先试 `/japan/make-friends`、`/japan/lonely`、`/japan/student-lonely`，英语和韩语先开（12 月 25 日核对联想词后调整，原来排第一的 `/japan/phone-calls` 几乎没人搜，见 10.6）。每一篇核实用语、场景和实用例句。牌义先试 `/tarot/cards/lovers`。记录每页每种语言的复核结论。复核过的页面逐个写进 `REVIEWED`，不要整组放开未复核的内容。
+2. 在日生活优先试 `/japan/make-friends`、`/japan/lonely`、`/japan/student-lonely`，英语和韩语先开（12 月 25 日核对联想词后调整，原来排第一的 `/japan/phone-calls` 几乎没人搜，见 10.6）。每一篇核实用语、场景和实用例句。牌义先试 `/tarot/cards/lovers`。记录每页每种语言的复核结论。这三页的英语和韩语已放进第一批。放开的页面逐个写进 `OPENED`，不要整组放开。
 3. 按内容或页面配置已发布语言，沿用同一份清单生成收录标记、canonical、双向 hreflang、站点地图和知识库入口。核对匿名访问返回 200，首份 HTML 有独立标题、主标题与正文。未通过的语言继续保持 `noindex`，不进地图和语言对照。
 4. 测评优先安排大五人格、依恋关系、职业兴趣、压力来源和亲密关系。每种语言按第 5 节独立复核。只开放符合条件的介绍页。自研问卷写清用途、来源和局限，不冒充已验证的临床量表。撤回复核后复测页面与地图。
 5. 四语内容修改走同一轮检查，按业务阶段分别运行 M1、M4 的 `pnpm build` 和 `pnpm seo`，M4 再跑 `pnpm speed`。发布后抽查一个新增、一个未开放、一个撤回的页面。保留个人报告、私人记录、咨询、危机求助和分享结果页的收录限制。登录鉴权不能依赖搜索引擎规则。
 
 ### 10.3 四语关键词与目标页
 
-2026-12-25 Claude 把每个词放进当地搜索框核对过（简中用百度，日、英、韩用 Google。Naver 没有核对，韩语词上线后再到 Naver 后台看真实查询）。没有联想词的已换成有人搜的说法，“—”表示没找到，页面可以照做，但不要指望它带来搜索。联想词只说明有人这样搜，不等于搜索量大，具体数量、竞争程度和点击率仍未验证。先做哪些看 10.6。路径省略 `/zh-Hans`、`/ja`、`/en`、`/ko`。标注“候选”的词先核实产品是否满足需求，不能为了排名宣传尚无的功能。各列按当地用户表达选词，不要求逐字翻译。
+2026-12-25 Claude 把每个词放进当地搜索框核对过（简中用百度，日、英、韩用 Google。Naver 没有核对，韩语词上线后再到 Naver 后台看真实查询）。没有联想词的已换成有人搜的说法，“—”表示没找到，页面可以照做，但不要指望它带来搜索。联想词只说明有人这样搜，不等于搜索量大，具体数量、竞争程度和点击率仍未验证。先做哪些看 10.6，按占卜、测评、咨询倾诉、社区树洞四类列全的词表看 10.8。同一天又补查了 497 个词，补上原来没有词的页面。路径省略 `/zh-Hans`、`/ja`、`/en`、`/ko`。标注“候选”的词先核实产品是否满足需求，不能为了排名宣传尚无的功能。各列按当地用户表达选词，不要求逐字翻译。
 
 #### 塔罗与抽签
 
@@ -745,8 +774,17 @@ Codex 在 12 月 24 日抽查了下面四组业务词，没有看到本站。这
 | `/tarot/guide` | 塔罗牌78张图解、塔罗牌阵大全 | タロット 意味 一覧、スプレッド一覧 | 78 tarot card meanings, tarot spreads | 타로카드 78장 해석, 타로 스프레드 종류 |
 | `/tarot/cards/lovers` | 恋人牌正位逆位、感情含义 | タロット 恋人 正位置、タロット 恋人 逆位置 | the lovers tarot card meaning, the lovers tarot reversed | 타로 연인 카드 해석, 타로 연인 역방향 |
 | 牌阵指南，核对实际牌阵 | 三张牌占卜 | スリーカード タロット | three card tarot spread | 쓰리카드 타로 |
+| `/tarot/spreads/celtic` | 凯尔特十字牌阵怎么看 | ケルト十字 読み方 | celtic cross spread positions | 켈틱크로스 배열 |
+| `/tarot/spreads/choice` | 二选一牌阵 | 二者択一 タロット | two choices tarot spread | 양자택일 타로 |
+| `/tarot/spreads/love`、`crush`、`repair` | 感情牌阵、塔罗恋人牌阵 | 恋愛 スプレッド タロット、復縁 タロット スプレッド | relationship tarot spread | 관계 타로 스프레드 |
+| `/tarot/spreads/year` | 塔罗年度牌阵、2027年塔罗 | 2027年 タロット、タロット 一年 占い スプレッド | new year tarot spread, year ahead tarot spread | 신년 타로 스프레드 |
+| `/tarot/spreads/week` | 塔罗一周运势牌阵 | 一週間 タロット | weekly tarot spread | — |
 | `/love` | 爱情塔罗牌免费测试 | 恋愛タロット占い | love tarot reading | 연애 타로 |
-| `/lot` | 在线抽签、恋爱签 | おみくじ 無料、恋みくじ | — | 오늘의 운세 뽑기, 연애운 뽑기 |
+| `/lot` | 在线抽签、每日一签、恋爱签 | おみくじ 無料、今日のおみくじ、恋みくじ | omikuji online | 오늘의 운세 뽑기, 오미쿠지 뽑기 |
+| `/lenormand` | 雷诺曼在线抽牌免费、雷诺曼36张牌含义 | ルノルマンカード 無料、ルノルマンカード 恋愛 | lenormand cards online, lenormand card meanings | 레노먼드 카드 |
+| `/astro-dice` | 占星骰子在线、占星骰子图解 | アストロダイス 早見表、アストロダイス 無料 | how to read astrology dice, astrology dice online | 점성술 주사위 해석 |
+| `/answer-book`，只有简中 | 答案之书在线翻页 | — | — | — |
+| `/wheel` | 转盘决定器、今天吃什么转盘、选择困难症转盘 | ご飯 決める ルーレット、ルーレット 決める | spin the wheel decision maker, what to eat wheel | 점심 메뉴 룰렛, 룰렛 돌리기 |
 | 候选 | 是否占卜在线 | イエスノー占い | yes or no tarot | 예스 노 타로 |
 
 #### 恋爱与情感
@@ -756,11 +794,16 @@ Codex 在 12 月 24 日抽查了下面四组业务词，没有看到本站。这
 | `/love/crush` | 他喜欢我吗、暗恋怎么开口 | あの人は私のこと好き？、片思い | does he like me, how to talk to my crush | 짝사랑 선톡, 첫 카톡 예시 |
 | 同页，联系时机 | 要不要主动联系他 | 自分から連絡するべき？ | should I text him first | — |
 | `/love/almost` | 暧昧关系怎么看、他现在怎么想我 | 脈ありサイン、あの人の気持ち | situationship signs, how does he feel about me | 썸 확인 테스트, 상대방 속마음 |
+| 同页，态度变化 | 男的忽冷忽热是什么意思、他为什么不约我 | 急に冷たくなった 男性心理、脈なし サイン | why is he hot and cold, talking stage | 썸남 심리, 갑자기 차가워진 남자 |
+| `/love/single` | 怎么脱单、总是喜欢同一类人怎么办 | 恋人ができない理由、同じような人を好きになる 心理 | how to be happy single, why do i keep attracting the same type of person | 연애 못하는 이유, 모태솔로 탈출 |
+| `/love/dating` | 刚在一起老吵架正常吗、热恋期多久见一次合适 | 付き合いたて 連絡頻度、付き合って3ヶ月 喧嘩ばかり | how often should couples text, 3 month relationship arguing | 연애 초반 연락 빈도, 연애 초반 싸움 |
+| `/love/marriage` | 结婚后没话说了怎么办、家务分工 | 夫婦 会話がない、家事 分担 不公平 | lack of communication in marriage, dealing with in laws | 부부 대화 단절, 집안일 분담 |
+| `/love/boundaries` | 男朋友查手机怎么应对、情侣边界感 | モラハラ 彼氏 特徴、デートDV チェック | controlling relationship signs, relationship boundaries | 남자친구 집착, 데이트 폭력 유형 |
 | `/love/again` | 复合可能性、前任还爱我吗 | 復縁の可能性、元彼に連絡するタイミング | chances of getting back together, does my ex still love me | 재회 가능성, 전남친 속마음 |
 | `/love/breakup` | 分手后怎么走出来 | 失恋から立ち直る方法 | how to get over a breakup | 이별 극복 방법 |
 | `/love/silence` | 情侣冷战怎么办、破冰第一句话 | 恋人と喧嘩 仲直り | how to reconnect after a fight | 싸우고 화해 하는 법 |
 | 同页，补充消息情境 | 已读不回怎么办 | 既読無視 心理 | left on read what to do | 카톡 답장 없는 남자 |
-| `/love/distance` | 异地恋怎么维持 | 遠距離恋愛 長続き | long distance relationship advice | 장거리 연애 현실, 장거리 연애 연락 |
+| `/love/distance` | 异地恋怎么维持、异地恋多久见一次合适 | 遠距離恋愛 長続き、遠距離恋愛 連絡 頻度 | long distance relationship advice, long distance relationship how often to talk | 장거리 연애 현실, 장거리 연애 연락 |
 | `/pair`，复核后 | 情侣契合度测试 | 恋愛相性診断 | relationship compatibility test | 연애 궁합 테스트 |
 
 对“他怎么想”“能不能复合”这类搜索，提供可观察的信号、沟通方法和边界。不要许诺读心、预测复合概率或制造焦虑。互动工具应说明能回答什么问题。
@@ -778,6 +821,14 @@ Codex 在 12 月 24 日抽查了下面四组业务词，没有看到本站。这
 | `/quiz/stress-sources` | 压力来源测试 | ストレス 診断テスト | — | 스트레스 테스트 무료 |
 | `/quiz/procrastination` | 拖延症测试 | 先延ばし癖 治し方 | procrastination test | — |
 | `/quiz/career-interest` | 职业兴趣测试 | 適職診断、職業興味 | career interest test | 직업 적성 테스트 |
+| `/quiz/boundaries` | 边界感测试、讨好型人格测试 | 八方美人 診断 | boundaries quiz, people pleaser test | 인간관계 테스트 |
+| `/quiz/others-opinions` | 太在意别人的看法怎么办 | 人の目が気になる 診断 | why do i care so much what people think | 남의 시선 의식 안하는 법 |
+| `/quiz/parents-distance` | 原生家庭测试 | 親子関係 診断 | family enmeshment quiz | 부모 애착 유형 테스트 |
+| `/quiz/conflict-style` | 沟通风格测试 | 喧嘩 タイプ 診断、コミュニケーションタイプ 診断 | conflict style quiz | 갈등 유형 테스트 |
+| `/quiz/work-rhythm` | 工作风格测试 | ワークスタイル 診断 | work style quiz | 업무 스타일 테스트 |
+| `/quiz/culture-fit`、`belonging` | 文化冲击的四个阶段 | カルチャーショック、異文化適応 | culture shock stages | 문화 적응 스트레스 |
+
+`/quiz/japan-rhythm`、`/quiz/language-load`、`/quiz/cross-culture` 没有找到对应的搜法，靠在日生活的文章带过去。
 
 #### 星座、星盘与天象
 
@@ -789,8 +840,23 @@ Codex 在 12 月 24 日抽查了下面四组业务词，没有看到本站。这
 | `/numerology` | 生命灵数计算 | 数秘術 自動計算 | life path number calculator | 수비학 계산기 |
 | `/sky/retrograde` | 2027年水星逆行时间 | 水星逆行 2027 | mercury retrograde 2027 | 수성역행 기간 |
 | `/sky/moon-phases` | 2027年满月时间 | 新月 満月 カレンダー 2027 | full moon calendar 2027 | 2027년 1월 보름달 |
-| 星盘工具候选 | 免费星盘查询 | 無料ホロスコープ | free birth chart calculator | — |
-| 星盘工具候选 | 上升星座查询、月亮星座查询 | アセンダント 調べ方、月星座 調べ方 | rising sign calculator, moon sign calculator | 상승궁 계산기, 달 별자리 보는 법 |
+| `/sky` | 今天月亮在什么星座、今日月相 | 今日の月 星座、今日の月齢 | what sign is the moon in today, moon phase today | 오늘 달 모양 |
+| `/sky/moon-phases`，可补的内容 | 新月许愿时间、满月适合做什么 | 新月 願い事 書き方、満月 やること | new moon intentions, full moon ritual | 보름달 소원빌기 |
+| `/chart`，做星盘 | 免费星盘查询、本命盘在线排盘 | ホロスコープ 無料 作成 | free birth chart calculator, natal chart free | 무료 네이탈 차트, 출생차트 계산기 |
+| `/chart`，上升和月亮星座 | 上升星座查询、月亮星座查询 | アセンダント 計算、月星座 調べ方 | rising sign calculator, moon sign calculator | 상승궁 계산기, 달 별자리 찾기 |
+| `/chart`，两个人合盘 | 免费双人合盘 | ホロスコープ 相性 無料 | synastry chart calculator | 시너스트리 차트 |
+| 年运，还没有页面 | 2027年星座运势 | 2027年 星座占い | 2027 horoscope | 2027년 별자리 운세 |
+
+**一组页面用同一种搜法的**　把牌名、星座名或数字换掉就是一个词，各页标题按同一格式写。
+
+| 页面和数量 | 简中 | 日本語 | English | 한국어 |
+|---|---|---|---|---|
+| `/tarot/cards/*`，78 页 | 塔罗牌逆位恋人 | タロット 恋人 逆位置 | the lovers tarot reversed | 타로 연인 역방향 |
+| `/zodiac/*`，12 页，性格 | 白羊座性格特点、怎么和天蝎座相处 | 牡羊座 性格、蠍座 付き合い方 | aries personality traits, how to deal with a scorpio | 양자리 성격, 전갈자리 특징 |
+| 同页，本周运势 | 白羊座本周运势 | 牡羊座 今週の運勢 | aries weekly horoscope | — |
+| 同页，日期 | 白羊座是几月几日到几月几日、3月21日是什么星座 | 牡羊座 いつからいつまで | when does aries season start | 양자리 날짜 |
+| `/numerology`，12 个数 | 生命灵数1的人 | 数秘術 1 性格 | life path number 1 meaning | 수비학 1 의미 |
+| `/match`，两两配对 | 白羊座和天蝎座配吗 | 牡羊座 蠍座 相性 | aries and scorpio compatibility | 양자리 전갈자리 궁합 |
 
 年份词随真实数据更新，明确时区。配对先用一个工具验证需求，避免为 78 种组合生成雷同网页。
 
@@ -805,7 +871,38 @@ Codex 在 12 月 24 日抽查了下面四组业务词，没有看到本站。这
 | `/japan/student-lonely` | 在日本留学很孤独 | 留学生 孤独 | international student feeling lonely | 일본 유학 외로움 |
 | `/japan/cross-cultural-love` | 跨国恋爱文化差异 | 国際恋愛 文化の違い | dating in japan as a foreigner | 국제연애 현실 |
 | `/japan/no-belonging` | 在日本没有归属感 | — | feeling out of place in Japan | — |
-| 服务页候选，先核实服务语言、资格和可约性 | 在日本找心理咨询 | 外国人 心理相談 | English counselling in Japan | 일본 심리상담 |
+| `/japan/see-a-doctor` | 在日本看病流程、日语看病用语 | 外国人 病院 日本 | how to see a doctor in japan | 일본어 병원 회화 |
+| `/japan/meet-the-parents` | 去日本人家做客带什么礼物 | 国際結婚 親 挨拶、彼氏の実家 手土産 | meeting japanese parents | 일본 상견례 선물 |
+| `/japan/homesick` | 留学想家怎么办 | ホームシック 留学 | how to deal with homesickness | 유학 향수병 |
+| `/japan/stay-or-leave` | 留在日本还是回国 | — | should i leave japan | — |
+| `/japan/neighbor-noise` | 在日本被邻居投诉噪音怎么办 | 騒音 苦情 お詫び | noisy neighbors japan | 일본 층간소음 |
+| `/japan/earthquake-worry` | 害怕地震睡不着 | 地震 怖い 眠れない | earthquake anxiety | 일본 지진 대피 요령 |
+| `/japan/treated-unfairly` | 在日本被歧视 | — | racism in japan | 일본 한국인 차별 |
+| `/japan/city-office` | 日本市役所手续 | 外国人 市役所 手続き | — | 일본 구약소 |
+| `/japan/read-the-air` | 日本人读空气 | 空気を読む 意味 | reading the air japan | — |
+| `/japan/foreign-partner` | 和外国男友沟通技巧 | 言葉の壁 恋愛 | language barrier in relationship | 국제커플 언어장벽 |
+| `/japan/parents-far-away` | 在国外父母生病怎么办 | 海外在住 親の介護 | aging parents living abroad | — |
+| `/japan/japanese-fatigue` | — | 外国語 話す 疲れる | language fatigue | — |
+| `/japan/coworkers-japanese` | 在日本上班听不懂话怎么办 | — | — | 일본 회사 생활 |
+
+#### 服务和社区，现在都不收录
+
+| 目标页或用途 | 简中 | 日本語 | English | 한국어 |
+|---|---|---|---|---|
+| `/talk`，先核实服务语言、资格和可约性 | 在线心理咨询、情感咨询 | オンラインカウンセリング、話を聞いてほしい | online counseling japan, english speaking therapist in tokyo | 온라인 심리상담 |
+| `/community` | 匿名倾诉平台 | 悩み相談 掲示板 | anonymous venting | 익명 고민 상담 |
+| `/journal`，要登录，可以另写一篇公开的写法说明 | 情绪日记怎么写 | 感情日記 書き方 | emotion journal template | 감정일기 쓰는법 |
+
+品牌词写全：心屿 SoulAtlys、ソウルアトリス、SoulAtlys、소울아틀리스。四个都还没有联想词，英文容易被当成 soul atlas（另一家公司）。
+
+#### 有人搜但不做的词
+
+| 词 | 不做的原因 |
+|---|---|
+| 抑郁测试、职业倦怠测试、burnout test、毒親 診断、가스라이팅 테스트 | 像诊断或给人贴标签，我们没有对应的测评 |
+| MBTI测试 | 注册商标，也没有这套测评 |
+| 分手挽回、最准的算命、改运、能量治疗 | 要靠制造焦虑或许诺结果才能排上去 |
+| 電話占い、전화 타로 | 没有电话占卜 |
 
 ### 10.4 先用四个已开放的页面做试验
 
@@ -866,6 +963,8 @@ Codex 在 12 月 24 日抽查了下面四组业务词，没有看到本站。这
 | 2026-12-24 Codex | SEO-17 | 第 10.4 节四个页面 | 线上旧标题已核对，新标题仅为草案 | 先补内容并做本地语言复核 |
 | 2026-12-25 Claude | SEO-16、17、19、20 | 四语六个工具页、雷诺曼、答案之书、四个恋爱页、78 张牌页 | 本地 M1 和 M4 检查通过，未上线 | 提交上线，请母语者看第 10.6 节的页面，满 28 天复盘 |
 | 2026-12-25 Claude | SEO-05、SEO-15 | 全站收录、根路径和 robots.txt | Google 和 Yahoo! JAPAN 已有收录，Bing 没有，百度和 Naver 没查到。后台仍未核实 | 用户按第 10.7 节清缓存、去掉静态首页、登记站长后台 |
+| 2026-12-25 Claude | SEO-21 | 四语 `/tarot/questions`、`/comfort`、`/chart`、`/wheel`、六个恋爱专题，中文和日语 `/tarot/spreads/year` | 检查通过，已合入 main，未上线 | 上线，请母语者看英语和韩语，先看 `/comfort` 和 `/love/boundaries`，满 28 天复盘 |
+| 2026-12-25 Claude | SEO-22 | 四语 `/letting-go`、`/attachment-styles`、`/overthinking`、`/someone-to-talk-to`，英语和韩语的 12 个星座、22 张大牌、3 篇在日生活 | 检查通过，已合入 main，未上线 | 上线，请母语者先看 `/someone-to-talk-to` 和 `/japan/lonely`，满 28 天复盘 |
 
 ### 10.6 先做哪些词
 
@@ -873,16 +972,27 @@ Codex 在 12 月 24 日抽查了下面四组业务词，没有看到本站。这
 
 | 顺序 | 页面 | 简中 | 日本語 | English | 한국어 | 现在 | 要做什么 |
 |---|---|---|---|---|---|---|---|
-| 1 | `/sky/retrograde` | 2027年水逆时间表 | 水星逆行 2027 いつ | mercury retrograde 2027 dates | 수성역행 기간 | 线上只有日语可收录，中英韩已改好等上线 | 尽快上线，跨年前后正是有人查的时候 |
+| 1 | `/sky/retrograde` | 2027年水逆时间表 | 水星逆行 2027 いつ | mercury retrograde 2027 dates | 수성역행 기간 | 已上线，四语可收录 | 在 Search Console 请求编入索引，跨年前后正是有人查的时候 |
 | 2 | `/sky/moon-phases` | 2027满月时间表 | 新月 満月 カレンダー 2027 | full moon 2027 dates | 2027년 1월 보름달 | 同上 | 同上 |
-| 3 | `/astro-dice` | 占星骰子符号对照表、占星骰子图解 | アストロダイス 早見表 | astrology dice symbols and meanings | 점성술 주사위 해석 | 四语可收录。36 个面的对照表已写好，等上线 | 请母语者看一遍 |
-| 4 | 78 张牌义页 | 塔罗牌对方想法 + 牌名 | 牌名 + 逆位置 相手の気持ち | how does he feel about me + 牌名 | 타로 연인 속마음 | 中文和日语可收录，中文等上线。每张牌的“想知道对方怎么想”已写好四语 | 英语和韩语请母语者复核，过一种放开一种 |
-| 5 | `/tarot/daily` | 塔罗牌在线抽牌免费、每日塔罗牌 | 今日のタロット占い 無料、ワンオラクル 無料 | one card tarot reading free, daily tarot card | 무료 타로 카드 뽑기、오늘의 운세 무료 타로 | 四语可收录。说明和常见问题已写好，等上线 | 请母语者看一遍 |
-| 6 | `/lenormand` | 雷诺曼在线抽牌免费、雷诺曼36张牌含义 | ルノルマンカード 無料、ルノルマンカード 意味 | lenormand cards online, lenormand card meanings | 레노먼드 카드 | 已改为服务端输出，列出 36 张牌，四语放开，等上线 | 请母语者看一遍 |
-| 7 | `/answer-book` | 答案之书在线翻页、答案之书免费测试 | 不做，日语里指练习册答案 | book of answers online | 해답의 책 사이트 | 说明已写好，只放开简中，等上线 | 请律师确认名称，再放开英语和韩语。英文名有[注册商标](https://thebookofanswers.com/)，标题已写成 online answer book 这类普通说法 |
-| 8 | `/love/silence`、`/love/breakup`、`/love/again`、`/love/crush` | 冷战怎么打破僵局、分手后怎么走出来 | 復縁 連絡 タイミング、失恋 立ち直り方 | how to get over a breakup with someone you still love, should i text him after a week of silence | 이별 극복 방법、연락 없는 남자 심리 | 四语可收录。标题和正文已按 10.4 改好，等上线 | 满 28 天看效果，再改其他六个专题 |
-| 9 | `/japan/make-friends`、`/japan/lonely`、`/japan/student-lonely` | 没人这样搜 | 日本で友達を作る方法 | making friends in japan as a foreigner, lonely in japan | 일본 친구 만들기、일본 유학 외로움 | 只有日语可收录 | 先请母语者复核英语和韩语，再写进 `REVIEWED` |
-| 10 | `/quiz/attachment`、`/quiz/big-five` | 依恋类型测试免费、大五人格测试 | 愛着スタイル診断 無料、ビッグファイブ 診断 | attachment style quiz free, big five personality test free | 애착유형 테스트 무료、빅파이브 검사 무료 | 不收录，没有复核记录 | 需求很稳定，但要先有真人复核（SEO-08） |
+| 3 | `/astro-dice` | 占星骰子符号对照表、占星骰子图解 | アストロダイス 早見表 | astrology dice symbols and meanings | 점성술 주사위 해석 | 四语可收录。36 个面的对照表已上线 | 请母语者看一遍 |
+| 4 | 78 张牌义页 | 塔罗牌对方想法 + 牌名 | 牌名 + 逆位置 相手の気持ち | how does he feel about me + 牌名 | 타로 연인 속마음 | 中文和日语可收录，已上线。英语和韩语先放开 22 张大牌，等上线 | 请母语者看英语和韩语，小牌看第一批的效果再定 |
+| 5 | `/tarot/daily` | 塔罗牌在线抽牌免费、每日塔罗牌 | 今日のタロット占い 無料、ワンオラクル 無料 | one card tarot reading free, daily tarot card | 무료 타로 카드 뽑기、오늘의 운세 무료 타로 | 四语可收录。说明和常见问题已上线 | 请母语者看一遍 |
+| 6 | `/lenormand` | 雷诺曼在线抽牌免费、雷诺曼36张牌含义 | ルノルマンカード 無料、ルノルマンカード 意味 | lenormand cards online, lenormand card meanings | 레노먼드 카드 | 已上线，四语可收录，列出 36 张牌 | 请母语者看一遍 |
+| 7 | `/answer-book` | 答案之书在线翻页、答案之书免费测试 | 不做，日语里指练习册答案 | book of answers online | 해답의 책 사이트 | 已上线，只放开简中 | 请律师确认名称，再放开英语和韩语。英文名有[注册商标](https://thebookofanswers.com/)，标题已写成 online answer book 这类普通说法 |
+| 8 | `/love/silence`、`/love/breakup`、`/love/again`、`/love/crush` | 冷战怎么打破僵局、分手后怎么走出来 | 復縁 連絡 タイミング、失恋 立ち直り方 | how to get over a breakup with someone you still love, should i text him after a week of silence | 이별 극복 방법、연락 없는 남자 심리 | 四语可收录。标题和正文已按 10.4 改好并上线 | 满 28 天看效果 |
+| 9 | `/japan/make-friends`、`/japan/lonely`、`/japan/student-lonely` | 没人这样搜 | 日本で友達を作る方法 | making friends in japan as a foreigner, lonely in japan | 일본 친구 만들기、일본 유학 외로움 | 日语可收录，英语和韩语已放开，等上线 | 请母语者看一遍 |
+| 10 | `/quiz/attachment`、`/quiz/big-five` | 依恋类型测试免费、大五人格测试 | 愛着スタイル診断 無料、ビッグファイブ 診断 | attachment style quiz free, big five personality test free | 애착유형 테스트 무료、빅파이브 검사 무료 | 不收录，没有复核记录。搜索标题已写好。`/attachment-styles` 先承接想了解依恋类型的人 | 需求很稳定，但要先有真人复核（SEO-08） |
+
+**补查后新加的，按划算程度排**　第 1～4 行已在 SEO-21 做完，已合入 main，等上线。
+
+| 顺序 | 页面 | 为什么 | 做了什么、还要做什么 |
+|---|---|---|---|
+| 1 | `/tarot/spreads/year` | 四种语言都有人搜“2027 塔罗”或“新年塔罗牌阵”，元旦前后最合时令 | 已改。SEO-22 把标题里的年份去掉了：这副牌从抽牌那天起算 12 个月，不是 1 月到 12 月，写“2027 年”会让人误会。标题改成“未来 12 个月，每个月看一张”，会少接一些搜“2027”的人。正文仍有新年怎么用十二张牌，以及当年的年度牌怎么算。中文和日语可收录，英语和韩语要先复核再放开 |
+| 2 | `/wheel` | 已改。标题改成“转盘决定器”“今天吃什么”这类说法，加了四组现成选项，点一下就能转；补了一段拿不定主意时怎么用 |
+| 3 | `/chart` | 已改，四语可收录。结果最上面先写太阳、月亮和上升星座，出生地从 11 个加到 25 个。行星位置对照 NASA JPL Horizons 核对过 4 个时间，相差都不到 1 角分；上升点和天顶用另一种算法验算过 5 组。自动测试里留了 2 个时间的行星位置和这 5 组验算 |
+| 4 | `/love/almost`、`single`、`dating`、`marriage`、`distance`、`boundaries` | 已改，标题和正文都按 10.4 的写法重写。`boundaries` 以安全为先，不劝和，列出 8 个控制的表现和离开时要小心的事，求助入口在最上面 |
+| 5 | 17 套测评的标题 | 多数是产品里的叫法。“亲密关系里的靠近与距离”里没有“依恋类型”，放开收录后也搜不到 | 已写好（SEO-22）。产品里的名字不变，搜索标题、说明和一问一答在 `web/src/i18n/quizSearch.ts`，四语各 17 套。真人复核通过后才会收录 |
+| 6 | `/japan/see-a-doctor`、`meet-the-parents`、`neighbor-noise`、`stay-or-leave` | 原来以为中文没人搜在日生活。孤独、交友类确实没有，看病、见家长、噪音投诉这类具体的事有 | 复核时把这几篇排在前面 |
 
 **两个值得留意的发现**
 
@@ -913,22 +1023,152 @@ Codex 在 12 月 24 日抽查了下面四组业务词，没有看到本站。这
 
 | 顺序 | 做什么 | 怎么做 |
 |---|---|---|
-| 1 | 清掉旧的 robots.txt | Cloudflare → 选 soulatlys.com → 缓存 → 配置 → 自定义清除 → 填 `https://soulatlys.com/robots.txt`。清完打开这个网址，应该看到 `Sitemap:` 一行 |
-| 2 | 去掉服务器上的静态首页 | 先看反向代理配置里 `/` 指向哪个目录，备份那里的 `index.html`，再让 `/` 也转发给网站程序。验收：换成英文浏览器打开 `https://soulatlys.com/`，应该到 `/en`。网站验证标记不受影响，每个页面里都有 |
-| 3 | 登记 Google Search Console | 用网域方式添加 `soulatlys.com`，在 Cloudflare 加它给的 TXT 记录，提交 `https://soulatlys.com/sitemap.xml`。再用网址检查，对 `/sky/retrograde` 和 `/sky/moon-phases` 的四种语言（中英韩等上线后再请求）、`/ja/tarot/guide`、四语首页和四语 `/tarot/daily` 请求编入索引 |
+| 1 | 清掉旧的 robots.txt | Cloudflare → 选 soulatlys.com → 缓存 → 配置 → 自定义清除 → 填 `https://soulatlys.com/robots.txt`。清完打开这个网址，应该看到 `Sitemap:` 一行。2026-12-25 核对时还是旧版，清一次就够 |
+| 2 | ~~去掉服务器上的静态首页~~ | 已经好了。2026-12-25 用五种浏览器语言核对，都到对应的语言 |
+| 3 | 登记 Google Search Console | 用网域方式添加 `soulatlys.com`，在 Cloudflare 加它给的 TXT 记录，提交 `https://soulatlys.com/sitemap.xml`。再用网址检查，对 `/sky/retrograde` 和 `/sky/moon-phases` 的四种语言、`/ja/tarot/guide`、四语首页和四语 `/tarot/daily` 请求编入索引 |
 | 4 | 登记其他平台 | Bing 可以直接从 Search Console 导入。再做 Naver（韩语）和百度（简中）。百度和 Naver 的收录情况这次没查到，也在后台看 |
 | 5 | 推广前关掉演示数据 | Google 的摘要里已经出现演示的社区帖子，以及“カウンセリング 5,500 円 / 50 分”。没有真实的服务者和价格之前，不要让搜索用户看到这些。网站已经被收录，所以登记后台不用等这一步，对外推广要等 |
-| 6 | 找母语者复核 | 先复核第 10.6 节第 1、2、5、9 行的页面，每种语言不到十页 |
-| 7 | 让别的网站提到本站 | 把网址填进 GitHub 仓库的主页一栏。在自己的 note、小红书、X 等账号分享水逆表、骰子对照表这类有用的页面。联系在日国际交流协会、留学生会。不买链接 |
+| 6 | 填好求助热线 | `/help` 上 119 和 110 可以拨，下面两条热线还是方括号占位文字。`/someone-to-talk-to`、`/love/boundaries` 和 `/comfort` 都会把人带到那里，最好在 SEO-21 和 SEO-22 上线前填好。机构、电话、时段和语言要由人核实 |
+| 7 | 找母语者复核 | 先复核第 10.6 节第 1、2、5、9 行的页面，每种语言不到十页 |
+| 8 | 让别的网站提到本站 | 把网址填进 GitHub 仓库的主页一栏。在自己的 note、小红书、X 等账号分享水逆表、骰子对照表这类有用的页面。联系在日国际交流协会、留学生会。不买链接 |
 
-**Claude 或 Codex 做的**　SEO-16～20 已合入 `main`，等上线。下一步是上线后抽查公网，满 28 天再决定改哪些页。每次改完跑 `pnpm build`、`pnpm seo`、`pnpm speed`。
+**Claude 或 Codex 做的**　SEO-16～20 已上线，SEO-21 和 SEO-22 已合入 main，等上线。下一步是上线后抽查公网，看运营后台的来访统计有没有数，满 28 天再决定改哪些页。每次改完跑 `pnpm build`、`pnpm seo`、`pnpm speed`。
 
 **要用户定的**
 
 | 问题 | 建议 |
 |---|---|
-| 天象三页的中、英、韩没有母语者复核，能不能先放开 | 已定：放开（用户 2026-12-25）。其他英语和韩语页面仍然等复核 |
+| 天象三页的中、英、韩没有母语者复核，能不能先放开 | 已定：放开（用户 2026-12-25）。其他英语和韩语分批放开，第一批 37 页 |
 | 中文的牌页、牌阵和星座页（102 页）能不能放开 | 已定：放开（用户 2026-12-25） |
+| 要不要做精选社区问答 | 现在不做，理由见第 5 节 |
 | 中文名“心屿”重名太多，要不要改 | 先不改，所有地方写全“SoulAtlys 心屿”。以后重点做中文市场时再决定 |
 
 **什么时候看效果**　Google 说重新抓取要几天到几周。登记后每周看一次 Search Console，按 10.1 的五个阶段分开记，先看“已编入索引”的页数有没有涨、预约和日记这类旧页有没有减少，再看有没有非品牌词的展示。满 28 天再比较排名和点击，不要因为头两周没有流量就改来改去。
+
+### 10.8 四类业务的完整词表
+
+10.3 按页面排，每格只放一两个主词。这一节按业务排，把同一件事的不同搜法放全，包括还没有页面的。2026-12-25 用同样的办法核对：四种语言共查了 873 个起始词，得到 7386 条联想词，再从里面人工挑出 528 个，每个都确认有联想词。“没有页面”表示现在没有地方承接，列在这里是为了知道有这个需求，不是说都要做。“—”表示没找到合适的搜法。
+
+#### 一、占卜
+
+每日一牌、抽签、雷诺曼、骰子是免费的，可以写“免费”。牌阵要付费或看广告，牌阵页的标题不要写“免费”。
+
+| 搜的人想做什么 → 页面 | 简中 | 日本語 | English | 한국어 |
+|---|---|---|---|---|
+| 马上抽一张 → `/tarot/daily` | 塔罗牌免费在线抽牌、塔罗每日一抽免费、每日免费塔罗抽牌 | タロット占い無料、タロット 毎日 占い、今日の運勢タロット | free tarot reading online, daily tarot card pull, daily tarot draw | 무료 타로 뽑기, 무료 타로 사이트, 오늘의 타로 운세 |
+| 对方怎么想 → `/tarot/spreads/crush`、`love`、牌义页 | 塔罗牌测试他还喜欢我吗、塔罗牌看对方想法用什么牌阵、塔罗牌爱情牌阵 | タロット 相手の気持ち スプレッド、彼の気持ち 占い タロット、タロット 連絡くるか | what does he think of me tarot spread, tarot spread how he feels about me, tarot crush spread | 상대방 속마음 타로 스프레드, 짝사랑 타로 스프레드, 썸 타로 스프레드 |
+| 能不能和好 → `/tarot/spreads/repair` | 塔罗牌复合牌阵、塔罗牌复合时机 | タロット 復縁 相手の気持ち、復縁 占い タロット | tarot spread for ex coming back, does my ex still love me tarot | 재회운 타로, 재회운 스프레드 |
+| 单身，什么时候遇到 → 没有页面 | 塔罗牌桃花牌阵、塔罗牌桃花运测试 | タロット 出会い スプレッド、運命の人 占い タロット | love tarot spread for singles, when will i find love tarot spread | 솔로 연애운 타로 스프레드, 솔로 탈출 타로 |
+| 工作和换工作 → `/tarot/spreads/career` | 塔罗牌事业牌阵、塔罗牌学业牌阵 | タロット 仕事 スプレッド、タロット 転職 スプレッド | career tarot spread, tarot job spread | 취업 타로 스프레드, 이직 타로 스프레드 |
+| 钱 → `/tarot/spreads/money` | 塔罗牌财运牌阵大全、塔罗牌财运用哪个牌阵 | タロット お金のカード | tarot money spread, tarot money reading | 금전운 타로 |
+| 过去、现在、未来 → `/tarot/spreads/time` | 塔罗牌过去现在未来牌阵 | タロット 過去 現在 未来 | past present future tarot spread | 과거 현재 미래 타로 |
+| 了解自己 → `/tarot/spreads/self` | — | タロット 自己分析 | self discovery tarot spread | — |
+| 新的一年 → `/tarot/spreads/year` | 今年运势塔罗牌 | 今年の運勢 タロット スプレッド、無料占い 2027 | 2027 tarot reading, 2027 tarot card of the year | 신년 운세 2027, 무료 운세 2027 |
+| 学牌义 → `/tarot/guide` | 大阿卡纳有哪些牌、小阿卡纳和大阿卡纳的区别、塔罗牌正位逆位怎么看、塔罗牌新手适合什么牌阵 | タロット 大アルカナ 一覧、タロット 小アルカナ 覚え方、タロット 正位置 逆位置 意味、タロット 初心者 スプレッド | major arcana cards, minor arcana meanings, reversed tarot cards meaning, tarot for beginners | 메이저 아르카나 뜻, 마이너 아르카나 해석, 타로 역방향 해석 |
+| 怎么问、怎么洗牌、能不能天天抽、准不准 → `/tarot/questions` | 塔罗牌提问100个问题、塔罗牌感情问题怎么问、塔罗牌怎么洗牌和切牌、塔罗牌每天都可以抽吗、塔罗牌准吗可信吗 | タロット 質問の仕方 恋愛、タロット シャッフルの仕方、タロット 毎日 同じことを 占う | questions to ask tarot about love, how to shuffle tarot cards for beginners, is tarot accurate | 타로 질문 리스트, 타로 질문 추천, 타로 카드 셔플 하는 법 |
+| 只要是或否 → 没有页面 | 塔罗是或否牌阵、塔罗是否问题怎么看 | タロット イエスノー 無料、タロット イエスノー 一覧 | yes or no tarot free, yes or no tarot spread | 무료 타로 yes or no, 타로카드 예스노 |
+| AI 解牌 → `/tarot/daily` 的 AI 追问，开通后再用 | ai塔罗牌免费测试、ai塔罗准吗 | タロット 解釈 ai、ai占い 無料 | ai tarot reading, tarot card interpretation ai | ai 타로 사이트, 타로 카드 해석 ai |
+| 抽签 → `/lot` | 每日一签今日运势、在线抽签 一日一签 | おみくじ 無料恋愛、恋みくじ サイト | omikuji online | 포춘쿠키 운세 |
+| 雷诺曼 → `/lenormand` | 雷诺曼牌阵有哪些、雷诺曼和塔罗的区别是什么 | ルノルマンカード占い、ルノルマン と タロット の 違い | lenormand vs tarot, lenormand combinations | 레노먼드 뽑기, 레노먼드 카드 해석 |
+| 占星骰子 → `/astro-dice` | 占星骰子怎么看、占星骰子解读大全 | アストロダイス占い、アストロダイス 読み方 | astrology dice reading, astrology dice cheat sheet | — |
+| 今天的星座运势 → `/zodiac` | 今日星座运势查询每日运程、星座今日爱情运势 | 今日の星座占い 恋愛、星座占い 無料 | love horoscope today, daily horoscope scorpio | 별자리 운세 오늘, 별자리 운세 사이트 |
+| 两个人合不合 → `/match` | 星座配对契合度、星座配对查询 | 星座 相性占い 無料、星座 相性 一覧 | zodiac compatibility calculator, zodiac compatibility test | 별자리 궁합 테스트, 별자리 궁합 사이트 |
+| 生命灵数 → `/numerology` | 生命灵数查询、生命灵数配对 | 数秘術自動計算ツール | life path number calculator | 수비학 숫자 의미, 수비학 계산법 |
+| 上升、月亮、金星星座 → `/chart` | 上升星座怎么算、月亮星座计算器、金星星座查询 | アセンダント 調べる 無料、月星座 調べる、金星星座 調べる 無料 | rising sign calculator free, venus sign calculator | 상승궁 찾기, 금성 별자리 보는 법 |
+| 天象是什么意思 → `/sky/*` | 水逆期间要注意什么、水逆什么时候结束 | 水星逆行とは、水星逆行いつまで | mercury retrograde meaning | 수성 역행 뜻 |
+| 土星回归 → 没有页面 | 土星回归是什么意思、土星回归年查询 | 土星回帰 調べ方 | saturn return calculator | 토성 회귀 |
+| 重复数字 → 没有页面 | 天使数1111的意义和含义 | エンジェルナンバー1111 | angel numbers 1111, angel numbers meanings | 엔젤넘버 1111 |
+
+不做：观音灵签、六爻、姻缘签、生肖、사주（没有这些玩法，也不冒充寺庙）；复合仪式、复合成功率、“100% accurate”“当たる かなり”（许诺结果）；电话占卜。
+
+#### 二、心理测评
+
+不登录也能答题并看到基础结果，深度报告要付费或看广告。可以写“不用登录”“登録なし”“no sign up”，不要写“全部免费”。17 套都要先有复核记录才收录。
+
+| 搜的人想做什么 → 页面 | 简中 | 日本語 | English | 한국어 |
+|---|---|---|---|---|
+| 随便找一个测 → `/library` 测评区 | 心理测试免费自测题、免费心理测试网站、趣味心理测试 | 性格診断 無料 登録なし、自己分析 無料 診断 登録不要、心理テスト 無料 面白い | free psychological test online, free personality test with free results no email, self discovery quizzes free | 심리테스트 무료, 성격 테스트 무료, 성격유형검사 mbti 말고 |
+| 性格 → `big-five` | 大五人格理论的五个维度、大五人格量表 | ビッグファイブ診断(無料)、ビッグファイブ性格診断 | big five personality traits, big five test | 빅파이브 테스트, 빅파이브 검사 |
+| 依恋 → `attachment` | 依恋类型测试免费中文版、回避型依恋测试、焦虑型依恋测试、依恋类型有哪几种 | 愛着スタイル診断 無料、回避型 診断、不安型 診断 | attachment style quiz free, am i avoidant quiz, anxious attachment test | 애착유형 테스트 무료, 회피형 테스트, 불안형 테스트, 애착유형 4가지 |
+| 依恋，知道类型之后 → `/attachment-styles` | 焦虑型依恋如何转变成安全型、回避型依恋的表现 | 回避型 恋愛 特徴、不安型 恋愛 | avoidant attachment style traits, anxious attachment style in relationships | 불안형 애착 극복, 회피형 애착 특징 |
+| 恋爱里的自己 → `intimacy` | 恋爱人格测试题免费、恋爱观测试免费、亲密关系测试题 | 恋愛タイプ診断、恋愛診断テスト | what kind of partner am i quiz, relationship quiz free | 연애 성향 테스트 무료, 연애 유형 테스트 |
+| 两个人一起测 → `/pair` | 情侣默契测试题、情侣三观测试免费、情侣测试问卷 | カップル 診断 2人で、カップル 診断テスト、価値観 診断 カップル | couples quiz to take together, relationship compatibility test free | 커플 테스트 사이트, 커플 테스트 추천 |
+| 情绪 → `emotion-habits` | 情绪管理能力测试题、情绪稳定测试免费版 | 感情コントロールする方法 | emotional regulation skills | 감정 조절하는 법 |
+| 压力 → `stress-sources` | 压力来源有哪些、压力测试问卷 | ストレス タイプ 診断 無料、ストレスの原因を知る 方法 | stress style quiz | 스트레스 유형 테스트 |
+| 拖延 → `procrastination` | 拖延症测试题、拖延症怎么改正 | 先延ばし タイプ 診断 | procrastination style quiz, why do i procrastinate so much | 미루는 습관 고치는 법 |
+| 职业 → `career-interest` | 职业测试你适合什么工作、职业兴趣测试免费版 | 適職診断 登録なし、職業興味検査 無料 | career test free no sign up, career interest test free | 직업 흥미 검사 무료, 직업 적성 검사 무료 |
+| 不会拒绝人 → `boundaries` | 讨好型人格测试免费、不会拒绝别人怎么办 | 八方美人診断、断れない性格 心理、人に合わせすぎる人 | people pleaser quiz free | 착한아이 증후군 테스트, 거절 잘하는 법 |
+| 想太多 → `/overthinking`、`others-opinions` | 内耗测试免费、精神内耗的人怎么自救 | 気にしすぎる性格、気疲れ タイプ 診断 | overthinking quiz free, how to stop overthinking everything | 생각이 많은 사람 특징 |
+| 和父母 → `parents-distance` | 原生家庭测试题免费、和父母无法沟通 | 親 過干渉 大人になっても、親との関係 うまくいかない | controlling parents in adulthood, relationship with parents as an adult | 부모님과 갈등 |
+| 吵架和沟通 → `conflict-style` | 沟通能力测试免费、沟通风格有哪些 | コミュニケーション 診断 4タイプ | conflict style assessment free, communication style quiz relationship | 의사소통 유형 테스트, 갈등 유형 검사 |
+| 工作方式 → `work-rhythm` | 工作性格测试免费 | 性格 診断 仕事 タイプ | work personality test free | — |
+| 高敏感、自尊 → 没有这两套 | 高敏感人群测试免费、自尊测试量表 | hsp 診断 無料、自己肯定感診断 | highly sensitive person test free, self esteem quiz for adults | 예민한 사람 hsp 테스트, 자존감 테스트 무료 |
+
+不做：抑郁自评量表、SCL-90、うつ 診断、愛着障害 診断、心理年龄；MBTI 和“16 型”。“霍兰德”“ホランド”“holland code”搜的人很多，但我们的职业兴趣题出自另一套量表（ORVIS，分八类），不能拿来当标题。
+
+#### 三、心理咨询和倾诉
+
+`/talk` 现在不收录。想找人说话、放不下、想太多这几类词，由 SEO-22 新增的公开文章承接，其余多数还没有页面。倾诉和咨询都是收费的，不能写“免费”。真人服务者、资质和可约时间没有定下来之前，只写说明文章，不写招揽的标题。
+
+| 搜的人想做什么 → 页面 | 简中 | 日本語 | English | 한국어 |
+|---|---|---|---|---|
+| 找线上咨询 → `/talk` 公开介绍页 | 在线心理咨询平台哪个好、线上心理咨询靠谱吗 | オンラインカウンセリング 臨床心理士、オンラインカウンセリング デメリット | online therapy vs in person, online counseling services | 온라인 심리상담 추천, 비대면 심리상담 플랫폼 |
+| **在日本，用自己的语言谈** → 同上 | 在日本看心理医生、在日本看心理医生贵吗 | 中国語 カウンセリング 東京、カウンセリング 英語 対応 東京、外国人 メンタルヘルス 相談 | english speaking therapist tokyo, couples therapy tokyo english, online therapy for expats | 해외 심리상담사 |
+| 多少钱 → 同上 | 心理咨询多少钱一次、在线心理咨询多少钱一小时 | カウンセリング 料金 相場、カウンセリング 料金 高い なぜ | how much does therapy cost per session, how much does therapy cost in japan | 온라인 심리상담 비용, 심리상담 비용 평균 |
+| 第一次去说什么 → 没有页面 | 第一次心理咨询说什么、第一次心理咨询流程 | カウンセリング 初めて 何 話す、カウンセリング 初めて 準備 | what to say in first therapy session, first therapy session what to expect | 심리상담 과정 |
+| 有没有用、要不要去 → `/someone-to-talk-to` 有一节，没有单独成页 | 心理咨询有用吗有必要吗、什么情况需要心理咨询 | カウンセリング 効果あるのか、カウンセリング 受けるべきか | is therapy worth it, signs you need therapy | 심리상담 효과, 심리상담 후기 |
+| 怎么选、有什么区别 → 没有页面 | 怎么选心理咨询师比较好、心理咨询师和心理医生的区别、心理咨询和普通聊天有什么区别 | 心理 カウンセラー 選び方、臨床心理士 公認心理師 違い | how to choose a therapist, therapist vs counselor, therapy vs talking to a friend | 심리상담사 추천, 정신과 상담 심리상담 차이 |
+| 只想有人听 → `/someone-to-talk-to` | 找人倾诉的app、想找人聊天去哪里、倾听师和心理咨询师的区别 | 話を聞いてほしい カウンセリング、誰かと話したい時、話し相手が欲しい | i need someone to talk to right now, talk to someone online, people to talk to when lonely | 고민 들어주는 곳, 고민 들어주는 사이트 |
+| 伴侣和婚姻 → `/love/marriage`、`/talk` | 婚姻咨询在线咨询、情感咨询真的有用吗 | 恋愛カウンセリング、夫婦カウンセリング オンライン | relationship counseling online, couples counseling tokyo | 연애 상담 사이트, 부부 상담 비용 |
+| 分手难受 → `/love/breakup`、`/letting-go` | 失恋了怎么办才能最快走出来、失恋睡不着怎么办 | 失恋 つらいとき、失恋 眠れない時 | breakup counseling, how to stop missing someone after a breakup | 이별 후 힘들 때, 이별 상담 |
+| 心情低落 → 没有页面 | 心情不好怎么办怎么自我调节心情、情绪低落怎么调节自己 | 気持ち 落ち込む 対処法、泣きたいのに泣けない | i feel overwhelmed what should i do, feeling down for no reason | 마음이 힘들 때, 우울할 때 하면 좋은것 |
+| 焦虑、睡不着 → `/overthinking` 的夜里一节 | 焦虑怎么缓解最有效、睡不着控制不住胡思乱想 | 眠れない 考え事 不安、不安 眠れない 対処法 | how to stop overthinking at night, cant sleep overthinking | 불안할 때 대처법, 잠이 안 올 때 대처법 |
+| 孤独、没朋友 → `/japan/lonely` 等三篇 | 没有朋友怎么办、一个人觉得孤独怎么办 | 孤独 辛い時、寂しい時の対処法 | i feel lonely what should i do, i have no friends as an adult, expat loneliness | 외로울 때 대처법, 해외생활 외로움 |
+| 家里的事 → `/japan/parents-far-away`，其他没有 | 父母控制欲强怎么办、家庭矛盾怎么办才能解决、婆媳矛盾怎么调解 | 親との関係 ストレス、義母 ストレス | how to deal with in laws that disrespect you, controlling parents as an adult | 부모님과 갈등, 시댁 갈등 |
+| 和人相处累 → 没有页面 | 人际关系累怎么办、同事排挤怎么办 | 人間関係 疲れた 職場、職場 孤立 | how to open up to people | 인간관계 스트레스 해소법 |
+| 工作和学业 → `/japan/workplace-relations` | 职场压力如何缓解、不想上班怎么办、留学压力大焦虑怎么办 | 仕事 辛い 誰 に 相談、会社 行きたくない | dont want to go to work, international student mental health support | 직장 스트레스 해소법, 회사 가기 싫을 때 |
+| 怀疑自己、迷茫 → 没有页面 | 自我否定、迷茫怎么办没有方向、没有安全感怎么办 | 自己肯定感 上げ方、自信がない人 | feeling lost in life what to do | 자존감 높이는 법, 인생 막막할 때 |
+
+不做：
+
+- “免费”“24 小时”“無料 チャット”“무료 심리상담”：我们收费，也不是全天有人。
+- 考证、培训、收入、倾听师接单、채팅 상담 알바、paid listener jobs：搜的人是找工作，不是找人聊。
+- 精神科、心療内科、开药、保険適用、insurance：我们不是医院，也不走保险。在日韩国人多半搜“도쿄 한국어 정신과”，找的是能说韩语的精神科诊所，不是我们。日语单说“カウンセリング”有很多是美容和脱毛，要带上“オンライン”“臨床心理士”。
+- 自杀、自伤类的词：不拿来引流。`/help` 的热线还是占位文字，由运营填好核实之后，再考虑让它收录，页面上不放预约和付费入口。
+
+#### 四、社区和树洞
+
+帖子、回应和树洞永远不收录，用户写的内容不拿去换流量。能承接这些词的只有公开的介绍页和文章。社区免费，可以写“免费”。
+
+| 搜的人想做什么 → 页面 | 简中 | 日本語 | English | 한국어 |
+|---|---|---|---|---|
+| 匿名说出来 → 树洞的公开介绍页，没有 | 匿名树洞、心理树洞网站、匿名倾诉在线、匿名倾诉平台有哪些 | 愚痴 吐き出す サイト、悩み 吐き出す場所、匿名で話せるサイト、愚痴 掲示板 おすすめ | anonymous venting website, vent online anonymously free, where can i vent anonymously, anonymous forum to vent | 대나무숲 사이트, 익명 고민상담 사이트, 익명 고민 게시판 |
+| 发帖求助 → 同一页 | 感情问题求助哪个平台、情感求助平台有哪些、说心里话的平台有哪些 | 悩み相談 掲示板 無料、匿名 相談 掲示板、誰にも言えない悩み相談 | anonymous advice forum, anonymous advice website, ask for relationship advice online free | 고민 상담 커뮤니티, 무료 고민 상담 사이트 |
+| 聊感情 → 同一页，或 `/love` | 情感论坛平台有哪些、情感社区交流 | 悩み相談 掲示板 恋愛、恋愛相談 匿名、恋愛相談 無料 サイト | anonymous relationship advice forum, relationship forums advice | 연애 상담 커뮤니티, 연애 고민 커뮤니티, 연애고민 상담 사이트 |
+| 找在日本的同伴 → `/japan` | 日本华人论坛、日本生活论坛、日本留学生论坛 | 日本在住 外国人 コミュニティ、留学生 コミュニティ | expat groups japan | 일본 거주 한국인 커뮤니티, 일본 한인 커뮤니티 사이트 |
+| 半夜睡不着想说话 → `/someone-to-talk-to`、`/overthinking` | 深夜树洞、深夜睡不着怎么办 | 深夜 眠れない時、深夜 寂しい時 | can t sleep feeling lonely | 새벽 감성 |
+| **怎么安慰人** → `/comfort` | 怎么安慰人心情不好的朋友、安慰人的话怎么说 | 慰める言葉 失恋、励ましの言葉 短い | how to comfort someone over text, how to comfort someone after a breakup | 힘내 말고 다른 말, 이별 위로글 |
+| 没说出口的话 → 没有页面 | 写给前任的信怎么写、说不出口的话 | 元彼 手紙 書き方、本音 言えない人 | unsent messages website, letters never sent website | 익명 편지 사이트 |
+| 记心情 → `/journal` 的公开写法说明，没有 | 情绪日记模板、心情记录app、写心事的软件推荐 | 気分 日記 アプリ 無料、悩み 書き出す 方法、気持ち 記録 アプリ | mood journal template, daily mood check in, journal prompts for anxiety and overthinking | 감정일기 앱 추천, 기분 기록 앱, 감정 일기 사이트 |
+| 找话题聊 → 每日话题，没有公开页 | 情侣话题有哪些、每日一问100个问题 | 恋バナ 質問、一日一問 日記 | question of the day for adults, couples quiz questions | 커플 질문 100가지, 오늘의 질문 추천 |
+| 互相支持的小组 → 没有 | 失恋互助小组 | ピアサポートとは | peer support online, breakup support groups online | — |
+
+不做：
+
+- 匿名聊天 1v1、陌生人聊天、匿名 チャット、익명 채팅、anonymous chat rooms、同城交友：我们不能私聊，也不是交友，搜来的人会失望，风险也高。
+- 树洞聊天赚钱、情感树洞兼职、心情树洞客服：找兼职的词，骗局多。
+- 只有“树洞”“대나무숲”“lonely”一个词的：多数是歌、动画、手工作业和别的软件，要带上“匿名”“网站”“平台”。
+- うつ、우울증 커뮤니티、ひきこもり 居場所、病友群：需要专业看护，我们做不到。
+- 带“app”的词只写进正文，不放进标题：我们是网站，没有上架应用商店。
+
+#### 看完四类，先补哪些页面
+
+先把 10.6 里已有页面的标题改好，再补新内容。下面按现在就能做、不用等人的程度排，一共五处，不是按词建页。前两处已在 SEO-21 写好，后三处要等人。
+
+| 顺序 | 页面 | 承接的词 | 依据和前提 |
+|---|---|---|---|
+| 1 | 塔罗怎么提问、怎么洗牌、每天能抽几次、准不准 | 占卜表第 11 行 | **已写好**：`/tarot/questions`。原来打算放进 `/tarot/guide`，后来单独成页：图鉴回答“这张牌什么意思”，这一页回答“怎么问”，搜的人要的不是一件事，放在一起标题也写不下。100 个问题点一下就能带去抽牌 |
+| 2 | 怎么安慰人：发消息说什么，哪些话不要说 | 社区表第 6 行 | **已写好**：`/comfort`。8 种处境各 4 句，点一下复制；另有 8 句“先别说”和换成什么。说到自杀的一节后面有求助入口。`/help` 里的热线还是占位文字，上线前要核实换掉 |
+| 3 | 匿名树洞介绍：怎么匿名、谁能看到、多久有人回 | 社区表前三行 | 社区四种语言都有明确需求。要先正式开放、有真人值班，再公开；回应时间只写真实数据 |
+| 4 | 第一次做心理咨询：流程、说什么、倾诉和咨询有什么区别、多少钱 | 咨询表第 3～6 行 | 不依赖有没有服务者，可以先写。需要咨询师看过再发 |
+| 5 | 在日本用中文、英语、韩语做心理咨询 | 咨询表第 2 行 | 最贴近我们的定位，搜的人目的明确。必须等真人服务者、资质和语言都定下来 |

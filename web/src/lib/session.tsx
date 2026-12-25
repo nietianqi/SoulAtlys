@@ -5,6 +5,7 @@ import { api, getToken, setToken } from "./api";
 import { guestResults, keepResults } from "./guestQuiz";
 import type { User } from "./types";
 import { savedLocale } from "./usualLocale";
+import { countVisit } from "./visits";
 
 type Session = {
   user: User | null;
@@ -19,6 +20,12 @@ const SessionContext = createContext<Session | null>(null);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
+
+  // 等页面先画出来再算，不和正文抢网络
+  useEffect(() => {
+    const timer = setTimeout(countVisit, 1000);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     let alive = true;

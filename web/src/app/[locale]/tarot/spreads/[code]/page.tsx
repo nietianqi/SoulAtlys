@@ -8,13 +8,16 @@ import { SkyLinks } from "@/components/sky/SkyLinks";
 import { SpreadGuides } from "@/components/tarot/SpreadGuides";
 import { TarotCardBack } from "@/components/tarot/TarotCardFace";
 import { sharedSpreads, spreadText } from "@/content/spreads";
+import { yearText } from "@/content/spreads/year";
+import { cards } from "@/content/tarot";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { tarotCards } from "@/i18n/tarotCards";
-import { metadataFor } from "@/lib/pageCopy";
+import { metadataFor, pageCopy } from "@/lib/pageCopy";
 import { spreadPath } from "@/lib/spread";
+import { comingYear } from "@/lib/skyNow";
 import { features } from "@/lib/stage";
-import { spreadGuide, SPREADS } from "@/lib/tarotCards";
+import { CARD_CODES, cardPath, spreadGuide, SPREADS, yearCard } from "@/lib/tarotCards";
 
 type Props = Pick<PageProps<"/[locale]/tarot/spreads/[code]">, "params">;
 
@@ -100,6 +103,7 @@ function Spread({ locale, code, size }: { locale: Locale; code: string; size: nu
           <h2 id="read" className="text-[16px] font-semibold">{c.read}</h2>
           <p className="mt-1.5 text-[16px] leading-7">{read}</p>
         </section>
+        {code === "YEAR" && <NewYear locale={locale} />}
         <section aria-labelledby="example" className={block}>
           <h2 id="example" className="text-[16px] font-semibold">{c.example}</h2>
           <p className="mt-1.5 text-[16px] leading-7">{example}</p>
@@ -111,10 +115,39 @@ function Spread({ locale, code, size }: { locale: Locale; code: string; size: nu
         {features.membership && (
           <Link href={`/${locale}${spreadPath(code)}`} className="btn-primary w-full"><Icon name="cards" size={18} />{c.start}</Link>
         )}
-        <SkyLinks items={[{ href: `/${locale}/tarot/guide`, icon: "book", name: c.all }]} />
+        <SkyLinks items={[
+          { href: `/${locale}/tarot/questions`, icon: "chat", name: pageCopy(locale, "/tarot/questions").title },
+          { href: `/${locale}/tarot/guide`, icon: "book", name: c.all },
+        ]} />
         <SpreadGuides locale={locale} skip={code} />
         <p className="text-center text-[12px] leading-5 text-soft">{t.common.entertainment}</p>
       </div>
+    </>
+  );
+}
+
+/** 新年怎么用这个牌阵，和这一年的年度牌 */
+async function NewYear({ locale }: { locale: Locale }) {
+  const year = await comingYear();
+  const { heading, steps, card, about } = yearText[locale];
+  const n = yearCard(year);
+  const { name, keywords } = cards[locale][n];
+  const digits = [...String(year)];
+  const fill = (text: string) => text.replaceAll("{year}", String(year)).replaceAll("{card}", name).replace("{n}", String(n))
+    .replace("{sum}", `${digits.join(" + ")} = ${n}`).replace("{words}", keywords.join(locale === "en" || locale === "ko" ? ", " : "、"));
+  return (
+    <>
+      <section aria-labelledby="new-year" className="glass w-full rounded-[22px] px-5 py-4">
+        <h2 id="new-year" className="text-[16px] font-semibold">{heading}</h2>
+        <ol className="mt-2 flex list-decimal flex-col gap-2 pl-5 text-[16px] leading-7 marker:text-accent">
+          {steps.map((step) => <li key={step} className="pl-1">{step}</li>)}
+        </ol>
+      </section>
+      <section aria-labelledby="year-card" className="glass w-full rounded-[22px] px-5 py-4">
+        <h2 id="year-card" className="text-[16px] font-semibold">{fill(card)}</h2>
+        <p className="mt-1.5 text-[16px] leading-7">{fill(about)}</p>
+        <Link href={`/${locale}${cardPath(CARD_CODES[n])}`} className="mt-1 flex min-h-11 items-center gap-1.5 text-[15px] text-tab">{tarotCards[locale].title.replace("{name}", name)}<Icon name="chevronRight" size={16} className="shrink-0" /></Link>
+      </section>
     </>
   );
 }

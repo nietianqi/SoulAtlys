@@ -67,7 +67,8 @@ class ClosureCoversEveryTableTest {
             entry("moderation_log", "版主的经办记录"),
             entry("quiz_review", "测评的复核记录"),
             entry("quiz_review_text", "测评的复核记录"),
-            entry("quiz_pause", "测评的上线控制"));
+            entry("quiz_pause", "测评的上线控制"),
+            entry("visit_count", "每天的来访总数，没有账号和设备编号"));
 
     /** 没有外键、但存的是用户编号的列 */
     private static final Set<String> PEOPLE = Set.of("user_id", "author_id", "reporter_id", "follower_id", "followee_id", "blocked_id");

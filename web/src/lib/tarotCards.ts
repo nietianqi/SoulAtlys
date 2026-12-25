@@ -13,6 +13,13 @@ export const CARD_CODES: readonly string[] = [...MAJORS, ...SUITS.flatMap((suit)
 
 export const cardPath = (code: string) => `/tarot/cards/${code}`;
 
+/** 年度牌：把年份的数字加起来，超过 21 就再加一次，对应那个编号的大牌 */
+export function yearCard(year: number): number {
+  let n = year;
+  do n = [...String(n)].reduce((sum, digit) => sum + Number(digit), 0); while (n > 21);
+  return n;
+}
+
 /** 0 是大牌，1 到 4 依次是权杖、圣杯、宝剑、星币 */
 export const suitOf = (number: number) => (number < 22 ? 0 : 1 + Math.floor((number - 22) / 14));
 

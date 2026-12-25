@@ -54,6 +54,7 @@ class PasswordFlowTest {
         String email = email();
         var first = byCode(email);
         assertThat(first.get("offerPassword").asBoolean()).isTrue();
+        assertThat(first.get("created").asBoolean()).isTrue();
         String token = first.get("token").asString();
         send(token, get("/api/auth/password"), null).andExpect(jsonPath("$.set").value(false)).andExpect(jsonPath("$.verified").value(true));
 
@@ -66,6 +67,7 @@ class PasswordFlowTest {
         var again = read(login(email.toUpperCase(), GOOD).andExpect(status().isOk()));
         assertThat(again.at("/user/email").asString()).isEqualTo(email);
         assertThat(again.get("offerPassword").asBoolean()).isFalse();
+        assertThat(again.get("created").asBoolean()).isFalse();
         // 用密码登录不算验证过邮箱
         send(again.get("token").asString(), get("/api/auth/password"), null).andExpect(jsonPath("$.verified").value(false));
         // 验证码照样能登录，也不再问

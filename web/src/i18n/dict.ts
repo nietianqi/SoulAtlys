@@ -39,13 +39,14 @@ import { traitCopy } from "./traits";
 import { trendCopy } from "./trend";
 import { ui } from "./ui";
 import { unlock } from "./unlock";
+import { visits } from "./visits";
 
 /**
  * 浏览器要用的文字，每种语言合成一个文件，整个网站只下载一次。只在服务端用。
  * 正式构建时，这里引入的文件在网页脚本里会换成空壳（scripts/text-loader.mjs），文字从这个文件里取，见 shelf.ts。
  * 新写的文字文件只要网页脚本会用到，就加到这里；要在一种语言的页面里显示另一种语言的文字，就不能放进来（例如 openers.ts）。
  */
-export const dict = { ads, aftertalk, answered, assess, authCopy, care, caring, choices, companion, discovery, growth, japanCopy, loveCopy, myGrowth, notes, operations, pairCopy, passwordCopy, patterns, pause, payment, permits, planCopy, portrait, quizFlow, quizResult, quizShare, reading, recapCopy, reviewCopy, scenes, speed, spreads, stars, study, traitCopy, trendCopy, ui, unlock };
+export const dict = { ads, aftertalk, answered, assess, authCopy, care, caring, choices, companion, discovery, growth, japanCopy, loveCopy, myGrowth, notes, operations, pairCopy, passwordCopy, patterns, pause, payment, permits, planCopy, portrait, quizFlow, quizResult, quizShare, reading, recapCopy, reviewCopy, scenes, speed, spreads, stars, study, traitCopy, trendCopy, ui, unlock, visits };
 
 const files = new Map<Locale, { name: string; body: string }>();
 

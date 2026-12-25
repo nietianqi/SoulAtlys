@@ -257,7 +257,7 @@ public class SpreadService {
                 .param("u", u).param("d", from).query((rs, i) -> new String[] {rs.getString(1), rs.getString(2)}).list().forEach(x -> {
                     seen.add(numbers.get(x[1]));
                     topics.merge(switch (x[0]) {
-                        case "JOB" -> "WORK";
+                        case "JOB", "STUDY" -> "WORK";
                         case "PEOPLE" -> "PEOPLE";
                         case "UNSURE" -> "SELF";
                         default -> "LOVE";

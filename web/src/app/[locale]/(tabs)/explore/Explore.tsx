@@ -78,7 +78,7 @@ export function Explore() {
       { path: "/sky", title: t.sky.today, desc: t.sky.todayDesc, freq: t.common.free, icon: "moon" },
       { path: "/sky/retrograde", title: t.sky.retro, desc: t.sky.retroDesc, freq: t.common.free, icon: "refresh" },
       { path: "/outlook", title: d.forecast, desc: d.editorial, freq: t.common.free, icon: "calendar" },
-      { path: "/chart", title: d.chart, desc: growth[locale].note, freq: d.pilot, icon: "orbit" },
+      { path: "/chart", title: d.chart, desc: growth[locale].note, freq: t.explore.unlimited, icon: "orbit" },
       { path: "/astro-dice", title: s.dice, desc: s.diceDesc, freq: t.explore.unlimited, icon: "sparkle" }] },
     { key: "match", batch2: true, games: [{ path: "/love", title: d.love, desc: d.scenes.join(" · "), freq: t.common.free, icon: "heart" },
       { path: "/lot?love=1", title: d.koi, desc: d.same, freq: t.explore.oncePerDay, icon: "lot" },

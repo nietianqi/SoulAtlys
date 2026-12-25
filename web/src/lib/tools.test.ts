@@ -13,10 +13,13 @@ import { feelings as feelZh } from "../content/tarot/feelings/zh-Hans.ts";
 import { guides as en } from "../content/tools/en.ts";
 import { guides as ja } from "../content/tools/ja.ts";
 import { guides as ko } from "../content/tools/ko.ts";
+import { chartWords } from "../content/tools/chart.ts";
+import { wheelPresets } from "../content/tools/wheel.ts";
 import { guides as zh } from "../content/tools/zh-Hans.ts";
 import { locales } from "../i18n/config.ts";
 import { ASTRO_GLYPHS, lifePathNumber } from "./divination.ts";
-import { LOVE_GUIDES } from "./love.ts";
+import { places } from "./birth.ts";
+import { LOVE_TOPICS } from "./love.ts";
 import { PUBLIC_PAGES } from "./pages.ts";
 import { CARD_CODES } from "./tarotCards.ts";
 import { NUMBER_EXAMPLES, TOOL_LINKS, type ToolPath } from "./tools.ts";
@@ -31,7 +34,7 @@ const width = (text: string) => [...text].reduce((n, c) => n + (/[\u1100-\u11ff\
 /** 不预言、不吓人，也不替对方说心意 */
 const banned = { "zh-Hans": /注定|必定|一定会|大凶|诅咒|命中/, ja: /運命の人|必ず|呪い|不吉|絶対に/, en: /destined|doomed|curse|guaranteed|soulmate/i, ko: /운명의 (사람|상대|짝)|반드시|저주|불길|틀림없이/ };
 
-test("八个工具页四种语言都有说明，段落和问答的数量一样", () => {
+test("九个工具页四种语言都有说明，段落和问答的数量一样", () => {
   for (const path of paths) {
     assert.ok(listed.includes(path), path);
     for (const to of TOOL_LINKS[path]) assert.ok(listed.includes(to) && to !== path, `${path} → ${to}`);
@@ -47,7 +50,7 @@ test("八个工具页四种语言都有说明，段落和问答的数量一样",
 });
 
 test("出了结果以后说明还在，只是收起来", () => {
-  const files = ["tarot/daily/DailyDraw", "lot/Lot", "numerology/Numerology", "match/Match", "wheel/FortuneWheel", "astro-dice/AstroDice", "lenormand/Lenormand", "answer-book/AnswerBook"];
+  const files = ["tarot/daily/DailyDraw", "lot/Lot", "numerology/Numerology", "match/Match", "chart/Chart", "wheel/FortuneWheel", "astro-dice/AstroDice", "lenormand/Lenormand", "answer-book/AnswerBook"];
   assert.equal(files.length, paths.length);
   for (const file of files) {
     const code = readFileSync(new URL(`../app/[locale]/${file}.tsx`, import.meta.url), "utf8");
@@ -61,14 +64,33 @@ test("生命灵数的两个例子和正文写的结果一致", () => {
   for (const locale of locales) assert.match(tools[locale].pages["/numerology"].parts[0][1], /1992.*\{a\}.*7.*1978.*\{b\}.*11/, locale);
 });
 
+test("转盘的现成选项能直接转：每组 2 到 6 个，不重复，在盘面上写得下", () => {
+  for (const locale of locales) {
+    const { sets } = wheelPresets[locale];
+    assert.equal(sets.length, 4, locale);
+    for (const [name, options] of sets) {
+      assert.ok(options.length >= 2 && options.length <= 6 && new Set(options).size === options.length, `${locale} ${name}`);
+      for (const option of options) assert.ok([...option].length <= 6, `${locale} ${option}`);
+    }
+  }
+});
+
+test("星盘的出生地四种语言都有名字，顺序和坐标一样", () => {
+  for (const locale of locales) {
+    assert.equal(chartWords[locale].cities.length, places.length, locale);
+    assert.equal(new Set(chartWords[locale].cities).size, places.length, locale);
+  }
+  assert.deepEqual(chartWords.en.cities, places.map(([name]) => name));
+});
+
 test("占星骰子的符号各有 12 个", () => {
   assert.deepEqual(ASTRO_GLYPHS.map((s) => [...s].length), [12, 12]);
 });
 
-test("四个恋爱专题的开头四种语言结构一样，标题里写的数量和清单对得上", () => {
-  const numbered = { crush: 4, silence: 5, again: 8 } as const;
+test("十个恋爱专题的开头四种语言结构一样，标题里写的数量和清单对得上", () => {
+  const numbered = { single: 6, crush: 4, almost: 5, dating: 5, silence: 5, again: 8, distance: 6, boundaries: 8 } as const;
   const titles = new Set<string>();
-  for (const topic of LOVE_GUIDES) for (const locale of locales) {
+  for (const topic of LOVE_TOPICS) for (const locale of locales) {
     const g = love[locale].topics[topic];
     const shape = (x: typeof g) => x.sections.map(([, body]) => (typeof body === "string" ? 0 : body.length));
     assert.deepEqual(shape(g), shape(loveZh.topics[topic]), `${locale} ${topic}`);
@@ -78,7 +100,8 @@ test("四个恋爱专题的开头四种语言结构一样，标题里写的数�
     if (topic in numbered) assert.ok(shape(g).includes(numbered[topic as keyof typeof numbered]), topic);
     titles.add(g.search.title);
   }
-  assert.equal(titles.size, 16);
+  for (const locale of locales) assert.deepEqual(Object.keys(love[locale].topics), [...LOVE_TOPICS], locale);
+  assert.equal(titles.size, 40);
 });
 
 test("78 张牌都写了可以观察什么、可以怎么问，不重复，也不断言对方的心意", () => {

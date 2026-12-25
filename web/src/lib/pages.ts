@@ -24,24 +24,30 @@ export type PublicPage = {
 const explore = "/explore";
 const batch2 = features.divinationBatch2;
 /**
- * 各组内容让搜索引擎收录哪些语言。四种语言都能打开，译文没有母语者复核过的先不收录（SEO.md 第 10.2 节）。
- * 整组复核完就在这里加语言；只复核了其中几页时，写在下面的 REVIEWED 里。没有列在这里的页面四种语言都收录。
+ * 各组内容让搜索引擎收录哪些语言。四种语言都能打开，收录要逐批放开，哪些有母语者看过见 SEO.md 第 10.2 节。
+ * 整组放开就在这里加语言；只先放开其中几页时，写在下面的 OPENED 里。没有列在这里的页面四种语言都收录。
  */
 const RELEASED = {
-  // 中文由用户 2026-12-25 决定放开，英语和韩语还在等母语者复核
+  // 中文由用户 2026-12-25 决定放开。英语和韩语先开星座、大牌和三篇在日生活（见 OPENED），Claude 通读过，还没有母语者看过
   cards: ["zh-Hans", "ja"],
   spreads: ["zh-Hans", "ja"],
-  signs: ["zh-Hans", "ja"],
+  signs: ["zh-Hans", "ja", "en", "ko"],
   articles: ["ja"],
   // 英语名称有注册商标，日语和韩语名称还是暂定名，名称定下来再加
   answerBook: ["zh-Hans"],
 } as const satisfies Record<string, readonly Locale[]>;
 
-/** 整组没放开、单独复核过的页面多收录哪些语言，例如 { "/japan/make-friends": ["en", "ko"] } */
-export const REVIEWED: Readonly<Record<string, readonly Locale[]>> = {};
+/**
+ * 整组还没放开、先放开的页面多收录哪些语言。第一批：22 张大牌和三篇在日生活，英语和韩语。
+ * 发现哪一页的译文不行，就从这里拿掉那一页或那种语言，重新构建后它就不再收录，也不进站点地图。
+ */
+const MAJORS = CARD_CODES.slice(0, 22);
+export const OPENED: Readonly<Record<string, readonly Locale[]>> = Object.fromEntries(
+  [...MAJORS.map(cardPath), ...["make-friends", "lonely", "student-lonely"].map(articlePath)].map((path) => [path, ["en", "ko"]]),
+);
 
 function released(group: keyof typeof RELEASED, path: string): readonly Locale[] {
-  const open: readonly Locale[] = [...RELEASED[group], ...(REVIEWED[path] ?? [])];
+  const open: readonly Locale[] = [...RELEASED[group], ...(OPENED[path] ?? [])];
   return locales.filter((l) => open.includes(l));
 }
 
@@ -55,6 +61,7 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
   { path: "/library" },
   { path: "/tarot/daily", parent: explore },
   { path: "/tarot/guide", parent: explore },
+  { path: "/tarot/questions", parent: "/tarot/guide" },
   ...CARD_CODES.map((code) => ({ path: cardPath(code), parent: "/tarot/guide", locales: released("cards", cardPath(code)) })),
   ...SPREADS.map(({ code }) => ({ path: spreadGuide(code), parent: "/tarot/guide", open: features.membership, locales: released("spreads", spreadGuide(code)) })),
   { path: "/zodiac", parent: explore },
@@ -62,6 +69,7 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
   { path: "/sky", parent: explore },
   { path: "/sky/moon-phases", parent: "/sky" },
   { path: "/sky/retrograde", parent: "/sky" },
+  { path: "/chart", parent: explore },
   { path: "/match", parent: explore, open: batch2 },
   { path: "/numerology", parent: explore },
   { path: "/lot", parent: explore, open: batch2 },
@@ -70,6 +78,11 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
   { path: "/wheel", parent: explore },
   { path: "/answer-book", parent: explore, locales: released("answerBook", "/answer-book") },
   { path: "/pair", parent: explore, review: "pair" },
+  { path: "/comfort", parent: explore },
+  { path: "/letting-go", parent: "/library" },
+  { path: "/attachment-styles", parent: "/library" },
+  { path: "/overthinking", parent: "/library" },
+  { path: "/someone-to-talk-to", parent: "/library" },
   { path: "/japan", parent: explore },
   ...ARTICLES.map(({ slug }) => ({ path: articlePath(slug), parent: "/japan", locales: released("articles", articlePath(slug)) })),
   { path: "/love", parent: explore, open: batch2 },
@@ -80,14 +93,16 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
 ];
 
 /** 知识库页的分类。清单里的每一页都要能从这里走到：写在这里，或者上一级写在这里 */
-export type Group = "cards" | "sky" | "love" | "japan" | "assess" | "site";
+export type Group = "mind" | "love" | "assess" | "japan" | "cards" | "sky" | "site";
 export const DIRECTORY: readonly { key: Group; paths: readonly string[] }[] = [
-  { key: "cards", paths: ["/tarot/daily", "/tarot/guide", "/lenormand", "/numerology", "/lot", "/astro-dice", "/wheel", "/answer-book"] },
-  { key: "sky", paths: ["/zodiac", "/sky", "/sky/moon-phases", "/sky/retrograde", "/match"] },
+  // 先放情绪、关系和认识自己，占卜和星座排在后面
+  { key: "mind", paths: ["/overthinking", "/someone-to-talk-to", "/letting-go", "/attachment-styles", "/comfort"] },
   { key: "love", paths: ["/love"] },
-  { key: "japan", paths: ["/japan"] },
   // 测评由复核记录决定列不列，/pair 也是
   { key: "assess", paths: ["/pair"] },
+  { key: "japan", paths: ["/japan"] },
+  { key: "cards", paths: ["/tarot/daily", "/tarot/guide", "/tarot/questions", "/lenormand", "/numerology", "/lot", "/astro-dice", "/wheel", "/answer-book"] },
+  { key: "sky", paths: ["/zodiac", "/chart", "/sky", "/sky/moon-phases", "/sky/retrograde", "/match"] },
   { key: "site", paths: ["/terms", "/privacy-policy"] },
 ];
 

@@ -13,12 +13,12 @@ const base = `http://127.0.0.1:${port}`;
 
 /** 压缩后的 KB。比现在的数字略宽一点；要调高之前，先看看是不是多引入了东西 */
 const LIMIT = { js: 168, html: 20, text: 56, css: 24 };
-/** 个别页面的网页可以大一点：雷诺曼把 36 张牌的含义都写在网页里，这正是它要给人看的内容 */
-const HTML_LIMIT = { "/lenormand": 22 };
+/** 个别页面的网页可以大一点：雷诺曼的 36 张牌、塔罗的 100 个问题、知识库的整份目录都写在网页里，这正是它们要给人看的内容 */
+const HTML_LIMIT = { "/lenormand": 22, "/tarot/questions": 22, "/library": 22 };
 /** 服务器在本机给出网页的时间（毫秒），20 次里第 19 慢的 */
 const LIMIT_MS = 200;
 
-const PAGES = ["", "/explore", "/community", "/talk", "/me", "/tarot/guide", "/tarot/cards/lovers", "/zodiac", "/zodiac/aries", "/outlook", "/library", "/sky", "/quiz/boundaries", "/tarot/daily", "/astro-dice", "/lenormand", "/match", "/numerology", "/love", "/love/silence"];
+const PAGES = ["", "/explore", "/community", "/talk", "/me", "/tarot/guide", "/tarot/cards/lovers", "/zodiac", "/zodiac/aries", "/outlook", "/library", "/sky", "/quiz/boundaries", "/tarot/daily", "/astro-dice", "/lenormand", "/match", "/chart", "/wheel", "/numerology", "/love", "/love/silence", "/tarot/questions", "/comfort", "/someone-to-talk-to"];
 const problems = [];
 const kb = (body) => gzipSync(body).length / 1024;
 const show = (n) => n.toFixed(0).padStart(4);

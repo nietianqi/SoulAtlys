@@ -65,11 +65,29 @@ export const guides: ToolGuides = {
         ["What if a birthday falls between two signs?", "The moment the Sun changes sign shifts by a few hours from year to year. For someone born on that day, you need the time and place of birth to be sure."],
       ],
     },
-    "/wheel": {
-      title: "How to use the decision wheel",
-      lead: "Write 2 to 6 options, spin once, and let the wheel pick. It's made for small things: what to eat, where to go, which task to do first.",
+    "/chart": {
+      title: "How to find your rising, moon and Venus signs",
+      lead: "Enter your birth date, local birth time and birthplace, then tap “Calculate chart” to see your rising sign and all ten planets with their signs and houses. It's free, there's no sign-up, and the maths runs on your device, so your birth data isn't uploaded.",
       parts: [
-        ["Spin it", "Type your options, up to 12 characters each, and spin. When it stops, notice your first reaction. Relieved, or a little let down?"],
+        ["What is a rising sign?", "It's the sign that was coming up over the eastern horizon at the moment you were born. It changes about every two hours, so you need your birthplace and your birth time, to within a few minutes if you can."],
+        ["Start with your big three", "Your sun sign is about who you want to be, your moon sign about feelings and safety, and your rising sign about the first impression you give. Next, look at Venus for what you love and how you show it, and Mars for how you act and how you get angry."],
+        ["If you don't know your birth time", "Use 12:00 noon. Your sun, Venus and Mars signs will usually still be right. The moon moves more than ten degrees a day, so it could be off by one sign. Skip the rising sign, the midheaven and the houses."],
+        ["How to read a synastry chart", "Tick “Compare two charts” and enter both people. You'll get a list of the major aspects between the two. Start with the sun, moon and Venus. Conjunctions, trines and sextiles tend to be where things feel easy. Squares and oppositions are where you may need more words. They don't mean you're a bad match. Ask before you enter someone else's birth data."],
+        ["How accurate are the positions?", "We compared our planet positions with NASA Jet Propulsion Laboratory's ephemeris: ten bodies at four different times, all within one arcminute. The rising sign and midheaven were checked separately against the local horizon and meridian."],
+      ],
+      faq: [
+        ["Why are my houses different from another site's?", "We use equal houses: 30 degrees each, starting from your rising degree. Many sites use Placidus, where houses vary in size. The signs and degrees should match. Only the way the houses are divided is different."],
+        ["What if my city isn't listed?", "Choose “Custom” and enter the latitude, longitude and time zone, or pick the nearest city in the same time zone. One degree of longitude shifts your rising degree by about one degree."],
+        ["Do I need to adjust for daylight saving time?", "No. Enter the time the clock showed when you were born. Past daylight saving changes for each place are handled for you."],
+        ["Is astrology accurate?", "Where the planets were is astronomy. There's no solid scientific evidence that those positions tell you about personality or the future. Treat the chart as a set of questions about yourself."],
+      ],
+    },
+    "/wheel": {
+      title: "What should I eat? Let the wheel decide",
+      lead: "Tap “What to eat” to fill in six options, then spin once to pick one. You can also type 2 to 6 of your own. It's made for small things: where to go, which task to do first, whether to go out at all.",
+      parts: [
+        ["Spin it", "Choose a ready-made set or type your own, up to 12 characters each, and spin. You can edit the ready-made ones and remove anything you don't like. When it stops, notice your first reaction. Relieved, or a little let down?"],
+        ["Yes or no wheel", "Stuck between going and not going? Tap “Yes or no”. The third option is “Later”. It won't make the decision for you, but it helps you notice which answer you were hoping for."],
         ["Not liking the result is an answer too", "If your heart sinks when the wheel stops, you were already leaning toward another option. No need to spin again. Go with the one you wanted."],
         ["What not to leave to a wheel", "Relationships, work, money and health: the cost of getting these wrong isn't equal. Write down what each option gives you and what it costs, then talk it over with someone you trust."],
       ],

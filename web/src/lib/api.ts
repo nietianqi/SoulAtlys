@@ -2,6 +2,7 @@
 
 import { forget } from "./reuse";
 import { uuid } from "./uuid";
+import { countUse, isUse } from "./visits";
 
 const CLIENT_KEY = "sa.client";
 const TOKEN_KEY = "sa.token";
@@ -75,6 +76,7 @@ export async function api<T>(path: string, { method = "GET", body, locale, signa
     if (res.status === 401 && token) setToken(null);
     throw new ApiError(res.status, data?.code ?? "UNKNOWN", data?.message ?? res.statusText);
   }
+  if (method === "POST" && isUse(path)) countUse();
   return data as T;
 }
 

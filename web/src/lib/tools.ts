@@ -1,9 +1,10 @@
 // 有说明文字的工具页，以及看完说明可以接着看的页面。不依赖 React，可以在 Node 里直接测试。正文在 content/tools/。
 export const TOOL_LINKS = {
-  "/tarot/daily": ["/tarot/guide", "/lenormand", "/love"],
+  "/tarot/daily": ["/tarot/questions", "/tarot/guide", "/lenormand", "/love"],
   "/lot": ["/tarot/daily", "/match", "/astro-dice"],
   "/numerology": ["/zodiac", "/match", "/tarot/daily"],
-  "/match": ["/zodiac", "/love", "/sky"],
+  "/match": ["/chart", "/zodiac", "/love", "/sky"],
+  "/chart": ["/zodiac", "/match", "/sky", "/astro-dice"],
   "/wheel": ["/astro-dice", "/tarot/daily", "/lot"],
   "/astro-dice": ["/zodiac", "/sky", "/tarot/daily"],
   "/lenormand": ["/tarot/guide", "/tarot/daily", "/astro-dice"],

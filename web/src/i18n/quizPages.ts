@@ -1,9 +1,7 @@
 import type { Locale } from "./config.ts";
 
-/** 测评介绍页的标题，以及结果说明页的文字。只在服务端引用 */
+/** 测评结果说明页的文字。只在服务端引用。介绍页的标题和说明在 quizSearch.ts */
 type Copy = {
-  title: string;
-  minutes: string;
   outcomeTitle: string;
   from: string;
   meaning: string;
@@ -16,8 +14,6 @@ type Copy = {
 
 export const quizPages: Record<Locale, Copy> = {
   "zh-Hans": {
-    title: "{title}：{n} 题免费自测",
-    minutes: "共 {n} 题，约 {m} 分钟。",
     outcomeTitle: "{name}是什么意思：{quiz}",
     from: "「{quiz}」的一种结果",
     meaning: "这个结果在说什么",
@@ -28,8 +24,6 @@ export const quizPages: Record<Locale, Copy> = {
     failed: "内容暂时打不开，请稍后再试。",
   },
   ja: {
-    title: "{title}｜{n}問の無料セルフチェック",
-    minutes: "全{n}問、約{m}分です。",
     outcomeTitle: "「{name}」の意味｜{quiz}",
     from: "「{quiz}」の結果のひとつ",
     meaning: "この結果が伝えること",
@@ -40,8 +34,6 @@ export const quizPages: Record<Locale, Copy> = {
     failed: "いま内容を表示できません。少し時間をおいてお試しください。",
   },
   en: {
-    title: "{title}: Free {n}-Question Self-Check",
-    minutes: "{n} questions, about {m} minutes.",
     outcomeTitle: "What “{name}” Means: {quiz}",
     from: "One result from “{quiz}”",
     meaning: "What this result says",
@@ -52,8 +44,6 @@ export const quizPages: Record<Locale, Copy> = {
     failed: "We can't show this right now. Please try again in a while.",
   },
   ko: {
-    title: "{title} | {n}문항 무료 셀프 체크",
-    minutes: "모두 {n}문항, 약 {m}분이에요.",
     outcomeTitle: "‘{name}’의 의미 | {quiz}",
     from: "‘{quiz}’의 결과 중 하나",
     meaning: "이 결과가 말하는 것",

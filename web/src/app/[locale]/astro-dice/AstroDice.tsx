@@ -14,6 +14,7 @@ import { useI18n } from "@/i18n/provider";
 import { ASTRO_GLYPHS, rollAstro } from "@/lib/divination";
 import { sleep } from "@/lib/fresh";
 import { useReducedMotion } from "@/lib/reducedMotion";
+import { countUse } from "@/lib/visits";
 
 export function AstroDice({ children }: { children?: ReactNode }) {
   const { locale, t, href } = useI18n();
@@ -42,6 +43,7 @@ export function AstroDice({ children }: { children?: ReactNode }) {
       setRolling(false);
     }
     setRoll(result);
+    countUse();
   }
   return (
     <main className="relative min-h-dvh overflow-x-clip pb-10">

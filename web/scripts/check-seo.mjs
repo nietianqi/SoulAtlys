@@ -188,7 +188,9 @@ async function checkSwitch() {
       const at = `/${locale}/quiz/${slug}`;
       const p = read((await get(base + at, agent)).body);
       if (open === p.noindex) bad(at, open ? "刚开放，第一个来的搜索引擎看到的还是 noindex" : "刚下线，第一个来的搜索引擎还能收录");
-      if (open && !p.title.includes(`${slug} の見出し`)) bad(at, `刚开放，标题却是“${p.title}”`);
+      // 搜索标题是另写的（i18n/quizSearch.ts），后端给的名字在正文的大标题里
+      if (open && !p.h1.some((h) => h.includes(`${slug} の見出し`))) bad(at, `刚开放，大标题却是“${p.h1.join(" / ")}”`);
+      if (open && /[{}]/.test(p.title + p.description)) bad(at, `标题或说明里还有没填的数字：“${p.title}”`);
     }
     const map = (await get(`${base}/sitemap.xml`)).body;
     for (const [locale, slug] of pages) if (map.includes(`/${locale}/quiz/${slug}<`) !== open) bad("/sitemap.xml", `/${locale}/quiz/${slug} ${open ? "刚开放，却没有" : "刚下线，却还在"}`);
