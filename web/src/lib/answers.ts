@@ -79,14 +79,14 @@ export const ANSWERS = {
   },
   "/overthinking": {
     back: "/library",
-    next: ["/someone-to-talk-to", "/letting-go", "/attachment-styles"],
+    next: ["/practice/cognitive-shuffle", "/practice/worry-time", "/someone-to-talk-to"],
     groups: [],
     count: 6,
     help: 5,
   },
   "/someone-to-talk-to": {
     back: "/library",
-    next: ["/comfort", "/japan/lonely", "/overthinking"],
+    next: ["/practice", "/comfort", "/japan/lonely"],
     groups: [{}, {}, {}],
     count: 12,
     help: 0,

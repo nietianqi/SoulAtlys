@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/icons";
 import { useI18n } from "@/i18n/provider";
 import { arrived } from "@/lib/adGuard";
+import { FOCUSED } from "@/lib/routes";
 import { features } from "@/lib/stage";
 
 type Tab = { key: "home" | "explore" | "talk" | "community" | "me"; path: string; icon: IconName };
@@ -21,12 +22,9 @@ const all: Tab[] = [
 
 /** 二级页属于哪个标签。倾诉、社区的二级页路径本来就带前缀，不用列 */
 const sections: Partial<Record<Tab["key"], RegExp>> = {
-  explore: /^\/(ask|tarot|lenormand|lot|answer-book|wheel|zodiac|sky|numerology|match|love|japan|pair|outlook|astro-dice|chart|reader|quiz|library)(\/|$)/,
+  explore: /^\/(ask|tarot|lenormand|lot|answer-book|wheel|zodiac|sky|numerology|match|love|japan|pair|outlook|astro-dice|chart|reader|quiz|library|practice|comfort|letting-go|attachment-styles|overthinking|someone-to-talk-to)(\/|$)/,
   me: /^\/(my-growth|pause|portrait|recap|plan|journal|bookings|notifications|password|privacy|growth|terms|privacy-policy)(\/|$)/,
 };
-
-/** 正在填写或进行中的页面不显示导航，免得误点离开丢了内容 */
-const focused = /^\/(login|ask(?!\/)|ops|work|journal\/new|community\/new|quiz\/[^/]+\/take|pair\/(take|invite)|talk\/(book|pay|room)|privacy\/close)(\/|$)/;
 
 /** 点下去还没换页时，先把高亮移到点的标签上（样式见 globals.css 的 data-pending） */
 function Pending() {
@@ -60,7 +58,7 @@ export function TabBar() {
 
   const tabs = all.filter((tab) => (tab.key === "talk" ? features.services : tab.key === "community" ? features.community : true));
 
-  if (focused.test(rest)) return null;
+  if (FOCUSED.test(rest)) return null;
 
   return (
     <nav aria-label="SoulAtlys" className="app-nav" data-main={all.some((tab) => tab.path === rest) || undefined}>

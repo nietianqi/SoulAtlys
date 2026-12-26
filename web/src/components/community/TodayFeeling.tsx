@@ -120,7 +120,7 @@ export function TodayFeeling({ onSame }: { onSame: (mood: Mood) => void }) {
                   setDraft(e.target.value);
                   setNoted(false);
                 }}
-                className="field !min-h-11 min-w-0 flex-1 !py-1.5 !text-[15px]"
+                className="field !min-h-11 min-w-0 flex-1 !py-1.5"
               />
               <button type="submit" disabled={busy || note.trim() === (current?.note ?? "")} className="btn-ghost glass !min-h-11 shrink-0 !px-4 !text-[14px]">
                 {noted ? c.noted : c.save}

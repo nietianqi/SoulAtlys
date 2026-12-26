@@ -15,6 +15,11 @@ type Copy = {
   noQuiz: string;
   portraitHint: string;
   practice: string;
+  /** 自助练习的名称，和 content/practice 里的一样；下面一行说有什么 */
+  exercises: string;
+  exercisesHint: string;
+  /** 记下心情不好以后的一句 */
+  low: string;
   recap: string;
 };
 
@@ -31,6 +36,9 @@ export const myGrowth: Record<Locale, Copy> = {
     noQuiz: "还没有做过测评。",
     portraitHint: "把做过的测评汇在一起看",
     practice: "我的练习",
+    exercises: "自助练习",
+    exercisesHint: "心慌、睡不着、想太多时，跟着做几分钟",
+    low: "难受的话，可以跟着做个几分钟的练习",
     recap: "成长回顾",
   },
   ja: {
@@ -45,6 +53,9 @@ export const myGrowth: Record<Locale, Copy> = {
     noQuiz: "まだチェックをしていません。",
     portraitHint: "これまでのチェックをまとめて見る",
     practice: "練習",
+    exercises: "セルフケアの練習",
+    exercisesHint: "不安、眠れない、考えすぎるときに。数分でできます",
+    low: "つらいときは、数分の練習をやってみませんか",
     recap: "ふり返り",
   },
   en: {
@@ -59,6 +70,9 @@ export const myGrowth: Record<Locale, Copy> = {
     noQuiz: "You haven't taken a quiz yet.",
     portraitHint: "See the quizzes you've taken in one place",
     practice: "My practice",
+    exercises: "Self-help exercises",
+    exercisesHint: "A few minutes for anxiety, sleep or a busy mind",
+    low: "Rough day? Try a short exercise",
     recap: "Looking back",
   },
   ko: {
@@ -73,6 +87,9 @@ export const myGrowth: Record<Locale, Copy> = {
     noQuiz: "아직 해 본 테스트가 없어요.",
     portraitHint: "지금까지 한 테스트를 한눈에 보기",
     practice: "나의 연습",
+    exercises: "마음 돌보기 연습",
+    exercisesHint: "불안하거나 잠이 안 올 때, 몇 분만 따라 해 보세요",
+    low: "힘들다면 몇 분짜리 연습을 해 보세요",
     recap: "돌아보기",
   },
 };

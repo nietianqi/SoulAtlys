@@ -13,11 +13,12 @@ import { LegalLinks } from "@/components/legal/LegalLinks";
 import { locales, localeNames, type Locale } from "@/i18n/config";
 import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
-import { useApi } from "@/lib/hooks";
+import { useBrowserValue, useApi } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { features, stage } from "@/lib/stage";
 import { applyTheme, currentTheme, subscribeTheme, type AppTheme } from "@/lib/theme";
-import { switchLocale } from "@/lib/usualLocale";
+import { automaticLabel } from "@/i18n/usual";
+import { browserLocale, savedLocale, switchLocale } from "@/lib/usualLocale";
 
 export default function MePage() {
   const { t, href, locale } = useI18n();
@@ -41,8 +42,11 @@ export default function MePage() {
     birthday.setData({ birthday: null });
   };
 
-  const pickLocale = (next: Locale) =>
-    switchLocale(next, !!user, pathname.replace(`/${locale}`, `/${next}`) + window.location.hash);
+  const manual = useBrowserValue(savedLocale);
+  const pickLocale = (choice: Locale | null) => {
+    const next = choice ?? browserLocale();
+    return switchLocale(next, !!user, pathname.replace(`/${locale}`, `/${next}`) + window.location.search + window.location.hash, !choice);
+  };
 
   const rows: { icon: IconName; label: string; path: string }[] = [
     { icon: "book", label: myGrowth[locale].title, path: "/my-growth" },
@@ -117,15 +121,19 @@ export default function MePage() {
           <Icon name="globe" size={15} />
           {t.me.language}
         </h2>
-        <div className="glass grid grid-cols-4 rounded-full p-1">
+        <button type="button" aria-pressed={manual === null} onClick={() => pickLocale(null)}
+            className="glass min-h-11 rounded-full px-4 text-[14px] text-muted aria-pressed:font-semibold aria-pressed:text-tab">
+            {manual === null && "✓ "}{automaticLabel[locale]}
+          </button>
+          <div className="glass grid grid-cols-4 rounded-full p-1">
           {locales.map((l) => (
             <button
               key={l}
               type="button"
               lang={l}
-              aria-pressed={l === locale}
+              aria-pressed={l === manual}
               onClick={() => pickLocale(l)}
-              className={`min-h-10 rounded-full text-[14px] ${l === locale ? "glass-strong font-semibold text-tab" : "text-muted"}`}
+              className={`min-h-10 rounded-full text-[14px] ${l === manual ? "glass-strong font-semibold text-tab" : "text-muted"}`}
             >
               {localeNames[l]}
             </button>

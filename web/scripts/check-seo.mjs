@@ -158,12 +158,40 @@ async function check() {
     else if (!read(res.body).noindex) bad(at, "这种语言还没发布，却允许收录");
   });
 
+  // 练习可以公开阅读，个人登录入口保留在索引之外。直接访问指定语言不能被偏好覆盖。
+  for (const lang of LOCALES) {
+    const at = `/${lang}/practice/thought-record`;
+    const alternate = lang === "ja" ? "ko" : "ja";
+    const headers = { cookie: `sa.locale=${alternate}`, "accept-language": alternate };
+    const record = await get(base + at, headers);
+    const examples = record.body.match(/<details\b[^>]*>[\s\S]*?<\/details>/gi) ?? [];
+    if (record.status !== 200 || !pages.has(at) || read(record.body).lang !== lang) bad(at, "指定语言的公开练习不能被偏好覆盖");
+    if (examples.filter((html) => (html.match(/<dd\b/gi) ?? []).length === 7).length < 2) bad(at, "首屏 HTML 缺少两份完整的七步示例");
+    const login = `/${lang}/login`;
+    const res = await get(base + login, headers);
+    if (res.status !== 200 || !read(res.body).noindex || pages.has(login)) bad(login, "登录页应可打开且不收录");
+  }
+
+  for (const path of ["/", "/login", "/practice/breathing"]) {
+    const res = await get(base + path + "?from=test", { cookie: "sa.locale=ko", "accept-language": "ja" });
+    const expected = `/ko${path === "/" ? "" : path}?from=test`;
+    if (res.status !== 307 || res.headers.get("location") !== expected || !/no-store/.test(res.headers.get("cache-control") ?? "")) {
+      bad(path, "语言偏好应优先，保留查询参数且不能缓存");
+    }
+  }
+
   // 根路径按浏览器语言跳转；不存在的网址是 404
   for (const [accept, to] of [["", "/en"], ["ja,en;q=0.8", "/ja"], ["ko-KR", "/ko"], ["zh-CN", "/zh-Hans"]]) {
     const res = await get(`${base}/`, { "accept-language": accept });
     if (res.status !== 307 || res.headers.get("location") !== to) bad("/", `浏览器语言“${accept}”应该跳到 ${to}，现在是 ${res.status} ${res.headers.get("location") ?? ""}`);
   }
-  for (const at of ["/ja/no-such-page", "/ja/love/no-such-topic", "/ja/zodiac/no-such-sign", "/ja/tarot/cards/no-such-card", "/ja/tarot/spreads/no-such-spread", "/ja/japan/no-such-article", "/ja/quiz/no-such-quiz", "/ja/quiz/attachment/results/no-such-result", "/fr"]) {
+  // 没写语言的网址按浏览器语言补上；语言写法不对的固定换成正确的
+  for (const [from, accept, status, to] of [["/tarot/daily?x=1", "ko-KR", 307, "/ko/tarot/daily?x=1"], ["/library", "fr", 307, "/en/library"], ["/zh-CN/zodiac", "ja", 308, "/zh-Hans/zodiac"], ["/jp", "ko", 308, "/ja"]]) {
+    const res = await get(base + from, { "accept-language": accept });
+    if (res.status !== status || res.headers.get("location") !== to) bad(from, `浏览器语言“${accept}”应该 ${status} 跳到 ${to}，现在是 ${res.status} ${res.headers.get("location") ?? ""}`);
+    if (status === 307 && !/no-store/.test(res.headers.get("cache-control") ?? "")) bad(from, "按语言跳转的结果不能缓存，否则下一个人会跳到别人的语言");
+  }
+  for (const at of ["/no-such-page", "/wp-login.php", "/ja/no-such-page", "/ja/love/no-such-topic", "/ja/zodiac/no-such-sign", "/ja/tarot/cards/no-such-card", "/ja/tarot/spreads/no-such-spread", "/ja/japan/no-such-article", "/ja/quiz/no-such-quiz", "/ja/quiz/attachment/results/no-such-result", "/fr"]) {
     const res = await get(base + at);
     // 流式输出的页面开始发送后改不了状态码，Next.js 会改为写上 noindex，效果一样
     if (res.status !== 404 && !read(res.body).noindex) bad(at, `不存在的网址既不是 404 也没有 noindex，现在是 ${res.status}`);

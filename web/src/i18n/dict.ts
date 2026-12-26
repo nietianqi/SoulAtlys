@@ -11,6 +11,7 @@ import { choices } from "./choices";
 import { companion } from "./companion";
 import { discovery } from "./discovery";
 import { growth } from "./growth";
+import { help } from "./help";
 import { japanCopy } from "./japan";
 import { loveCopy } from "./love";
 import { myGrowth } from "./myGrowth";
@@ -46,7 +47,7 @@ import { visits } from "./visits";
  * 正式构建时，这里引入的文件在网页脚本里会换成空壳（scripts/text-loader.mjs），文字从这个文件里取，见 shelf.ts。
  * 新写的文字文件只要网页脚本会用到，就加到这里；要在一种语言的页面里显示另一种语言的文字，就不能放进来（例如 openers.ts）。
  */
-export const dict = { ads, aftertalk, answered, assess, authCopy, care, caring, choices, companion, discovery, growth, japanCopy, loveCopy, myGrowth, notes, operations, pairCopy, passwordCopy, patterns, pause, payment, permits, planCopy, portrait, quizFlow, quizResult, quizShare, reading, recapCopy, reviewCopy, scenes, speed, spreads, stars, study, traitCopy, trendCopy, ui, unlock, visits };
+export const dict = { ads, aftertalk, answered, assess, authCopy, care, caring, choices, companion, discovery, growth, help, japanCopy, loveCopy, myGrowth, notes, operations, pairCopy, passwordCopy, patterns, pause, payment, permits, planCopy, portrait, quizFlow, quizResult, quizShare, reading, recapCopy, reviewCopy, scenes, speed, spreads, stars, study, traitCopy, trendCopy, ui, unlock, visits };
 
 const files = new Map<Locale, { name: string; body: string }>();
 

@@ -110,7 +110,7 @@ export const pause = {
     ],
     "next": "Next",
     "preview": "Preview entry",
-    "save": "Save to my journal",
+    "save": "Save to My notes",
     "clear": "Clear this exercise",
     "private": "Skip any prompt. Unsaved text stays on this page and is lost when you leave. Nothing is sent to a counselor.",
     "need": "Write at least one answer to preview",
@@ -129,7 +129,7 @@ export const pause = {
     ],
     "add": "Add to draft",
     "full": "Shorten your draft to fit 200 characters.",
-    "saved": "Saved to my journal"
+    "saved": "Saved to My notes"
   },
   "ko": {
     "title": "나를 위한 1분",

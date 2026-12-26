@@ -4,6 +4,7 @@ import { locales, type Locale } from "../i18n/config.ts";
 import { draft } from "../i18n/legal/facts.ts";
 import { articlePath, ARTICLES } from "./japan.ts";
 import { LOVE_TOPICS } from "./love.ts";
+import { PRACTICE_PATHS } from "./practice.ts";
 import { features } from "./stage.ts";
 import { CARD_CODES, cardPath, spreadGuide, SPREADS } from "./tarotCards.ts";
 import { SIGN_SLUGS } from "./zodiac.ts";
@@ -83,6 +84,8 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
   { path: "/attachment-styles", parent: "/library" },
   { path: "/overthinking", parent: "/library" },
   { path: "/someone-to-talk-to", parent: "/library" },
+  { path: "/practice", parent: "/library" },
+  ...PRACTICE_PATHS.map((path) => ({ path, parent: "/practice" })),
   { path: "/japan", parent: explore },
   ...ARTICLES.map(({ slug }) => ({ path: articlePath(slug), parent: "/japan", locales: released("articles", articlePath(slug)) })),
   { path: "/love", parent: explore, open: batch2 },
@@ -96,7 +99,7 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
 export type Group = "mind" | "love" | "assess" | "japan" | "cards" | "sky" | "site";
 export const DIRECTORY: readonly { key: Group; paths: readonly string[] }[] = [
   // 先放情绪、关系和认识自己，占卜和星座排在后面
-  { key: "mind", paths: ["/overthinking", "/someone-to-talk-to", "/letting-go", "/attachment-styles", "/comfort"] },
+  { key: "mind", paths: ["/practice", "/overthinking", "/someone-to-talk-to", "/letting-go", "/attachment-styles", "/comfort"] },
   { key: "love", paths: ["/love"] },
   // 测评由复核记录决定列不列，/pair 也是
   { key: "assess", paths: ["/pair"] },

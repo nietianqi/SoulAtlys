@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { headline, MoodButtons, useAgo } from "@/components/journal/parts";
+import { myGrowth } from "@/i18n/myGrowth";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { scratch, useApi, useBrowserValue } from "@/lib/hooks";
@@ -122,6 +123,12 @@ export function TodayMood() {
         </Link>
       </div>
       <MoodButtons value={current?.mood ?? null} onPick={pick} disabled={busy} />
+      {/* 今天记下的是低落（0、1 两档）才出现 */}
+      {current && current.mood !== null && current.mood < 2 && (
+        <Link href={href("/practice")} className="flex min-h-11 items-center gap-1.5 px-1 text-[14px] text-tab">
+          <Icon name="heart" size={16} className="shrink-0" />{myGrowth[locale].low}<Icon name="chevronRight" size={16} className="shrink-0" />
+        </Link>
+      )}
     </section>
   );
 }

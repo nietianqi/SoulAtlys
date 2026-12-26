@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import { Suspense } from "react";
+import { LanguageOffer } from "@/components/shell/LanguageOffer";
 import { SerifFont } from "@/components/shell/SerifFont";
 import { TabBar } from "@/components/shell/TabBar";
 import { ThemeSync } from "@/components/shell/ThemeSync";
@@ -60,6 +61,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
               {children}
               {/* 动态路由在构建时还不知道路径，TabBar 里的 usePathname 需要 Suspense 兜底 */}
               <Suspense fallback={null}>
+                <LanguageOffer />
                 <TabBar />
               </Suspense>
             </div>

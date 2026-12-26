@@ -1,7 +1,7 @@
 // 运行：pnpm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { acceptedTags, landingLocale, matchLocale } from "./usual.ts";
+import { acceptedTags, landingLocale, matchLocale, preferredLanguage } from "./usual.ts";
 
 test("第一次打开：按浏览器的语言顺序选第一个支持的", () => {
   assert.equal(landingLocale(null, "ja,en-US;q=0.9,en;q=0.8"), "ja");
@@ -32,4 +32,12 @@ test("都不支持或没有写时用英文", () => {
 test("q=0 的语言不要，格式不对的 q 不影响其他语言", () => {
   assert.deepEqual(acceptedTags("ja;q=0, en;q=0.5, ko"), ["ko", "en"]);
   assert.deepEqual(acceptedTags("ja;q=abc, ko;q=0.1"), ["ko"]);
+});
+
+test("内嵌浏览器回退到单项语言，忽略损坏的标签和无效权重", () => {
+  assert.equal(preferredLanguage([], "ja-JP"), "ja");
+  assert.equal(preferredLanguage(undefined, "zh-Hant"), "zh-Hans");
+  assert.equal(preferredLanguage(["ko-KR", "ja"], "en"), "ko");
+  assert.equal(landingLocale(null, "ko;q=2,zh;q = 0,ja;q=.7"), "ja");
+  assert.equal(matchLocale(["zh-!", "ja-"]), null);
 });

@@ -507,12 +507,6 @@ const en: Messages = {
   help: {
     title: "Urgent help",
     notAlone: "You don't have to carry this alone.",
-    lead: "If your life or someone else's is in danger, call now:",
-    ambulance: "119　Ambulance & fire",
-    police: "110　Police",
-    hotlines: "Support you can call or chat with",
-    placeholder: "[Organization name] · [Phone or URL] · [Hours and languages]",
-    note: "SoulAtlys is not an emergency service. Support resources are updated after review by our team.",
   },
   ...talkEn,
 };

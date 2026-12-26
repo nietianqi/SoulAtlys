@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
+import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { useI18n } from "@/i18n/provider";
+import { myGrowth } from "@/i18n/myGrowth";
 import { pause } from "@/i18n/pause";
 import { useSession } from "@/lib/session";
 import { useApi, usePrivateVisit } from "@/lib/hooks";
@@ -136,6 +138,10 @@ function PrivatePractice(){
       </section>}
       {tab===1 && <Minute/>}
       {tab===2 && (user?<Review key={user.id}/>:<Link href={href("/login")} className="btn-ghost glass">{t.journal.loginFirst}</Link>)}
+      <Link href={href("/practice")} className="glass flex min-h-14 items-center gap-3 rounded-[22px] px-5 py-3">
+        <span className="flex min-w-0 flex-1 flex-col"><span className="text-[15px] font-semibold">{myGrowth[locale].exercises}</span><span className="text-[13px] leading-5 text-muted">{myGrowth[locale].exercisesHint}</span></span>
+        <Icon name="chevronRight" size={18} className="shrink-0 text-soft"/>
+      </Link>
       <Link href={href("/help")} className={alert?"btn-primary order-first":"min-h-11 text-center text-sm text-muted"}>{t.common.help}</Link>
     </div>
   </main>;

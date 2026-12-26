@@ -77,7 +77,8 @@ export default function MyGrowthPage() {
         </Part>
         <Part title={c.practice}>
           {features.membership && row("sparkle", planCopy[locale].title, planCopy[locale].lead, "/plan")}
-          {row("heart", pause[locale].title, `${pause[locale].pause} · ${pause[locale].reflect}`, "/pause")}
+          {row("heart", c.exercises, c.exercisesHint, "/practice")}
+          {row("pen", pause[locale].title, `${pause[locale].pause} · ${pause[locale].reflect}`, "/pause")}
         </Part>
         <section aria-labelledby="mg-recap" className="flex flex-col gap-2">
           <h2 id="mg-recap" className="serif px-1 text-[18px] font-semibold">{c.recap}</h2>

@@ -181,6 +181,8 @@ body {
     background: var(--glass-strong);
     border: 1px solid var(--line);
     color: var(--ink);
+    /* 小于 16px 时，iPhone 点进输入框会自动放大整个页面 */
+    font-size: 1rem;
   }
 
   .field::placeholder {
@@ -271,6 +273,10 @@ main:has(>.sky-band) {padding-inline:max(0px,calc(50% - 270px))}
   -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
 }
 .app-nav:not([data-main]) {display:none}
+/* 换语言的提示放在最底下，有导航时在导航上面；页面底部多留出一截，被挡住的内容往上滑就能看到 */
+.language-offer {bottom:max(12px,env(safe-area-inset-bottom))}
+body:has(.app-nav[data-main]) .language-offer {bottom:calc(max(10px,env(safe-area-inset-bottom)) + 74px)}
+body:has(.language-offer) {padding-bottom:84px}
 .app-destination {flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:3px;flex-direction:column;min-width:0;min-height:54px;text-align:center;line-height:1.2;font-size:12px;border-radius:23px;overflow-wrap:anywhere}
 .app-destination[aria-current] {background:var(--chip-on);color:var(--tab-active)}
 .app-destination:active,.app-destination:has([data-pending]) {background:var(--chip-on);color:var(--tab-active)}
@@ -358,6 +364,7 @@ button:enabled,summary,select {cursor:pointer}
 @media (min-width:1024px) {
   .app-shell:has(>.tab-frame:not([style*="display: none"])) {max-width:1060px;padding:12px 0 0 236px}
   .app-nav,.app-nav:not([data-main]) {display:flex}
+  .language-offer,body:has(.app-nav[data-main]) .language-offer {bottom:24px}
   .app-nav {top:30px;bottom:auto;left:max(20px,calc(50% - 510px));transform:none;width:202px;flex-direction:column;gap:6px;padding:14px;border-radius:26px;max-height:calc(100dvh - 56px);overflow:auto;box-shadow:var(--glass-shadow)}
   .app-destination,.rail-actions>* {display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;padding:10px 15px;border-radius:15px;text-align:left;font-size:15px;min-height:50px;flex:none}
   .rail-brand {display:flex;align-items:center;gap:8px;padding:9px 6px 22px;font-size:23px;font-weight:600}

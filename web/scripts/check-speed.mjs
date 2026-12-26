@@ -18,7 +18,7 @@ const HTML_LIMIT = { "/lenormand": 22, "/tarot/questions": 22, "/library": 22 };
 /** 服务器在本机给出网页的时间（毫秒），20 次里第 19 慢的 */
 const LIMIT_MS = 200;
 
-const PAGES = ["", "/explore", "/community", "/talk", "/me", "/tarot/guide", "/tarot/cards/lovers", "/zodiac", "/zodiac/aries", "/outlook", "/library", "/sky", "/quiz/boundaries", "/tarot/daily", "/astro-dice", "/lenormand", "/match", "/chart", "/wheel", "/numerology", "/love", "/love/silence", "/tarot/questions", "/comfort", "/someone-to-talk-to"];
+const PAGES = ["", "/explore", "/community", "/talk", "/me", "/login", "/practice", "/practice/breathing", "/practice/thought-record", "/tarot/guide", "/tarot/cards/lovers", "/zodiac", "/zodiac/aries", "/outlook", "/library", "/sky", "/quiz/boundaries", "/tarot/daily", "/astro-dice", "/lenormand", "/match", "/chart", "/wheel", "/numerology", "/love", "/love/silence", "/tarot/questions", "/comfort", "/someone-to-talk-to"];
 const problems = [];
 const kb = (body) => gzipSync(body).length / 1024;
 const show = (n) => n.toFixed(0).padStart(4);
