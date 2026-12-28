@@ -59,8 +59,6 @@ export function Lenormand({ children }: { children?: ReactNode }) {
       <StarField count={160} className="h-[440px]" />
       <TopBar title={t.lenormand.title} backHref={href("/explore#tarot")} onDark />
 
-      {today.loading && !pair && <p className="relative mt-24 text-center text-[var(--hero-muted)]">{t.common.loading}</p>}
-
       {today.error && !notDrawn && (
         <div className="relative mx-5 mt-24 flex flex-col items-center gap-4 text-center">
           <p className="text-[var(--hero-muted)]">{t.common.error}</p>
@@ -70,7 +68,8 @@ export function Lenormand({ children }: { children?: ReactNode }) {
         </div>
       )}
 
-      {notDrawn && !pair && (
+      {/* 还在问今天抽过没有时也先摆出来，免得下面的说明被顶下去 */}
+      {(notDrawn || today.loading) && !pair && (
         <div className="relative z-10 flex flex-1 flex-col px-5">
           <p className="mt-8 whitespace-pre-line text-center text-[15px] leading-7 text-[var(--hero-muted)]">{t.lenormand.lead}</p>
           <div className="mt-20">
@@ -82,8 +81,8 @@ export function Lenormand({ children }: { children?: ReactNode }) {
                 {t.common.error}
               </p>
             )}
-            <button type="button" onClick={draw} disabled={busy} className="btn-primary w-full max-w-[340px]">
-              {busy ? t.lenormand.drawing : t.lenormand.draw}
+            <button type="button" onClick={draw} disabled={busy || today.loading} className="btn-primary w-full max-w-[340px]">
+              {busy ? t.lenormand.drawing : today.loading ? t.common.loading : t.lenormand.draw}
             </button>
             <p className="flex items-center gap-1.5 text-[12px] text-muted">
               <Icon name="sparkle" size={12} className="text-accent" />

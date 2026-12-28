@@ -8,6 +8,7 @@ import { locales } from "../i18n/config.ts";
 import { skyCopy } from "../i18n/sky.ts";
 import { stars } from "../i18n/stars.ts";
 import { dateRange, zodiacCopy } from "../i18n/zodiac.ts";
+import { signList } from "./signs.ts";
 import { RULERS, SIGN_GLYPHS, SIGN_SLUGS, signDates, signIndex, signOfDay } from "./zodiac.ts";
 
 type Row = { code: string; glyph: string; name: string; ruler: string; from: string; to: string };
@@ -20,6 +21,7 @@ test("星座的符号、日期、名称和守护星与服务端一致", () => {
       const { from, to } = signDates(i);
       assert.deepEqual([s.code.toLowerCase(), `${s.glyph}\uFE0E`, s.name, s.ruler, s.from, s.to], [SIGN_SLUGS[i], SIGN_GLYPHS[i], stars[locale].signs[i], stars[locale].bodies[RULERS[i]], mmdd(from), mmdd(to)], `${locale} ${s.code}`);
     });
+    assert.deepEqual(signList(locale), server(locale).map((s) => ({ code: s.code, name: s.name, glyph: `${s.glyph}\uFE0E` })), locale);
   }
   assert.equal(signIndex("aries"), 0);
   assert.equal(signIndex("ARIES"), -1);

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
-import { Glyph, Notice, Segmented } from "@/components/ui";
+import { Empty, Glyph, Notice, Segmented } from "@/components/ui";
 import { useI18n } from "@/i18n/provider";
 import { scratch, useApi } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
@@ -53,12 +53,7 @@ export default function BookingsPage() {
         )}
         {error && <Notice tone="danger">{errorText(t, error)}</Notice>}
         {data && list.length === 0 && (
-          <div className="mt-6 flex flex-col items-center gap-4 text-center">
-            <p className="text-[14px] text-muted">{t.bookings.empty}</p>
-            <Link href={href("/talk")} className="btn-ghost glass">
-              {t.bookings.find}
-            </Link>
-          </div>
+          <Empty icon="calendar" action={{ href: href("/talk"), label: t.bookings.find }}>{t.bookings.empty}</Empty>
         )}
         <ul className="flex flex-col gap-3">
           {list.map((b) => (

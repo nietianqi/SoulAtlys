@@ -60,9 +60,9 @@ function Browse({ cards }: { cards: GuideEntry[] }) {
   const groups = SUITS.filter((g) => !suit || suit === g + 1).map((g) => ({ g, list: visible.filter((c) => suitOf(c.number) === g) })).filter(({ list }) => list.length);
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
         {names.map((label, i) => (
-          <button key={label} type="button" aria-pressed={suit === i} onClick={() => filter(i)} className="glass min-h-11 rounded-full px-3 text-sm aria-pressed:text-accent aria-pressed:ring-1">{label}</button>
+          <button key={label} type="button" aria-pressed={suit === i} onClick={() => filter(i)} className="glass min-h-11 rounded-full px-3 text-sm leading-5 aria-pressed:text-accent aria-pressed:ring-1 sm:px-4">{label}</button>
         ))}
       </div>
       <input type="search" className="field" value={query} placeholder={s.find} aria-label={s.find} onChange={(e) => search(e.target.value)} />
@@ -71,7 +71,7 @@ function Browse({ cards }: { cards: GuideEntry[] }) {
         <section key={g} aria-labelledby={`suit-${g}`} className="flex flex-col gap-2.5">
           <h2 id={`suit-${g}`} className="serif px-1 text-lg font-semibold">{names[g + 1]}</h2>
           <p className="px-1 text-sm leading-6 text-muted">{notes[locale].suits[g]}</p>
-          <ul className="grid grid-cols-3 gap-2.5">
+          <ul className="grid grid-cols-3 gap-2.5 lg:grid-cols-5">
             {list.map((card) => (
               <li key={card.code} className="flex">
                 <Link href={href(cardPath(card.code))} prefetch={false} className="glass flex w-full flex-col items-center gap-1.5 rounded-[20px] px-1.5 pb-3 pt-2.5 text-center">

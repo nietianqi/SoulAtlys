@@ -309,7 +309,7 @@ function MailFirstReply({ checked, onChange }: { checked: boolean; onChange: (on
   const c = answered[locale];
   return (
     <label className="glass flex items-start gap-3 rounded-[16px] px-4 py-3 text-[14px]">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 size-4 shrink-0 accent-[var(--tab-active)]" />
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--tab-active)]" />
       <span className="flex flex-col leading-6">
         {c.mail}
         <span className="text-[12px] leading-5 text-soft">{c.mailHint}</span>
@@ -559,7 +559,7 @@ function BottomBar({
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[540px] border-t border-line bg-[var(--bg)]/95 px-3 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md">
+    <div className="page-dock fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[540px] border-t border-line bg-[var(--bg)]/95 px-3 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md">
       {composing ? (
         <div className="flex flex-col gap-2">
           {replyTo && <span className="text-[12px] text-muted">{fmt(t.community.detail.replyTo, { name: shownName(t, replyTo) })}</span>}
@@ -592,7 +592,7 @@ function BottomBar({
           {unfinished && <p className="text-[12px] text-soft">{c.goOn}</p>}
           {post.canCertifiedReply && (
             <label className="flex items-start gap-2 text-[13px]">
-              <input type="checkbox" checked={certified} onChange={(e) => setCertified(e.target.checked)} className="mt-1 size-4 accent-[var(--tab-active)]" />
+              <input type="checkbox" checked={certified} onChange={(e) => setCertified(e.target.checked)} className="mt-0.5 size-5 accent-[var(--tab-active)]" />
               <span className="flex flex-col">
                 {t.community.detail.certifiedReply}
                 <span className="text-[12px] text-soft">{t.community.detail.certifiedHint}</span>

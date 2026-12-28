@@ -231,7 +231,7 @@ const talk = {
   },
   notify: {
     title: "通知",
-    empty: "还没有通知。",
+    empty: "还没有通知。有人回应你、预约有变化，或者到了你设的提醒时间，都会显示在这里。",
     readAll: "全部已读",
     kinds: {
       BOOKING_CONFIRMED: "预约成功：{at}",
@@ -438,6 +438,10 @@ const talk = {
       posts: "我的帖子",
       bookmarks: "收藏",
       blocked: "已拉黑",
+      noPosts: "你还没有发过帖子。说一两句也可以，不用写得完整。",
+      noSaved: "看到想再读一遍的帖子，点收藏就会留在这里。",
+      noBlocked: "没有拉黑任何人。",
+      look: "去社区看看",
       unblock: "取消拉黑",
       expired: "已到期",
       profile: "昵称与通知",

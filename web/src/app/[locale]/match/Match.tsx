@@ -11,7 +11,8 @@ import { TopBar } from "@/components/shell/TopBar";
 import { Folded } from "@/components/tools/GuideFold";
 import { fmt, useI18n } from "@/i18n/provider";
 import { useApi } from "@/lib/hooks";
-import type { MatchSide, MatchView, Relation, ZodiacSign } from "@/lib/types";
+import { signList } from "@/lib/signs";
+import type { MatchSide, MatchView, Relation } from "@/lib/types";
 
 const relations: Relation[] = ["LOVE", "FRIEND", "WORK", "FAMILY"];
 type Slot = "me" | "other";
@@ -22,14 +23,14 @@ type Slot = "me" | "other";
  */
 export function Match({ children }: { children?: ReactNode }) {
   const { t, href, locale } = useI18n();
-  const signs = useApi<ZodiacSign[]>("/zodiac", locale);
+  const signs = signList(locale);
   const [picked, setPicked] = useState<Record<Slot, string | null>>({ me: null, other: null });
   const [slot, setSlot] = useState<Slot>("me");
   const [relation, setRelation] = useState<Relation>("LOVE");
   const [query, setQuery] = useState<string | null>(null);
   const result = useApi<MatchView>(query, locale);
 
-  const byCode = (code: string | null) => (signs.data ?? []).find((s) => s.code === code) ?? null;
+  const byCode = (code: string | null) => signs.find((s) => s.code === code) ?? null;
 
   const choose = (code: string) => {
     const next = { ...picked, [slot]: code };
@@ -65,7 +66,6 @@ export function Match({ children }: { children?: ReactNode }) {
           <>
             <span aria-hidden="true" className="serif text-[30px] leading-9 text-accent [font-variant-emoji:text]">
               {sign.glyph}
-              {"\uFE0E"}
             </span>
             <span className="text-[15px] font-semibold">{sign.name}</span>
           </>
@@ -95,14 +95,8 @@ export function Match({ children }: { children?: ReactNode }) {
             {slotCard("other", t.match.other)}
           </div>
 
-          {signs.loading && <p className="px-1 text-sm text-muted">{t.common.loading}</p>}
-          {signs.error && (
-            <button type="button" onClick={signs.reload} className="glass min-h-12 rounded-2xl text-sm">
-              {t.common.error} {t.common.retry}
-            </button>
-          )}
           <ul className="grid grid-cols-4 gap-2" aria-label={slot === "me" ? t.match.me : t.match.other}>
-            {(signs.data ?? []).map((s) => {
+            {signs.map((s) => {
               const on = picked[slot] === s.code;
               return (
                 <li key={s.code}>
@@ -114,7 +108,6 @@ export function Match({ children }: { children?: ReactNode }) {
                   >
                     <span aria-hidden="true" className="serif text-[22px] leading-7 text-accent [font-variant-emoji:text]">
                       {s.glyph}
-                      {"\uFE0E"}
                     </span>
                     <span className="w-full truncate text-center text-[12px]">{s.name}</span>
                   </button>
@@ -147,7 +140,7 @@ export function Match({ children }: { children?: ReactNode }) {
           </button>
           {(!picked.me || !picked.other) && <p className="-mt-2 text-center text-[12px] text-soft">{t.match.pickBoth}</p>}
 
-          <Link href={href("/zodiac")} className="px-1 text-center text-[13px] text-accent underline-offset-4 hover:underline">
+          <Link href={href("/zodiac")} className="-my-1 inline-flex min-h-11 items-center self-center px-2 text-[14px] text-accent underline underline-offset-4">
             {t.match.unknown}
           </Link>
           <p className="px-1 text-center text-[12px] text-soft">{t.common.entertainment}</p>

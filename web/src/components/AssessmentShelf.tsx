@@ -4,7 +4,7 @@ import { PatternDialog } from "./PatternDialog";
 import { patterns } from "@/i18n/patterns";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Icon } from "@/components/icons";
+import { Arrow, Icon } from "@/components/icons";
 import { ThemedArt } from "@/components/art/ThemedArt";
 import { scratch, useApi, useBrowserValue } from "@/lib/hooks";
 import { draftKey } from "@/lib/quizDraft";
@@ -120,7 +120,7 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
       {quick.map(i=><button key={i.topic} onClick={()=>start(i)} className="glass flex flex-col gap-2 rounded-[22px] p-4 text-left">
         <span className="flex items-center gap-1 text-xs text-tab"><Icon name={icons[i.group]} size={16}/>{c.groups[i.group]}</span>
         <b>{i.topic}</b><span className="text-[13px] leading-5 text-muted">{i.prompt}</span>
-        <small className="mt-auto pt-1 text-tab">{c.check} · {fmt(t.common.questions,{n:2})} ›</small>
+        <small className="mt-auto pt-1 text-tab">{c.check} · {fmt(t.common.questions,{n:2})}<Arrow /></small>
       </button>)}
     </div>
     {!sets.length&&!quick.length&&!full.length&&(mode===2||(!loading&&!error))&&<button className="glass rounded-2xl p-5" onClick={reset}>{c.none} · {c.reset}</button>}
@@ -145,7 +145,7 @@ export function AssessmentShelf({ quizzes, loading, error, retry }: {
             </>}
             {quizzes.filter(q=>areas[q.area]===item.group && q.area!=="JAPAN_LIFE").map(q=>
               <Link key={q.slug} className="glass rounded-2xl p-3 text-center text-sm text-tab" href={href("/quiz/"+q.slug)}
-                onClick={()=>dialog.current?.close()}>{q.kind==="SCALE"?multi.mode:c.quiz} · {q.title} ›</Link>)}
+                onClick={()=>dialog.current?.close()}>{q.kind==="SCALE"?multi.mode:c.quiz} · {q.title}<Arrow /></Link>)}
             {setsForItem(item.group)&&<button className="btn-primary" onClick={()=>{dialog.current?.close();activate(item.group)}}>{multi.mode} · {setsForItem(item.group)?.title}</button>}
             <button className="btn-primary px-2 text-sm" onClick={()=>dialog.current?.close()}>{quizFlow[locale].end}</button>
             <button className="min-h-11 text-tab" onClick={()=>{setAnswer(-1);focus()}}>{t.common.back}</button>
@@ -166,6 +166,6 @@ function ResumeLink({quiz}:{quiz:QuizSummary}) {
     href={href("/quiz/"+quiz.slug)}>
     <Icon name="bookmark" className="shrink-0 text-tab" size={18}/>
     <span className="flex-1">{quiz.title}</span>
-    <strong className="text-tab">{quizFlow[locale].resume} ›</strong>
+    <strong className="text-tab">{quizFlow[locale].resume}<Arrow /></strong>
   </Link>;
 }

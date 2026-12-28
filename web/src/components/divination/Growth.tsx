@@ -98,7 +98,7 @@ function Chat({card,draw,back}:{card?:string;draw?:number;back:string}){
       <p className="text-sm text-accent">{g.left} {o.left}</p>
       <p className="text-xs text-muted">{g.caution}</p>
       {talk}
-      <label className="text-sm"><input type="checkbox" checked={consent} onChange={e=>agree(e.target.checked)}/> {draw?g.consentSpread:g.consent}</label>
+      <label className="flex min-h-11 items-center gap-2.5 text-sm"><input type="checkbox" checked={consent} onChange={e=>agree(e.target.checked)}/><span>{draw?g.consentSpread:g.consent}</span></label>
       <textarea className="field" maxLength={300} disabled={busy} value={question} onChange={e=>ask(e.target.value)} placeholder={g.ask} />
       <button className="btn-primary" disabled={busy||!question.trim()||!consent} onClick={send}>{busy?t.common.loading:g.send}</button>
       <button disabled={busy} onClick={()=>{save([]);ask("");agree(false);}}>{g.clear}</button>

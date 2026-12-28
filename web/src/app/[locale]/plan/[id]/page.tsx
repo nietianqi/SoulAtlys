@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { HelpResources } from "@/components/HelpResources";
-import { Icon } from "@/components/icons";
+import { Arrow, Icon } from "@/components/icons";
 import { StepText } from "@/components/plan/parts";
 import { TopBar } from "@/components/shell/TopBar";
 import { planCopy } from "@/i18n/plan";
@@ -237,7 +237,7 @@ function Finished({ plan: p, busy, onRetest }: { plan: Plan; busy: boolean; onRe
           {RETEST_DAYS.map((n) => <button key={n} type="button" disabled={busy} onClick={() => onRetest(n, mail)} className={chip(false) + " grow"}>{fmt(c.retestIn, { n })}</button>)}
         </div>
       </>}
-      <Link href={href(`/quiz/${p.slug}`)} className="min-h-11 content-center text-center text-[14px] text-tab">{c.again} ›</Link>
+      <Link href={href(`/quiz/${p.slug}`)} className="min-h-11 content-center text-center text-[14px] text-tab">{c.again}<Arrow /></Link>
     </section>}
   </>;
 }

@@ -308,8 +308,7 @@ class CommunityCareTest {
         var author = member();
         var reader = member();
         atTokyo(23);
-        assertThat(community.meta().topics()).hasSize(7).doesNotHaveDuplicates()
-                .first().isEqualTo(List.of("TIRED", "NEED", "FRIENDS", "ABROAD", "THANKS", "CHOICE", "NEXT_WEEK").get(times.today().getDayOfWeek().getValue() - 1));
+        assertThat(community.meta().topics()).hasSize(7).doesNotHaveDuplicates();
         long id = community.create(author, answer("NEED", "被好好听完一句话"), Lang.ZH_HANS).id();
         var p = detail(reader, id);
         assertThat(p.topic()).isEqualTo("NEED");

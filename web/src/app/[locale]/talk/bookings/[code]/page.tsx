@@ -1,4 +1,5 @@
 "use client";
+import { Arrow } from "@/components/icons";
 import { appendGoal } from "@/lib/records";
 import { useSession } from "@/lib/session";
 import { pause } from "@/i18n/pause";
@@ -108,7 +109,7 @@ function PrivateBooking() {
               {b.order && b.order.refunded > 0 && ` · ${fmt(t.bookings.refunded, { n: yen(b.order.refunded, locale) })}`}
             </Notice>
           )}
-          {b.status==="CONFIRMING" && <Link className="btn-primary" href={href(`/talk/bookings/${code}/result`)}>{t.payResult.confirming} ›</Link>}
+          {b.status==="CONFIRMING" && <Link className="btn-primary" href={href(`/talk/bookings/${code}/result`)}>{t.payResult.confirming}<Arrow /></Link>}
           {b.order?.refundFailed ? <Notice tone="danger">{payment[locale].review}</Notice> : pending ? <Notice>{payment[locale].refund} · ¥{yen(pending,locale)}</Notice> : null}
           {b.status === "CANCELLED" && b.order && b.order.refunded > 0 && <Notice>{fmt(t.bookings.refunded, { n: yen(b.order.refunded, locale) })}</Notice>}
           {b.referral && (

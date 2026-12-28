@@ -200,7 +200,9 @@ export const FEELINGS: Mood[] = ["CALM", "HAPPY", "SAD", "ANXIOUS", "ANGRY", "LO
 /** 求助状态：等待回应、已有回应由有没有有效回应决定，其余由作者自己选 */
 export type Care = "WAITING" | "ANSWERED" | "MORE" | "HELPED" | "PAUSED";
 /** 每日话题，周一到周日各一个 */
-export type TopicCode = "TIRED" | "NEED" | "FRIENDS" | "ABROAD" | "THANKS" | "CHOICE" | "NEXT_WEEK";
+export type TopicCode = "TIRED" | "NEED" | "FRIENDS" | "ABROAD" | "THANKS" | "CHOICE" | "NEXT_WEEK"
+  | "SMALL_JOY" | "UNSAID" | "REPLY" | "HOMESICK" | "COMFORT" | "BREAKUP" | "REST" | "BOUNDARY" | "LOVED" | "ALONE" | "CULTURE"
+  | "BETTER" | "LETTER" | "HABIT" | "STRESS" | "FIGHT" | "KINDNESS" | "WORDS" | "LET_GO" | "CRUSH" | "LOOK_FORWARD";
 export const REACTIONS: ReactionKind[] = ["HUG", "UNDERSTAND", "COMPANY", "BLESS"];
 export type CommunityMeta = { boards: Board[]; avatars: string[]; reportReasons: string[]; moods: Mood[]; reactions: ReactionKind[]; /** 最近七天的话题，今天的在最前 */ topics: TopicCode[] };
 export type CommunityProfile = { nickname: string; avatar: string; notifyReplies: boolean };

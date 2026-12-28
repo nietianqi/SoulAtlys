@@ -73,6 +73,9 @@ async function check() {
   if (robots.status !== 200 || !mapUrl) bad("/robots.txt", `状态 ${robots.status}，${mapUrl ? "有" : "没有"}站点地图地址`);
   const shut = blocked(robots.body);
   if (shut.length) bad("/robots.txt", `对 ${shut.join("、")} 拦住了整个网站。构建时要有 NEXT_PUBLIC_SITE_URL`);
+  // 存得太久的话，改了以后搜索引擎很久都看不到新的（2026 年 12 月线上就卡在旧版）
+  const kept = Math.max(0, ...[...(robots.headers.get("cache-control") ?? "").matchAll(/max-?age=(\d+)/g)].map(([, n]) => +n));
+  if (kept > 86400) bad("/robots.txt", `允许别人存 ${Math.round(kept / 86400)} 天。已经改好的话，到 Cloudflare 清除这个网址的缓存`);
   const site = mapUrl ? new URL(mapUrl).origin : (remote ?? "");
   const xml = (await get(`${base}/sitemap.xml`)).body;
   const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, s]) => ({
@@ -167,6 +170,15 @@ async function check() {
     const examples = record.body.match(/<details\b[^>]*>[\s\S]*?<\/details>/gi) ?? [];
     if (record.status !== 200 || !pages.has(at) || read(record.body).lang !== lang) bad(at, "指定语言的公开练习不能被偏好覆盖");
     if (examples.filter((html) => (html.match(/<dd\b/gi) ?? []).length === 7).length < 2) bad(at, "首屏 HTML 缺少两份完整的七步示例");
+    const hub = `/${lang}/practice`;
+    const linked = new Set(pages.get(hub)?.hrefs.filter(href => href.startsWith(hub + "/")));
+    const exercises = [...pages.keys()].filter(href => href.startsWith(hub + "/"));
+    if (exercises.length !== 6 || exercises.some(href => !linked.has(href))) bad(hub, "六个练习都要能从原始 HTML 直接进入");
+    const worry = `${hub}/worry-time`;
+    const sheet = await get(base + worry);
+    if (!pages.has(worry) || !/<details\b[^>]*>[\s\S]*?<h3\b[^>]*>[\s\S]*?<h3\b[^>]*>[\s\S]*?<\/details>/i.test(sheet.body)) {
+      bad(worry, "担忧清单缺少两份可直接阅读的示例");
+    }
     const login = `/${lang}/login`;
     const res = await get(base + login, headers);
     if (res.status !== 200 || !read(res.body).noindex || pages.has(login)) bad(login, "登录页应可打开且不收录");
@@ -191,10 +203,12 @@ async function check() {
     if (res.status !== status || res.headers.get("location") !== to) bad(from, `浏览器语言“${accept}”应该 ${status} 跳到 ${to}，现在是 ${res.status} ${res.headers.get("location") ?? ""}`);
     if (status === 307 && !/no-store/.test(res.headers.get("cache-control") ?? "")) bad(from, "按语言跳转的结果不能缓存，否则下一个人会跳到别人的语言");
   }
-  for (const at of ["/no-such-page", "/wp-login.php", "/ja/no-such-page", "/ja/love/no-such-topic", "/ja/zodiac/no-such-sign", "/ja/tarot/cards/no-such-card", "/ja/tarot/spreads/no-such-spread", "/ja/japan/no-such-article", "/ja/quiz/no-such-quiz", "/ja/quiz/attachment/results/no-such-result", "/fr"]) {
+  for (const at of ["/no-such-page", "/no-such-page.html", "/wp-login.php", "/ja/no-such-page", "/ja/love/no-such-topic", "/ja/zodiac/no-such-sign", "/ja/tarot/cards/no-such-card", "/ja/tarot/spreads/no-such-spread", "/ja/japan/no-such-article", "/ja/quiz/no-such-quiz", "/ja/quiz/attachment/results/no-such-result", "/fr"]) {
     const res = await get(base + at);
     // 流式输出的页面开始发送后改不了状态码，Next.js 会改为写上 noindex，效果一样
     if (res.status !== 404 && !read(res.body).noindex) bad(at, `不存在的网址既不是 404 也没有 noindex，现在是 ${res.status}`);
+    // 路径本身就对不上的由 global-not-found 显示，文字在网页里；其余的由 [locale]/not-found 在浏览器里显示，这里看不出来
+    if (/^\/(?:ja\/)?[\w.-]+$/.test(at) && !res.body.includes("missing-page")) bad(at, "找不到页面时显示的不是自己的页面（components/shell/Missing.tsx）");
   }
   return `站点地图 ${entries.length} 条，其他页面 ${hidden.length} 个，还没发布的语言版本 ${waiting.length} 个，站内链接 ${inside.size} 个`;
 }

@@ -6,7 +6,7 @@ import { NicknameForm } from "@/components/community/NicknameForm";
 import { Waterfall } from "@/components/community/PostTile";
 import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
-import { Notice, Segmented } from "@/components/ui";
+import { Empty, Notice, Segmented } from "@/components/ui";
 import { caring } from "@/i18n/caring";
 import { companion } from "@/i18n/companion";
 import { fmt, useI18n } from "@/i18n/provider";
@@ -54,9 +54,11 @@ export default function CommunityMePage() {
           />
         )}
 
+        {tab === "posts" && posts.data?.length === 0 && (
+          <Empty icon="pen" action={{ href: href("/community/new?kind=HOLE"), label: caring[locale].speak }}>{t.community.me.noPosts}</Empty>
+        )}
         {tab === "posts" && (
           <ul className="flex flex-col gap-2">
-            {posts.data?.length === 0 && <p className="py-8 text-center text-[14px] text-muted">{t.community.empty}</p>}
             {posts.data?.map((p) => (
               <li key={p.id}>
                 <Link href={href(`/community/p/${p.id}`)} className="glass flex flex-col gap-1 rounded-[18px] px-4 py-3">
@@ -90,14 +92,14 @@ export default function CommunityMePage() {
 
         {tab === "bookmarks" && (
           <>
-            {saved.data?.length === 0 && <p className="py-8 text-center text-[14px] text-muted">{t.community.empty}</p>}
+            {saved.data?.length === 0 && <Empty icon="bookmark" action={{ href: href("/community"), label: t.community.me.look }}>{t.community.me.noSaved}</Empty>}
             <Waterfall posts={saved.data ?? []} />
           </>
         )}
 
         {tab === "blocked" && (
           <ul className="flex flex-col gap-2">
-            {blocked.data?.length === 0 && <p className="py-8 text-center text-[14px] text-muted">{t.work.empty}</p>}
+            {blocked.data?.length === 0 && <li><Empty icon="people">{t.community.me.noBlocked}</Empty></li>}
             {blocked.data?.map((n) => (
               <li key={n} className="glass flex items-center rounded-[16px] px-4 py-2 text-[14px]">
                 <span className="flex-1">{n}</span>

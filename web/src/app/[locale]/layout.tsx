@@ -60,7 +60,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             <div className="app-shell relative mx-auto flex min-h-dvh w-full flex-col overflow-x-clip">
               {children}
               {/* 动态路由在构建时还不知道路径，TabBar 里的 usePathname 需要 Suspense 兜底 */}
-              <Suspense fallback={null}>
+              <Suspense fallback={<span hidden className="rail-space" />}>
                 <LanguageOffer />
                 <TabBar />
               </Suspense>

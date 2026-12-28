@@ -35,6 +35,10 @@ const paths = {
   plus: "M12 5v14M5 12h14",
   share: "M12 15V3.5M7.5 8 12 3.5 16.5 8M7 11.5H5v9h14v-9h-2",
   close: "m6 6 12 12M18 6 6 18",
+  wind: "M3 9h11a3 3 0 1 0-2.8-4M3 13h15.5a2.8 2.8 0 1 1-2.6 3.8M3 17h8a2.4 2.4 0 1 1-2.2 3.3",
+  eye: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z",
+  clock: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM12 7.5V12l3.2 2",
+  body: "M12 2.8a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6ZM4 9.5c2.6.8 5.3 1.2 8 1.2s5.4-.4 8-1.2M9.7 10.6V21M14.3 10.6V21M9.7 15.8h4.6",
 } as const;
 
 export type IconName = keyof typeof paths;
@@ -59,3 +63,6 @@ export function Icon({ name, size = 22, ...rest }: { name: IconName; size?: numb
     </svg>
   );
 }
+
+/** 文字链接后面的小箭头，跟着文字排，不会单独换到下一行开头 */
+export const Arrow = () => <Icon name="chevronRight" size={15} className="ml-0.5 inline-block shrink-0 align-[-2px]" />;

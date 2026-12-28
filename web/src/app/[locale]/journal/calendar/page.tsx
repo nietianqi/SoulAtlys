@@ -72,10 +72,10 @@ function Calendar({ today }: { today: string }) {
             <button type="button" onClick={() => go(-1)} aria-label={t.mood.prev} className="flex size-11 items-center justify-center rounded-full">
               <Icon name="chevronLeft" size={20} />
             </button>
-            <h1 className="serif text-[18px] font-semibold">
+            <h2 className="serif text-[18px] font-semibold">
               {monthTitle}
               {guest && <span className="ml-2 rounded-full bg-[var(--chip-on)] px-2 py-0.5 align-middle text-[12px] font-normal">{t.mood.example}</span>}
-            </h1>
+            </h2>
             <button
               type="button"
               onClick={() => go(1)}

@@ -26,6 +26,13 @@ export const PRACTICES: Record<PracticePath, { next: readonly string[]; sources:
 export const PRACTICE_PATHS = Object.keys(PRACTICES) as PracticePath[];
 export const isPractice = (path: string): path is PracticePath => Object.hasOwn(PRACTICES, path);
 
+/** 做完以后的感觉，顺序和按钮一样。后端按这些名字存 */
+export const FEELINGS = ["BETTER", "SAME", "WORSE"] as const;
+/** 一个练习记过几次，其中几次觉得好一点。practice 是网址的最后一段 */
+export type Tally = { practice: string; times: number; better: number };
+/** 后端给的名字换成网址；认不出来的（以后去掉的练习）是 null，不显示 */
+export const practicePath = ({ practice }: Pick<Tally, "practice">): PracticePath | null => (isPractice(`/practice/${practice}`) ? (`/practice/${practice}` as PracticePath) : null);
+
 export type PracticePage = {
   name: string;
   /** 什么情况下用，目录里按这个找 */
@@ -40,8 +47,12 @@ export type PracticePage = {
   faq: readonly (readonly [question: string, answer: string])[];
 };
 export type PracticeText = {
+  catalog: {
+    filters: readonly [all: string, quick: string, writing: string];
+    timing: readonly [breath: string, grounding: string, worry: string, thought: string];
+  };
   hub: { name: string; search: { title: string; description: string }; title: string; lead: string; note: string };
-  labels: { round: string; done: string; doneLine: string; care: string; sources: string; copy: string; copied: string; saveLogin: string };
+  labels: { finish: string; round: string; done: string; doneLine: string; care: string; sources: string; copy: string; copied: string; saveLogin: string };
   pages: Record<PracticePath, PracticePage>;
   /** patterns 和 PATTERNS 一一对应；phases 依次是吸气、停住、呼气、停住 */
   breath: { duration: string; minute: string; patterns: readonly (readonly [name: string, note: string])[]; phases: readonly [string, string, string, string] };
@@ -53,7 +64,12 @@ export type PracticeText = {
     examples: readonly { title: string; answers: readonly string[] }[];
     fields: readonly (readonly [label: string, hint: string])[];
   };
-  worry: { ask: string; add: string; full: string; can: string; cannot: string; step: string; later: string; remove: string; doList: string; laterList: string };
+  worry: {
+    examples: string;
+    cases: readonly (readonly [situation: string, action: string, unknown: string])[];
+    timer: string;
+    finished: string;
+    ask: string; add: string; full: string; can: string; cannot: string; step: string; later: string; remove: string; doList: string; laterList: string };
 };
 
 /** 每种呼吸法：吸、停、呼、停各几秒，做几轮。第一种不用停住，放在最前面 */
@@ -125,4 +141,28 @@ export const written = (pairs: readonly (readonly [string, string])[]) =>
 export function worryText(list: readonly Worry[], labels: PracticeText["worry"]) {
   const lines = (items: readonly Worry[]) => items.map((w) => `・${w.text}${w.can && w.step.trim() ? ` → ${w.step.trim()}` : ""}`).join("\n");
   return written([[labels.doList, lines(list.filter((w) => w.can))], [labels.laterList, lines(list.filter((w) => w.can === false))], [labels.ask, lines(list.filter((w) => w.can === null))]]);
+}
+
+export const WORRY_MINUTES = [10, 15] as const;
+export type PracticeFilter = "all" | "quick" | "writing";
+export const FILTERS: readonly PracticeFilter[] = ["all", "quick", "writing"];
+
+// 以首次打开的默认时长为准。没有固定用时的练习只标步骤，不猜时间。
+export function practiceSummary(t: PracticeText) {
+  const [breath, grounding, worry, thought] = t.catalog.timing;
+  const muscle = t.muscle.steps.length * (TENSE + RELAX);
+  const shuffle = t.shuffle.words.length * WORD_SECONDS;
+  const data: Record<PracticePath, [label: string, seconds: number | null, writing: boolean]> = {
+    "/practice/breathing": [breath, breathSeconds(PATTERNS[0]), false],
+    "/practice/grounding": [grounding, null, false],
+    "/practice/muscle-relaxation": [remainingTime(muscle), muscle, false],
+    "/practice/cognitive-shuffle": [remainingTime(shuffle), shuffle, false],
+    "/practice/worry-time": [worry, WORRY_MINUTES[0] * 60, true],
+    "/practice/thought-record": [thought, null, true],
+  };
+  return PRACTICE_PATHS.map(path => {
+    const [timing, seconds, writing] = data[path];
+    const { when, name } = t.pages[path];
+    return { path, name, when, timing, writing, quick: seconds !== null && seconds <= 180 };
+  });
 }

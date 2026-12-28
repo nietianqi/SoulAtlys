@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { TopBar } from "@/components/shell/TopBar";
+import { Empty } from "@/components/ui";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { formatDate, scratch, useApi } from "@/lib/hooks";
@@ -38,7 +39,7 @@ export default function NotificationsPage() {
             {t.login.submit}
           </Link>
         )}
-        {data?.items.length === 0 && <p className="mt-10 text-center text-[14px] text-muted">{t.notify.empty}</p>}
+        {data?.items.length === 0 && <Empty icon="bell">{t.notify.empty}</Empty>}
         <ul className="flex flex-col gap-2">
           {data?.items.map((n) => {
             const body = (

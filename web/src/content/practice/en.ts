@@ -1,17 +1,19 @@
 import type { PracticeText } from "../../lib/practice.ts";
 
 export const practice: PracticeText = {
+  catalog: { filters: ["All", "Up to 3 min", "Writing"], timing: ["1 / 2 / 5 min", "5 steps", "10 / 15 min", "7 steps"] },
   hub: {
     name: "Self-help exercises",
     search: {
       title: "6 self-help exercises for anxiety, stress and sleep",
-      description: "Pick one and follow along: breathing, 5-4-3-2-1 grounding, muscle relaxation, the cognitive shuffle, worry time and a thought record. A few minutes each, no sign-up needed.",
+      description: "Choose from 6 free exercises by time and mood. Try breathing, grounding, muscle relaxation, a cognitive shuffle, a worry list or a seven-step thought record.",
     },
-    title: "When your mind won't settle, try one of these",
-    lead: "Start with whatever sounds most like right now. Each takes a few minutes, you don't need an account, and it's fine to stop halfway.",
+    title: "Self-help exercises for a busy mind",
+    lead: "Try a short breathing exercise or write down what’s on your mind. No account needed.",
     note: "These exercises can help you through a rough moment. They don't replace a doctor or a counselor. If you've felt this way for more than two weeks, or it's affecting how you eat, sleep or work, please talk to a professional.",
   },
   labels: {
+    finish: "Finish writing",
     round: "Round {n} of {total}",
     done: "That's it",
     doneLine: "However you feel now is fine. Go again if you like, or leave it here.",
@@ -145,10 +147,10 @@ export const practice: PracticeText = {
       name: "Worry time",
       when: "One worry keeps leading to the next",
       search: {
-        title: "Worry time and the worry tree: sort your worries here",
-        description: "Write your worries down one by one. If you can act on it, note the next step. If you can't, leave it for a set worry time. Fill it in on this page, and see how to fit it into your day.",
+        title: "Worry time worksheet with a 10 or 15 minute timer",
+        description: "Sort worries into things you can act on and things you can set aside. Try two worked examples and a free online worry list with an optional 10 or 15 minute timer.",
       },
-      title: "Worry time: write it down, then sort it",
+      title: "Worry time worksheet and timer",
       lead: "One worry at a time. If there's something you can do, write the next step. If there isn't, leave it for a set time.",
       how: {
         heading: "How to fit it into your day",
@@ -272,6 +274,13 @@ export const practice: PracticeText = {
     ],
   },
   worry: {
+    examples: "See two worked examples",
+    timer: "Optional timer",
+    finished: "Time is up. You can stop here. Your list is still on this page.",
+    cases: [
+      ["An interview tomorrow", "Practice my introduction once at 8 tonight.", "Will the interviewer like me?"],
+      ["Waiting for a friend’s reply", "Check that I sent the right meeting place, then check messages tomorrow afternoon.", "Are they upset with me because they haven’t replied?"],
+    ],
     ask: "What are you worried about?",
     add: "Add",
     full: "Go through these 8 before you add more.",

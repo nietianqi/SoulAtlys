@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
+import { afterPractice } from "@/i18n/afterPractice";
+import { myGrowth } from "@/i18n/myGrowth";
 import { fmt, useI18n } from "@/i18n/provider";
 import { recapCopy } from "@/i18n/recap";
 import { formatDate, scratch, useApi } from "@/lib/hooks";
 import { dayLabel } from "@/lib/matter";
+import { practicePath } from "@/lib/practice";
 import { blank, moodCounts, RECAP_DAYS, type Recap, type RecapDay } from "@/lib/recap";
 import { useSession } from "@/lib/session";
 import { useQuery } from "@/lib/talk";
@@ -114,13 +117,23 @@ function Did({ r }: { r: Recap }) {
   const { href, locale } = useI18n();
   const c = recapCopy[locale];
   const rows = ([[c.notes, r.notes], [c.practised, r.practised], [c.skipped, r.skipped], [c.asked, r.asked], [c.answered, r.answered]] as const).filter(([, n]) => n > 0);
-  if (rows.length === 0 && r.quizzes.length === 0) return null;
+  const words = afterPractice[locale];
+  const exercises = r.exercises.flatMap((x) => { const path = practicePath(x); return path ? [{ ...x, path }] : []; });
+  if (rows.length === 0 && r.quizzes.length === 0 && exercises.length === 0) return null;
   return (
     <section aria-labelledby="recap-did" className="glass flex flex-col gap-3 rounded-[26px] p-5">
       <h2 id="recap-did" className="serif text-lg font-semibold">{c.did}</h2>
       {rows.length > 0 && <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-[15px]">
         {rows.map(([name, n]) => <div key={name} className="contents"><dt>{name}</dt><dd className="text-right font-semibold tabular-nums">{n}</dd></div>)}
       </dl>}
+      {exercises.length > 0 && <>
+        <h3 className="text-[13px] text-accent">{myGrowth[locale].exercises}</h3>
+        <ul className="flex flex-col">
+          {exercises.map((x) => <li key={x.path}>
+            <Link href={href(x.path)} className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 py-1 text-[15px]"><span>{words.names[x.path]}</span><span className="text-[13px] text-muted">{fmt(x.better ? words.tallyBetter : words.tally, { n: x.times, m: x.better })}</span></Link>
+          </li>)}
+        </ul>
+      </>}
       {r.quizzes.length > 0 && <>
         <h3 className="text-[13px] text-accent">{c.quizzes}</h3>
         <ul className="flex flex-col">

@@ -15,7 +15,7 @@ import { useI18n } from "@/i18n/provider";
 import { api } from "@/lib/api";
 import { useBrowserValue, useApi } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
-import { features, stage } from "@/lib/stage";
+import { features } from "@/lib/stage";
 import { applyTheme, currentTheme, subscribeTheme, type AppTheme } from "@/lib/theme";
 import { automaticLabel } from "@/i18n/usual";
 import { browserLocale, savedLocale, switchLocale } from "@/lib/usualLocale";
@@ -31,7 +31,7 @@ export default function MePage() {
   // 服务者和运营人员才显示工作台、运营后台入口（接口对其他人返回 403）
   const work = useApi<unknown>(user && features.services ? "/work/me" : null,locale,String(user?.id));
   const ops = useApi<unknown>(user && features.services ? "/ops/me" : null,locale,String(user?.id));
-  // 密码入口放在账号卡片里：放进下面的列表时，手机上第一屏正好被底部导航挡住
+  // 密码入口放在账号卡片里，和邮箱放在一起
   const password = useApi<{ set: boolean }>(user ? "/auth/password" : null);
   const words = passwordCopy[locale];
   const savedBirthday = user ? birthday.data?.birthday : null;
@@ -87,6 +87,20 @@ export default function MePage() {
         )}
       </section>
 
+      <nav className="glass flex flex-col rounded-[22px] px-2">
+        {rows.map((r, i) => (
+          <Link
+            key={r.label}
+            href={href(r.path)}
+            className={`flex min-h-14 items-center gap-3 px-3 ${i < rows.length - 1 ? "border-b border-[var(--line)]" : ""}`}
+          >
+            <Icon name={r.icon} size={20} className={r.icon === "lifebuoy" ? "text-danger" : ""} />
+            <span className="flex-1 text-[16px]">{r.label}</span>
+            <Icon name="chevronRight" size={18} className="text-soft" />
+          </Link>
+        ))}
+      </nav>
+
       <section aria-labelledby="theme" className="flex flex-col gap-2">
         <h2 id="theme" className="px-1 text-[14px] text-muted">
           {t.me.theme}
@@ -122,10 +136,10 @@ export default function MePage() {
           {t.me.language}
         </h2>
         <button type="button" aria-pressed={manual === null} onClick={() => pickLocale(null)}
-            className="glass min-h-11 rounded-full px-4 text-[14px] text-muted aria-pressed:font-semibold aria-pressed:text-tab">
-            {manual === null && "✓ "}{automaticLabel[locale]}
-          </button>
-          <div className="glass grid grid-cols-4 rounded-full p-1">
+          className="glass min-h-11 rounded-full px-4 text-[14px] text-muted aria-pressed:font-semibold aria-pressed:text-tab">
+          {manual === null && "✓ "}{automaticLabel[locale]}
+        </button>
+        <div className="glass grid grid-cols-4 rounded-full p-1">
           {locales.map((l) => (
             <button
               key={l}
@@ -161,27 +175,12 @@ export default function MePage() {
         </section>
       )}
 
-      <nav className="glass flex flex-col rounded-[22px] px-2">
-        {rows.map((r, i) => (
-          <Link
-            key={r.label}
-            href={href(r.path)}
-            className={`flex min-h-14 items-center gap-3 px-3 ${i < rows.length - 1 ? "border-b border-[var(--line)]" : ""}`}
-          >
-            <Icon name={r.icon} size={20} className={r.icon === "lifebuoy" ? "text-danger" : ""} />
-            <span className="flex-1 text-[16px]">{r.label}</span>
-            <Icon name="chevronRight" size={18} className="text-soft" />
-          </Link>
-        ))}
-      </nav>
-
       {user && (
         <button type="button" onClick={signOut} className="btn-ghost glass">
           {t.me.logout}
         </button>
       )}
       <LegalLinks />
-      <p className="-mt-3 pb-2 text-center text-[12px] text-soft">SoulAtlys · M{stage}</p>
     </main>
   );
 }

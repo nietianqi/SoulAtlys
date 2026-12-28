@@ -26,11 +26,11 @@ export default function SpreadsPage() {
         {offer?.state === "OPEN" && <p role="status" className="glass-strong rounded-2xl px-4 py-3 text-sm leading-6 text-tab">
           {offer.via === "MEMBER" ? c.member : fmt(c.credits, { n: offer.left })}
         </p>}
-        {list.loading && <p className="text-center text-muted">{t.common.loading}</p>}
+        {list.loading && <p className="min-h-dvh text-center text-muted">{t.common.loading}</p>}
         {list.error && <button type="button" className="btn-ghost glass" onClick={list.reload}>{t.common.retry}</button>}
         {list.data && SPREAD_GROUPS.map((group) => (
-          <section key={group} aria-labelledby={group} className="flex flex-col gap-2.5">
-            <h2 id={group} className="serif px-1 text-lg font-semibold">{c.groups[group]}</h2>
+          <section key={group} aria-labelledby={group} className="flex flex-col gap-2.5 lg:grid lg:grid-cols-2">
+            <h2 id={group} className="serif px-1 text-lg font-semibold lg:col-span-2">{c.groups[group]}</h2>
             {group === "DAILY" && <Link href={href("/tarot/daily")} className={row}>
               <Icon name="sparkle" size={22} className="shrink-0 text-accent" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">

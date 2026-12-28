@@ -1,14 +1,16 @@
 // 运行：pnpm test
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { practice as en } from "../content/practice/en.ts";
 import { practice as ja } from "../content/practice/ja.ts";
 import { practice as ko } from "../content/practice/ko.ts";
 import { practice as zh } from "../content/practice/zh-Hans.ts";
+import { afterPractice } from "../i18n/afterPractice.ts";
 import { locales } from "../i18n/config.ts";
 import { myGrowth } from "../i18n/myGrowth.ts";
 import { PUBLIC_PAGES } from "./pages.ts";
-import { breathAt, breathSeconds, GROUND, isPractice, muscleAt, PATTERNS, PRACTICE_PATHS, PRACTICES, RELAX, shuffled, SOURCES, TENSE, SLOW_MINUTES, timedBreath, remainingTime, worryText, written, type PracticeText } from "./practice.ts";
+import { practiceSummary, WORRY_MINUTES, breathAt, breathSeconds, FEELINGS, GROUND, isPractice, muscleAt, PATTERNS, practicePath, PRACTICE_PATHS, PRACTICES, RELAX, shuffled, SOURCES, TENSE, SLOW_MINUTES, timedBreath, remainingTime, worryText, written, type PracticeText } from "./practice.ts";
 
 const all: Record<(typeof locales)[number], PracticeText> = { "zh-Hans": zh, ja, en, ko };
 const width = (text: string) => [...text].reduce((n, c) => n + (/[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]/.test(c) ? 2 : 1), 0);
@@ -117,5 +119,33 @@ test("四语示例逐格对应，示例不能混入用户空白记录", () => {
       assert.ok(answers.every((s) => s.trim() && s.length <= 250));
     }
     assert.equal(written(thought.fields.map(([label]) => [label, ""])), "");
+  }
+});
+
+test("做完以后问感觉：名字和页面一致，后端认得每一个练习", () => {
+  for (const l of locales) {
+    assert.deepEqual(afterPractice[l].names, Object.fromEntries(PRACTICE_PATHS.map((p) => [p, all[l].pages[p].name])), l);
+    assert.doesNotMatch(JSON.stringify(afterPractice[l]), banned[l], l);
+  }
+  const java = readFileSync(new URL("../../../server/src/main/java/com/soulatlys/practice/PracticeController.java", import.meta.url), "utf8");
+  const known = [.../PRACTICES = Set\.of\(([^)]*)\)/.exec(java)![1].matchAll(/"([\w-]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(known.sort(), PRACTICE_PATHS.map((p) => p.split("/")[2]).sort());
+  assert.match(java, new RegExp(`enum Feeling \\{ ${FEELINGS.join(", ")} \\}`));
+  assert.equal(practicePath({ practice: "breathing" }), "/practice/breathing");
+  assert.equal(practicePath({ practice: "gone" }), null);
+});
+
+test("目录按默认时长筛选，手动练习不虚报时间，计时和示例与四语正文一致", () => {
+  for (const lang of locales) {
+    const t = all[lang];
+    const items = practiceSummary(t);
+    assert.deepEqual(items.filter(i => i.quick).map(i => i.path), ["/practice/breathing", "/practice/muscle-relaxation"]);
+    assert.deepEqual(items.filter(i => i.writing).map(i => i.path), ["/practice/worry-time", "/practice/thought-record"]);
+    assert.equal(items.find(i => i.path === "/practice/cognitive-shuffle")?.timing, "6:24");
+    assert.equal(items.find(i => i.path === "/practice/muscle-relaxation")?.timing, "2:20");
+    assert.deepEqual(t.catalog.timing[2].match(/\d+/g)?.map(Number), [...WORRY_MINUTES]);
+    assert.equal(t.worry.cases.length, 2);
+    assert.ok(t.worry.cases.every(row => row.every(cell => cell.trim())));
+    assert.equal(worryText([], t.worry), "");
   }
 });

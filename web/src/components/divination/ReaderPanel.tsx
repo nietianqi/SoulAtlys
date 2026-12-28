@@ -40,7 +40,7 @@ export function ReaderPanel({queue=false}:{queue?:boolean}) {
         <select className="field" aria-label={d.reader} value={specialty} onChange={e=>choose(e.target.value)}>
           <option value="TAROT">Tarot · {locale}</option><option value="ASTRO">Astrology · {locale}</option>
         </select>
-        <label><input type="checkbox" checked={accepted} onChange={e=>check(e.target.checked)}/> {d.limits}</label>
+        <label className="flex min-h-11 items-start gap-2.5 py-2"><input type="checkbox" checked={accepted} onChange={e=>check(e.target.checked)} className="mt-0.5"/><span>{d.limits}</span></label>
         <button disabled={busy || !accepted} className="btn-primary" onClick={()=>submit()}>{d.apply}</button>
       </>}
     </>}

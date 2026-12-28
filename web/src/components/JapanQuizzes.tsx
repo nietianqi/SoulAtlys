@@ -6,10 +6,22 @@ import { fmt, useI18n } from "@/i18n/provider";
 import { useApi } from "@/lib/hooks";
 import type { QuizSummary } from "@/lib/types";
 
-/** 在日生活方向里开放的测评；写了 only 就只放那一套。一套都没开放时不显示 */
+/** 在日生活方向一共几套测评，还没取到时按这个数留位置 */
+const TOTAL = 5;
+
+/** 在日生活方向里开放的测评；写了 only 就只放那一套。一套都没开放时不显示；还没取到时先占着位置，免得下面的内容往下跳 */
 export function JapanQuizzes({ title, only }: { title: string; only?: string }) {
   const { t, href, locale } = useI18n();
-  const quizzes = useApi<QuizSummary[]>("/quizzes", locale).data?.filter((q) => q.open && (only ? q.slug === only : q.area === "JAPAN_LIFE")) ?? [];
+  const { data, loading } = useApi<QuizSummary[]>("/quizzes", locale);
+  const quizzes = data?.filter((q) => q.open && (only ? q.slug === only : q.area === "JAPAN_LIFE")) ?? [];
+  if (loading) {
+    return (
+      <div className="invisible flex flex-col gap-2.5">
+        <p className="serif px-1 text-lg font-semibold">{title}</p>
+        {Array.from({ length: only ? 1 : TOTAL }, (_, i) => <span key={i} className="min-h-[72px]" />)}
+      </div>
+    );
+  }
   if (!quizzes.length) return null;
   return (
     <section aria-labelledby="japan-quizzes" className="flex flex-col gap-2.5">

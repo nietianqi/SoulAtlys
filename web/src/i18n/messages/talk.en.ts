@@ -232,7 +232,7 @@ const talk: TalkMessages = {
   },
   notify: {
     title: "Notifications",
-    empty: "No notifications yet.",
+    empty: "No notifications yet. Replies to your posts, booking changes and the reminders you set will show up here.",
     readAll: "Mark all read",
     kinds: {
       BOOKING_CONFIRMED: "Booked: {at}",
@@ -439,6 +439,10 @@ const talk: TalkMessages = {
       posts: "My posts",
       bookmarks: "Saved",
       blocked: "Blocked",
+      noPosts: "You haven't posted yet. A line or two is enough. It doesn't have to be polished.",
+      noSaved: "Save a post you want to read again and it will stay here.",
+      noBlocked: "You haven't blocked anyone.",
+      look: "Browse the community",
       unblock: "Unblock",
       expired: "Expired",
       profile: "Nickname & notifications",

@@ -44,7 +44,7 @@ export function HelpResources({ compact = false }: { compact?: boolean }) {
               <span className="flex flex-wrap items-center gap-x-4 text-[14px]">
                 <a href={dial(tel)} className="flex min-h-11 items-center gap-1.5 text-[17px] font-semibold tabular-nums text-tab"><Icon name="lifebuoy" size={17} />{tel}</a>
                 {always && <span className="text-muted">{c.always}</span>}
-                {site && <a href={site} target="_blank" rel="noreferrer" className="ml-auto flex min-h-11 items-center text-tab underline">{c.site}</a>}
+                {site && <a href={site} target="_blank" rel="noreferrer" className="ml-auto flex min-h-11 min-w-11 items-center justify-end text-tab underline">{c.site}</a>}
               </span>
             </li>
           );

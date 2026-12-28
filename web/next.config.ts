@@ -23,7 +23,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // 网站运行时会把更新过的网页写回 .next。检查脚本和本机预览用的是假的或本机的后端，写回去会弄脏构建结果，所以它们设 KEEP_BUILD，只留在内存里
-  experimental: { isrFlushToDisk: !process.env.KEEP_BUILD },
+  // 对不上任何路径的网址用 app/global-not-found.tsx：根布局在 [locale] 里面，普通的 not-found 管不到
+  experimental: { isrFlushToDisk: !process.env.KEEP_BUILD, globalNotFound: true },
   turbopack: {
     rules: {
       // 文字不打进网页脚本，每种语言一个文件，见 src/i18n/dict.ts
@@ -38,7 +39,12 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${apiOrigin}/api/:path*` }];
+    return [
+      { source: "/api/:path*", destination: `${apiOrigin}/api/:path*` },
+      // 开头不是语言的网址（/no-such、/foo.html）会被当成 [locale]，显示的是框架自带的英文 404。转到一个不存在的地址，才会用 global-not-found。
+      // 真有的文件（robots.txt、public 里的）先匹配，不到这里；该补语言的在 proxy.ts 里已经跳走了
+      { source: "/:path((?!(?:zh-Hans|ja|en|ko|api|_next|texts|refresh|art|deck)(?:/|$)).+)", destination: "/en/404" },
+    ];
   },
 };
 

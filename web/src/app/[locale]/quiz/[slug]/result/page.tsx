@@ -12,7 +12,7 @@ import { ReportOffer } from "@/components/unlock/ReportOffer";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { Icon } from "@/components/icons";
+import { Arrow, Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { fmt, useI18n } from "@/i18n/provider";
 import { api, ApiError } from "@/lib/api";
@@ -114,7 +114,7 @@ export default function QuizResultPage() {
           {features.community && result.saved && (
             <Link href={href("/community/new?attach=QUIZ")} className="flex min-h-11 items-center gap-2 text-[14px] text-tab"
               onClick={() => scratch.set("communityCard", { kind: "QUIZ", attemptId: result.attemptId, label: result.title } satisfies ShareDraft)}>
-              <Icon name="people" size={17} />{t.quiz.share} ›
+              <Icon name="people" size={17} />{t.quiz.share}<Arrow />
             </Link>
           )}
         </ShareResult>

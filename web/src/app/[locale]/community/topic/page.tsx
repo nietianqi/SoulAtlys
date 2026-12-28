@@ -21,7 +21,8 @@ export default function TopicPage() {
   const meta = useApi<CommunityMeta>("/community/meta", locale);
   const topics = meta.data?.topics ?? [];
   const asked = query?.get("topic");
-  const topic = topics.find((k) => k === asked) ?? topics[0];
+  // 从旧回答点进来的话题可能已经不在最近七天里，仍然能看、能回答
+  const topic = asked && Object.hasOwn(c.questions, asked) ? (asked as TopicCode) : topics[0];
 
   return (
     <main className="flex min-h-dvh flex-col">

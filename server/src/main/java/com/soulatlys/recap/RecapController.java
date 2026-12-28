@@ -5,6 +5,7 @@ import com.soulatlys.common.ApiException;
 import com.soulatlys.common.Times;
 import com.soulatlys.content.ContentService;
 import com.soulatlys.content.Lang;
+import com.soulatlys.practice.PracticeController;
 import com.soulatlys.tarot.SpreadService;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -37,10 +38,10 @@ public class RecapController {
 
     /**
      * notes 是写下的心事（含五问整理）；asked 是新问的事，answered 是回来说过后来怎样的次数。
-     * practised、skipped 是计划里做完和跳过的天数。
+     * practised、skipped 是计划里做完和跳过的天数；exercises 是自助练习各做了几次、几次觉得好一点。
      */
     public record Recap(List<Day> days, int recorded, int practised, int skipped, int notes, int asked, int answered,
-                        List<Done> quizzes, SpreadService.Archive cards, Next next) {}
+                        List<Done> quizzes, List<PracticeController.Tally> exercises, SpreadService.Archive cards, Next next) {}
 
     private final JdbcClient db;
     private final Times times;
@@ -85,7 +86,7 @@ public class RecapController {
                 count("select count(*) from journal_entry where user_id = :u and created_at >= :s", u, since),
                 count("select count(*) from matter where user_id = :u and created_at >= :s", u, since),
                 count("select count(*) from matter_answer a join matter m on m.id = a.matter_id where m.user_id = :u and a.created_at >= :s", u, since),
-                quizzes, spreads.archive(viewer, days, lang),
+                quizzes, PracticeController.tally(db, u, since), spreads.archive(viewer, days, lang),
                 planning ? Next.PLAN : moods.containsKey(today) ? Next.PORTRAIT : Next.MOOD);
     }
 

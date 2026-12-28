@@ -31,6 +31,6 @@ test("陪伴者培训的合适做法和服务端一致", () => {
 
 test("服务端的每个话题都有四种语言的问题", () => {
   const codes = [...java("Topics").matchAll(/new Topic\("(\w+)"/g)].map((m) => m[1]).sort();
-  assert.equal(codes.length, 7);
+  assert.equal(codes.length, 28);
   for (const words of Object.values(caring)) assert.deepEqual(Object.keys(words.topic.questions).sort(), codes);
 });

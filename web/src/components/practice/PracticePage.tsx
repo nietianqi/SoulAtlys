@@ -11,6 +11,7 @@ import { japanArticles } from "@/i18n/japanArticles";
 import { pageCopy } from "@/lib/pageCopy";
 import { PRACTICES, SOURCES, type PracticePath, type PracticeText } from "@/lib/practice";
 import { Breath, Ground, Muscle, Shuffle } from "./Guided";
+import { PRACTICE_ICONS } from "./icons";
 import { Thought, Worries } from "./Written";
 
 const h2 = "serif px-1 text-[19px] font-semibold leading-snug [&:lang(ko)]:break-keep";
@@ -63,7 +64,7 @@ export async function PracticePage({ params, path }: { params: Promise<{ locale:
           </section>
           <nav aria-labelledby="practice-next" className="flex flex-col gap-2.5">
             <h2 id="practice-next" className={h2}>{c.more}</h2>
-            <SkyLinks items={next.map((to) => ({ href: `/${locale}${to}`, icon: "heart", name: pageCopy(locale, to).name, note: to in text.pages ? text.pages[to as PracticePath].when : undefined }))} />
+            <SkyLinks items={next.map((to) => ({ href: `/${locale}${to}`, icon: PRACTICE_ICONS[to as PracticePath] ?? "heart", name: pageCopy(locale, to).name, note: to in text.pages ? text.pages[to as PracticePath].when : undefined }))} />
           </nav>
           <section aria-labelledby="practice-sources" className="px-1 text-[13px] leading-6 text-muted">
             <h2 id="practice-sources" className="font-semibold">{text.labels.sources}</h2>
@@ -82,7 +83,7 @@ function Exercise({ path, name, text }: { path: PracticePath; name: string; text
     case "/practice/grounding": return <Ground c={c} copy={text.ground} />;
     case "/practice/muscle-relaxation": return <Muscle c={c} copy={text.muscle} />;
     case "/practice/cognitive-shuffle": return <Shuffle c={c} copy={text.shuffle} />;
-    case "/practice/worry-time": return <Worries c={c} name={name} copy={text.worry} />;
+    case "/practice/worry-time": return <Worries minute={text.breath.minute} c={c} name={name} copy={text.worry} />;
     case "/practice/thought-record": return <Thought c={c} name={name} copy={text.thought} />;
   }
 }

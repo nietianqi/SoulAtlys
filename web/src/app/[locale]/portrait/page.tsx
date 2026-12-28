@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Icon, type IconName } from "@/components/icons";
+import { Arrow, Icon, type IconName } from "@/components/icons";
 import { TraitsSection } from "@/components/portrait/Traits";
 import { TopBar } from "@/components/shell/TopBar";
 import { planCopy } from "@/i18n/plan";
@@ -35,7 +35,7 @@ export default function PortraitPage() {
               {t.login.submit}
             </Link>
             <Link href={href("/explore#assess")} className="min-h-11 content-center text-[14px] text-tab">
-              {t.home.assess} ›
+              {t.home.assess}<Arrow />
             </Link>
           </div>
         )}
@@ -152,14 +152,14 @@ function Piece({ quiz: q, latest }: { quiz: PortraitQuiz; latest: NonNullable<Po
       )}
       <div className="flex flex-wrap justify-between gap-x-4 text-[13px]">
         {latest.outdated ? q.open && (
-          <Link href={href(`/quiz/${q.slug}`)} className="min-h-11 content-center font-semibold text-tab">{q.title} ›</Link>
+          <Link href={href(`/quiz/${q.slug}`)} className="min-h-11 content-center font-semibold text-tab">{q.title}<Arrow /></Link>
         ) : (
           <Link
             href={href(`/quiz/${q.slug}/result`)}
             onClick={() => scratch.set(`quizResult.${q.slug}`, { saved: true, attemptId: latest.attemptId })}
             className="min-h-11 content-center font-semibold text-tab"
           >
-            {c.full} ›
+            {c.full}<Arrow />
           </Link>
         )}
         <Link href={href(`/quiz/${q.slug}/history`)} className="min-h-11 content-center text-muted">{fmt(c.times, { n: latest.times })}</Link>

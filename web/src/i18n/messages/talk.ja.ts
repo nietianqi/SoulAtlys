@@ -232,7 +232,7 @@ const talk: TalkMessages = {
   },
   notify: {
     title: "お知らせ",
-    empty: "お知らせはまだありません。",
+    empty: "お知らせはまだありません。返事が来たとき、予約に変更があったとき、設定したリマインダーの時間に、ここに表示されます。",
     readAll: "すべて既読にする",
     kinds: {
       BOOKING_CONFIRMED: "予約が完了しました：{at}",
@@ -439,6 +439,10 @@ const talk: TalkMessages = {
       posts: "自分の投稿",
       bookmarks: "保存",
       blocked: "ブロック中",
+      noPosts: "まだ投稿していません。うまくまとまっていなくても、ひとことだけでも大丈夫です。",
+      noSaved: "もう一度読みたい投稿を保存すると、ここに残ります。",
+      noBlocked: "ブロックしている人はいません。",
+      look: "コミュニティを見る",
       unblock: "ブロック解除",
       expired: "公開終了",
       profile: "ニックネームと通知",

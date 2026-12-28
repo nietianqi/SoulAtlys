@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
-import { Icon } from "@/components/icons";
+import { Arrow, Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { useI18n } from "@/i18n/provider";
 import { myGrowth } from "@/i18n/myGrowth";
@@ -66,7 +66,7 @@ function Review(){
       {day.reflections>0 && <span className="ml-auto text-xs text-tab">{p.reflect} × {day.reflections}</span>}
     </li>)}</ol>
     <p className="text-sm leading-6 text-muted">{week.recorded+week.reflections===0?p.empty:p.hint}</p>
-    <Link className="btn-ghost glass" href={href("/journal/calendar")}>{t.home.journal} ›</Link>
+    <Link className="btn-ghost glass" href={href("/journal/calendar")}>{t.home.journal}<Arrow /></Link>
   </section>;
 }
 
@@ -113,11 +113,11 @@ function PrivatePractice(){
       {tab===0 && <section className="glass grid min-w-0 gap-4 rounded-[28px] p-5">
         {saved ? <>
           <h2 role="status">{p.saved}</h2>
-          <Link className="btn-primary" href={href("/journal/"+saved.entry.id)}>{t.home.journal} ›</Link>
+          <Link className="btn-primary" href={href("/journal/"+saved.entry.id)}>{t.home.journal}<Arrow /></Link>
           <button className="btn-ghost glass" onClick={clear}>{p.reset}</button>
         </> : <>
           <p className="text-xs leading-5 text-muted">{p.private}</p>
-          {ready && !user && <Link href={href("/login")} className="text-sm text-tab">{t.journal.loginFirst} ›</Link>}
+          {ready && !user && <Link href={href("/login")} className="text-sm text-tab">{t.journal.loginFirst}<Arrow /></Link>}
           <div className="flex gap-1.5">{answers.map((x,i)=><button key={i} disabled={busy} aria-label={p.prompts[i]} aria-pressed={step===i}
             className="glass min-h-11 flex-1 rounded-2xl text-sm aria-pressed:text-tab aria-pressed:ring-1" onClick={()=>move(i)}>{i+1}{x.trim()?" ✓":""}</button>)}</div>
           {step<5 ? <>

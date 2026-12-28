@@ -381,6 +381,7 @@ class PrivacyFlowTest {
         var me = login();
         send(me, post("/api/entries"), "{\"title\":\"排班\",\"feeling\":\"有点委屈\",\"nextStep\":\"周一先问清楚\"}");
         send(me, put("/api/moods/" + times.today()), "{\"mood\":3,\"note\":\"吃了好吃的\"}");
+        send(me, post("/api/practice"), "{\"clientKey\":\"k1\",\"practice\":\"breathing\",\"feeling\":\"BETTER\"}").andExpect(status().isOk());
 
         saveToday(me);
         send(me, post("/api/work/application"), """
@@ -409,6 +410,7 @@ class PrivacyFlowTest {
         assertThat(data.at("/records/0/nextStep").asString()).isEqualTo("周一先问清楚");
         assertThat(data.at("/recordActions/0/kind").asString()).isEqualTo("STEP");
         assertThat(data.at("/moods/0/note").asString()).isEqualTo("吃了好吃的");
+        assertThat(data.at("/practices/0/practice").asString()).isEqualTo("breathing");
         assertThat(data.at("/tarotCalendar").size()).isEqualTo(1);
         assertThat(data.has("quizzes")).isFalse();
 

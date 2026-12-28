@@ -74,7 +74,7 @@ function Calendar() {
       <section className="glass rounded-[28px] p-3">
         <div className="flex items-center justify-between">
           <button className="grid size-11 place-items-center" aria-label={s.prev} disabled={busy || shown === "2000-01"} onClick={() => move(-1)}><Icon name="chevronLeft" size={20} /></button>
-          <h1 className="serif text-xl font-semibold">{shown.replace("-", " · ")}</h1>
+          <h2 className="serif text-xl font-semibold">{shown.replace("-", " · ")}</h2>
           <button className="grid size-11 place-items-center disabled:opacity-25" aria-label={s.more} disabled={busy || shown >= today.slice(0, 7)} onClick={() => move(1)}><Icon name="chevronRight" size={20} /></button>
         </div>
         <div className="grid grid-cols-7 text-center text-sm">

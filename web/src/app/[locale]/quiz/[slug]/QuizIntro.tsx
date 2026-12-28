@@ -7,7 +7,7 @@ import { scratch, useBrowserValue } from "@/lib/hooks";
 import { care } from "@/i18n/care";
 import { SmallStep } from "@/components/SmallStep";
 import Link from "next/link";
-import { Icon } from "@/components/icons";
+import { Arrow, Icon } from "@/components/icons";
 import { TopBar } from "@/components/shell/TopBar";
 import { fmt, useI18n } from "@/i18n/provider";
 import { formatDate, useApi } from "@/lib/hooks";
@@ -58,7 +58,7 @@ export function QuizIntro({ slug, initial, faq }: { slug: string; initial: QuizD
 
           {draft && <Link href={href(`/quiz/${slug}/take`)} className="glass-strong flex min-h-14 items-center justify-between rounded-2xl px-4 text-sm text-tab">
             <span>{fmt(c.done,{n:draft.answers.length,total:quiz.questionCount})}</span>
-            <strong>{c.resume} ›</strong>
+            <strong>{c.resume}<Arrow /></strong>
           </Link>}
           <section className="rounded-[20px] bg-[var(--chip-on)] px-4 py-3 text-sm leading-6">
             <h2 className="font-semibold">{c.how}</h2>

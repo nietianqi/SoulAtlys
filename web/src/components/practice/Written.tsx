@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { usePrivateVisit } from "@/lib/hooks";
-import { MAX_WORRIES, worryText, written, type PracticeText, type Worry } from "@/lib/practice";
+import { fmt, useI18n } from "@/i18n/provider";
+import { pause } from "@/i18n/pause";
+import { MAX_WORRIES, remainingTime, WORRY_MINUTES, worryText, written, type PracticeText, type Worry } from "@/lib/practice";
 import { useSession } from "@/lib/session";
-import { Keep, type Labels } from "./parts";
+import { Keep, useClock, type Labels } from "./parts";
 
 const box = "glass-strong flex flex-col gap-4 rounded-[28px] p-5";
 const ko = "[&:lang(ko)]:break-keep";
@@ -53,12 +55,42 @@ function ThoughtForm({ c, name, copy }: ThoughtProps) {
   );
 }
 
-type WorryProps = { c: Labels; name: string; copy: PracticeText["worry"] };
+type WorryProps = { c: Labels; name: string; minute: string; copy: PracticeText["worry"] };
 export function Worries(props: WorryProps) {
   const { ready } = useSession();
   return <fieldset disabled={!ready} className="min-w-0"><WorryForm key={useFresh()} {...props} /></fieldset>;
 }
-function WorryForm({ c, name, copy }: WorryProps) {
+/** 计时可选，和填写、复制、保存分别操作。结束时保留清单，不自动提交。 */
+function WorryTimer({ copy, minute }: Pick<WorryProps, "copy" | "minute">) {
+  const { locale } = useI18n();
+  const p = pause[locale];
+  const [minutes, choose] = useState<number>(WORRY_MINUTES[0]);
+  const total = minutes * 60;
+  const clock = useClock(total, false);
+  return (
+    <div className="flex flex-col gap-2 rounded-[20px] bg-[var(--chip-on)] p-3">
+      <div className="flex items-center justify-between gap-2 text-sm">
+        <span>{copy.timer}</span>
+        <span role="timer" className="text-lg font-semibold tabular-nums">{remainingTime(total - clock.elapsed)}</span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {!clock.running && !clock.elapsed && WORRY_MINUTES.map(m => (
+          <button key={m} type="button" aria-pressed={minutes === m} onClick={() => choose(m)}
+            className="glass min-h-11 grow rounded-full px-2 text-sm aria-pressed:font-semibold aria-pressed:text-tab aria-pressed:ring-1 aria-pressed:ring-current">
+            {fmt(minute, { n: m })}
+          </button>
+        ))}
+        {!clock.over && <button type="button" className="btn-primary !min-h-11 !w-auto grow !px-3 !text-sm" onClick={clock.running ? clock.stop : clock.start}>
+          {clock.running ? p.stop : clock.elapsed ? p.resume : p.begin}
+        </button>}
+        {!clock.running && clock.elapsed > 0 && <button type="button" className="glass min-h-11 grow rounded-full px-3 text-sm" onClick={clock.reset}>{p.reset}</button>}
+      </div>
+      {clock.over && <p role="status" className="text-sm leading-6">{copy.finished}</p>}
+    </div>
+  );
+}
+
+function WorryForm({ c, name, copy, minute }: WorryProps) {
   const [draft, setDraft] = useState("");
   const [list, setList] = useState<Worry[]>([]);
   const change = (id: number, next: Partial<Worry>) => setList(list.map((w) => (w.id === id ? { ...w, ...next } : w)));
@@ -66,6 +98,7 @@ function WorryForm({ c, name, copy }: WorryProps) {
   const text = worryText(list, copy);
   return (
     <section className={box}>
+      <WorryTimer copy={copy} minute={minute} />
       <form className="flex flex-col gap-2" onSubmit={(e) => {
         e.preventDefault();
         if (!draft.trim() || full) return;
@@ -79,6 +112,16 @@ function WorryForm({ c, name, copy }: WorryProps) {
         </div>
         {full && <p className="text-[13px] text-muted">{copy.full}</p>}
       </form>
+      <details className="glass rounded-[18px] px-4">
+        <summary className="cursor-pointer py-3 text-sm font-medium leading-6 text-tab">{copy.examples}</summary>
+        {copy.cases.map(([name, act, wait]) => (
+          <div key={name} className="grid gap-1 pb-4 text-sm leading-6">
+            <h3 className="font-semibold">{name}</h3>
+            <p><span className="text-muted">{copy.can} · </span>{act}</p>
+            <p><span className="text-muted">{copy.cannot} · </span>{wait}</p>
+          </div>
+        ))}
+      </details>
       {list.length > 0 && (
         <ul className="flex flex-col gap-2.5">
           {list.map((w) => (

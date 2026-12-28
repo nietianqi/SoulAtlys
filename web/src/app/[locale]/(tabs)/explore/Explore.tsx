@@ -10,7 +10,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ThemedArt } from "@/components/art/ThemedArt";
 import type { Game } from "@/components/tarot/Divination";
-import { Icon } from "@/components/icons";
+import { Arrow, Icon } from "@/components/icons";
 import { japanCopy } from "@/i18n/japan";
 import { PairEntry } from "@/components/pair/PairEntry";
 import { fmt, useI18n } from "@/i18n/provider";
@@ -169,7 +169,7 @@ export function Explore() {
                     <Icon name="heart" size={20} />
                   </span>
                   <span className="flex flex-col">
-                    <Link className="text-[16px] font-semibold" href={href("/love")}>{d.love} ›</Link>
+                    <Link className="flex min-h-8 items-center text-[16px] font-semibold" href={href("/love")}>{d.love}<Arrow /></Link>
                     <span className="text-[12px] leading-5 text-muted">{t.explore.love.desc}</span>
                   </span>
                 </h2>

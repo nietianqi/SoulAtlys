@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { HelpResources } from "@/components/HelpResources";
-import { Icon } from "@/components/icons";
+import { Arrow, Icon } from "@/components/icons";
 import { fmt, useI18n } from "@/i18n/provider";
 import { traitCopy, type TraitGroup } from "@/i18n/traits";
 import { api } from "@/lib/api";
@@ -94,7 +94,7 @@ function Row({ trait: x, save }: { trait: Trait; save: Save }) {
             </label>
             <button type="submit" disabled={!words.trim()} className="btn-primary !min-h-12 !text-[15px]">{c.save}</button>
           </form> : <div className="flex flex-wrap gap-x-5 text-[13px]">
-            <Link href={href(`/quiz/${e.slug}/result`)} onClick={() => scratch.set(`quizResult.${e.slug}`, { saved: true, attemptId: e.attemptId })} className="min-h-11 content-center font-semibold text-tab">{c.full} ›</Link>
+            <Link href={href(`/quiz/${e.slug}/result`)} onClick={() => scratch.set(`quizResult.${e.slug}`, { saved: true, attemptId: e.attemptId })} className="min-h-11 content-center font-semibold text-tab">{c.full}<Arrow /></Link>
             <button type="button" onClick={() => open(true)} className="min-h-11 text-tab">{c.mine}</button>
             {x.original && <button type="button" onClick={() => save("traits", { id: x.id, hidden: false, words: null })} className="min-h-11 text-muted">{c.reset}</button>}
             <button type="button" onClick={() => save("traits", { id: x.id, hidden: true, words: x.original ? x.text : null })} className="min-h-11 text-muted">{c.hide}</button>

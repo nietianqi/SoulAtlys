@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/icons";
 import Link from "next/link";
 import { useI18n } from "@/i18n/provider";
 import { quizResult } from "@/i18n/quizResult";
@@ -21,7 +22,7 @@ export function ReportOffer({ slug, attempt }: { slug: string; attempt: number |
     <section aria-label={u.name.REPORT} className="flex flex-col gap-1">
       <Link href={href(`/quiz/${slug}/report${attempt ? `?attempt=${attempt}` : ""}`)} className="btn-primary">{u.report.open}</Link>
       <p className="px-1 pt-1 text-center text-balance text-[13px] leading-5 text-muted">{open ? u.report.openHint : quizResult[locale].locked}</p>
-      {!open && <Link href={href(`/quiz/${slug}/report?sample=1`)} className="min-h-11 content-center self-center px-3 text-[14px] text-tab">{u.sample} ›</Link>}
+      {!open && <Link href={href(`/quiz/${slug}/report?sample=1`)} className="min-h-11 content-center self-center px-3 text-[14px] text-tab">{u.sample}<Arrow /></Link>}
     </section>
   );
 }

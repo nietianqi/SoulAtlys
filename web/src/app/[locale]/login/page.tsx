@@ -206,8 +206,8 @@ function LoginForm(){
           <input autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
             value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,""))} className="field text-center !text-[22px] tracking-[0.4em] tabular-nums" required/>
         </label>}
-        {/* 已有账号可直接用验证码登录。首次注册或第三方授权才要求同意。 */}
-        {!link && !byPassword && (sent ? !agreedEarly : providers.length>0) && <label className={`-mx-2 flex min-h-11 items-start gap-3 rounded-2xl px-2 py-2.5 text-[14px] leading-6 ${missing&&!terms?"bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]":""}`}>
+        {/* 已有账号可直接用验证码登录。首次注册或第三方授权才要求同意。还不知道有没有第三方登录时先显示，免得出来以后把按钮往下推。 */}
+        {!link && !byPassword && (sent ? !agreedEarly : providers.length>0||(!opts&&options.loading)) && <label className={`-mx-2 flex min-h-11 items-start gap-3 rounded-2xl px-2 py-2.5 text-[14px] leading-6 ${missing&&!terms?"bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]":""}`}>
           <input ref={consent} type="checkbox" disabled={busy} checked={terms} onChange={e=>{agree(e.target.checked);if(e.target.checked&&missing){setMissing(false);notify("");}}} aria-invalid={missing&&!terms||undefined} className="mt-0.5 size-5 shrink-0 accent-[var(--tab-active)]"/>
           <span className="[&:lang(ko)]:break-keep">{t.login.terms.split(/\{(terms|privacy)\}/).map((part,i)=>part==="terms"||part==="privacy"?
             <a key={i} href={href(part==="terms"?"/terms":"/privacy-policy")} target="_blank" rel="noopener noreferrer" className="text-tab underline underline-offset-4">

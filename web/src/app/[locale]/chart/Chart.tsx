@@ -121,8 +121,8 @@ export function Chart({words,children}:{words:ChartWords;children?:ReactNode}){
     <div className="mx-4 mb-4 flex rounded-full glass p-1">{[g.natal,g.manual].map((text,i)=>
       <button key={text} className="min-h-11 flex-1 rounded-full aria-pressed:bg-[var(--chip-on)]" aria-pressed={manual===!!i} onClick={()=>{setA(undefined);setB(undefined);setManual(!!i);}}>{text}</button>)}</div>
     {manual?<Manual/>:<div className="grid grid-cols-1 gap-4 px-4">
-      <p className="text-xs text-muted">{g.note} · {g.caution}</p>
-      <label><input type="checkbox" checked={pair} onChange={e=>{toggle(e.target.checked);setB(undefined);}}/> {d.compare}</label>
+      <p className="px-1 text-[14px] leading-6 text-muted">{g.note} · {g.caution}</p>
+      <label className={compare}><input type="checkbox" checked={pair} onChange={e=>{toggle(e.target.checked);setB(undefined);}}/>{d.compare}</label>
       <Birth label={d.people[0]} onChange={setA} chart={a} words={words}/>
       {pair && <Birth label={d.people[1]} onChange={setB} chart={b} words={words}/>}
       {a && other && <><h2>{d.orb} · {matches.length}</h2><ul className="grid gap-2">{matches.length?matches:d.empty}</ul></>}
@@ -130,6 +130,8 @@ export function Chart({words,children}:{words:ChartWords;children?:ReactNode}){
     <Folded value={!!a}>{children}</Folded>
   </main>;
 }
+
+const compare = "glass flex min-h-12 items-center justify-center gap-2.5 rounded-full px-4 text-[15px]";
 
 function Manual(){
   const {locale,t} = useI18n();
@@ -153,7 +155,7 @@ function Manual(){
   return <>
     <div className="grid gap-4 px-4">
       <p className="text-sm text-muted">{d.manual}</p>
-      <label className="glass rounded-full p-3 text-center"><input type="checkbox" checked={pair} onChange={e=>toggle(e.target.checked)}/> {d.compare}</label>
+      <label className={compare}><input type="checkbox" checked={pair} onChange={e=>toggle(e.target.checked)}/>{d.compare}</label>
       {d.people.slice(0,pair?2:1).map((person,k)=><section key={person} className="glass grid gap-3 rounded-3xl p-4">
         <h2 className="font-semibold">{person}</h2>
         {planets.map((body,j)=>{

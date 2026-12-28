@@ -134,7 +134,7 @@ function Confirm({ booking: b }: { booking: Booking }) {
             {disclosure?.startsWith("https://") && <a className="py-2 text-tab underline" target="_blank" rel="noopener noreferrer" href={disclosure}>{copy.disclosure} ↗</a>}
           </section>
           <label className="flex items-start gap-2 text-[14px]">
-            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 size-4 accent-[var(--tab-active)]" />
+            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 size-5 accent-[var(--tab-active)]" />
             {t.book.agree}
           </label>
 

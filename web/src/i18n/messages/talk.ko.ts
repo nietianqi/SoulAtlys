@@ -232,7 +232,7 @@ const talk: TalkMessages = {
   },
   notify: {
     title: "알림",
-    empty: "아직 알림이 없어요.",
+    empty: "아직 알림이 없어요. 누가 답글을 남기거나, 예약이 바뀌거나, 설정한 알림 시간이 되면 여기에 표시돼요.",
     readAll: "모두 읽음",
     kinds: {
       BOOKING_CONFIRMED: "예약 완료: {at}",
@@ -439,6 +439,10 @@ const talk: TalkMessages = {
       posts: "내 글",
       bookmarks: "저장",
       blocked: "차단 목록",
+      noPosts: "아직 쓴 글이 없어요. 정리되지 않아도, 한두 줄만 적어도 괜찮아요.",
+      noSaved: "다시 읽고 싶은 글을 저장하면 여기에 남아요.",
+      noBlocked: "차단한 사람이 없어요.",
+      look: "커뮤니티 둘러보기",
       unblock: "차단 해제",
       expired: "공개 종료",
       profile: "닉네임과 알림",

@@ -60,7 +60,7 @@ export function NicknameForm({ current, onSaved }: { current: CommunityProfile |
         </div>
       </fieldset>
       <label className="flex items-center gap-2 text-[14px]">
-        <input type="checkbox" checked={notifyReplies} onChange={(e) => setNotify(e.target.checked)} className="size-4 accent-[var(--tab-active)]" />
+        <input type="checkbox" checked={notifyReplies} onChange={(e) => setNotify(e.target.checked)} className="size-5 accent-[var(--tab-active)]" />
         {t.community.nickname.notify}
       </label>
       {err && <Notice tone="danger">{err}</Notice>}

@@ -1,7 +1,7 @@
 import { useDayApi } from "@/lib/dayApi";
 import Link from "next/link";
 import { ThemedArt } from "@/components/art/ThemedArt";
-import { Icon, type IconName } from "@/components/icons";
+import { Arrow, Icon, type IconName } from "@/components/icons";
 import { useI18n } from "@/i18n/provider";
 import { discovery } from "@/i18n/discovery";
 import { scenes as asks } from "@/i18n/scenes";
@@ -99,7 +99,7 @@ export function Divination({games}: {games:Game[]}) {
     {features.divinationBatch2&&<section>
       <h2>{love}</h2>
       <Link href={href("/love")} className={styles.love}>
-        <div><b>{d.love}　›</b><p>{d.scenes.join(" · ")}</p></div>
+        <div><b>{d.love}<Arrow /></b><p>{d.scenes.join(" · ")}</p></div>
         <span aria-hidden="true">✦</span>
       </Link>
       <div className={styles.pair}>{tile("/match")}{tile("/lot?love=1")}</div>

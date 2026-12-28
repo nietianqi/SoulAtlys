@@ -90,8 +90,6 @@ export function Lot({ children }: { children?: ReactNode }) {
             className="min-h-11 min-w-0 flex-auto rounded-2xl border border-white/25 px-1 text-sm aria-pressed:bg-amber-100 aria-pressed:text-indigo-950 [overflow-wrap:anywhere]">{name}</button>)}</div>
       </fieldset>
 
-      {today.loading && !data && <p className="relative mt-24 text-center text-[var(--hero-muted)]">{t.common.loading}</p>}
-
       {today.error && !notDrawn && (
         <div className="relative mx-5 mt-24 flex flex-col items-center gap-4 text-center">
           <p className="text-[var(--hero-muted)]">{t.common.error}</p>
@@ -101,7 +99,8 @@ export function Lot({ children }: { children?: ReactNode }) {
         </div>
       )}
 
-      {notDrawn && !data && (
+      {/* 还在问今天抽过没有时也先摆出来，免得下面的说明被顶下去 */}
+      {(notDrawn || today.loading) && !data && (
         <div className="relative z-10 flex flex-1 flex-col px-5">
           <p className="mt-8 whitespace-pre-line text-center text-[15px] leading-7 text-[var(--hero-muted)]">{t.lot.lead}</p>
           <div className="relative isolate mx-auto mt-16 flex justify-center">
@@ -116,8 +115,8 @@ export function Lot({ children }: { children?: ReactNode }) {
                 {t.common.error}
               </p>
             )}
-            <button type="button" onClick={draw} disabled={busy} className="btn-primary w-full max-w-[340px]">
-              {busy ? t.lot.drawing : t.lot.draw}
+            <button type="button" onClick={draw} disabled={busy || today.loading} className="btn-primary w-full max-w-[340px]">
+              {busy ? t.lot.drawing : today.loading ? t.common.loading : t.lot.draw}
             </button>
             <p className="flex items-center gap-1.5 text-center text-[12px] text-muted">
               <Icon name="sparkle" size={12} className="shrink-0 text-accent" />

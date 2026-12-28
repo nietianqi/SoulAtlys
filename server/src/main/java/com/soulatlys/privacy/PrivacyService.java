@@ -101,7 +101,8 @@ public class PrivacyService {
                 + count("select count(*) from tarot_saved where user_id = :u", userId)
                 + count("select count(*) from matter where user_id = :u", userId)
                 + count("select count(*) from spread_draw where user_id = :u", userId));
-        counts.put("MOODS", count("select count(*) from mood_day where user_id = :u", userId));
+        counts.put("MOODS", count("select count(*) from mood_day where user_id = :u", userId)
+                + count("select count(*) from practice_log where user_id = :u", userId));
         counts.put("QUIZZES", count("select count(*) from quiz_attempt where user_id = :u", userId)
                 + count("select count(*) from growth_plan where user_id = :u", userId)
                 + count("select count(*) from pair_test where owner_id = :u or guest_id = :u", userId));
@@ -132,6 +133,7 @@ public class PrivacyService {
             default -> throw ApiException.badRequest("CATEGORY_INVALID", "这类数据不能在这里清空");
         };
         long deleted = db.sql(sql).param("u", userId).update();
+        if ("MOODS".equals(category)) deleted += db.sql("delete from practice_log where user_id = :u").param("u", userId).update();
         if ("QUIZZES".equals(category)) {
             deleted += db.sql("delete from growth_plan where user_id = :u").param("u", userId).update();
             deleted += pairs.forget(userId);
@@ -284,10 +286,15 @@ public class PrivacyService {
                             select entry_id, kind, step, note, created_at from journal_event
                             where user_id = :u and created_at >= :from and created_at < :to order by created_at""", p));
                 }
-                case "MOODS" -> out.put("moods", rows("""
-                        select mood_date, mood, feeling, note, updated_at from mood_day
-                        where user_id = :u and mood_date >= :fromDate and mood_date < :toDate order by mood_date""",
-                        Map.of("u", userId, "fromDate", Times.tokyoDate(from), "toDate", Times.tokyoDate(to))));
+                case "MOODS" -> {
+                    out.put("moods", rows("""
+                            select mood_date, mood, feeling, note, updated_at from mood_day
+                            where user_id = :u and mood_date >= :fromDate and mood_date < :toDate order by mood_date""",
+                            Map.of("u", userId, "fromDate", Times.tokyoDate(from), "toDate", Times.tokyoDate(to))));
+                    out.put("practices", rows("""
+                            select practice, feeling, created_at from practice_log
+                            where user_id = :u and created_at >= :from and created_at < :to order by created_at""", p));
+                }
                 case "QUIZZES" -> {
                     out.put("quizzes", rows("""
                             select quiz_slug, quiz_version, answers, counts, feedback, feedback_reason, study_at, study_lang, created_at from quiz_attempt
@@ -426,6 +433,7 @@ public class PrivacyService {
                 "delete from tarot_saved where user_id = :u",
                 "delete from journal_entry where user_id = :u",
                 "delete from mood_day where user_id = :u",
+                "delete from practice_log where user_id = :u",
                 "delete from post_claim where user_id = :u",
                 "delete from companion where user_id = :u",
                 "delete from quiz_attempt where user_id = :u",

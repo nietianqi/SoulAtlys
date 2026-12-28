@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { Icon, type IconName } from "@/components/icons";
 
 /** 筛选用的小圆角按钮 */
 export function Chip({
@@ -64,6 +66,17 @@ export function Segmented<T extends string>({
 export function Notice({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "danger" | "accent" }) {
   const color = tone === "danger" ? "text-danger" : tone === "accent" ? "text-accent" : "text-muted";
   return <p className={`glass rounded-[18px] px-4 py-3 text-[13px] leading-6 ${color}`}>{children}</p>;
+}
+
+/** 还没有内容时：说明这里以后会有什么，能做点什么的再给一个按钮 */
+export function Empty({ icon, children, action }: { icon: IconName; children: ReactNode; action?: { href: string; label: string } }) {
+  return (
+    <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
+      <span className="grid size-14 place-items-center rounded-full bg-[var(--chip-on)] text-tab"><Icon name={icon} size={24} /></span>
+      <p className="max-w-sm text-[15px] leading-7 text-muted text-balance [&:lang(ko)]:break-keep">{children}</p>
+      {action && <Link href={action.href} className="btn-ghost glass mt-1">{action.label}</Link>}
+    </div>
+  );
 }
 
 export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {

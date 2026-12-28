@@ -91,7 +91,8 @@ export default function NewPostPage() {
   const me = nick ?? profile.data ?? null;
   const ready2 = query !== undefined && shareRaw !== undefined && meta.data && (!editId || editing.data);
   const share = selectedShare(query, parse<ShareDraft>(shareRaw));
-  const topic = editId ? null : (meta.data?.topics.find((k) => k === query?.get("topic")) ?? null);
+  const asked = query?.get("topic");
+  const topic = !editId && asked && Object.hasOwn(caring[locale].topic.questions, asked) ? (asked as TopicCode) : null;
   const mood = MOODS.find((m) => m === query?.get("mood")) ?? null;
   const initialKind: PostKind = topic ? "HOLE" : kindParam === "HOLE" || kindParam === "SHARE" ? kindParam : share ? "SHARE" : "HELP";
 
@@ -471,7 +472,7 @@ function Composer({
 
       {!edit && takesReplies && (
         <label className="flex items-start gap-3 px-1 text-[14px]">
-          <input type="checkbox" checked={draft.mailReply} onChange={(e) => set({ mailReply: e.target.checked })} className="mt-1 size-4 shrink-0 accent-[var(--tab-active)]" />
+          <input type="checkbox" checked={draft.mailReply} onChange={(e) => set({ mailReply: e.target.checked })} className="mt-0.5 size-5 shrink-0 accent-[var(--tab-active)]" />
           <span className="flex flex-col leading-6">
             {answered[locale].mail}
             <span className="text-[12px] leading-5 text-soft">{answered[locale].mailHint}</span>

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon, type IconName } from "@/components/icons";
+import { Arrow, Icon, type IconName } from "@/components/icons";
 import { TodayMood } from "@/components/journal/HomeCards";
 import { TopBar } from "@/components/shell/TopBar";
+import { afterPractice } from "@/i18n/afterPractice";
 import { myGrowth } from "@/i18n/myGrowth";
 import { pause } from "@/i18n/pause";
 import { planCopy } from "@/i18n/plan";
@@ -14,6 +15,7 @@ import { recapCopy } from "@/i18n/recap";
 import { spreads } from "@/i18n/spreads";
 import { stars } from "@/i18n/stars";
 import { formatDate, scratch, useApi } from "@/lib/hooks";
+import { practicePath, type Tally } from "@/lib/practice";
 import { RECAP_DAYS } from "@/lib/recap";
 import { useSession } from "@/lib/session";
 import { features } from "@/lib/stage";
@@ -26,6 +28,9 @@ export default function MyGrowthPage() {
   const c = myGrowth[locale];
   const mine = useApi<Portrait>(user ? "/portrait" : null, locale, String(user?.id)).data;
   const done = mine?.areas.flatMap((a) => a.quizzes).filter((q) => q.latest) ?? [];
+  // 记过感觉的练习：显示做得最多的那个
+  const top = useApi<Tally[]>(user ? "/practice" : null, locale, String(user?.id)).data?.find(practicePath);
+  const words = afterPractice[locale];
   const row = (icon: IconName, title: string, hint: string, path: string) => (
     <li key={path}>
       <Link href={href(path)} className="flex min-h-16 items-center gap-3 py-2.5">
@@ -60,7 +65,7 @@ export default function MyGrowthPage() {
                 <Icon name="chevronRight" size={18} className="shrink-0 text-soft transition group-open:rotate-90" />
               </summary>
               {done.length === 0 ? <p className="pb-3 pl-8 text-[14px] leading-6 text-muted">
-                {c.noQuiz} <Link href={href("/explore#assess")} className="inline-flex min-h-11 items-center text-tab">{t.home.assess} ›</Link>
+                {c.noQuiz} <Link href={href("/explore#assess")} className="inline-flex min-h-11 items-center text-tab">{t.home.assess}<Arrow /></Link>
               </p> : <ul className="pb-2 pl-8">
                 {done.map((q) => <li key={q.slug}>
                   <Link href={href(`/quiz/${q.slug}/history`)} className="flex min-h-11 items-center justify-between gap-3 text-[14px]">
@@ -77,7 +82,7 @@ export default function MyGrowthPage() {
         </Part>
         <Part title={c.practice}>
           {features.membership && row("sparkle", planCopy[locale].title, planCopy[locale].lead, "/plan")}
-          {row("heart", c.exercises, c.exercisesHint, "/practice")}
+          {row("heart", c.exercises, top ? `${words.names[practicePath(top)!]} · ${fmt(top.better ? words.tallyBetter : words.tally, { n: top.times, m: top.better })}` : c.exercisesHint, "/practice")}
           {row("pen", pause[locale].title, `${pause[locale].pause} · ${pause[locale].reflect}`, "/pause")}
         </Part>
         <section aria-labelledby="mg-recap" className="flex flex-col gap-2">

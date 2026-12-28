@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/icons";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -53,7 +54,7 @@ export default function ReportPage() {
             </>
           : locked && offer.data?.state === "LOCKED"
             ? <Unlock offer={offer.data} update={unlocked} reload={offer.reload} back={`/quiz/${slug}/report${attempt ? `?attempt=${attempt}` : ""}`}
-                extra={<Link href={href(`/quiz/${slug}/report?sample=1`)} className="flex min-h-11 items-center text-[14px] text-tab">{u.sample} ›</Link>} />
+                extra={<Link href={href(`/quiz/${slug}/report?sample=1`)} className="flex min-h-11 items-center text-[14px] text-tab">{u.sample}<Arrow /></Link>} />
           : <button type="button" className="btn-ghost glass mt-16" onClick={() => {
               report.reload();
               offer.reload();
@@ -121,7 +122,7 @@ function Keep({ until, offer, slug }: { until: string; offer: Offer | null; slug
       const problem = await buy("REPORT", slug);
       if (problem) fail(problem.error);
       wait(false);
-    }}>{fmt(c.keep, { price: price(offer.pay.amount, locale) })} ›</button>}
+    }}>{fmt(c.keep, { price: price(offer.pay.amount, locale) })}<Arrow /></button>}
     {error && <p role="alert" className="w-full text-danger">{error}</p>}
   </section>;
 }

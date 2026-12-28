@@ -77,6 +77,7 @@ export default function CommunityPage() {
   return (
     <main className="community-view flex flex-col">
       <header className="sticky top-0 z-10 flex flex-col bg-[var(--bg)]/90 pt-[max(6px,env(safe-area-inset-top))] backdrop-blur-md">
+        <h1 className="sr-only">{t.community.title}</h1>
         <div className="flex items-center px-1">
           <Link href={href("/community/me")} aria-label={t.community.me.title} className="flex size-10 shrink-0 items-center justify-center rounded-full">
             <Icon name="user" size={22} />
@@ -89,7 +90,7 @@ export default function CommunityPage() {
                   type="button"
                   aria-current={tab === k ? "page" : undefined}
                   onClick={() => go(k)}
-                  className={`relative min-h-11 whitespace-nowrap text-[14.5px] transition ${tab === k ? "font-semibold text-ink" : "text-muted"}`}
+                  className={`relative min-h-11 min-w-10 whitespace-nowrap text-[14.5px] transition ${tab === k ? "font-semibold text-ink" : "text-muted"}`}
                 >
                   {t.community.tabs[k]}
                   {tab === k && <span className="absolute bottom-1.5 left-1/2 h-[3px] w-5 -translate-x-1/2 rounded-full bg-[var(--tab-active)]" />}
@@ -170,7 +171,7 @@ export default function CommunityPage() {
             {topic ? <TopicCard topic={topic} /> : meta.loading && <div aria-hidden="true" className="h-[172px] rounded-[20px] bg-[var(--chip-on)] opacity-50" />}
           </>
         )}
-        {tab === "following" && <h1 className="px-1 text-[15px] font-semibold">{c.following}</h1>}
+        {tab === "following" && <h2 className="px-1 text-[15px] font-semibold">{c.following}</h2>}
         {tab === "holes" && (
           <section className="flex flex-col gap-3 rounded-[18px] bg-[linear-gradient(150deg,var(--hero-from),var(--hero-to))] px-4 py-3.5 text-[var(--hero-ink)]">
             <p className="flex items-start gap-2 text-[13px] leading-6 text-[var(--hero-muted)]">

@@ -38,7 +38,7 @@ async function Library({ params }: Pick<PageProps<"/[locale]/library">, "params"
           return (
             <section key={key} aria-labelledby={`lib-${key}`} className="flex flex-col gap-2.5">
               <h2 id={`lib-${key}`} className="serif px-1 text-[19px] font-semibold">{c.groups[key]}</h2>
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-col gap-2 lg:grid lg:grid-cols-2 [&>:only-child]:col-span-full">
                 {listed.map((path) => <Entry key={path} href={`/${locale}${path}`} name={pageCopy(locale, path).name} about={brief(pageCopy(locale, path).description)} />)}
                 {key === "assess" && <>
                   <Suspense fallback={null}><Quizzes locale={locale} /></Suspense>
@@ -82,7 +82,7 @@ function brief(text: string) {
 function Entry({ href, name, about }: { href: string; name: ReactNode; about?: string }) {
   return (
     <li>
-      <Link href={href} className="glass flex min-h-14 items-center gap-3 rounded-[20px] px-4 py-3">
+      <Link href={href} className="glass flex h-full min-h-14 items-center gap-3 rounded-[20px] px-4 py-3">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-[16px] font-medium leading-6 [&:lang(ko)]:break-keep">{name}</span>
           {about && <span className="line-clamp-2 text-[13px] leading-5 text-muted">{about}</span>}
