@@ -39,7 +39,7 @@ export const care = {
     other: "换一位，保留当前条件",
     sent: "反馈已保存，可以修改。",
     history: "重新查看",
-    retention: "登录后提交会保存逐题选择，可在测评记录中删除。游客只能在本次浏览中查看结果，但服务端会保存设备编号、作答时间、各项次数或各方面的总分，以及你提交的反馈；不保存逐题答案。这次浏览里登录的话，已经做完的结果和逐题选择会一起存进你的账号。",
+    retention: "登录后提交会保存逐题选择，可在测评记录中删除。游客只能在本次浏览中查看结果，但服务端会保存设备编号、作答时间、各项次数或各方面的总分，以及你提交的反馈，30 天后删除；不保存逐题答案。这次浏览里登录的话，已经做完的结果和逐题选择会一起存进你的账号。",
   },
   "en": {
     action: "Try one small step",
@@ -79,7 +79,7 @@ export const care = {
     other: "Same filters, different provider",
     sent: "Feedback saved. You can change it.",
     history: "View result",
-    retention: "Signed-in answers are saved and can be deleted in history. Guests can view a result only during this visit, but the server keeps the device ID, the time, the count for each approach or the total score for each area, and any feedback you send. Individual guest answers are not saved. If you sign in during this visit, your finished results and answers are saved to your account.",
+    retention: "Signed-in answers are saved and can be deleted in history. Guests can view a result only during this visit, but the server keeps the device ID, the time, the count for each approach or the total score for each area, and any feedback you send, and deletes them after 30 days. Individual guest answers are not saved. If you sign in during this visit, your finished results and answers are saved to your account.",
   },
   "ja": {
     action: "小さな一歩を試す",
@@ -119,7 +119,7 @@ export const care = {
     other: "同じ条件で別の担当者を探す",
     sent: "保存しました。変更できます。",
     history: "結果を見る",
-    retention: "ログイン時は設問ごとの回答が保存され、履歴から削除できます。ゲストが結果を見られるのは今回の閲覧中だけですが、サーバーには端末ID、回答日時、各項目の回数または各側面の合計点、送信した評価が保存されます。ゲストの設問ごとの回答は保存されません。この閲覧中にログインすると、終わった結果と設問ごとの回答がアカウントに保存されます。",
+    retention: "ログイン時は設問ごとの回答が保存され、履歴から削除できます。ゲストが結果を見られるのは今回の閲覧中だけですが、サーバーには端末ID、回答日時、各項目の回数または各側面の合計点、送信した評価が保存され、30 日で削除されます。ゲストの設問ごとの回答は保存されません。この閲覧中にログインすると、終わった結果と設問ごとの回答がアカウントに保存されます。",
   },
   "ko": {
     action: "작은 행동 하나 해보기",
@@ -159,6 +159,6 @@ export const care = {
     other: "같은 조건으로 다른 담당자 찾기",
     sent: "저장했습니다. 변경할 수 있습니다.",
     history: "결과 보기",
-    retention: "로그인하면 문항별 답변이 저장되며 기록에서 삭제할 수 있습니다. 비회원은 이번 방문 동안만 결과를 볼 수 있지만, 서버에는 기기 ID, 응답 시각, 항목별 횟수 또는 영역별 총점, 보낸 평가가 저장됩니다. 비회원의 문항별 답변은 저장하지 않습니다. 이번 방문 중에 로그인하면 마친 결과와 문항별 답변이 계정에 저장됩니다.",
+    retention: "로그인하면 문항별 답변이 저장되며 기록에서 삭제할 수 있습니다. 비회원은 이번 방문 동안만 결과를 볼 수 있지만, 서버에는 기기 ID, 응답 시각, 항목별 횟수 또는 영역별 총점, 보낸 평가가 저장되며 30일 뒤에 삭제됩니다. 비회원의 문항별 답변은 저장하지 않습니다. 이번 방문 중에 로그인하면 마친 결과와 문항별 답변이 계정에 저장됩니다.",
   },
 } satisfies Record<Locale, Record<string, string>>;

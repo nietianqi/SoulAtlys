@@ -448,7 +448,7 @@ const en: Messages = {
     willDelete: "Deleted or hidden right away",
     willDeleteList: ["Notes, mood calendar, assessment history and notifications", "Saved birthday, community nickname, follows and saves", "Your posts and comments (hidden right away)", "Sign-ins on every device and all export links"],
     retained: "Kept separately",
-    retainedNames: { BOOKINGS: "Booking, payment and refund records: kept as accounting records as the law requires", REPORTS: "Reports you filed: used for the related cases", EVIDENCE: "Evidence about removed content: kept up to 90 days after the case closes" },
+    retainedNames: { BOOKINGS: "Booking, payment and refund records: kept as accounting records as the law requires", REPORTS: "Reports you filed: used for the related cases", EVIDENCE: "Evidence about removed content: used for handling reports and disputes, with no automatic deletion date at present" },
     blocked: "For a provider account, please contact the operations team first to settle schedules and payouts.",
     confirm: "I understand closing can't be undone",
     closeNow: "Close my account",
