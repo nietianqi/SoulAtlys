@@ -110,8 +110,8 @@ export function After() {
   );
 }
 
-/** 写完以后：复制、存进心事、清空。写到危险的念头时，求助入口放在最前面 */
-export function Keep({ c, name, text, entry, clear }: { c: Labels; name: string; text: string; entry: { fact: string; feeling?: string }; clear: () => void }) {
+/** 写完以后：复制、存进心事、清空。写到危险的念头时，求助入口放在最前面。after 为 false 时不问练习后的感觉 */
+export function Keep({ c, name, text, entry, clear, after = true }: { c: Labels; name: string; text: string; entry: { fact: string; feeling?: string }; clear: () => void; after?: boolean }) {
   const { locale, t, href } = useI18n();
   const { user } = useSession();
   const p = pause[locale];
@@ -153,7 +153,7 @@ export function Keep({ c, name, text, entry, clear }: { c: Labels; name: string;
   return (
     <div className="flex flex-col gap-2.5">
       {alert && <Link href={href("/help")} className="btn-primary"><Icon name="lifebuoy" size={18} />{t.common.help}</Link>}
-      {text && !alert && round.submitted !== text && (
+      {after && text && !alert && round.submitted !== text && (
         <button type="button" className="btn-primary" disabled={state === "busy"} onClick={() => { ask(); countUse(); }}>
           {c.finish}
         </button>
@@ -164,7 +164,7 @@ export function Keep({ c, name, text, entry, clear }: { c: Labels; name: string;
         {kept && <Link href={href(`/journal/${saved.id}`)} className="btn-ghost glass grow">{p.saved}<Arrow /></Link>}
       </div>}
       {state === "failed" && <p role="alert" className="text-[14px] text-danger">{t.common.error}</p>}
-      {round.submitted && <div hidden={!text || round.submitted !== text || alert}><After key={round.n} /></div>}
+      {after && round.submitted && <div hidden={!text || round.submitted !== text || alert}><After key={round.n} /></div>}
       {text && <button type="button" disabled={state === "busy"} onClick={() => { clear(); setState(""); setCopied(""); setSaved(undefined); key.current = { text: "", id: "" }; setRound({ n: round.n + 1, submitted: "" }); }} className="min-h-11 text-[14px] text-muted">{p.clear}</button>}
       <p className="text-[13px] leading-5 text-soft">{p.private}{!user && ` ${c.saveLogin}`}</p>
       <span role="status" className="sr-only">{copied && copied === text ? c.copied : ""}</span>

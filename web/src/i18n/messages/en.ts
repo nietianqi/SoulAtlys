@@ -318,6 +318,10 @@ const en: Messages = {
     factPlaceholder: "Just the facts: when, where, what happened",
     feeling: "How I feel",
     feelingPlaceholder: "Your feelings and thoughts right now. Only you can see this",
+    findWord: "Can't find the word? Pick one",
+    findWordHint: "Tap a word to add it above.",
+    /** 列举几个词时用的符号 */
+    wordSep: ", ",
     nextStep: "A next step I can take",
     nextStepPlaceholder: "Something small you could try in the next few days",
     needOne: "Fill in at least one of what happened, how you feel, or a next step.",

@@ -1,5 +1,6 @@
-// 整页回答一个常被搜索的问题：塔罗怎么提问、怎么安慰人、怎么放下一个人、睡不着胡思乱想。不依赖 React，可以在 Node 里直接测试。正文在 content/answers/。
+// 整页回答一个常被搜索的问题：塔罗怎么提问、怎么安慰人、怎么放下一个人、睡不着胡思乱想、心情低落。不依赖 React，可以在 Node 里直接测试。正文在 content/answers/。
 import type { Scene } from "./matter";
+import type { SOURCES } from "./practice";
 
 export type AnswerGroup = readonly [name: string, items: readonly string[]];
 export type AnswerSection = {
@@ -37,6 +38,8 @@ type Setup = {
   quiz?: boolean;
   /** 讲怎么找人说的页面，底部放社区和倾诉的入口。求助入口要在它们前面 */
   people?: boolean;
+  /** 讲健康的页面写明依据，放在最下面 */
+  sources?: readonly (keyof typeof SOURCES)[];
 };
 
 export const ANSWERS = {
@@ -79,7 +82,7 @@ export const ANSWERS = {
   },
   "/overthinking": {
     back: "/library",
-    next: ["/practice/cognitive-shuffle", "/practice/worry-time", "/someone-to-talk-to"],
+    next: ["/practice/cognitive-shuffle", "/practice/worry-time", "/feelings"],
     groups: [],
     count: 6,
     help: 5,
@@ -92,10 +95,17 @@ export const ANSWERS = {
     help: 0,
     people: true,
   },
+  "/feeling-down": {
+    back: "/library",
+    next: ["/feelings", "/practice", "/someone-to-talk-to"],
+    groups: [],
+    help: 6,
+    sources: ["nhsLow", "nhsMood", "nimh"],
+  },
 } as const satisfies Record<string, Setup>;
 export type AnswerPath = keyof typeof ANSWERS;
 export type Answers = Record<AnswerPath, Answer>;
-/** 情绪和心事的四页，正文在 content/answers/feelings/ */
+/** 情绪和心事的五页，正文在 content/answers/feelings/ */
 export type FeelingAnswers = Omit<Answers, "/tarot/questions" | "/comfort">;
 
 export const isAnswer = (path: string): path is AnswerPath => Object.hasOwn(ANSWERS, path);

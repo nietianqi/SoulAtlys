@@ -272,4 +272,68 @@ export const feelings: FeelingAnswers = {
       ["Can I talk to an AI?", "It can help you sort out your thoughts. It can also be wrong, and it can't come to you when you're in danger. Tell a real person the things that matter."],
     ],
   },
+  "/feeling-down": {
+    name: "Feeling down",
+    search: {
+      title: "Feeling Down for No Reason? Small Things to Try First",
+      description: "Feeling low when nothing really happened, and not wanting to do anything? Three small things to do now, why low moods can come without a reason, how to tell people, what to avoid, and when to see a doctor.",
+    },
+    title: "Feeling down for no reason? Do one small thing, then see how long it stays",
+    lead: "You don't have to cheer up. Drink some water, open the curtains, and do one thing that takes under ten minutes. A low mood often lifts within days or a couple of weeks. If it has lasted two weeks or more, talk to a doctor.",
+    say: ["When you don't want to do anything, tell yourself", "“I don't have to do it well today. A little is enough.”"],
+    sections: [
+      {
+        heading: "Three small things you can do now",
+        list: [
+          "Drink some water and eat something. Everything feels heavier when you're hungry or short on sleep.",
+          "Open the curtains, or stand outside for five minutes. It doesn't have to be exercise.",
+          "Finish one thing you can see: wash a cup, answer one message. Then you can stop.",
+        ],
+      },
+      {
+        heading: "Why you can feel low when nothing happened",
+        body: "Sometimes there's a reason: a fight, a new job, a holiday spent alone. Sometimes there isn't one you can find, and that's common too. Check your body first. Are you sleeping and eating? Is the season changing, is your period due, are you ill, or did you start a new medicine? You don't need to work it out before you look after yourself.",
+      },
+      {
+        heading: "Move a little, and let the mood catch up",
+        body: "It's natural to think “I'll do it when I feel better.” It often works the other way round: you do a little, and the mood loosens a little. Write down one thing you need to do today, one that would bring relief, and one you used to enjoy. Cut each to under ten minutes and start with the easiest. Half done still counts.",
+      },
+      {
+        heading: "When you want to cry, or can't",
+        body: "If you want to cry, you can, without finding a reason first. If you can't, that doesn't mean you don't care. Try writing one line, “Right now I feel …” If no word comes, pick one from the feelings list. Music can help too: start with slow songs and move gradually to lighter ones.",
+      },
+      {
+        heading: "How to tell other people",
+        body: "Two things are enough: how you are, and what would help.",
+        swap: {
+          from: "You might say",
+          to: "Try",
+          pairs: [
+            ["“I'm fine, just tired.”", "“I've been really low this week. It isn't about you.”"],
+            ["“Leave me alone.”", "“I don't feel like talking, but I'd like you nearby.”"],
+            ["“Never mind, it won't help.”", "“You don't have to fix it. Could you just listen for a bit?”"],
+          ],
+        },
+      },
+      {
+        heading: "Three things not to lean on",
+        list: [
+          "Alcohol, smoking or gambling. They give you a break for a while, and it often feels worse afterwards.",
+          "A whole day in bed with your phone. Set an alarm, and get up for water when it rings.",
+          "Big decisions on your lowest night. Breaking up, quitting work or leaving school can wait until you feel steadier.",
+        ],
+      },
+      {
+        heading: "When to see a doctor",
+        body: "See a doctor if, for two weeks or more, you've felt low or lost interest in things most of the time; if you can't sleep or eat, or do much more of either than usual; or if you can't work, study or look after yourself. It may be depression. It can be treated, and it isn't a weakness. If you're thinking about death or about hurting yourself, call emergency services or a help line right away, or tell someone near you.",
+      },
+    ],
+    faq: [
+      ["What's the difference between feeling down and depression?", "A low mood comes and goes, and good news can still make you smile. Depression lasts at least two weeks, is there most of the time, and gets in the way of sleep, food and daily life. It's hard to tell from the inside, so ask a doctor instead of relying on an online test."],
+      ["How long does a low mood last?", "There's no set number, but many people feel it ease within days or a couple of weeks. Note your mood once a day, so you can see whether it's getting lighter or staying put."],
+      ["Why do I feel worst in the morning?", "It happens to many people. Don't read messages yet. Sit up, turn on a light and drink some water, and leave it at that. If mornings have been the heaviest part of the day for a while, mention it to your doctor."],
+      ["Is it normal to feel low in winter?", "Many people do. Get outside in daylight and get up at about the same time each day. If it gets hard every year at this season and lifts in spring, tell a doctor. Seasonal depression can be treated too."],
+      ["How can I help a friend who's feeling down?", "Listen first, and don't rush to cheer them up. Invite them to something tiny, like going out for a drink from the corner shop. If they say no, ask again in a couple of days."],
+    ],
+  },
 };

@@ -2,7 +2,9 @@
 
 import { fmt, useI18n } from "@/i18n/provider";
 import { daysBetween, defaultReminder, fromLocalInput, reminderOk, toLocalInput, tokyoDate, TOPICS, type Topic } from "@/lib/records";
+import { addWord } from "@/lib/feelings";
 import type { JournalEntry } from "@/lib/types";
+import { JournalWords } from "./JournalWords";
 
 /** 编辑区的文字：事实、感受、下一步至少一项非空才能保存，标题和主题可选（PRD F03“记录编辑”） */
 export type EntryText = { title: string; topic: Topic | null; fact: string; feeling: string; nextStep: string };
@@ -12,6 +14,8 @@ export const emptyText: EntryText = { title: "", topic: null, fact: "", feeling:
 export function textOf(e: JournalEntry): EntryText {
   return { title: e.title ?? "", topic: e.topic, fact: e.fact ?? "", feeling: e.feeling ?? "", nextStep: e.nextStep ?? "" };
 }
+
+const FEELING_MAX = 2000;
 
 /** 纯空格不算内容 */
 export function hasContent(v: EntryText): boolean {
@@ -69,12 +73,13 @@ export function EntryFields({ value, onChange }: { value: EntryText; onChange: (
         <textarea
           value={value.feeling}
           onChange={(e) => set({ feeling: e.target.value })}
-          maxLength={2000}
+          maxLength={FEELING_MAX}
           rows={4}
           placeholder={t.journal.feelingPlaceholder}
           className={area}
         />
       </label>
+      <JournalWords feeling={value.feeling} onPick={(word) => set({ feeling: addWord(value.feeling, word, t.journal.wordSep, FEELING_MAX) })} />
       <label className="flex flex-col gap-2">
         <span className="text-[14px] font-semibold">{t.journal.nextStep}</span>
         <textarea

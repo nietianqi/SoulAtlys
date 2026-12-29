@@ -4,7 +4,7 @@ import { landingLocale, matchLocale, preferredLanguage } from "../i18n/usual.ts"
 
 /** app/[locale] 下面的一级路径，和文件夹一一对应（routes.test.ts 会核对）。只有写在这里的才会补上语言，其他地址照样是 404 */
 export const SECTIONS = [
-  "ads", "answer-book", "ask", "astro-dice", "attachment-styles", "bookings", "chart", "comfort", "community", "explore", "growth", "help", "japan", "journal",
+  "ads", "answer-book", "ask", "astro-dice", "attachment-styles", "bookings", "chart", "comfort", "community", "explore", "feeling-down", "feelings", "growth", "help", "japan", "journal",
   "lenormand", "letting-go", "library", "login", "lot", "love", "match", "me", "my-growth", "notifications", "numerology", "ops", "outlook", "overthinking",
   "pair", "password", "pause", "plan", "portrait", "practice", "privacy", "privacy-policy", "quiz", "reader", "recap", "sky", "someone-to-talk-to", "talk", "tarot",
   "terms", "unlock", "wheel", "work", "zodiac",

@@ -9,9 +9,10 @@ import { toolGuides } from "@/content/tools";
 import { isLocale } from "@/i18n/config";
 import { japanArticles } from "@/i18n/japanArticles";
 import { pageCopy } from "@/lib/pageCopy";
-import { PRACTICES, SOURCES, type PracticePath, type PracticeText } from "@/lib/practice";
+import { PRACTICES, type PracticePath, type PracticeText } from "@/lib/practice";
 import { Breath, Ground, Muscle, Shuffle } from "./Guided";
 import { PRACTICE_ICONS } from "./icons";
+import { Sources } from "./Sources";
 import { Thought, Worries } from "./Written";
 
 const h2 = "serif px-1 text-[19px] font-semibold leading-snug [&:lang(ko)]:break-keep";
@@ -66,10 +67,7 @@ export async function PracticePage({ params, path }: { params: Promise<{ locale:
             <h2 id="practice-next" className={h2}>{c.more}</h2>
             <SkyLinks items={next.map((to) => ({ href: `/${locale}${to}`, icon: PRACTICE_ICONS[to as PracticePath] ?? "heart", name: pageCopy(locale, to).name, note: to in text.pages ? text.pages[to as PracticePath].when : undefined }))} />
           </nav>
-          <section aria-labelledby="practice-sources" className="px-1 text-[13px] leading-6 text-muted">
-            <h2 id="practice-sources" className="font-semibold">{text.labels.sources}</h2>
-            <ul>{sources.map((key) => <li key={key}><a href={SOURCES[key][1]} target="_blank" rel="noreferrer" className="inline-flex min-h-8 items-center underline">{SOURCES[key][0]}</a></li>)}</ul>
-          </section>
+          <Sources heading={text.labels.sources} keys={sources} />
         </div>
       </main>
     </PublicPage>

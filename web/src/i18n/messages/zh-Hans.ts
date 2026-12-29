@@ -319,6 +319,10 @@ const zh = {
     factPlaceholder: "只写事实：什么时候、在哪里、发生了什么",
     feeling: "我的感受",
     feelingPlaceholder: "此刻的情绪和想法，只有你能看到",
+    findWord: "不知道怎么形容？找一个词",
+    findWordHint: "点一个词，就会加到上面那一栏。",
+    /** 列举几个词时用的符号 */
+    wordSep: "、",
     nextStep: "下一步，我可以",
     nextStepPlaceholder: "一件小到这几天就能试的事",
     needOne: "事实、感受、下一步至少写一项。",

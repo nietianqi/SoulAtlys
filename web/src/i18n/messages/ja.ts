@@ -319,6 +319,10 @@ const ja: Messages = {
     factPlaceholder: "事実だけを書く：いつ、どこで、何があったか",
     feeling: "わたしの気持ち",
     feelingPlaceholder: "いまの気持ちや考え。あなただけが見られます",
+    findWord: "言葉が見つからない？ 一覧から選ぶ",
+    findWordHint: "押した言葉が、上の欄に入ります。",
+    /** 列举几个词时用的符号 */
+    wordSep: "、",
     nextStep: "次の一歩として、できること",
     nextStepPlaceholder: "数日のうちに試せる、小さなこと",
     needOne: "起きたこと・気持ち・次の一歩のうち、どれか一つは書いてください。",

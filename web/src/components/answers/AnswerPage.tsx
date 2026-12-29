@@ -4,7 +4,9 @@ import { Icon, type IconName } from "@/components/icons";
 import { PublicPage } from "@/components/seo/PublicPage";
 import { TopBar } from "@/components/shell/TopBar";
 import { SkyLinks } from "@/components/sky/SkyLinks";
+import { Sources } from "@/components/practice/Sources";
 import { answers } from "@/content/answers";
+import { practice } from "@/content/practice";
 import { toolGuides } from "@/content/tools";
 import { isLocale, type Locale } from "@/i18n/config";
 import { discovery } from "@/i18n/discovery";
@@ -18,7 +20,7 @@ import { PickList } from "./PickList";
 
 type Group = { scene?: Parameters<typeof PickList>[0]["scene"]; to?: string };
 
-const ICONS: Record<string, IconName> = { "/tarot/daily": "sparkle", "/tarot/guide": "book", "/love": "heart", "/japan/lonely": "globe", "/comfort": "chat", "/someone-to-talk-to": "chat", "/overthinking": "moon" };
+const ICONS: Record<string, IconName> = { "/tarot/daily": "sparkle", "/tarot/guide": "book", "/love": "heart", "/japan/lonely": "globe", "/comfort": "chat", "/someone-to-talk-to": "chat", "/overthinking": "moon", "/feelings": "book" };
 const isOpen = (path: string) => PUBLIC_PAGES.some((p) => p.path === path && p.open !== false);
 const h2 = "serif text-[19px] font-semibold leading-snug [&:lang(ko)]:break-keep";
 
@@ -77,6 +79,7 @@ export async function AnswerPage({ params, path }: { params: Promise<{ locale: s
               {features.services && <Link href={`/${locale}/talk`} className="btn-ghost glass grow"><Icon name="chat" size={18} />{t.tabs.talk}</Link>}
             </div>
           )}
+          {"sources" in setup && <Sources heading={practice[locale].labels.sources} keys={setup.sources} />}
           {path === "/tarot/questions" && <p className="text-center text-xs leading-5 text-soft">{t.common.entertainment}</p>}
         </div>
       </main>

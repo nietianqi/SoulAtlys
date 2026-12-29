@@ -1,7 +1,7 @@
 // 自助练习：六个能跟着做的练习。不依赖 React，可以在 Node 里直接测试。文字在 content/practice/，四种语言都要写。
 export type PracticePath = "/practice/breathing" | "/practice/muscle-relaxation" | "/practice/grounding" | "/practice/cognitive-shuffle" | "/practice/thought-record" | "/practice/worry-time";
 
-/** 做法和依据的出处。改做法前先看这些页面，不要凭印象写 */
+/** 做法和依据的出处，情绪词表和“心情低落”那一页也用。改做法前先看这些页面，不要凭印象写 */
 export const SOURCES = {
   nhsBreath: ["NHS: Breathing exercises for stress", "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/"],
   breathwork: ["Fincham et al. (2023), Scientific Reports", "https://www.nature.com/articles/s41598-022-27247-y"],
@@ -11,6 +11,11 @@ export const SOURCES = {
   who: ["WHO: Doing What Matters in Times of Stress", "https://www.who.int/publications/i/item/9789240003927"],
   shuffle: ["Beaudoin et al. (2016), Simon Fraser University", "https://summit.sfu.ca/item/16196"],
   nhsThought: ["NHS: Thought record", "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/thought-record/"],
+  ggia: ["Greater Good in Action (UC Berkeley): Naming Your Emotions", "https://ggia.berkeley.edu/practice/naming_your_emotions"],
+  naming: ["Nook et al. (2021), Affective Science: Emotion naming and emotion regulation", "https://pmc.ncbi.nlm.nih.gov/articles/PMC9383041/"],
+  nhsLow: ["NHS: Low mood and depression", "https://www.nhs.uk/every-mind-matters/mental-health-issues/low-mood/"],
+  nhsMood: ["NHS: Low mood, sadness and depression", "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/low-mood-sadness-depression/"],
+  nimh: ["NIMH: Depression", "https://www.nimh.nih.gov/health/publications/depression"],
   nhsWorry: ["NHS: Tackling your worries", "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/tackling-your-worries/"],
 } as const;
 
@@ -21,7 +26,7 @@ export const PRACTICES: Record<PracticePath, { next: readonly string[]; sources:
   "/practice/muscle-relaxation": { next: ["/practice/breathing", "/practice/cognitive-shuffle", "/overthinking"], sources: ["medline", "nccih"] },
   "/practice/cognitive-shuffle": { next: ["/overthinking", "/practice/worry-time", "/practice/muscle-relaxation"], sources: ["shuffle", "nccih"] },
   "/practice/worry-time": { next: ["/practice/thought-record", "/overthinking", "/practice/breathing"], sources: ["nhsWorry"] },
-  "/practice/thought-record": { next: ["/practice/worry-time", "/letting-go", "/someone-to-talk-to"], sources: ["nhsThought"] },
+  "/practice/thought-record": { next: ["/feelings", "/practice/worry-time", "/someone-to-talk-to"], sources: ["nhsThought"] },
 };
 export const PRACTICE_PATHS = Object.keys(PRACTICES) as PracticePath[];
 export const isPractice = (path: string): path is PracticePath => Object.hasOwn(PRACTICES, path);

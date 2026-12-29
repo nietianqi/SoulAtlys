@@ -1,10 +1,10 @@
 # SoulAtlys 心屿 · 国际 SEO 协作手册
 
-更新于 2026-12-28（东京时间） · 维护人 Codex / Claude · [项目说明](README.md) · [V5.1 产品边界](PLAN_V5.1.md)
+更新于 2026-12-29（东京时间） · 维护人 Codex / Claude · [项目说明](README.md) · [V5.1 产品边界](PLAN_V5.1.md)
 
 **本轮交接 · 2026-12-28**　Google 已经收录本站的一部分页面，但看到的多是旧版页面。重要的业务页有没有收录还不知道，要看 Search Console。域名 12 月 23 日才注册。原因、先做哪些词、谁来做什么，见[第 10 节](#10-四语搜索获客与收录排查)的 10.1、10.6 和 10.7。
 
-现状（2026-12-28 用公网响应核对）：SEO-16～24 都已上线（`bf2fc6f`）。公网地图 463 个网址，日语 163，简中 144，英语和韩语各 78，隔 16 条抽一条共 29 条，状态、标题和规范网址都正常。`/` 和没写语言的网址都按浏览器语言跳转。`site:soulatlys.com` 能搜到 `/en/numerology` 和 `/en/sky`，说明已有页面被收录，其余要看 Search Console。`robots.txt` 仍是 Cloudflare 在 12 月 24 日前存下的旧版（当时允许存一年，现在的代码已经不允许），没有 `Sitemap:` 一行，等用户清缓存。站长后台还没有核实。SEO-25、26 在 `claude/community-v52` 本地开发，未提交、未上线。没有新增网址，练习目录及担忧清单沿用原有页面。第 2 节是旧版数据，供对照。
+现状（2026-12-29 用公网响应核对）：SEO-16～26 都已上线，隐私政策的保留期限也是新的（`96ba1fc`）。公网地图 463 个网址。`/` 和没写语言的网址都按浏览器语言跳转。`site:soulatlys.com` 能搜到 `/en/numerology` 和 `/en/sky`（12 月 28 日查的），说明已有页面被收录，其余要看 Search Console。`robots.txt` 仍是 Cloudflare 存下的旧版，没有 `Sitemap:` 一行，等用户清缓存。站长后台还没有核实。SEO-27 提交在 `claude/gifted-varahamihira-716309`，没有合进 main，未上线，新增两页、四种语言共 8 个网址，上线后地图应为 471 条。第 2 节是旧版数据，供对照。
 
 **目标**　让用户通过自己的语言搜到能解决具体问题的公开页面，读完后可以直接使用合适的工具。先看每个市场有多少人通过非品牌搜索进入、开始使用和再次访问，再看合适页面的广告收入。不以页面数量作为成功标准。
 
@@ -101,8 +101,9 @@
 | SEO-22 | P0～P2 | 已上线 / Claude | 用户转来一份审查报告，要求逐条完善。做了：17 套测评的四语搜索标题、说明和一问一答；学业单独成一个场景，不再归到工作；带着新问题来时不再被旧草稿盖住；年度牌阵的标题改成“未来 12 个月”，抽牌前写明包括哪几天、下次什么时候能抽；`/love/boundaries` 去掉抽牌、付费牌阵、社区和倾诉入口，只留求助；新增 `/letting-go`、`/attachment-styles`、`/overthinking`、`/someone-to-talk-to` 四页；放开第一批英语和韩语（12 个星座、22 张大牌、3 篇在日生活）；从来访到注册的匿名统计。没做的：测评真人复核、母语者复核、精选社区问答 |
 | SEO-23 | P1 | 已上线 / Claude | 用户要求：语言自动选择、参考同行完善业务、完善数据、继续优化 SEO。做了：新增 `/practice` 和六个能跟着做的自助练习（呼吸、54321 着陆、肌肉放松、认知洗牌、担忧时间、想法记录），四语收录，承接第 10.8 节咨询和情绪类的词；没写语言的网址自动补上语言，语言写法不对的换成正确的；从搜索结果进来语言不对时可以一键换到同一页；`/help` 的占位文字换成九个国家和地区核对过的号码；IndexNow 脚本 `pnpm indexnow`。没有心理专业人士和母语者看过。`/help` 先不收录，等用户确认号码 |
 | SEO-24 | P1 | 已上线 / Codex | 承接 SEO-23。登录、自动语言、呼吸计时和思维记录表四语示例。新增语言偏好与查询参数、登录页不收录、指定语言及示例服务端输出的检查。上线后核对 `/login` 和 `robots.txt` |
-| SEO-25 | P1 | 已写好，未提交 / Claude | 用户要求：样式布局检查，再推进业务、数据和 SEO。和搜索有关的：十来个公开页面打开时内容会往下跳，手机上 `/japan` 0.525、`/lenormand` 0.374、`/outlook` 0.277、`/lot` 0.275、`/tarot/spread` 0.155、`/match` 0.121，都超过谷歌 0.1 的合格线，改成先占好位置；找不到的网址改成四语的自己的页面，状态仍是 404；关着的 `/reader` 改为 404；社区和两个日历页的主标题改成每页一个；`pnpm seo` 多查 404 页和 `robots.txt` 的缓存时间。其余改动：电脑上二级页加宽到 720、自助练习做完后问感觉、每日话题从 7 题加到 28 题，见 README。没有新增网址，标题和说明没有动 |
-| SEO-26 | P1 | 本地待复核 / Codex | 404 按网址、手动偏好、浏览器、英文选择语言。练习目录按用时筛选，四语担忧清单增加计时与两份对照示例。SEO 脚本核对初始 HTML 中六条练习链接与两份示例。上线前检查 Cloudflare 旧缓存 |
+| SEO-25 | P1 | 已上线 / Claude | 用户要求：样式布局检查，再推进业务、数据和 SEO。和搜索有关的：十来个公开页面打开时内容会往下跳，手机上 `/japan` 0.525、`/lenormand` 0.374、`/outlook` 0.277、`/lot` 0.275、`/tarot/spread` 0.155、`/match` 0.121，都超过谷歌 0.1 的合格线，改成先占好位置；找不到的网址改成四语的自己的页面，状态仍是 404；关着的 `/reader` 改为 404；社区和两个日历页的主标题改成每页一个；`pnpm seo` 多查 404 页和 `robots.txt` 的缓存时间。其余改动：电脑上二级页加宽到 720、自助练习做完后问感觉、每日话题从 7 题加到 28 题，见 README。没有新增网址，标题和说明没有动 |
+| SEO-26 | P1 | 已上线 / Codex | 404 按网址、手动偏好、浏览器、英文选择语言。练习目录按用时筛选，四语担忧清单增加计时与两份对照示例。SEO 脚本核对初始 HTML 中六条练习链接与两份示例。上线前检查 Cloudflare 旧缓存 |
+| SEO-27 | P1 | 已提交到分支，未合并 / Claude | 用户要求：参考同行完善业务、完善数据、继续优化 SEO。新增 `/feelings`（情绪词表，9 类 90 个词，能选、能复制、能存进心事）和 `/feeling-down`（心情低落怎么办，附 NHS、NIMH 出处），四语收录，承接第 10.8 节里原来“没有页面”的“心情低落”，另补一行“说不清自己的感受”。写心事时也能打开同一份词表。四种语言的词各自选，不互相翻译。`/overthinking`、想法记录、知识库都链过去。`pnpm seo` 多查 90 个词在不在第一次返回的网页里。没有心理专业人士和母语者看过 |
 
 ## 2. 已核对的 V5.1 基线
 
@@ -681,6 +682,7 @@ pnpm seo
 | 2026-12-26 · Codex | SEO-24 登录注册、语言、练习和数据 | 基于 `9c7ba71` 和 Claude 的未提交改动。见 `AUTH.md`、`web/src/i18n/usual.ts`、`web/src/lib/usualLocale.ts`、`web/src/components/practice/`、`web/src/content/practice/`、`web/scripts/check-{seo,speed}.mjs`。前端 148 项通过，类型检查、ESLint、M4 构建、SEO 及性能检查通过。SEO 检查覆盖 463 个站点地图地址，问题及提醒均为 0。移动宽度 Chrome 用模拟接口验证登录、同邮箱绑定、返回原页面、语言切换、计时和示例。未验证真实邮件、第三方授权、母语审校及排名。公网 `/login` 404，`robots.txt` 缓存命中且无站点地图声明。部署后清理该 URL 的缓存，复查响应并在搜索后台核实收录。未提交 IndexNow |
 | 2026-12-28 · Claude | 用户再次要求完善业务、数据和 SEO，并检查样式布局 | 做了 SEO-25。先核对公网：SEO-23、24 已上线，地图 463 条，语言跳转正确，robots.txt 仍是旧缓存。全站在手机、平板、电脑和夜间各拍一遍，再量每页打开时的跳动。改后手机上除 `/help`（0.154）外都在 0.1 以内，上面六页是 0。站点地图 M4 有 463 条，M1 有 387 条，检查问题都是 0。`pnpm speed` 拦下过一次：四语 404 文字跟着每一页下发，每页多 1.1 KB，已改成只在找不到时才取；雷诺曼的上限从 22 KB 调到 23 KB，因为牌堆现在直接写在网页里。 改动在 `claude/community-v52`，未提交、未上线。未验证：真实用户的跳动数据要等 Search Console 有了核心网页指标才知道；母语者没有看过新加的话题和练习后的文字；`/help` 在浏览器时区和网页语言对不上时仍会换一次号码，页面不收录，没有改 |
 | 2026-12-28 · Codex | SEO-26 复核 Claude 当前工作区，完善语言、练习与数据 | 基于 `bf2fc6f`。`global-not-found.tsx`、`components/practice/`、`content/practice/`、`lib/practice.ts`、`scripts/check-seo.mjs`、`scripts/check-speed.mjs`、`PracticeController.java` 和对应测试。生产构建通过。M4 本地 SEO 检查 463 条地图、285 条站内链接，问题和提醒均为 0。性能检查通过。前端 150 项通过，最后调整后复测 21 项。后端本地 JUnit 33 项通过。浏览器用模拟接口及不可用响应测四语、筛选、计时、反馈、404 和窄屏。自动审批拦截了环境的 Microsoft 遥测外联，未取得完整后端测试、独立后端联调和最终 lint 结果。公网 `/practice` 韩语 307 正常，`robots.txt` 仍命中旧缓存且没有 Sitemap 声明。未部署、未提交 IndexNow、排名待核实 |
+| 2026-12-29 · Claude | 用户要求参考同行完善业务、完善数据、继续优化 SEO | 做了 SEO-27。先核对公网：SEO-25、26 已上线，地图 463 条，robots.txt 仍是旧缓存。同行里 How We Feel 的核心是先选大类、再选准确的词、每个词有解释，本站原来只有 7 个心情。选词用搜索框联想词核对，中文用百度，日、英、韩用 Google。「说出感受有没有用」照研究原文写，两种相反的结果都写了。网页测试 156 项、类型和代码规范通过；`pnpm seo` M4 地图 471 条、M1 395 条，问题 0；`pnpm speed` 问题 0，`/feelings` 网页 21.8 KB，因为 90 个词和解释都写在网页里，上限单独放宽到 23 KB；`/library` 目录多了两项，没有后端时是 22.2 KB，上限从 22 调到 23。后端没有改动，没有重跑后端测试。 改动在 `claude/gifted-varahamihira-716309`，未合并、未上线。提交前又对照出处通读一遍，改了日语一个意思不对的词和韩语几处说法。未验证：心理专业人士和母语者没有看过，搜索量、竞争程度和 Naver 没有查 |
 
 后续按日期追加记录。若结论变化，更新对应章节并在这里写明依据。
 
@@ -1062,7 +1064,7 @@ Codex 在 12 月 24 日抽查了下面四组业务词，没有看到本站。这
 | 7 | 找母语者复核 | 先复核第 10.6 节第 1、2、5、9 行的页面，每种语言不到十页 |
 | 8 | 让别的网站提到本站 | 把网址填进 GitHub 仓库的主页一栏。在自己的 note、小红书、X 等账号分享水逆表、骰子对照表这类有用的页面。联系在日国际交流协会、留学生会。不买链接 |
 
-**Claude 或 Codex 做的**　SEO-16～24 已上线，SEO-25、26 写好未提交。下一步是先部署并检查线上响应，再运行 `pnpm indexnow practice --send`，看运营后台的来访统计有没有数，满 28 天再决定改哪些页。每次改完跑 `pnpm build`、`pnpm seo`、`pnpm speed`。
+**Claude 或 Codex 做的**　SEO-16～26 已上线，SEO-27 提交在分支上。下一步是合并、部署 SEO-27 并检查线上响应，再运行 `pnpm indexnow practice feelings feeling-down --send`，看运营后台的来访统计有没有数，满 28 天再决定改哪些页。每次改完跑 `pnpm build`、`pnpm seo`、`pnpm speed`。
 
 **要用户定的**
 
@@ -1151,12 +1153,13 @@ Codex 在 12 月 24 日抽查了下面四组业务词，没有看到本站。这
 | 只想有人听 → `/someone-to-talk-to` | 找人倾诉的app、想找人聊天去哪里、倾听师和心理咨询师的区别 | 話を聞いてほしい カウンセリング、誰かと話したい時、話し相手が欲しい | i need someone to talk to right now, talk to someone online, people to talk to when lonely | 고민 들어주는 곳, 고민 들어주는 사이트 |
 | 伴侣和婚姻 → `/love/marriage`、`/talk` | 婚姻咨询在线咨询、情感咨询真的有用吗 | 恋愛カウンセリング、夫婦カウンセリング オンライン | relationship counseling online, couples counseling tokyo | 연애 상담 사이트, 부부 상담 비용 |
 | 分手难受 → `/love/breakup`、`/letting-go` | 失恋了怎么办才能最快走出来、失恋睡不着怎么办 | 失恋 つらいとき、失恋 眠れない時 | breakup counseling, how to stop missing someone after a breakup | 이별 후 힘들 때, 이별 상담 |
-| 心情低落 → 没有页面 | 心情不好怎么办怎么自我调节心情、情绪低落怎么调节自己 | 気持ち 落ち込む 対処法、泣きたいのに泣けない | i feel overwhelmed what should i do, feeling down for no reason | 마음이 힘들 때, 우울할 때 하면 좋은것 |
+| 心情低落 → `/feeling-down` | 心情不好怎么办怎么自我调节心情、情绪低落怎么调节自己 | 気持ち 落ち込む 対処法、泣きたいのに泣けない | i feel overwhelmed what should i do, feeling down for no reason | 마음이 힘들 때, 우울할 때 하면 좋은것 |
 | 焦虑、睡不着 → `/overthinking` 的夜里一节 | 焦虑怎么缓解最有效、睡不着控制不住胡思乱想 | 眠れない 考え事 不安、不安 眠れない 対処法 | how to stop overthinking at night, cant sleep overthinking | 불안할 때 대처법, 잠이 안 올 때 대처법 |
 | 孤独、没朋友 → `/japan/lonely` 等三篇 | 没有朋友怎么办、一个人觉得孤独怎么办 | 孤独 辛い時、寂しい時の対処法 | i feel lonely what should i do, i have no friends as an adult, expat loneliness | 외로울 때 대처법, 해외생활 외로움 |
 | 家里的事 → `/japan/parents-far-away`，其他没有 | 父母控制欲强怎么办、家庭矛盾怎么办才能解决、婆媳矛盾怎么调解 | 親との関係 ストレス、義母 ストレス | how to deal with in laws that disrespect you, controlling parents as an adult | 부모님과 갈등, 시댁 갈등 |
 | 和人相处累 → 没有页面 | 人际关系累怎么办、同事排挤怎么办 | 人間関係 疲れた 職場、職場 孤立 | how to open up to people | 인간관계 스트레스 해소법 |
 | 工作和学业 → `/japan/workplace-relations` | 职场压力如何缓解、不想上班怎么办、留学压力大焦虑怎么办 | 仕事 辛い 誰 に 相談、会社 行きたくない | dont want to go to work, international student mental health support | 직장 스트레스 해소법, 회사 가기 싫을 때 |
+| 说不清自己的感受 → `/feelings` | 情绪词汇表、情绪轮盘、情绪词汇大全100个、说不清自己的感受怎么办 | 感情を表す 言葉 一覧、感情の輪 使い方、モヤモヤ 言語化 | feelings wheel, list of emotions and feelings, feelings list for adults | 감정 단어 모음, 감정 표현 단어, 감정 바퀴 한글 |
 | 怀疑自己、迷茫 → 没有页面 | 自我否定、迷茫怎么办没有方向、没有安全感怎么办 | 自己肯定感 上げ方、自信がない人 | feeling lost in life what to do | 자존감 높이는 법, 인생 막막할 때 |
 
 不做：

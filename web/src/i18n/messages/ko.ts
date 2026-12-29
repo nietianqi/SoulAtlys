@@ -318,6 +318,10 @@ const ko: Messages = {
     factPlaceholder: "사실만 적어요: 언제, 어디서, 무슨 일이 있었는지",
     feeling: "나의 마음",
     feelingPlaceholder: "지금의 감정과 생각. 나만 볼 수 있어요",
+    findWord: "말이 떠오르지 않나요? 골라 보세요",
+    findWordHint: "누른 말이 위 칸에 들어가요.",
+    /** 列举几个词时用的符号 */
+    wordSep: ", ",
     nextStep: "다음 한 걸음으로 할 수 있는 것",
     nextStepPlaceholder: "며칠 안에 해 볼 수 있는 작은 일",
     needOne: "있었던 일, 나의 마음, 다음 한 걸음 중 하나는 적어 주세요.",

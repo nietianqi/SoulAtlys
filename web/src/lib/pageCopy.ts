@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { answers } from "@/content/answers";
+import { feelingsPage } from "@/content/feelings";
 import { articles } from "@/content/japan/articles";
 import { love, loveGuides } from "@/content/love";
 import { sharedSpreads } from "@/content/spreads";
@@ -68,6 +69,7 @@ export function pageCopy(locale: Locale, path: string): PageCopy {
     case "/explore": return own(t.explore.title);
     case "/library": return own(library[locale].title);
     case "/practice": return { name: practice[locale].hub.name, ...practice[locale].hub.search };
+    case "/feelings": return { name: feelingsPage[locale].name, ...feelingsPage[locale].search };
     case "/tarot/daily": return own(t.draw.title);
     case "/tarot/guide": return own(stars[locale].guide);
     case "/zodiac": return own(t.zodiac.title);

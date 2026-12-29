@@ -22,7 +22,7 @@ const all: Tab[] = [
 
 /** 二级页属于哪个标签。倾诉、社区的二级页路径本来就带前缀，不用列 */
 const sections: Partial<Record<Tab["key"], RegExp>> = {
-  explore: /^\/(ask|tarot|lenormand|lot|answer-book|wheel|zodiac|sky|numerology|match|love|japan|pair|outlook|astro-dice|chart|reader|quiz|library|practice|comfort|letting-go|attachment-styles|overthinking|someone-to-talk-to)(\/|$)/,
+  explore: /^\/(ask|tarot|lenormand|lot|answer-book|wheel|zodiac|sky|numerology|match|love|japan|pair|outlook|astro-dice|chart|reader|quiz|library|practice|comfort|letting-go|attachment-styles|overthinking|someone-to-talk-to|feelings|feeling-down)(\/|$)/,
   me: /^\/(my-growth|pause|portrait|recap|plan|journal|bookings|notifications|password|privacy|growth|terms|privacy-policy)(\/|$)/,
 };
 

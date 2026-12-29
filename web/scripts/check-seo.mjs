@@ -179,6 +179,10 @@ async function check() {
     if (!pages.has(worry) || !/<details\b[^>]*>[\s\S]*?<h3\b[^>]*>[\s\S]*?<h3\b[^>]*>[\s\S]*?<\/details>/i.test(sheet.body)) {
       bad(worry, "担忧清单缺少两份可直接阅读的示例");
     }
+    // 词表收在可以展开的分类里，词和解释仍要全部写在第一次返回的网页里
+    const list = `/${lang}/feelings`;
+    const groups = (await get(base + list)).body.match(/<details\b[^>]*>[\s\S]*?<\/details>/gi) ?? [];
+    if (!pages.has(list) || groups.length !== 9 || groups.some((html) => (html.match(/<button\b[^>]*aria-pressed/gi) ?? []).length !== 10)) bad(list, "九类、每类十个情绪词要直接写在网页里");
     const login = `/${lang}/login`;
     const res = await get(base + login, headers);
     if (res.status !== 200 || !read(res.body).noindex || pages.has(login)) bad(login, "登录页应可打开且不收录");
